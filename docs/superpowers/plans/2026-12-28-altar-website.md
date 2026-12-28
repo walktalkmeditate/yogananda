@@ -1,0 +1,38 @@
+# The altar website: plan
+
+**Status:** approved 2026-12-28. Steps 1 and 2 done. Step 3 is ready for the author to look at, on `feat/altar`.
+**Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
+
+| # | Step | Done when |
+|---|---|---|
+| 1 | **Clear the repo** | The repo holds only this design, the plan, a README and a `.gitignore`, on a new history. |
+| 2 | **Foundation.** Workspace, `packages/core`, the content format and its checks, an Astro site, the short-link worker brought back. | The build rejects a misquoted line, a source without a basis and a missing date. A local run serves a page and still redirects a short link and a `/d/` link. |
+| 3 | **Look test.** One master, Lahiri Mahasaya at Benares, at full quality on phone and desktop. | The author approves the look. Nothing else is drawn before that. |
+| 4 | **Five masters.** The other four worlds, the scroll between them, reduced motion. | All five run smoothly on a real phone. |
+| 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. | The author has picked 366. |
+| 6 | **The altar site.** Today's line, day pages with share cards, the year, saving, the one minute. | Every date has a page, and saves survive a reload. |
+| 7 | **The book.** Reader, sentence saving, lamps, the backup file. | A daily line opens the book at its sentence. A backup restores in another browser. |
+| 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
+
+**Alongside, from step 3: the voice.** Chapter 10, the untrained clone against the fine-tuned one, heard blind. The full book is rendered only after the author picks a voice and the lawyer has answered.
+
+**After launch:** the iOS and Android apps, with their own plan.
+
+## Before step 2 picks page names
+
+List the short links in the live database, so no page takes a name that's already in use. The current Cloudflare connection can't read that database (HTTP 403), so this needs the author's `wrangler` login.
+
+## Needed from the author
+
+- The Saints & Sages narration WAV files; only their transcripts are on this Mac. (Voice)
+- A recording of the names, read in sentences. The script comes from the pronunciation list. (Voice)
+- Premananda's *Sayings of Shyamacharan Lahiri*, $8–10, to read its copyright page. (Step 5)
+- A lawyer to review the sources. Worth starting now: it's the one step we can't speed up. (Step 8)
+- A backup of the `private/` folder. It exists only on this Mac.
+
+## Risks
+
+- **Few lines for Babaji and Lahiri Mahasaya.** Both depend almost entirely on the 1946 book.
+- **Lahiri Mahasaya's photograph is small,** 471 by 751 pixels. Launch needs a better scan of the 1946 plate.
+- **Heavy backgrounds on old phones.** Step 3 is tested on the iPhone SE, not only the Mac.
+- **The scenes may need redrawing for the apps.** The light and timing values are shared; the drawing code may not be.

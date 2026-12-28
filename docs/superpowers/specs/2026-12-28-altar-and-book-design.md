@@ -1,0 +1,126 @@
+# The Altar and the Book: design
+
+**Status:** approved 2026-12-28. Replaces the "living library" design.
+
+## What we're making
+
+1. **The altar.** Scroll through five masters, one at a time. Each has a still black-and-white picture with a living world behind it, and a line for today. There are 365 lines, one per day.
+2. **The book.** All of *Autobiography of a Yogi* (1946), to read and to hear in the author's voice, with text and audio in step.
+
+The website comes first, then iOS and Android. No accounts anywhere.
+
+**One thread joins them: the sentence.** A daily line opens the book at the sentence it came from. The voice plays from any sentence. A saved sentence can come back as a reminder.
+
+## The altar
+
+- **Masters, in order:** Jesus Christ, Babaji, Lahiri Mahasaya, Sri Yukteswar, Yogananda.
+- **The picture never changes.** Black and white, not recolored, not animated, not cropped to a head.
+- **The world behind it moves.** Each master has a place:
+
+| Master | Place |
+|---|---|
+| Jesus | the Sea of Galilee before dawn |
+| Babaji | a Himalayan ledge, snow, a small fire |
+| Lahiri Mahasaya | the Ganges at Benares, lamps on the water |
+| Sri Yukteswar | the sea at Puri |
+| Yogananda | the Pacific cliffs at Encinitas |
+
+- **Light follows the visitor's clock:** dawn, day, dusk, night. No location request.
+- **Color comes only from fire and light.** Everything else stays close to black and white.
+- **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
+- **One minute:** tap the flame for a bell, the line, silence, and a bell.
+- **Lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
+
+## The lines
+
+Two kinds, always told apart on screen:
+
+- **Quote:** the exact words, in quotation marks, with the book and place.
+- **Reflection:** our words, no quotation marks, labeled as a reflection, linked to the story it comes from.
+
+Rules, enforced by the build:
+
+- A quote must match its source text word for word.
+- Every source records its edition, year and why we may use it. A line from a source without a basis fails the build.
+- A reflection must link to a story.
+- Every date has exactly one line. February 29 has its own.
+
+Lines sit on real dates where one exists, such as March 7 (Yogananda's passing), March 9 (Sri Yukteswar's) and September 26 (Lahiri Mahasaya's).
+
+The split between masters follows what each one left us, not an even 73. A first guess: Yogananda 120, Jesus 90, Sri Yukteswar 80, Lahiri 45, Babaji 30.
+
+### Where quotes may come from
+
+Citing a book doesn't give us the right to use it. The rule: **public domain, or written permission.** A modern translation has its own copyright even when the speaker died long ago.
+
+| Master | Sources we can use |
+|---|---|
+| Jesus | King James Bible |
+| Babaji | the 1946 *Autobiography*\*; *The Holy Science*, 1920 printing (Sri Yukteswar's account of meeting him) |
+| Lahiri Mahasaya | the 1946 *Autobiography*\*; Premananda's *Sayings* (1963), only if its copyright page and renewal check out |
+| Sri Yukteswar | *The Holy Science*, 1920 printing; the 1946 *Autobiography*\* |
+| Yogananda | *Songs of the Soul* (1923), *The Science of Religion* (1924–25), *Scientific Healing Affirmations* (1924–25), *Whispers from Eternity* (1929), *East-West* through 1930; the 1946 *Autobiography*\* |
+
+\* Under review; see *Rights* below.
+
+Always use the old printing, never a modern reprint: SRF and others have revised these books, and the revisions are copyrighted. On January 1, 2027, works published in 1931 join the US public domain.
+
+## The book
+
+- 48 chapters, about 137,600 words, split into 8,031 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
+- Tap a sentence to hear it, save it or share it. While the voice plays, the current sentence is lit.
+- Audio is one file per chapter plus a timing file that gives each sentence its start and end.
+- The site says plainly that the narration is an AI model of the author's voice, made by the author.
+
+### The voice
+
+- VoxCPM2, directed line by line, as the Pilgrim Age essays already are.
+- It takes plain text with no phonetic input, so names need a pronunciation list (roughly 700 words, by a rough count) and recordings of the author saying them in sentences.
+- Fine-tuning (LoRA) against the current untrained clone is decided by a blind listen to one chapter.
+
+## Saving, with no accounts
+
+- Saves, lamps and settings live on the device.
+- One backup file, the same format on web and apps, so a person can move from the site to the app or to a new phone.
+- A save stores the sentence IDs and the words themselves, so it survives any later change to the IDs.
+
+## Architecture
+
+```text
+content/          the truth: masters, lines, sources
+private/          book text, photographs, voice recordings; never published
+packages/core/    shared logic in plain TypeScript, with no browser or phone code
+packages/content/ reads the content and checks it
+apps/web/         Astro site + the Cloudflare worker for short links
+apps/mobile/      Expo app, later
+tools/book/       book text to sentences
+tools/voice/      direct, render, align, later
+```
+
+**What makes the apps cheap later:** everything a screen needs to know comes from `content/` and `packages/core/`. That covers which line belongs to a day, the order for a subscriber (by date or shuffled), sentence IDs, audio timing, the backup file, and the time-of-day light values. The web and the apps only draw it.
+
+**Only the apps have** reminders: one a day, scheduled on the phone, for all masters or the ones a person picks. When a master's lines run out, they start again.
+
+**Hosting:** a static Astro site on a Cloudflare Worker, the same setup as Ananda Austin. Audio lives in R2.
+
+**Existing short links keep working.** A path that isn't a page falls through to the worker, which looks it up as it does today. That needs `not_found_handling = "none"`, because the `404-page` setting would answer first. The home page stops redirecting to Temple of Joy and links to it instead.
+
+**Pages:** `/` the altar · `/day/03-09` one line · `/year` all of them · `/masters/<name>` · `/book/<chapter>` · `/saved`
+
+## What came from the old repo
+
+The repo started over on 2026-12-28 with a new git history. Two parts were carried across:
+
+- **The short-link worker,** because it's live on this domain (`apps/web/worker/`).
+- **The book splitter and its source text,** because the sentence IDs were already made and tested (`tools/book/`).
+
+## Rights
+
+- Every source records its edition and why we may use it. A release refuses a source still under review.
+- A lawyer reviews the 1946 *Autobiography*, its photographs and the quotes from it before any public launch.
+- The book's full text, the photographs and the author's voice recordings stay out of this repo, in a local `private/` folder.
+- Never used: SRF's name, emblem or later photographs, or any imitation of Yogananda's own voice.
+
+## Left out
+
+Accounts, sync, mood check-ins, a general meditation timer, other full books, chants.

@@ -1,0 +1,28 @@
+# yogananda.app
+
+An altar of five masters with a line for every day of the year, and *Autobiography of a Yogi* to read and hear.
+
+The website comes first, then the iOS and Android apps. No accounts: whatever you save stays on your device.
+
+- Design: [`docs/superpowers/specs/2026-12-28-altar-and-book-design.md`](docs/superpowers/specs/2026-12-28-altar-and-book-design.md)
+- Plan: [`docs/superpowers/plans/2026-12-28-altar-website.md`](docs/superpowers/plans/2026-12-28-altar-website.md)
+
+## Run it
+
+```sh
+npm install
+npm run dev            # the site alone, at localhost:4321
+npm run preview -w @yogananda/web   # the site with its short links, at localhost:8787
+npm test && npm run typecheck
+npm run content        # check every line against its source
+```
+
+Add `?look` to the address to drag through the day, or `?hour=19` to see one hour.
+
+The build needs two things that aren't in this repo, both in a local `private/` folder: the book's text, which `npm run book` makes (see [`tools/book`](tools/book/README.md)), and the photographs in `private/photos/`.
+
+Not affiliated with or endorsed by Self-Realization Fellowship.
+
+## License
+
+The code is under the [MIT license](LICENSE). Quoted lines belong to their sources, listed in `content/sources.yaml`.
