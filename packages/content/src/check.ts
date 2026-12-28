@@ -36,6 +36,12 @@ function contains(source: string, quote: string): boolean {
   return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(source);
 }
 
+function inOrder(ids: string[], sentences: Record<string, string>): boolean {
+  const order = Object.keys(sentences);
+  const start = order.indexOf(ids[0]!);
+  return ids.every((id, i) => order[start + i] === id);
+}
+
 function checkSource(id: string, source: Source): string[] {
   const problems: string[] = [];
   if (!BASES.includes(source.basis)) problems.push(`Source ${id}: unknown basis "${source.basis}"`);
@@ -50,6 +56,7 @@ function checkLine(line: Line, content: Content): string[] {
     return [`${name}: no master called ${line.master}`];
   }
   if (!content.sources[line.source]) return [`${name}: no source called ${line.source}`];
+  if (!withoutLastStop(plain(line.text ?? ""))) return [`${name}: this line has no words`];
   if (!line.at?.length) return [`${name}: say where it comes from`];
 
   const sentences = content.sentences[line.source] ?? {};
@@ -60,6 +67,7 @@ function checkLine(line: Line, content: Content): string[] {
     return /[“”"]/.test(line.text) ? [`${name}: a reflection can't wear quotation marks`] : [];
   }
   if (line.kind !== "quote") return [`${name}: a line is a quote or a reflection`];
+  if (!inOrder(line.at, sentences)) return [`${name}: ${line.at.join(", ")} don't follow each other in the book`];
   const source = plain(line.at.map((id) => sentences[id]).join(" "));
   return contains(source, withoutLastStop(plain(line.text)))
     ? []

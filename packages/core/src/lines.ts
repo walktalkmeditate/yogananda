@@ -21,3 +21,10 @@ export function lineForMaster(lines: Line[], master: string, date: Date): Line |
   const theirs = lines.filter((line) => line.master === master);
   return lineForDay(theirs, date) ?? theirs[dayNumber(date) % theirs.length];
 }
+
+/** Where a line comes from, in words. A reflection always says that it is ours. */
+export function captionOf(line: Line, title: string): string {
+  const chapter = /\.ch(\d+)\./.exec(line.at[0] ?? "")?.[1];
+  const place = chapter ? `${title}, chapter ${Number(chapter)}` : title;
+  return line.kind === "reflection" ? `Our reflection on ${place}` : place;
+}

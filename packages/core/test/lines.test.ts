@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lineForDay, lineForMaster, type Line } from "../src/lines.ts";
+import { captionOf, lineForDay, lineForMaster, type Line } from "../src/lines.ts";
 
 const line = (day: string, master: string): Line => ({
   day, master, kind: "quote", text: `${master} on ${day}`, source: "book", at: ["s1"],
@@ -29,5 +29,17 @@ describe("lineForMaster", () => {
   });
   it("gives nothing for a master without lines", () => {
     expect(lineForMaster(lines, "c", on(7, 1))).toBeUndefined();
+  });
+});
+
+describe("captionOf", () => {
+  const at = ["aoay.1946.ch35.b22.u1"];
+  it("gives a quote its book and chapter", () => {
+    expect(captionOf({ ...line("03-09", "a"), at }, "The Book")).toBe("The Book, chapter 35");
+  });
+  it("never passes a reflection off as the book's", () => {
+    expect(captionOf({ ...line("03-09", "a"), kind: "reflection", at }, "The Book")).toBe(
+      "Our reflection on The Book, chapter 35",
+    );
   });
 });

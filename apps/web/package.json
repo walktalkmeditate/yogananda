@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro build && wrangler dev",
+    "preview": "astro build && CI=1 wrangler d1 migrations apply yogananda-db --local && wrangler dev",
     "test": "vitest run",
     "typecheck": "astro check && tsc --noEmit -p worker",
     "deploy": "cd ../.. && npm run content:release && npm run build && cd apps/web && wrangler deploy"

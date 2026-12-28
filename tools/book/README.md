@@ -23,4 +23,4 @@ To fix a badly split sentence, add a YAML file to `overrides/`, naming the sente
   units: [aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb]
 ```
 
-An override that no longer matches a sentence stops the build.
+An override that no longer matches a sentence stops the build. It also renumbers the later sentences in its block, so finish these before launch. After launch, saved sentences point at the ids, and a change needs a map from old ids to new ones.

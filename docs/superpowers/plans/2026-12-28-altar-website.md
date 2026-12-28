@@ -11,7 +11,7 @@
 | 4 | **Five masters.** The other four worlds, the scroll between them, reduced motion. | All five run smoothly on a real phone. |
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. | The author has picked 366. |
 | 6 | **The altar site.** Today's line, day pages with share cards, the year, saving, the one minute. | Every date has a page, and saves survive a reload. |
-| 7 | **The book.** Reader, sentence saving, lamps, the backup file. | A daily line opens the book at its sentence. A backup restores in another browser. |
+| 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
 **Alongside, from step 3: the voice.** Chapter 10, the untrained clone against the fine-tuned one, heard blind. The full book is rendered only after the author picks a voice and the lawyer has answered.

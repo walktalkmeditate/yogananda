@@ -31,6 +31,11 @@ const vec3 FLAME = vec3(1.0, 0.56, 0.17);
 const vec3 EMBER = vec3(0.95, 0.30, 0.05);
 const vec3 CORE = vec3(1.0, 0.90, 0.62);
 
+/* pow() is undefined for a negative base, so squares go through here. */
+float sq(float x) {
+  return x * x;
+}
+
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
@@ -69,7 +74,7 @@ float clearSky(vec2 q) {
   float high = mix(0.012, 0.5, uDay);
   float v = mix(low, high, pow(up, 0.7));
   float near = 1.0 - smoothstep(0.0, 0.55, abs(uSun));
-  return v + near * 0.46 * exp(-up * 3.4) * exp(-pow((q.x - 1.15) * 0.72, 2.0));
+  return v + near * 0.46 * exp(-up * 3.4) * exp(-sq((q.x - 1.15) * 0.72));
 }
 
 float sky(vec2 q) {
@@ -229,7 +234,7 @@ void main() {
     tone = seen.x * mix(0.9, 0.42, steep) * (1.0 + wave * 0.34);
     float fleck = smoothstep(0.62, 0.86, b) * smoothstep(0.4, 0.75, a);
     tone += fleck * mix(0.02, 0.3, uDay) * (0.35 + 0.65 * steep);
-    float path = exp(-pow((q.x - MOON_AT.x) / (0.03 + reach * 0.3), 2.0));
+    float path = exp(-sq((q.x - MOON_AT.x) / (0.03 + reach * 0.3)));
     tone += path * smoothstep(0.5, 0.8, b) * (0.25 + 0.75 * a) * 0.5 * uStars * sin(3.14159 * uMoon);
     fire += warm(seen.y) * mix(0.8, 0.3, steep) * (0.75 + 0.9 * wave);
 
@@ -246,7 +251,7 @@ void main() {
       float power = lamp.w * uLamps;
       if (d.y > 0.0) {
         float broken = 0.35 + 1.3 * smoothstep(-0.2, 0.3, wave);
-        float streak = exp(-pow(d.x / (lamp.z * (0.36 + d.y * 3.0) + wave * lamp.z * 0.4), 2.0)) * exp(-d.y / (lamp.z * 5.2));
+        float streak = exp(-sq(d.x / (lamp.z * (0.36 + d.y * 3.0) + wave * lamp.z * 0.4))) * exp(-d.y / (lamp.z * 5.2));
         fire += mix(EMBER, FLAME, 0.62) * streak * broken * power * 0.62;
       }
     }
@@ -284,7 +289,7 @@ void main() {
     tone = mix(faceTone, top, isTop);
 
     float inShade = smoothstep(uUnit * 0.05, 0.0, max(uPicture.x - px.x, px.x - uPicture.z));
-    tone *= 1.0 - 0.72 * isTop * inShade * exp(-pow((px.y - uPicture.w) / (lip * 0.42), 2.0));
+    tone *= 1.0 - 0.72 * isTop * inShade * exp(-sq((px.y - uPicture.w) / (lip * 0.42)));
 
     vec2 d = (px - uFlame) / uFlameSize;
     float pool = exp(-length(d * vec2(0.42, 1.5)) * 1.0);
@@ -300,7 +305,7 @@ void main() {
   vec2 p = vec2(px.x - uFlame.x, uFlame.y - px.y) / uFlameSize;
   float rim = length(vec2(p.x, (p.y + 0.02) * 3.7)) - 0.42;
   float bowl = max(length(vec2(p.x * 0.96, (p.y + 0.02) * 1.42)) - 0.42, p.y + 0.02);
-  float shadow = exp(-pow(p.x / 0.5, 2.0)) * exp(-pow((p.y + 0.33) / 0.055, 2.0));
+  float shadow = exp(-sq(p.x / 0.5)) * exp(-sq((p.y + 0.33) / 0.055));
   tone *= 1.0 - 0.75 * shadow;
   float clay = smoothstep(0.012, -0.012, bowl) * step(-0.31, p.y);
   float clayTone = mix(0.05, 0.34, uDay) * (0.7 + 0.5 * noise(p * 14.0));

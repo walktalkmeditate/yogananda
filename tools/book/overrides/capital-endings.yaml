@@ -1,0 +1,16 @@
+# Sentences ending in a single capital letter, which the splitter takes for a person's initial.
+- action: split # ... parts of A or B, and C or D. | Instead of answering ...
+  unit: e46ecd58022d9613
+  at: 84
+- action: split # ... it is I. | From the disintegrated atoms ...
+  unit: 6c40e71b204a8462
+  at: 36
+- action: split # ... World War I. | I had been able ...
+  unit: 733cd61f72e91987
+  at: 132
+- action: split # ... at 5:00 A.M. | Village life ...
+  unit: 41867fa8cd65b817
+  at: 51
+- action: split # ... Washington, D.C. | Set amidst ...
+  unit: d820079ae40cdb2d
+  at: 103

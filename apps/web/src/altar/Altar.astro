@@ -1,6 +1,6 @@
 ---
 import type { Master, Source } from "@yogananda/content";
-import type { Line } from "@yogananda/core";
+import { captionOf, type Line } from "@yogananda/core";
 
 interface Props {
   master: Master;
@@ -17,11 +17,7 @@ const found = Object.entries(pictures).find(([path]) => path.endsWith(`/${master
 if (!found) throw new Error(`private/photos/${master.picture.file} is missing`);
 const picture = found[1].default;
 
-const chapterOf = (line: Line) => Number(/\.ch(\d+)\./.exec(line.at[0] ?? "")?.[1]);
-const spoken = lines.map((line) => ({
-  ...line,
-  from: `${sources[line.source]!.title}, chapter ${chapterOf(line)}`,
-}));
+const spoken = lines.map((line) => ({ ...line, from: captionOf(line, sources[line.source]!.title) }));
 const first = spoken[0];
 ---
 
@@ -156,11 +152,16 @@ const first = spoken[0];
     const find = <T extends HTMLElement>(selector: string) => altar.querySelector<T>(selector)!;
     const master = altar.dataset["master"]!;
     const lines = JSON.parse(find("[data-lines]").textContent) as (Line & { from: string })[];
-    const line = lineForMaster(lines, master, new Date()) as (Line & { from: string }) | undefined;
-    if (line) {
+    const showToday = () => {
+      const line = lineForMaster(lines, master, new Date()) as (Line & { from: string }) | undefined;
+      if (!line || altar.dataset["day"] === line.day) return;
+      altar.dataset["day"] = line.day;
       find("[data-line]").textContent = line.kind === "quote" ? `“${line.text}”` : line.text;
       find("[data-from]").textContent = line.from;
-    }
+    };
+    showToday();
+    setInterval(showToday, 60_000);
+    document.addEventListener("visibilitychange", showToday);
 
     const scene = scenes[master];
     if (!scene) continue;

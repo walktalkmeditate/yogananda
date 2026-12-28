@@ -5,6 +5,7 @@ import { check, type Content } from "../src/check.ts";
 const sentences = {
   s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
   s2: "“The second sentence.”",
+  s3: "“The third sentence.”",
 };
 const good: Line = {
   day: "09-26", master: "lahiri", kind: "quote",
@@ -37,6 +38,17 @@ describe("check", () => {
   });
   it("rejects a line that points nowhere", () => {
     expect(check(content({ at: [] }))[0]).toMatch(/where it comes from/);
+  });
+  it("rejects a quote that skips a sentence", () => {
+    const text = "The second sentence.” “The third sentence.";
+    expect(check(content({ text, at: ["s2", "s3"] }))).toEqual([]);
+    expect(check(content({ text: "of God now.” “The third sentence.", at: ["s1", "s3"] }))[0]).toMatch(/follow/);
+  });
+  it.each(["", " ", ".", undefined])("rejects a line whose words are %j", (text) => {
+    expect(check(content({ text }))[0]).toMatch(/no words/);
+  });
+  it("rejects a reflection without words", () => {
+    expect(check(content({ kind: "reflection", text: "" }))[0]).toMatch(/no words/);
   });
   it("lets a reflection use its own words", () => {
     expect(check(content({ kind: "reflection", text: "Hold it all lightly." }))).toEqual([]);

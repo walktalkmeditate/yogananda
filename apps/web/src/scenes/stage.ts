@@ -1,4 +1,5 @@
 import { lightAt, moonPhase } from "@yogananda/core";
+import { keepDetail } from "./detail.ts";
 
 type Values = number | number[] | Float32Array;
 
@@ -20,8 +21,6 @@ export interface Altar {
 }
 
 const VERTEX = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
-const SLOW_FRAME_MS = 24;
-const LOWEST_DETAIL = 0.5;
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type)!;
@@ -33,11 +32,10 @@ function compile(gl: WebGLRenderingContext, type: number, source: string): WebGL
   return shader;
 }
 
-export function play(scene: Scene, altar: Altar, hour: () => number): () => void {
-  const { canvas } = altar;
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return () => {};
+type Setter = (name: string, value: Values) => void;
 
+/** Loads the scene onto the graphics card. Runs again if the browser takes the card back. */
+function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
   const program = gl.createProgram()!;
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, scene.fragment));
@@ -45,19 +43,14 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(gl.getAttribLocation(program, "at"), 2, gl.FLOAT, false, 0, 0);
+  const at = gl.getAttribLocation(program, "at");
+  gl.enableVertexAttribArray(at);
+  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
 
   const places = new Map<string, WebGLUniformLocation | null>();
   const place = (name: string) => {
     if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
     return places.get(name) ?? null;
-  };
-  const set = (name: string, value: Values) => {
-    const at = place(name);
-    if (typeof value === "number") gl.uniform1f(at, value);
-    else if (value instanceof Float32Array || value.length === 4) gl.uniform4fv(at, value);
-    else gl.uniform2fv(at, value);
   };
 
   Object.entries(scene.textures()).forEach(([name, image], unit) => {
@@ -70,15 +63,28 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     gl.uniform1i(place(name), unit);
   });
 
+  return (name, value) => {
+    if (typeof value === "number") gl.uniform1f(place(name), value);
+    else if (value.length === 2) gl.uniform2fv(place(name), value);
+    else gl.uniform4fv(place(name), value);
+  };
+}
+
+export function play(scene: Scene, altar: Altar, hour: () => number): () => void {
+  const { canvas } = altar;
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl) return () => {};
+  let set = prepare(gl, scene);
+
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let next = keepDetail();
   let detail = 1;
   let wind = 0;
   let breeze = 0;
   let lastX: number | undefined;
   let frame = 0;
-  let began = performance.now();
+  const began = performance.now();
   let previous = 0;
-  let slow = 0;
   let seen = true;
 
   const draw = (time: number) => {
@@ -124,11 +130,7 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     frame = requestAnimationFrame(step);
     const took = now - previous;
     previous = now;
-    slow = took > SLOW_FRAME_MS && took < 200 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 24 && detail > LOWEST_DETAIL) {
-      detail = Math.max(LOWEST_DETAIL, detail * 0.8);
-      slow = 0;
-    }
+    detail = next(took);
     breeze *= 0.93;
     wind += (breeze - wind) * 0.08;
     draw((now - began) / 1000 + 40);
@@ -136,6 +138,7 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
 
   const refresh = () => {
     cancelAnimationFrame(frame);
+    if (gl.isContextLost()) return;
     if (still.matches) draw(40);
     else if (seen && !document.hidden) frame = requestAnimationFrame(step);
   };
@@ -149,13 +152,22 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     refresh();
   });
   watcher.observe(canvas);
-  const sizes = new ResizeObserver(() => still.matches && draw(40));
-  sizes.observe(canvas);
+  const sizes = new ResizeObserver(() => still.matches && refresh());
+  for (const part of [canvas, altar.picture, altar.lamp, altar.words]) sizes.observe(part);
+  void document.fonts.ready.then(refresh);
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    cancelAnimationFrame(frame);
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    set = prepare(gl, scene);
+    next = keepDetail();
+    refresh();
+  });
   document.addEventListener("visibilitychange", refresh);
   still.addEventListener("change", refresh);
   addEventListener("pointermove", stir, { passive: true });
   refresh();
-  canvas.dataset.playing = "";
 
   return refresh;
 }
