@@ -1,13 +1,14 @@
 ---
-import type { Master, Source } from "@yogananda/content";
+import { SURENESS, type Master, type Source, type Story } from "@yogananda/content";
 import { captionOf, type Line } from "@yogananda/core";
 
 interface Props {
   master: Master;
   lines: Line[];
   sources: Record<string, Source>;
+  stories: Story[];
 }
-const { master, lines, sources } = Astro.props;
+const { master, lines, sources, stories } = Astro.props;
 
 const pictures = import.meta.glob<{ default: { src: string; width: number; height: number } }>(
   "../../../../private/photos/*.jpg",
@@ -19,36 +20,60 @@ const picture = found[1].default;
 
 const spoken = lines.map((line) => ({ ...line, from: captionOf(line, sources[line.source]!.title) }));
 const first = spoken[0];
+const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
+const pictureStory = told.find((story) => story.at === "picture");
+const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
 ---
 
-<section class="altar" data-altar data-master={master.id} aria-labelledby={master.id}>
+<section class="altar" id={master.id} data-altar data-guru={master.guru} aria-labelledby={`${master.id}-name`}>
   <canvas aria-hidden="true"></canvas>
 
+  <div class="spots">
+    {
+      told
+        .filter((story) => story !== pictureStory)
+        .map((story) => (
+          <button class="spot" type="button" data-story={story.at} hidden>
+            <span>{story.title}</span>
+          </button>
+        ))
+    }
+  </div>
+
   <div class="shelf">
-    <img
-      class="picture"
-      src={picture.src}
-      width={picture.width}
-      height={picture.height}
-      alt={master.picture.alt}
-    />
-    <div class="lamp" aria-hidden="true"></div>
+    <div class="picture">
+      <img src={picture.src} width={picture.width} height={picture.height} alt={master.picture.alt} />
+      {
+        pictureStory && (
+          <button class="behind" type="button" data-story="picture">
+            <span>{pictureStory.title}</span>
+          </button>
+        )
+      }
+    </div>
+    <div class="lamp" data-lamp title="Hold the flame, think of someone, and let go"></div>
   </div>
 
   <div class="words">
-    <h1 id={master.id}>{master.name}</h1>
+    <h2 id={`${master.id}-name`}>{master.name}</h2>
     <blockquote>
       <p data-line>{first && (first.kind === "quote" ? `“${first.text}”` : first.text)}</p>
     </blockquote>
     <p class="from" data-from>{first?.from}</p>
+    <p class="occasion" data-occasion hidden></p>
+    <div class="deeds">
+      <button type="button" data-offer>Set a lamp {master.offering}</button>
+      <button type="button" data-minute>Sit for one minute</button>
+    </div>
+    <p class="said" role="status" data-said></p>
   </div>
 
-  <script type="application/json" data-lines set:html={JSON.stringify(spoken).replaceAll("<", "\\u003c")} />
+  <script type="application/json" data-lines set:html={json(spoken)} />
+  <script type="application/json" data-stories set:html={json(told)} />
 </section>
 
 <style>
   .altar {
-    --unit: 100svh;
     --side: max(1.5rem, 9vw);
     position: relative;
     isolation: isolate;
@@ -56,42 +81,95 @@ const first = spoken[0];
     grid-template-rows: 1fr auto;
     min-height: 100svh;
     overflow: clip;
+    scroll-snap-align: start;
     background: linear-gradient(#0d0d0d, #2a2a29 40%, #161615 70%);
   }
-  canvas {
+  canvas,
+  .spots {
     position: absolute;
     inset: 0;
+  }
+  .spots {
+    pointer-events: none;
+  }
+  canvas {
     z-index: -1;
     width: 100%;
     height: 100%;
   }
   .shelf {
+    position: relative;
     display: flex;
     align-items: end;
     gap: clamp(0.75rem, 2.4vw, 2.25rem);
     padding: 12svh var(--side) 0;
     margin-bottom: 2.3svh;
+    pointer-events: none;
   }
   .picture {
-    display: block;
-    width: auto;
+    position: relative;
+    display: grid;
     height: min(54svh, 40rem);
     padding: 0.45rem;
     background: #1c1a18;
     border-radius: 2px;
+    pointer-events: auto;
     box-shadow:
       inset 0 0 0 1px #3b3733,
-      inset -1px 0 0 1px rgb(242 162 74 / 0.4),
+      inset -1px 0 0 1px rgb(242 162 74 / calc(0.4 * var(--lit, 0))),
       0 0 3rem rgb(0 0 0 / 0.45);
   }
+  .picture img {
+    display: block;
+    width: auto;
+    height: calc(min(54svh, 40rem) - 0.9rem);
+  }
+  /* The first time, his picture comes up out of the silver like a plate in the developing tray. */
+  .altar[data-developing] .picture::after {
+    content: "";
+    position: absolute;
+    inset: 0.45rem;
+    background:
+      radial-gradient(circle at 30% 80%, #8d8b86, transparent 60%), radial-gradient(circle at 75% 20%, #a5a39d, transparent 55%),
+      #97958f;
+    pointer-events: none;
+    animation: develop 7s 0.4s ease-in-out both;
+    mask-image: radial-gradient(
+      ellipse at 50% 38%,
+      transparent calc(var(--clear) - 45%),
+      rgb(0 0 0 / 0.75) calc(var(--clear) - 18%),
+      black var(--clear)
+    );
+  }
+  @keyframes develop {
+    from {
+      --clear: 0%;
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.85;
+    }
+    to {
+      --clear: 190%;
+      opacity: 0;
+    }
+  }
+
   .lamp {
     flex: none;
     width: 9svh;
     height: 14svh;
     margin-bottom: -1.4svh;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
+
   .words {
-    padding: clamp(1.1rem, 3svh, 2rem) var(--side) calc(clamp(1.5rem, 4.5svh, 3rem) + env(safe-area-inset-bottom));
+    padding: clamp(1.1rem, 3svh, 2rem) var(--side) calc(clamp(1.25rem, 3.5svh, 2.5rem) + env(safe-area-inset-bottom));
     min-height: 28svh;
     text-shadow: 0 1px 0 rgb(0 0 0 / 0.7);
   }
@@ -102,26 +180,136 @@ const first = spoken[0];
     text-wrap: balance;
     hanging-punctuation: first;
   }
-  h1 {
+  h2 {
     margin-bottom: 0.55rem;
     font-size: 1.0625rem;
     font-weight: 500;
     line-height: 1.3;
     color: var(--flame);
   }
-  .from {
+  .from,
+  .occasion,
+  .said {
     margin-top: 0.7rem;
     font-size: 0.9375rem;
     line-height: 1.4;
     color: var(--stone-ink-quiet);
   }
+  .occasion {
+    color: var(--stone-ink);
+  }
+  .said {
+    min-height: 1.4em;
+    margin-top: 0.2rem;
+  }
+  .deeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: 0.8rem;
+  }
+  .deeds button {
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--stone-ink);
+    text-shadow: inherit;
+    text-decoration: underline;
+    text-decoration-color: #6f6c66;
+    text-underline-offset: 0.3em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .deeds button:hover {
+    text-decoration-color: var(--flame);
+  }
+
+  /* A story waits behind a small glint. */
+  .spot,
+  .behind {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font: inherit;
+    color: var(--stone-ink);
+    background: none;
+    border: 0;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  .spot[hidden] {
+    display: none;
+  }
+  .spot {
+    inset: 0 auto auto 0;
+    pointer-events: auto;
+  }
+  .behind {
+    inset: 0;
+    border-radius: 2px;
+  }
+  .spot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.55);
+    opacity: 0.35;
+    animation: glint 5s ease-in-out infinite;
+  }
+  .spot:nth-child(2)::before {
+    animation-delay: 2.5s;
+  }
+  @keyframes glint {
+    0%,
+    60%,
+    100% {
+      opacity: 0.22;
+      transform: scale(0.8);
+    }
+    80% {
+      opacity: 0.95;
+      transform: scale(1.15);
+    }
+  }
+  .spot span,
+  .behind span {
+    position: absolute;
+    bottom: calc(100% + 0.15rem);
+    padding: 0.2rem 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    background: rgb(20 20 19 / 0.86);
+    border-radius: 0.35rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .behind span {
+    bottom: 0.9rem;
+    white-space: normal;
+  }
+  .spot:is(:hover, :focus-visible) span,
+  .behind:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+
   @media (max-aspect-ratio: 4/5) {
     .shelf {
       margin-bottom: 1.35svh;
     }
     .picture {
-      height: auto;
       width: min(56vw, 28svh);
+      height: auto;
+    }
+    .picture img {
+      width: 100%;
+      height: auto;
     }
     .lamp {
       width: 7svh;
@@ -132,53 +320,35 @@ const first = spoken[0];
       min-height: 34svh;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .spot::before {
+      opacity: 0.6;
+      animation: none;
+    }
+    .altar[data-developing] .picture::after {
+      display: none;
+    }
+  }
 </style>
 
-<script>
-  import { lineForMaster, type Line } from "@yogananda/core";
-  import { benares } from "../scenes/benares.ts";
-  import { play, type Scene } from "../scenes/stage.ts";
-
-  const scenes: Record<string, Scene> = { "lahiri-mahasaya": benares };
-
-  const asked = new URLSearchParams(location.search).get("hour");
-  const clock = () => {
-    const now = new Date();
-    return now.getHours() + now.getMinutes() / 60;
-  };
-  let hour = asked === null ? clock : () => Number(asked);
-
-  for (const altar of document.querySelectorAll<HTMLElement>("[data-altar]")) {
-    const find = <T extends HTMLElement>(selector: string) => altar.querySelector<T>(selector)!;
-    const master = altar.dataset["master"]!;
-    const lines = JSON.parse(find("[data-lines]").textContent) as (Line & { from: string })[];
-    const showToday = () => {
-      const line = lineForMaster(lines, master, new Date()) as (Line & { from: string }) | undefined;
-      if (!line || altar.dataset["day"] === line.day) return;
-      altar.dataset["day"] = line.day;
-      find("[data-line]").textContent = line.kind === "quote" ? `“${line.text}”` : line.text;
-      find("[data-from]").textContent = line.from;
-    };
-    showToday();
-    setInterval(showToday, 60_000);
-    document.addEventListener("visibilitychange", showToday);
-
-    const scene = scenes[master];
-    if (!scene) continue;
-    const refresh = play(
-      scene,
-      {
-        canvas: find<HTMLCanvasElement>("canvas"),
-        picture: find(".picture"),
-        lamp: find(".lamp"),
-        words: find(".words"),
-      },
-      () => hour(),
-    );
-    addEventListener("altar:hour", (event) => {
-      const chosen = (event as CustomEvent<number>).detail;
-      hour = () => chosen;
-      refresh();
-    });
+<style is:global>
+  @property --clear {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
   }
-</script>
+
+  /* One minute: everything steps back but the picture, the flame and the line. */
+  [data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  [data-sitting] {
+    overflow: hidden;
+  }
+  :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+    transition:
+      opacity 1.6s,
+      visibility 1.6s;
+  }
+</style>

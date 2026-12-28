@@ -315,6 +315,23 @@ export function drawCity(): City {
     ink.fill();
   };
 
+  /** A gardener with his garlands, seated under a parasol at the head of the steps. */
+  const flowerSeller = (x: number) => {
+    const s = nearness(x) * SCALE;
+    parasol(x, -0.075);
+    person(x - 0.008, -0.088);
+    for (let strand = 0; strand < 5; strand += 1) {
+      for (let bead = 0; bead < 9; bead += 1) {
+        const across = (bead / 8 - 0.5) * 0.012;
+        const hang = 0.016 * (1 - Math.pow(bead / 4 - 1, 2));
+        ink.fillStyle = gray(between(0.86, 1));
+        ink.beginPath();
+        ink.arc(px(x + 0.006 + strand * 0.013 + across), py(x, -0.066) + hang * s, 0.0021 * s, 0, Math.PI * 2);
+        ink.fill();
+      }
+    }
+  };
+
   const mooredBoat = (x: number) => {
     const s = nearness(x) * SCALE;
     const cx = px(x);
@@ -388,6 +405,7 @@ export function drawCity(): City {
   const onSteps = () => between(-WATERLINE + 0.012, TERRACE);
   for (let i = 0; i < 40; i += 1) parasol(0.3 + Math.sqrt(random()) * (CITY.width - 0.3), onSteps());
   for (let i = 0; i < 260; i += 1) person(0.3 + Math.sqrt(random()) * (CITY.width - 0.3), onSteps());
+  flowerSeller(2.02);
   for (let i = 0; i < 26; i += 1) mooredBoat(0.35 + Math.sqrt(random()) * (CITY.width - 0.4));
   for (let i = 0; i < 110; i += 1) {
     const height = -WATERLINE + 0.012 + Math.pow(random(), 2) * (WATERLINE + TERRACE);

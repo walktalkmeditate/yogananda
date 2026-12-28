@@ -4,16 +4,176 @@ import Altar from "../altar/Altar.astro";
 import LookControl from "../altar/LookControl.astro";
 import Page from "../layouts/Page.astro";
 
-const { masters, lines, sources } = loadContent();
+const { masters, lines, sources, stories } = loadContent();
 ---
 
 <Page title="The altar" description="A line for every day of the year, from five masters.">
+  <h1>The altar of five masters</h1>
+  <nav aria-label="The five masters">
+    {masters.map((master) => <a href={`#${master.id}`}><span>{master.name}</span></a>)}
+  </nav>
+  <button class="sound" type="button" aria-pressed="false" data-sound>Sound</button>
+
   <main>
     {
       masters.map((master) => (
-        <Altar master={master} lines={lines.filter((line) => line.master === master.id)} sources={sources} />
+        <Altar
+          master={master}
+          lines={lines.filter((line) => line.master === master.id)}
+          sources={sources}
+          stories={stories.filter((story) => story.master === master.id)}
+        />
       ))
     }
   </main>
+
+  <dialog aria-labelledby="story-title" data-dialog>
+    <h2 id="story-title" data-title></h2>
+    <p data-text></p>
+    <p class="source"><strong data-sure></strong><span data-source></span></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
   <LookControl />
 </Page>
+
+<script>
+  import "../altar/run.ts";
+</script>
+
+<style is:global>
+  html {
+    scroll-snap-type: y proximity;
+  }
+</style>
+
+<style>
+  h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  nav {
+    position: fixed;
+    z-index: 2;
+    right: max(0.25rem, env(safe-area-inset-right));
+    top: 50%;
+    display: grid;
+    transform: translateY(-50%);
+  }
+  nav a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.25rem;
+    color: var(--stone-ink);
+    text-decoration: none;
+  }
+  nav a::before {
+    content: "";
+    width: 7px;
+    height: 11px;
+    border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+    background: #4a4844;
+    transition: background 0.8s;
+  }
+  nav a[data-lit]::before {
+    background: var(--flame);
+  }
+  nav a[aria-current]::before {
+    box-shadow: 0 0 9px 3px rgb(242 162 74 / 0.6);
+    transform: scale(1.25);
+  }
+  nav span {
+    position: absolute;
+    right: 100%;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    background: rgb(20 20 19 / 0.86);
+    border-radius: 0.35rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  nav a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  .sound {
+    position: fixed;
+    z-index: 2;
+    inset: max(0.5rem, env(safe-area-inset-top)) auto auto max(0.75rem, env(safe-area-inset-left));
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--stone-ink);
+    text-shadow: 0 0 6px #000;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .sound::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5rem;
+    border: 1.5px solid currentcolor;
+    border-radius: 50%;
+  }
+  .sound[aria-pressed="true"]::before {
+    background: var(--flame);
+    border-color: var(--flame);
+  }
+
+  dialog {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 2rem);
+    margin: auto;
+    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem) 1rem;
+    color: var(--stone-ink);
+    background: #1b1a18;
+    border: 0;
+    border-radius: 3px;
+    box-shadow:
+      inset 0 0 0 1px #3b3733,
+      0 1.5rem 4rem rgb(0 0 0 / 0.6);
+  }
+  dialog::backdrop {
+    background: rgb(8 8 8 / 0.62);
+  }
+  dialog h2 {
+    margin-bottom: 0.7rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  dialog p {
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  dialog .source {
+    display: grid;
+    margin-top: 1.1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--stone-ink-quiet);
+  }
+  dialog strong {
+    font-weight: 500;
+    color: var(--stone-ink);
+  }
+  dialog button {
+    min-height: 2.75rem;
+    margin-top: 0.6rem;
+    padding: 0;
+    font: inherit;
+    color: var(--flame);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+</style>

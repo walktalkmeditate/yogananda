@@ -1,67 +1,141 @@
-import { lightAt, moonPhase } from "@yogananda/core";
+import { type Afloat, lightAt, moonPhase, OFFERED_AT_MOST } from "@yogananda/core";
 import { keepDetail } from "./detail.ts";
+import { besidePicture } from "./places.ts";
+import finish from "./shader/altar.glsl?raw";
+import prelude from "./shader/prelude.glsl?raw";
 
 type Values = number | number[] | Float32Array;
 
-export interface Scene {
+/** A place in a scene, in its own units: x and y of the center, then half its width and height. */
+export type Spot = [x: number, y: number, halfWidth: number, halfHeight: number];
+
+interface Bake {
+  name: string;
   fragment: string;
+  width: number;
+  height: number;
+}
+
+export interface Scene {
+  /** GLSL that draws everything above the ledge, as `void view(vec2 q, inout float tone, inout vec3 fire)`. */
+  view: string;
+  /** Array sizes the GLSL names in capitals. */
+  sizes?: Record<string, number>;
+  width: number;
   /** How far down the view the horizon sits, 0 to 1. */
   horizon(portrait: boolean): number;
   /** How large the scene is drawn for the shape of the view. */
   scale(aspect: number): number;
-  textures(): Record<string, HTMLCanvasElement>;
-  uniforms(time: number): Record<string, Values>;
+  textures?(): Record<string, HTMLCanvasElement>;
+  /** Costly pictures the graphics card draws once, at the start. */
+  bakes?: Bake[];
+  uniforms?(time: number): Record<string, Values>;
+  /** Where a lamp this visitor set out has got to, and how large it looks there. A phone shows less of the scene. */
+  offered(lamp: Afloat, portrait: boolean): [x: number, y: number, size: number];
+  /** The places that have a story. */
+  spots(time: number): Record<string, Spot>;
 }
 
 export interface Altar {
+  section: HTMLElement;
   canvas: HTMLCanvasElement;
   picture: HTMLElement;
   lamp: HTMLElement;
   words: HTMLElement;
+  spots: Map<string, HTMLElement>;
+}
+
+/** What the rest of the page tells a scene, asked for on every frame. */
+export interface Telling {
+  hour(): number;
+  /** How far the lamp has been lit, 0 to 1. */
+  lit(): number;
+  /** The flame on its way between altars, in the window's own pixels. */
+  carried(): { x: number; y: number; strength: number } | undefined;
+  /** Two lamps with the same beat flicker together. */
+  beat: number;
+  feast(): boolean;
+  /** The lamps this visitor has set out here. */
+  offered(): Afloat[];
 }
 
 const VERTEX = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
-
-function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
-  const shader = gl.createShader(type)!;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(shader) ?? "The scene's shader failed to compile");
-  }
-  return shader;
-}
+const OPENING_TIME = 40;
+/** How long a newly set lamp takes to leave the ledge. */
+const LEAVING_S = 3;
 
 type Setter = (name: string, value: Values) => void;
 
-/** Loads the scene onto the graphics card. Runs again if the browser takes the card back. */
-function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
+function link(gl: WebGLRenderingContext, fragment: string): WebGLProgram {
+  const compile = (type: number, source: string) => {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
+      throw new Error(gl.getShaderInfoLog(shader) ?? "The scene's shader failed to compile");
+    }
+    return shader;
+  };
   const program = gl.createProgram()!;
-  gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, scene.fragment));
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+  gl.bindAttribLocation(program, 0, "at");
   gl.linkProgram(program);
   gl.useProgram(program);
+  return program;
+}
+
+function smoothTexture(gl: WebGLRenderingContext, unit: number): WebGLTexture {
+  const texture = gl.createTexture()!;
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return texture;
+}
+
+function bakeTexture(gl: WebGLRenderingContext, bake: Bake, unit: number): void {
+  const program = link(gl, bake.fragment);
+  gl.uniform2f(gl.getUniformLocation(program, "uSize"), bake.width, bake.height);
+  const texture = smoothTexture(gl, unit);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bake.width, bake.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  gl.viewport(0, 0, bake.width, bake.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+/** Loads the scene onto the graphics card. Runs again if the browser takes the card back. */
+function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, "at");
-  gl.enableVertexAttribArray(at);
-  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
+  const drawings = Object.entries(scene.textures?.() ?? {});
+  const bakes = scene.bakes ?? [];
+  bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
+
+  const sizes = { OFFERED: OFFERED_AT_MOST, ...scene.sizes };
+  const source = Object.entries(sizes).reduce(
+    (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
+    [prelude, scene.view, finish].join("\n"),
+  );
+  const program = link(gl, source);
   const places = new Map<string, WebGLUniformLocation | null>();
   const place = (name: string) => {
     if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
     return places.get(name) ?? null;
   };
 
-  Object.entries(scene.textures()).forEach(([name, image], unit) => {
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  drawings.forEach(([name, image], unit) => {
+    smoothTexture(gl, unit);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.uniform1i(place(name), unit);
   });
+  bakes.forEach((bake, i) => gl.uniform1i(place(bake.name), drawings.length + i));
 
   return (name, value) => {
     if (typeof value === "number") gl.uniform1f(place(name), value);
@@ -70,11 +144,18 @@ function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
   };
 }
 
-export function play(scene: Scene, altar: Altar, hour: () => number): () => void {
+interface Playing {
+  /** Draws again now, for a visitor who asked for no motion. */
+  refresh(): void;
+  /** Builds the scene before it is first seen, so scrolling to it doesn't stutter. */
+  warm(): void;
+}
+
+export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const { canvas } = altar;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return () => {};
-  let set = prepare(gl, scene);
+  if (!gl) return { refresh() {}, warm() {} };
+  let set: Setter | undefined;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let next = keepDetail();
@@ -85,9 +166,10 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
   let frame = 0;
   const began = performance.now();
   let previous = 0;
-  let seen = true;
+  let seen = false;
 
   const draw = (time: number) => {
+    set ??= prepare(gl, scene);
     const box = canvas.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio, 2) * detail;
     const width = Math.round(box.width * ratio);
@@ -95,8 +177,8 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
-      gl.viewport(0, 0, width, height);
     }
+    gl.viewport(0, 0, width, height);
     const inside = (element: HTMLElement) => {
       const r = element.getBoundingClientRect();
       return [r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map((v) => v * ratio);
@@ -104,54 +186,95 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     const [left = 0, top = 0, right = 0, bottom = 0] = inside(altar.picture);
     const [lampLeft = 0, lampTop = 0, lampRight = 0, lampBottom = 0] = inside(altar.lamp);
     const [, wordsTop = 0] = inside(altar.words);
-    const aspect = width / height;
-    const light = lightAt(hour());
+    const view = Math.min(box.height, innerHeight);
+    const aspect = box.width / view;
+    const unit = view * ratio * scene.scale(aspect);
+    const portrait = aspect < 0.8;
+    const horizon = view * ratio * scene.horizon(portrait);
+    const flameSize = (lampBottom - lampTop) * 0.72;
+    const light = lightAt(telling.hour());
+    const carried = telling.carried();
 
     set("uSize", [width, height]);
     set("uTime", time);
-    set("uUnit", height * scene.scale(aspect));
-    set("uHorizon", height * scene.horizon(aspect < 0.8));
+    set("uUnit", unit);
+    set("uHorizon", horizon);
     set("uLedge", wordsTop);
     set("uPicture", [left, top, right, bottom]);
     set("uFlame", [(lampLeft + lampRight) / 2, lampBottom - (lampBottom - lampTop) * 0.24]);
-    set("uFlameSize", (lampBottom - lampTop) * 0.72);
+    set("uFlameSize", flameSize);
     set("uWind", wind);
+    set("uBeat", telling.beat);
+    set("uLit", telling.lit());
+    set("uAway", -box.top / view);
+    set(
+      "uCarried",
+      carried
+        ? [(carried.x - box.left) * ratio, (carried.y - box.top) * ratio, flameSize, carried.strength]
+        : [0, 0, 1, 0],
+    );
     set("uSun", light.sun);
     set("uDay", light.day);
     set("uStars", light.stars);
     set("uMist", light.mist);
-    set("uLamps", light.lamps);
+    set("uLamps", light.lamps * telling.lit());
     set("uMoon", moonPhase(new Date()));
-    for (const [name, value] of Object.entries(scene.uniforms(time))) set(name, value);
+    set("uFeast", telling.feast() ? telling.lit() : 0);
+    set("uWidth", scene.width);
+    const offered = new Float32Array(OFFERED_AT_MOST * 4);
+    const own = {
+      x: scene.width - (width - (lampLeft + lampRight) / 2) / unit,
+      y: (lampBottom - (lampBottom - lampTop) * 0.24 - horizon) / unit,
+      size: flameSize / unit / 1.6,
+    };
+    telling.offered().forEach((lamp, i) => {
+      const [x, y, size] = scene.offered(lamp, portrait);
+      const aboard = still.matches ? 0 : 1 - Math.min(1, lamp.age / LEAVING_S) ** 0.6;
+      offered.set([x + (own.x - x) * aboard, y + (own.y - y) * aboard, size + (own.size - size) * aboard, 1], i * 4);
+    });
+    set("uOffered", offered);
+    for (const [name, value] of Object.entries(scene.uniforms?.(time) ?? {})) set(name, value);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    const picture = { left: left / ratio, top: top / ratio, right: right / ratio, bottom: bottom / ratio };
+    for (const [name, [x, y, halfWidth, halfHeight]] of Object.entries(scene.spots(time))) {
+      const button = altar.spots.get(name);
+      if (!button) continue;
+      const inScene = { x: (width - (scene.width - x) * unit) / ratio, y: (horizon + y * unit) / ratio };
+      const at = besidePicture(inScene, picture, box.width);
+      const w = Math.max(44, (halfWidth * 2 * unit) / ratio);
+      const h = Math.max(44, (halfHeight * 2 * unit) / ratio);
+      button.style.width = `${w}px`;
+      button.style.height = `${h}px`;
+      button.style.transform = `translate(${at.x - w / 2}px, ${at.y - h / 2}px)`;
+      button.hidden = false;
+    }
   };
 
   const step = (now: number) => {
     frame = requestAnimationFrame(step);
-    const took = now - previous;
+    detail = next(now - previous);
     previous = now;
-    detail = next(took);
     breeze *= 0.93;
     wind += (breeze - wind) * 0.08;
-    draw((now - began) / 1000 + 40);
+    draw((now - began) / 1000 + OPENING_TIME);
   };
 
   const refresh = () => {
     cancelAnimationFrame(frame);
-    if (gl.isContextLost()) return;
-    if (still.matches) draw(40);
-    else if (seen && !document.hidden) frame = requestAnimationFrame(step);
+    if (gl.isContextLost() || !seen) return;
+    if (still.matches) draw(OPENING_TIME);
+    else if (!document.hidden) frame = requestAnimationFrame(step);
   };
   const stir = (event: PointerEvent) => {
     if (lastX !== undefined) breeze = Math.max(-1.1, Math.min(1.1, breeze + (event.clientX - lastX) * 0.012));
     lastX = event.clientX;
   };
 
-  const watcher = new IntersectionObserver(([entry]) => {
+  new IntersectionObserver(([entry]) => {
     seen = entry?.isIntersecting ?? true;
     refresh();
-  });
-  watcher.observe(canvas);
+  }).observe(canvas);
   const sizes = new ResizeObserver(() => still.matches && refresh());
   for (const part of [canvas, altar.picture, altar.lamp, altar.words]) sizes.observe(part);
   void document.fonts.ready.then(refresh);
@@ -160,14 +283,18 @@ export function play(scene: Scene, altar: Altar, hour: () => number): () => void
     cancelAnimationFrame(frame);
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    set = prepare(gl, scene);
+    set = undefined;
     next = keepDetail();
     refresh();
   });
   document.addEventListener("visibilitychange", refresh);
   still.addEventListener("change", refresh);
   addEventListener("pointermove", stir, { passive: true });
-  refresh();
 
-  return refresh;
+  return {
+    refresh,
+    warm() {
+      if (!set && !gl.isContextLost()) draw(OPENING_TIME);
+    },
+  };
 }
