@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yogananda-book"
+version = "0.1.0"
+description = "Splits the 1946 Autobiography of a Yogi into sentences with permanent ids"
+requires-python = ">=3.10"
+# Exact pins: sentence ids depend on how these libraries parse and segment.
+dependencies = [
+  "pysbd==0.3.4",
+  "beautifulsoup4==4.15.0",
+  "lxml==6.1.1",
+  "pyyaml==6.0.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+book = "book.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
