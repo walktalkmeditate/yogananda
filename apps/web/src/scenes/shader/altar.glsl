@@ -7,6 +7,23 @@ float stoneGrain(vec2 p) {
   return clamp(broad * 0.5 + grit * 0.32 + bed * 0.2 - pits, 0.0, 1.0);
 }
 
+/* On the last altar there is no picture, only dark glass, and what forms in it when all is still. */
+void glass(vec2 px, inout float tone, inout vec3 fire) {
+  if (archway(px, uPicture).x > 0.0 || px.y > uPicture.w) return;
+  float across = uPicture.z - uPicture.x;
+  vec2 mid = vec2(uPicture.x + across * 0.5, uPicture.y + across * 0.56);
+  vec2 p = vec2(px.x - mid.x, mid.y - px.y) / (across * 0.27 * (1.0 + 0.035 * sin(uTime * 0.5712)));
+  float sheen = smoothstep(0.5, 0.0, abs(dot(px - uPicture.xy, vec2(0.8, 0.6)) / across - 0.62)) * 0.028;
+  tone = 0.018 + sheen * mix(0.4, 1.0, uDay);
+  fire = mix(EMBER, FLAME, 0.5) * 0.12 * exp(-length((px - uFlame) / uFlameSize) * 0.9) * uLit;
+  vec2 back = vec2(uPicture.z - (uFlame.x - uPicture.z) * 0.55, uFlame.y - uFlameSize * 0.12);
+  vec4 f = flame(vec2(px.x - back.x, back.y - px.y) / (uFlameSize * 0.8), uBeat, -uWind);
+  fire += f.rgb * f.a * 0.2 * uLit;
+  float gathering = uGlass * (1.0 - uGlass) * 2.4;
+  fire += whirlingLight(p * 0.8, uTime) * gathering * 0.6;
+  fire += spiritualEye(p, uTime) * smoothstep(0.35, 1.0, uGlass) * 0.9;
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 q = vec2(uWidth - (uSize.x - px.x) / uUnit, (px.y - uHorizon) / uUnit);
@@ -38,6 +55,9 @@ void main() {
     float light = flick * mix(0.62, 1.0, uLamps) * uLit;
     fire = mix(EMBER, FLAME, 0.6) * (isTop * pool * 1.35 + (1.0 - isTop) * spill * 0.3) * (0.15 + 1.25 * grain) * light;
 
+    float tall = uUnit * 0.07;
+    molding(px, (px.y - topEdge - lip - uUnit * 0.006) / tall, tall, vec3(uFlame, uFlameSize), uLit * flick, tone, fire);
+
     vec2 c = (px - uCarried.xy) / uCarried.z;
     fire += mix(EMBER, FLAME, 0.6) * exp(-length(c) * 0.5) * 0.62 * (0.15 + 1.25 * grain) * flick * uCarried.w
       * smoothstep(0.0, 0.14, 1.0 - px.y / uSize.y);
@@ -48,23 +68,12 @@ void main() {
     fire += mix(EMBER, FLAME, 0.4) * exp(-length(d + vec2(0.0, 0.5)) * 1.5) * 0.3 * flick * uLamps * uLit;
   }
 
-  /* The lamp itself: a small clay cup and one flame. */
-  vec2 p = vec2(px.x - uFlame.x, uFlame.y - px.y) / uFlameSize;
-  float rim = length(vec2(p.x, (p.y + 0.02) * 3.7)) - 0.42;
-  float bowl = max(length(vec2(p.x * 0.96, (p.y + 0.02) * 1.42)) - 0.42, p.y + 0.02);
-  float shadow = exp(-sq(p.x / 0.5)) * exp(-sq((p.y + 0.33) / 0.055));
-  tone *= 1.0 - 0.75 * shadow;
-  float clay = smoothstep(0.012, -0.012, bowl) * step(-0.31, p.y);
-  float clayTone = mix(0.05, 0.34, uDay) * (0.7 + 0.5 * noise(p * 14.0));
-  tone = mix(tone, clayTone * (1.0 - 0.6 * smoothstep(0.1, 0.44, abs(p.x))), clay);
-  fire = mix(fire, EMBER * 0.13 * flick * smoothstep(-0.31, 0.0, p.y) * uLit, clay);
-  float oil = smoothstep(0.012, -0.012, rim);
-  tone = mix(tone, mix(0.03, 0.13, uDay), oil);
-  fire = mix(fire, FLAME * 0.75 * flick * exp(-abs(p.x) * 3.4) * uLit, oil);
-  vec4 f = flame(vec2(p.x, p.y + 0.01) / (1.02 * mix(0.35, 1.0, uLit)), uBeat, uWind);
-  f.a *= smoothstep(0.0, 0.15, uLit);
-  fire = mix(fire, f.rgb * 1.2, f.a);
-  tone = mix(tone, 0.0, f.a);
+  float wide = (uPicture.z - uPicture.x) * 0.105;
+  shrine(px, uPicture, wide, vec3(uFlame, uFlameSize), uLit, 1.0, tone, fire);
+  if (uGlass > 0.0) glass(px, tone, fire);
+  incense(px, vec2(uFlame.x + uFlameSize * 1.02, uFlame.y + uFlameSize * 0.12), uFlameSize * 1.25, tone, fire);
+
+  oilLamp(px, uFlame, uFlameSize, uBeat, uLit, tone, fire);
 
   /* Between altars the world goes dark, except for the flame being carried across. */
   vec2 edge = (px / uSize - 0.5) * vec2(0.9, 0.8);

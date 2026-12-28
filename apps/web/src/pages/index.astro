@@ -2,6 +2,8 @@
 import { loadContent } from "@yogananda/content";
 import Altar from "../altar/Altar.astro";
 import LookControl from "../altar/LookControl.astro";
+import Temple from "../altar/Temple.astro";
+import Within from "../altar/Within.astro";
 import Page from "../layouts/Page.astro";
 
 const { masters, lines, sources, stories } = loadContent();
@@ -9,12 +11,15 @@ const { masters, lines, sources, stories } = loadContent();
 
 <Page title="The altar" description="A line for every day of the year, from five masters.">
   <h1>The altar of five masters</h1>
-  <nav aria-label="The five masters">
+  <nav aria-label="The altars">
+    <a class="ring" href="#altar"><span>All five</span></a>
     {masters.map((master) => <a href={`#${master.id}`}><span>{master.name}</span></a>)}
+    <a class="ring" href="#within"><span>And you</span></a>
   </nav>
   <button class="sound" type="button" aria-pressed="false" data-sound>Sound</button>
 
   <main>
+    <Temple masters={masters} lines={lines} sources={sources} />
     {
       masters.map((master) => (
         <Altar
@@ -25,6 +30,7 @@ const { masters, lines, sources, stories } = loadContent();
         />
       ))
     }
+    <Within lines={lines} sources={sources} stories={stories.filter((story) => story.master === "within")} />
   </main>
 
   <dialog aria-labelledby="story-title" data-dialog>
@@ -81,7 +87,18 @@ const { masters, lines, sources, stories } = loadContent();
     background: #4a4844;
     transition: background 0.8s;
   }
-  nav a[data-lit]::before {
+  nav .ring::before {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: none;
+    border: 2px solid #4a4844;
+  }
+  nav .ring[data-lit]::before {
+    background: none;
+    border-color: var(--flame);
+  }
+  nav a[data-lit]:not(.ring)::before {
     background: var(--flame);
   }
   nav a[aria-current]::before {

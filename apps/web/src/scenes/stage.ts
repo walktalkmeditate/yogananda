@@ -2,7 +2,9 @@ import { type Afloat, lightAt, moonPhase, OFFERED_AT_MOST } from "@yogananda/cor
 import { keepDetail } from "./detail.ts";
 import { FINGER, placeGlints } from "./places.ts";
 import finish from "./shader/altar.glsl?raw";
+import eye from "./shader/eye.glsl?raw";
 import prelude from "./shader/prelude.glsl?raw";
+import shrine from "./shader/shrine.glsl?raw";
 
 type Values = number | number[] | Float32Array;
 
@@ -19,6 +21,8 @@ interface Bake {
 export interface Scene {
   /** GLSL that draws everything above the ledge, as `void view(vec2 q, inout float tone, inout vec3 fire)`. */
   view: string;
+  /** GLSL with its own `main`, for a scene that isn't one picture on a ledge. */
+  finish?: string;
   /** Array sizes the GLSL names in capitals. */
   sizes?: Record<string, number>;
   width: number;
@@ -31,7 +35,7 @@ export interface Scene {
   bakes?: Bake[];
   uniforms?(time: number): Record<string, Values>;
   /** Where a lamp this visitor set out has got to, and how large it looks there. A phone shows less of the scene. */
-  offered(lamp: Afloat, portrait: boolean): [x: number, y: number, size: number];
+  offered(lamp: Afloat, portrait: boolean, ledge: number): [x: number, y: number, size: number];
   /** The places that have a story. */
   spots(time: number): Record<string, Spot>;
 }
@@ -43,6 +47,8 @@ export interface Altar {
   lamp: HTMLElement;
   words: HTMLElement;
   spots: Map<string, HTMLElement>;
+  /** Every picture on an altar that holds several, each with its own lamp. */
+  icons?: { picture: HTMLElement; lamp: HTMLElement }[];
 }
 
 /** What the rest of the page tells a scene, asked for on every frame. */
@@ -57,16 +63,24 @@ export interface Telling {
   feast(): boolean;
   /** The lamps this visitor has set out here. */
   offered(): Afloat[];
+  /** How far the light has formed in the last altar's dark glass, 0 to 1. Other altars have none. */
+  glass?(): number;
+  /** On the altar that holds several, how far each lamp has been lit. */
+  each?(): number[];
+  /** Which of those pictures today's line belongs to. */
+  today?(): number;
 }
 
 const VERTEX = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
 const OPENING_TIME = 40;
 /** How long a newly set lamp takes to leave the ledge. */
 const LEAVING_S = 3;
+/** The carved frame's width, as a share of its picture's. The shader draws it at the same size. */
+const FRAME = 0.105;
 
 type Setter = (name: string, value: Values) => void;
 
-function link(gl: WebGLRenderingContext, fragment: string): WebGLProgram {
+export function link(gl: WebGLRenderingContext, fragment: string): WebGLProgram {
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!;
     gl.shaderSource(shader, source);
@@ -124,7 +138,7 @@ function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
   const sizes = { OFFERED: OFFERED_AT_MOST, ...scene.sizes };
   const source = Object.entries(sizes).reduce(
     (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
-    [prelude, scene.view, finish].join("\n"),
+    [prelude, eye, shrine, scene.view, scene.finish ?? finish].join("\n"),
   );
   const program = link(gl, source);
   const places = new Map<string, WebGLUniformLocation | null>();
@@ -195,14 +209,17 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       return [r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map((v) => v * ratio);
     };
     const [left = 0, top = 0, right = 0, bottom = 0] = inside(altar.picture);
-    const [lampLeft = 0, lampTop = 0, lampRight = 0, lampBottom = 0] = inside(altar.lamp);
+    const wickOf = (lamp: HTMLElement) => {
+      const [l = 0, t = 0, r = 0, b = 0] = inside(lamp);
+      return { x: (l + r) / 2, y: b - (b - t) * 0.24, size: (b - t) * 0.72 };
+    };
+    const wick = wickOf(altar.lamp);
     const [, wordsTop = 0] = inside(altar.words);
     const view = Math.min(box.height, innerHeight);
     const aspect = box.width / view;
     const unit = view * ratio * scene.scale(aspect);
     const portrait = aspect < 0.8;
     const horizon = view * ratio * scene.horizon(portrait);
-    const flameSize = (lampBottom - lampTop) * 0.72;
     const light = lightAt(telling.hour());
     const carried = telling.carried();
 
@@ -212,8 +229,18 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uHorizon", horizon);
     set("uLedge", wordsTop);
     set("uPicture", [left, top, right, bottom]);
-    set("uFlame", [(lampLeft + lampRight) / 2, lampBottom - (lampBottom - lampTop) * 0.24]);
-    set("uFlameSize", flameSize);
+    set("uFlame", [wick.x, wick.y]);
+    set("uFlameSize", wick.size);
+    if (altar.icons) {
+      const lit = telling.each?.() ?? [];
+      set("uPictures", altar.icons.flatMap(({ picture }) => inside(picture)));
+      set("uWicks", altar.icons.flatMap(({ lamp }, i) => {
+        const { x, y, size } = wickOf(lamp);
+        return [x, y, size, lit[i] ?? 1];
+      }));
+      set("uToday", telling.today?.() ?? -1);
+    }
+    set("uGlass", telling.glass ? Math.max(0.001, telling.glass()) : 0);
     set("uWind", wind);
     set("uBeat", telling.beat);
     set("uLit", telling.lit());
@@ -221,7 +248,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set(
       "uCarried",
       carried
-        ? [(carried.x - box.left) * ratio, (carried.y - box.top) * ratio, flameSize, carried.strength]
+        ? [(carried.x - box.left) * ratio, (carried.y - box.top) * ratio, wick.size, carried.strength]
         : [0, 0, 1, 0],
     );
     set("uSun", light.sun);
@@ -234,12 +261,12 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uWidth", scene.width);
     const offered = new Float32Array(OFFERED_AT_MOST * 4);
     const own = {
-      x: scene.width - (width - (lampLeft + lampRight) / 2) / unit,
-      y: (lampBottom - (lampBottom - lampTop) * 0.24 - horizon) / unit,
-      size: flameSize / unit / 1.6,
+      x: scene.width - (width - wick.x) / unit,
+      y: (wick.y - horizon) / unit,
+      size: wick.size / unit / 1.6,
     };
     telling.offered().forEach((lamp, i) => {
-      const [x, y, size] = scene.offered(lamp, portrait);
+      const [x, y, size] = scene.offered(lamp, portrait, (wordsTop - horizon) / unit);
       const aboard = still.matches ? 0 : 1 - Math.min(1, lamp.age / LEAVING_S) ** 0.6;
       offered.set([x + (own.x - x) * aboard, y + (own.y - y) * aboard, size + (own.size - size) * aboard, 1], i * 4);
     });
@@ -247,7 +274,13 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     for (const [name, value] of Object.entries(scene.uniforms?.(time) ?? {})) set(name, value);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    const picture = { left: left / ratio, top: top / ratio, right: right / ratio, bottom: bottom / ratio };
+    const frame = (right - left) * FRAME;
+    const picture = {
+      left: (left - frame) / ratio,
+      top: (top - frame) / ratio,
+      right: (right + frame) / ratio,
+      bottom: bottom / ratio,
+    };
     const places = Object.entries(scene.spots(time)).filter(([name]) => altar.spots.has(name));
     const glints = places.map(([, [x, y]]) => ({
       x: (width - (scene.width - x) * unit) / ratio,

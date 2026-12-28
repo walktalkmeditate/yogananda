@@ -90,7 +90,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
       drawLamp(q, vec4(at, 0.012 - 0.005 * n, uFeast), tone, fire);
     }
   }
-  offerings(q, 0.0, tone, fire);
+  offeringsOnGround(q, tone, fire);
 
   for (int i = 0; i < 3; i++) {
     float n = float(i);

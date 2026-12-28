@@ -24,6 +24,9 @@ uniform float uLamps;
 uniform float uMoon;
 uniform float uFeast;
 
+/* 0 behind a picture. On the last altar, how far the light has formed in its dark glass. */
+uniform float uGlass;
+
 uniform float uWidth;
 uniform vec4 uOffered[OFFERED];
 
@@ -216,7 +219,12 @@ void feast(vec2 q, float wave, inout float tone, inout vec3 fire) {
   }
 }
 
-/* The lamps this visitor has set out. */
+/* The lamps this visitor has set out on dry ground. */
+void offeringsOnGround(vec2 q, inout float tone, inout vec3 fire) {
+  for (int i = 0; i < OFFERED; i++) drawLamp(q, uOffered[i], tone, fire);
+}
+
+/* The lamps this visitor has set out on the water. */
 void offerings(vec2 q, float wave, inout float tone, inout vec3 fire) {
   for (int i = 0; i < OFFERED; i++) {
     if (uOffered[i].w <= 0.0) continue;

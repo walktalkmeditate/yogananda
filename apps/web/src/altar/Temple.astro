@@ -1,0 +1,63 @@
+---
+import type { Master, Source } from "@yogananda/content";
+import { captionOf, ONE_ALTAR, type Line } from "@yogananda/core";
+import "./altar.css";
+import { pictureNamed } from "./picture.ts";
+
+interface Props {
+  masters: Master[];
+  lines: Line[];
+  sources: Record<string, Source>;
+}
+const { masters, lines, sources } = Astro.props;
+
+const five = ONE_ALTAR.map((id) => {
+  const master = masters.find((one) => one.id === id);
+  if (!master) throw new Error(`No master called ${id}`);
+  return { ...master, image: pictureNamed(master.picture.file) };
+});
+const nameOf = (id: string) => masters.find((one) => one.id === id)!.name;
+const spoken = lines.map((line) => ({
+  ...line,
+  who: nameOf(line.master),
+  from: captionOf(line, sources[line.source]!.title),
+}));
+const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
+---
+
+<section class="altar temple" id="altar" data-altar aria-label="All five on one altar">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="five">
+    {
+      five.map((master) => (
+        <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id}>
+          <a href={`#${master.id}`}>
+            <div class="picture">
+              <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} />
+              <canvas class="garland plain" data-flower={master.flower} aria-hidden="true" />
+              <canvas class="garland warm" aria-hidden="true" />
+            </div>
+            <span>{master.name}</span>
+          </a>
+          <div class="lamp" data-lamp={master.id === "jesus" ? "" : undefined} />
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="words">
+    <h2 data-who></h2>
+    <blockquote><p data-line></p></blockquote>
+    <p class="from" data-from></p>
+    <p class="occasion" data-occasion hidden></p>
+    <div class="deeds">
+      <button type="button" data-offer>Set a lamp on the altar</button>
+      <button type="button" data-minute>Sit for one minute</button>
+    </div>
+    <p class="said" role="status" data-said></p>
+  </div>
+
+  <script type="application/json" data-lines set:html={json(spoken)} />
+  <script type="application/json" data-stories set:html="[]" />
+</section>

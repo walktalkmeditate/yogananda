@@ -52,10 +52,25 @@ describe("two glints", () => {
 });
 
 describe("a lamp set out on a phone", () => {
-  it.each(Object.keys(SCENES))("stays between the picture and the marks at %s", (master) => {
+  const alone = Object.keys(SCENES).filter((id) => id !== "altar");
+  it("stands on the ledge between the two lower lamps on the altar of five", () => {
+    for (const place of [0, 0.5, 0.99]) {
+      const [x, y] = SCENES["altar"]!.offered({ age: 60, place }, true, 0.4);
+      expect(Math.abs(x - 1.2)).toBeLessThan(0.3);
+      expect(y).toBeLessThan(0.4);
+    }
+  });
+  it("never stands behind one of the five lamps on a wide screen", () => {
+    const five = [0.172, 0.332, 0.505, 0.675, 0.835];
+    for (let place = 0; place < 1; place += 0.05) {
+      const [x] = SCENES["altar"]!.offered({ age: 60, place }, false, 0.4);
+      for (const lamp of five) expect(Math.abs(x / 2.4 - lamp)).toBeGreaterThan(0.035);
+    }
+  });
+  it.each(alone)("stays between the picture and the marks at %s", (master) => {
     for (const age of [0, 60, hour, 11 * hour]) {
       for (const place of [0, 0.5, 0.99]) {
-        const [x] = SCENES[master]!.offered({ age, place }, true);
+        const [x] = SCENES[master]!.offered({ age, place }, true, 0.4);
         expect(x).toBeGreaterThan(2.11);
         expect(x).toBeLessThan(2.29);
       }

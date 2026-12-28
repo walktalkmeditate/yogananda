@@ -1,0 +1,44 @@
+---
+import { SURENESS, type Source, type Story } from "@yogananda/content";
+import { captionOf, type Line } from "@yogananda/core";
+import "./altar.css";
+
+interface Props {
+  lines: Line[];
+  sources: Record<string, Source>;
+  stories: Story[];
+}
+const { lines, sources, stories } = Astro.props;
+
+const line = lines.find(({ at }) => at[0] === "kjv.luke.17.21");
+if (!line) throw new Error("The last altar needs the line from Luke 17:21");
+const spoken = [{ ...line, master: "within", from: captionOf(line, sources[line.source]!.title) }];
+const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
+const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
+---
+
+<section class="altar within" id="within" data-altar data-guru="yogananda" aria-labelledby="within-name">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="shelf">
+    <div class="picture">
+      <button class="behind" type="button" data-story="picture"><span>{told[0]!.title}</span></button>
+    </div>
+    <div class="lamp" data-lamp title="Hold the flame, think of someone, and let go"></div>
+  </div>
+
+  <div class="words">
+    <h2 id="within-name">And you</h2>
+    <blockquote><p data-line>“{line.text}”</p></blockquote>
+    <p class="from" data-from>{spoken[0]!.from}</p>
+    <p class="occasion" data-occasion hidden></p>
+    <div class="deeds">
+      <button type="button" data-offer>Set a lamp here</button>
+      <button type="button" data-minute>Sit for one minute</button>
+    </div>
+    <p class="said" role="status" data-said></p>
+  </div>
+
+  <script type="application/json" data-lines set:html={json(spoken)} />
+  <script type="application/json" data-stories set:html={json(told)} />
+</section>

@@ -1,0 +1,425 @@
+.altar {
+  --side: max(1.9rem, 9vw);
+  /* A round arch: as tall as half its width, on pictures 11 wide and 14 tall. */
+  --arch: 50% 50% 0 0 / 39.286% 39.286% 0 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+  overflow: clip;
+  scroll-snap-align: start;
+  /* The lotus carving along the front of the ledge, which the words sit under. */
+  --molding: 6.5svh;
+  background: linear-gradient(#0d0d0d, #2a2a29 40%, #161615 70%);
+}
+.altar > canvas,
+.spots {
+  position: absolute;
+  inset: 0;
+}
+.spots {
+  pointer-events: none;
+}
+.altar > canvas {
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.shelf {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: clamp(0.75rem, 2.4vw, 2.25rem);
+  padding: 12svh var(--side) 0;
+  margin-bottom: 2.3svh;
+  pointer-events: none;
+}
+.picture {
+  position: relative;
+  display: grid;
+  height: min(50svh, 40rem);
+  aspect-ratio: 11 / 14;
+  isolation: isolate;
+  border-radius: var(--arch);
+  pointer-events: auto;
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--arch);
+}
+/* Fresh flowers over the frame. The second canvas is the lamp's light on them. */
+.garland {
+  position: absolute;
+  inset: 0 -20% -10%;
+  width: 140%;
+  height: 110%;
+  z-index: 1;
+  pointer-events: none;
+}
+.garland.plain {
+  filter: brightness(calc(0.08 + 0.86 * var(--day, 1)));
+}
+.garland.warm {
+  mix-blend-mode: screen;
+  filter: brightness(1.35);
+  opacity: calc((0.25 + 0.75 * var(--lamps, 1)) * var(--lit, 0));
+  transition: opacity 1.6s;
+}
+/* The first time, his picture comes up out of the silver like a plate in the developing tray. */
+.altar[data-plate] .picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--arch);
+  background:
+    radial-gradient(circle at 30% 80%, #8d8b86, transparent 60%), radial-gradient(circle at 75% 20%, #a5a39d, transparent 55%),
+    #97958f;
+  pointer-events: none;
+}
+.altar[data-plate="developing"] .picture::after {
+  animation: develop 7s 0.4s ease-in-out both;
+  mask-image: radial-gradient(
+    ellipse at 50% 38%,
+    transparent calc(var(--clear) - 45%),
+    rgb(0 0 0 / 0.75) calc(var(--clear) - 18%),
+    black var(--clear)
+  );
+}
+@keyframes develop {
+  from {
+    --clear: 0%;
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  to {
+    --clear: 190%;
+    opacity: 0;
+  }
+}
+
+.lamp {
+  flex: none;
+  width: 9svh;
+  height: 14svh;
+  margin-bottom: -1.4svh;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.words {
+  padding: calc(clamp(1.1rem, 3svh, 2rem) + var(--molding)) var(--side) calc(clamp(1.25rem, 3.5svh, 2.5rem) + env(safe-area-inset-bottom));
+  min-height: 28svh;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.7);
+}
+blockquote p {
+  max-width: 30em;
+  font-size: clamp(1.35rem, 1rem + 1.45vw, 2.3rem);
+  line-height: 1.28;
+  text-wrap: balance;
+  hanging-punctuation: first;
+}
+.words h2 {
+  margin-bottom: 0.55rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--flame);
+}
+.from,
+.occasion,
+.said {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--stone-ink-quiet);
+}
+.occasion {
+  color: var(--stone-ink);
+}
+.said {
+  min-height: 1.4em;
+  margin-top: 0.2rem;
+}
+.deeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin-top: 0.8rem;
+}
+.deeds button {
+  min-height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--stone-ink);
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-decoration-color: #6f6c66;
+  text-underline-offset: 0.3em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.deeds button:hover {
+  text-decoration-color: var(--flame);
+}
+
+/* A story waits behind a small glint. */
+.spot,
+.behind {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  color: var(--stone-ink);
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.spot[hidden] {
+  display: none;
+}
+.spot {
+  inset: 0 auto auto 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+.behind {
+  inset: 0;
+  border-radius: var(--arch);
+}
+.spot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.55);
+  opacity: 0.35;
+  animation: glint 5s ease-in-out infinite;
+}
+.spot:nth-child(2)::before {
+  animation-delay: 2.5s;
+}
+@keyframes glint {
+  0%,
+  60%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.8);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+.spot span,
+.behind span {
+  position: absolute;
+  bottom: calc(100% + 0.15rem);
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: rgb(20 20 19 / 0.86);
+  border-radius: 0.35rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.behind span {
+  bottom: 0.9rem;
+  white-space: normal;
+}
+.spot:is(:hover, :focus-visible) span,
+.behind:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .shelf {
+    margin-bottom: 1.35svh;
+  }
+  .altar {
+    --molding: 3.4svh;
+  }
+  .picture {
+    width: min(52vw, 27svh);
+    height: auto;
+  }
+  .lamp {
+    width: 7svh;
+    height: 11svh;
+    margin-bottom: -0.8svh;
+  }
+  .words {
+    min-height: 34svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot::before {
+    opacity: 0.6;
+    animation: none;
+  }
+  .altar[data-plate] .picture::after {
+    display: none;
+  }
+}
+
+@property --clear {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* One minute: everything steps back but the picture, the flame and the line. */
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-sitting] {
+  overflow: hidden;
+}
+:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+  transition:
+    opacity 1.6s,
+    visibility 1.6s;
+}
+
+.inner {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1.4s;
+}
+
+/* All five on one altar. */
+.temple .five {
+  --center: min(22.5svh, 14.5vw);
+  display: grid;
+  grid-template-areas: "lahiri-mahasaya babaji jesus sri-yukteswar yogananda";
+  justify-content: center;
+  align-items: end;
+  gap: calc(var(--center) * 0.3);
+  padding-top: calc(var(--center) * 1.15);
+  pointer-events: none;
+}
+.icon {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.icon a {
+  color: var(--stone-ink-quiet);
+  text-decoration: none;
+  pointer-events: auto;
+}
+.icon .picture {
+  width: calc(var(--center) * 0.84);
+  height: auto;
+}
+.icon.jesus .picture {
+  width: var(--center);
+}
+.icon a span {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: 50%;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.7);
+}
+.icon a:is(:hover, :focus-visible) span,
+.icon[data-today] a span {
+  color: var(--flame);
+}
+/* Their flowers warm as each lamp is lit, one after another. */
+.icon .garland.warm {
+  animation: warm 1.6s calc(var(--turn) * 0.935s) both;
+}
+.icon.jesus { --turn: 0; }
+.icon.babaji { --turn: 1; }
+.icon.lahiri-mahasaya { --turn: 2; }
+.icon.sri-yukteswar { --turn: 3; }
+.icon.yogananda { --turn: 4; }
+@keyframes warm {
+  from {
+    opacity: 0;
+  }
+}
+.icon .lamp {
+  width: 9svh;
+  height: 9.5svh;
+  margin: 0.6svh 0 0;
+}
+.temple .words,
+.within .words {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+}
+.temple .words {
+  --molding: 2.6rem;
+}
+.temple .deeds,
+.within .deeds {
+  justify-content: center;
+}
+.within .shelf {
+  justify-content: center;
+  padding-left: calc(var(--side) + 9svh);
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .temple .five {
+    --center: min(25vw, 12.5svh);
+    grid-template-areas:
+      "babaji jesus sri-yukteswar"
+      "lahiri-mahasaya . yogananda";
+    gap: 3.4rem calc(var(--center) * 0.27);
+    padding-top: calc(var(--center) * 1.35);
+  }
+  .icon .lamp {
+    width: 7svh;
+    height: 7.5svh;
+  }
+  .icon a span {
+    top: calc(100% + 0.35rem);
+    font-size: 0.875rem;
+  }
+  .icon:is(.babaji, .jesus, .sri-yukteswar) a span {
+    top: calc(100% + 1.2rem);
+    padding: 0 0.45rem;
+    color: var(--stone-ink);
+    background: rgb(20 14 9 / 0.62);
+    border-radius: 0.3rem;
+  }
+  .icon[data-today]:is(.babaji, .jesus, .sri-yukteswar) a span {
+    color: var(--flame);
+  }
+  .temple .words {
+    --molding: 1.4rem;
+  }
+  .within .shelf {
+    padding-left: calc(var(--side) + 7svh);
+  }
+}

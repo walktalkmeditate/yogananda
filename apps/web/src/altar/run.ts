@@ -1,24 +1,38 @@
 import {
   carriedFlame,
+  dayNumber,
   lampsAt,
+  lightAt,
   lineForMaster,
+  lineOfTheDay,
   occasionOn,
+  ONE_ALTAR,
   setAfloat,
+  SITTING_S,
   type Line,
   type Offering,
 } from "@yogananda/core";
 import { SCENES } from "../scenes/index.ts";
 import { play } from "../scenes/stage.ts";
+import { hangGarland } from "./garland.ts";
+import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
 import { ambience, strikeBell } from "./sound.ts";
 
 const KINDLING_S = 1.7;
+/** On the altar of five, the lamps are lit one after another, Jesus's first and then down the line. */
+const KINDLING_ALL_S = 5.5;
+const LIT_IN_ORDER = ["jesus", "babaji", "lahiri-mahasaya", "sri-yukteswar", "yogananda"];
+const FLAME_LEAVES_MS = 500;
+/** On the last altar, how long to be still before the light starts to form, and how long it takes. */
+const STILL_S = 5;
+const FORMING_S = 11;
+const PARTING_S = 1.4;
 const HOLD_MS = 650;
 const BETWEEN_SCENES_MS = 250;
-const MINUTE_MS = 60_000;
 
-type Spoken = Line & { from: string };
+type Spoken = Line & { from: string; who?: string };
 interface Told {
   at: string;
   title: string;
@@ -43,6 +57,10 @@ const askedHour = query.get("hour");
 let hour = askedHour === null ? clock : () => Number(askedHour);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const smooth = (value: number) => {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+};
 const furthest = () => document.documentElement.scrollHeight - innerHeight;
 const find = <T extends HTMLElement>(within: ParentNode, selector: string) => within.querySelector<T>(selector)!;
 
@@ -57,6 +75,10 @@ class Altar {
   /** When its lamp was lit, in the page's own time. The first two altars are burning already. */
   private litAt: number | undefined;
   private plateInView = false;
+  /** Whether its flame has gone up into the dark for a sitting, and since when. */
+  private flameGone = { away: false, since: -Infinity };
+  /** The master whose line it is today. */
+  speaker = "";
   refresh = () => {};
   warm = () => {};
 
@@ -98,8 +120,30 @@ class Altar {
   get lit(): number {
     if (still.matches) return 1;
     if (this.litAt === undefined) return 0;
-    const t = Math.min(1, (performance.now() - this.litAt) / 1000 / KINDLING_S);
-    return t * t * (3 - 2 * t);
+    return smooth((performance.now() - this.litAt) / 1000 / (this.holdsAll ? KINDLING_ALL_S : KINDLING_S)) * this.flameHere;
+  }
+
+  get holdsAll(): boolean {
+    return this.id === "altar";
+  }
+
+  /** How far each of the five lamps has been lit, in the order they stand. */
+  get each(): number[] {
+    const passed = still.matches || this.litAt === undefined ? 1 : (performance.now() - this.litAt) / 1000 / KINDLING_ALL_S;
+    return ONE_ALTAR.map((id) => {
+      const lit = smooth((passed - LIT_IN_ORDER.indexOf(id) * 0.17) / 0.28);
+      return id === "jesus" ? lit * this.flameHere : lit;
+    });
+  }
+
+  private get flameHere(): number {
+    const moved = Math.min(1, (performance.now() - this.flameGone.since) / FLAME_LEAVES_MS);
+    return this.flameGone.away ? 1 - moved : moved;
+  }
+
+  sendFlame(away: boolean): void {
+    this.flameGone = { away, since: performance.now() };
+    if (still.matches) this.refresh();
   }
 
   get isLit(): boolean {
@@ -115,14 +159,19 @@ class Altar {
 
   showToday(): void {
     const date = today();
-    const line = lineForMaster(this.lines, this.id, date) as Spoken | undefined;
+    const line = (this.holdsAll ? lineOfTheDay(this.lines, date) : lineForMaster(this.lines, this.id, date)) as Spoken | undefined;
     if (line) {
+      this.speaker = line.master;
+      if (line.who) find(this.section, "[data-who]").textContent = `Today, ${line.who}`;
+      for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) {
+        icon.toggleAttribute("data-today", icon.dataset["icon"] === line.master);
+      }
       find(this.section, "[data-line]").textContent = line.kind === "quote" ? `“${line.text}”` : line.text;
       find(this.section, "[data-from]").textContent = line.from;
     }
     const occasion = occasionOn(date);
     const note = find(this.section, "[data-occasion]");
-    note.hidden = !occasion?.masters.includes(this.id);
+    note.hidden = !(this.holdsAll ? occasion : occasion?.masters.includes(this.id));
     note.textContent = occasion?.name ?? "";
   }
 
@@ -169,10 +218,32 @@ function carried(): { x: number; y: number; strength: number } | undefined {
   return undefined;
 }
 
+/** The light in the dark glass forms only while the visitor is still. */
+function lightInGlass(): () => number {
+  let movedAt = performance.now();
+  let drawnAt = movedAt;
+  let formed = 0;
+  const moved = () => (movedAt = performance.now());
+  for (const kind of ["pointermove", "pointerdown", "scroll", "keydown"]) addEventListener(kind, moved, { passive: true });
+  return () => {
+    if (still.matches) return 1;
+    const now = performance.now();
+    const passed = Math.min(0.1, (now - drawnAt) / 1000);
+    drawnAt = now;
+    formed += now - movedAt > STILL_S * 1000 ? passed / FORMING_S : -passed / PARTING_S;
+    formed = Math.min(1, Math.max(0, formed));
+    return smooth(formed);
+  };
+}
+
 for (const altar of altars) {
   altar.showToday();
   const scene = SCENES[altar.id];
   if (!scene) continue;
+  const icons = [...altar.section.querySelectorAll<HTMLElement>("[data-icon]")].map((icon) => ({
+    picture: find(icon, ".picture"),
+    lamp: find(icon, ".lamp"),
+  }));
   const spots = new Map(
     [...altar.section.querySelectorAll<HTMLElement>(".spot")].map((spot) => [spot.dataset["story"]!, spot]),
   );
@@ -181,10 +252,11 @@ for (const altar of altars) {
     {
       section: altar.section,
       canvas: find(altar.section, "canvas"),
-      picture: find(altar.section, ".picture"),
+      picture: icons[ONE_ALTAR.indexOf("jesus")]?.picture ?? find(altar.section, ".picture"),
       lamp: altar.lamp,
       words: find(altar.section, ".words"),
       spots,
+      ...(icons.length ? { icons } : {}),
     },
     {
       hour: () => hour(),
@@ -193,14 +265,39 @@ for (const altar of altars) {
       beat: altar.guru ? 1 + altars.indexOf(altar) : 1,
       feast: () => occasionOn(today())?.masters.includes(altar.id) ?? false,
       offered: () => lampsAt(offerings, altar.id, Date.now()),
+      each: () => altar.each,
+      today: () => ONE_ALTAR.indexOf(altar.speaker),
+      ...(altar.id === "within" ? { glass: lightInGlass() } : {}),
     },
   );
   altar.refresh = playing.refresh;
   altar.warm = playing.warm;
 }
 altars.forEach((altar, i) => setTimeout(() => altar.warm(), (i + 1) * BETWEEN_SCENES_MS));
-const refreshAll = () => altars.forEach((altar) => altar.refresh());
-const showToday = () => altars.forEach((altar) => altar.showToday());
+
+/* The flowers are fresh each day, and dim with the light. */
+const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland.plain")];
+const hangAll = () =>
+  garlands.forEach((plain, i) =>
+    hangGarland(plain, plain.nextElementSibling as HTMLCanvasElement, plain.dataset["flower"]!, dayNumber(today()) * 31 + i),
+  );
+const dimFlowers = () => {
+  const { day, lamps } = lightAt(hour());
+  document.documentElement.style.setProperty("--day", day.toFixed(3));
+  document.documentElement.style.setProperty("--lamps", lamps.toFixed(3));
+};
+const sizes = new ResizeObserver(hangAll);
+garlands.forEach((garland) => sizes.observe(garland));
+dimFlowers();
+
+const refreshAll = () => {
+  dimFlowers();
+  altars.forEach((altar) => altar.refresh());
+};
+const showToday = () => {
+  altars.forEach((altar) => altar.showToday());
+  dimFlowers();
+};
 setInterval(showToday, 60_000);
 document.addEventListener("visibilitychange", showToday);
 addEventListener("altar:hour", (event) => {
@@ -247,12 +344,14 @@ for (const altar of altars) {
   altar.lamp.addEventListener("contextmenu", (event) => event.preventDefault());
 }
 
-/* One minute: a bell, the line, silence, and a bell. */
+/* One minute: a bell, the flame goes up into the dark and becomes the light, and a bell. */
 let rising: number | undefined;
+let comeBack = (_finished: boolean) => {};
 const rise = (finished: boolean) => {
   if (rising === undefined) return;
   clearTimeout(rising);
   rising = undefined;
+  comeBack(finished);
   delete document.documentElement.dataset["sitting"];
   if (finished) strikeBell();
 };
@@ -263,7 +362,15 @@ for (const altar of altars) {
     altar.section.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
     document.documentElement.dataset["sitting"] = "";
     strikeBell();
-    rising = window.setTimeout(() => rise(true), MINUTE_MS);
+    const { x, y } = altar.flameFoot;
+    const size = altar.lamp.getBoundingClientRect().height * 0.72;
+    const light = innerLight({ x, y, size, beat: altar.guru ? 1 + altars.indexOf(altar) : 1 }, still.matches);
+    altar.sendFlame(true);
+    comeBack = (finished) => {
+      light.stop(!finished);
+      altar.sendFlame(false);
+    };
+    rising = window.setTimeout(() => rise(true), SITTING_S * 1000);
   });
 }
 addEventListener("click", () => rise(false));
