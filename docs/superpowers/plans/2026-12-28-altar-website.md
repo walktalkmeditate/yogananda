@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 and 2 done. Step 3 is ready for the author to look at, on `feat/altar`.
+**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is next.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
