@@ -1,0 +1,25 @@
+name = "yogananda"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "yogananda.app/*", zone_name = "yogananda.app" },
+]
+
+# Pages are served as files. Any other path falls through to the worker, which looks it up as a
+# short link, so this must stay "none": "404-page" would answer before the worker could.
+[assets]
+directory = "./dist"
+not_found_handling = "none"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# UMAMI_HOST and UMAMI_WEBSITE_ID are secrets. Without them, tracking is off.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yogananda-db"
+database_id = "a43fb961-e495-42cb-a276-26d7e01e74fd"
+migrations_dir = "migrations"
