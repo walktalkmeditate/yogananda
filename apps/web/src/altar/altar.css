@@ -51,7 +51,7 @@
   object-fit: cover;
   border-radius: var(--arch);
 }
-/* Fresh flowers over the frame. The second canvas is the lamp's light on them. */
+/* Fresh flowers over the frame. */
 .garland {
   position: absolute;
   inset: 0 -20% -10%;
@@ -59,15 +59,6 @@
   height: 110%;
   z-index: 1;
   pointer-events: none;
-}
-.garland.plain {
-  filter: brightness(calc(0.08 + 0.86 * var(--day, 1)));
-}
-.garland.warm {
-  mix-blend-mode: screen;
-  filter: brightness(1.35);
-  opacity: calc((0.25 + 0.75 * var(--lamps, 1)) * var(--lit, 0));
-  transition: opacity 1.6s;
 }
 /* The first time, his picture comes up out of the silver like a plate in the developing tray. */
 .altar[data-plate] .picture::after {
@@ -355,20 +346,6 @@ blockquote p {
 .icon a:is(:hover, :focus-visible) span,
 .icon[data-today] a span {
   color: var(--flame);
-}
-/* Their flowers warm as each lamp is lit, one after another. */
-.icon .garland.warm {
-  animation: warm 1.6s calc(var(--turn) * 0.935s) both;
-}
-.icon.jesus { --turn: 0; }
-.icon.babaji { --turn: 1; }
-.icon.lahiri-mahasaya { --turn: 2; }
-.icon.sri-yukteswar { --turn: 3; }
-.icon.yogananda { --turn: 4; }
-@keyframes warm {
-  from {
-    opacity: 0;
-  }
 }
 .icon .lamp {
   width: 9svh;

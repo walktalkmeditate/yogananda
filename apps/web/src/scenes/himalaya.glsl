@@ -63,7 +63,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
       float n = float(i);
       float side = (mod(n * 2.0, 5.0) - 2.0) * 0.0105;
       float tall = (0.066 - 1.5 * abs(side)) * (0.72 + 0.5 * noise(vec2(uTime * 1.9 + n * 5.0, n)));
-      vec4 f = flame(vec2((hearth.x - side) * 0.8, -hearth.y) / tall, n * 11.0, -side * 9.0);
+      vec4 f = flame(vec2((hearth.x - side) * 0.8, -hearth.y) / tall, n * 11.0, -side * 9.0 + clamp(airAt(pixelOf(HEARTH)).x * 2.0, -1.3, 1.3));
       fire = mix(fire, f.rgb, f.a * 0.72);
       tone = mix(tone, 0.0, f.a * 0.72);
     }
@@ -91,18 +91,4 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     }
   }
   offeringsOnGround(q, tone, fire);
-
-  for (int i = 0; i < 3; i++) {
-    float n = float(i);
-    float size = 26.0 - n * 7.0;
-    vec2 p = q * size + vec2(uTime * (0.35 + 0.1 * n) + sin(uTime * 0.3 + n) * 0.6 + uWind * 2.0, -uTime * (0.95 + 0.35 * n));
-    vec2 cell = floor(p);
-    float seed = hash(cell + n * 31.0);
-    if (seed > 0.86) {
-      vec2 at = 0.5 + 0.55 * (vec2(hash(cell + 3.0), hash(cell + 8.0)) - 0.5);
-      float flake = smoothstep(0.075 + 0.02 * n, 0.01, length(fract(p) - at));
-      tone += flake * mix(0.1, 0.5, uDay);
-      fire += FLAME * flake * 0.5 * exp(-length(q - HEARTH) * 5.0) * uLamps;
-    }
-  }
 }

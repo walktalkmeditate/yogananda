@@ -29,6 +29,7 @@ The page is a way inward: from the altar in front of you to the light the altar 
 | Sri Yukteswar | the sea at Puri |
 | Yogananda | the Pacific cliffs at Encinitas |
 
+- **One air moves everything.** The window is filled with a thin sheet of simulated air. A hand stirs only what is near it, harder the faster it goes, and the swirls outlast it. Flames lean, shrink and spring back but never go out, and the stone dims with them. Incense stretches and tears. Light snow answers sooner than heavy. Garlands swing like ropes and drop petals. Water rings where it is touched. With no hand, a breeze still crosses the page and reaches one lamp before the next.
 - **Light follows the visitor's clock:** dawn, day, dusk, night. No location request.
 - **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
@@ -108,7 +109,7 @@ tools/book/       book text to sentences
 tools/voice/      direct, render, align, later
 ```
 
-**What makes the apps cheap later:** everything a screen needs to know comes from `content/` and `packages/core/`. That covers which line belongs to a day, the special nights, how the flame passes, how long a visitor's lamp burns, the order for a subscriber (by date or shuffled), sentence IDs, audio timing, the backup file, and the time-of-day light values. The web and the apps only draw it.
+**What makes the apps cheap later:** everything a screen needs to know comes from `content/` and `packages/core/`. That covers which line belongs to a day, the special nights, how the flame passes, how long a visitor's lamp burns, how the air moves and what it does to a flame, the order for a subscriber (by date or shuffled), sentence IDs, audio timing, the backup file, and the time-of-day light values. The web and the apps only draw it.
 
 **Only the apps have** reminders: one a day, scheduled on the phone, for all masters or the ones a person picks. When a master's lines run out, they start again.
 

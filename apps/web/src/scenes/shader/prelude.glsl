@@ -8,7 +8,17 @@ uniform float uLedge;
 uniform vec4 uPicture;
 uniform vec2 uFlame;
 uniform float uFlameSize;
-uniform float uWind;
+
+/* The air in the window, as a small picture of which way it blows, and how this canvas's pixels lie on it. */
+uniform sampler2D uAir;
+uniform vec4 uAirAt;
+
+/* Where a hand has touched the water: its place in the scene, how long ago in seconds, and how hard. */
+uniform vec4 uTouches[TOUCHES];
+
+/* The lamp's own flame: how far it leans, and how tall it stands. */
+uniform vec2 uBody;
+uniform vec2 uCarriedBody;
 uniform float uBeat;
 
 /* How far this altar's own lamp has been lit, and the flame on its way to the next one. */
@@ -38,6 +48,16 @@ const vec3 CORE = vec3(1.0, 0.90, 0.62);
 /* pow() is undefined for a negative base, so squares go through here. */
 float sq(float x) {
   return x * x;
+}
+
+/* Which way the air blows at a pixel, in window heights a second. */
+vec2 airAt(vec2 px) {
+  vec2 e = (texture2D(uAir, px * uAirAt.xy + uAirAt.zw).rg - 0.50196) * 1.9922;
+  return sign(e) * e * e * 3.0;
+}
+
+vec2 pixelOf(vec2 q) {
+  return vec2(uSize.x - (uWidth - q.x) * uUnit, q.y * uUnit + uHorizon);
 }
 
 float hash(vec2 p) {
@@ -157,9 +177,18 @@ vec4 flame(vec2 p, float seed, float lean) {
 vec2 ripples(vec2 q, float speed) {
   float away = 1.0 / (max(q.y, 0.002) + 0.02);
   vec2 water = vec2(q.x * away, away);
-  return vec2(
+  float rings = 0.0;
+  for (int i = 0; i < TOUCHES; i++) {
+    vec4 touch = uTouches[i];
+    if (touch.w <= 0.0) continue;
+    float there = 1.0 / (max(touch.y, 0.002) + 0.02);
+    float r = length(vec2((q.x - touch.x) * there, away - there));
+    float out_ = r - touch.z * 1.15;
+    rings += touch.w * sin(out_ * 15.0) * exp(-sq(out_ / 0.34)) * exp(-touch.z * 0.95) / (1.0 + r * 0.7);
+  }
+  return clamp(vec2(
     noise(vec2(water.x * 0.9 + uTime * 0.16 * speed, water.y * 2.3 - uTime * 0.5 * speed)),
-    noise(vec2(water.x * 2.6 - uTime * 0.22 * speed, water.y * 5.2 + uTime * 0.62 * speed)));
+    noise(vec2(water.x * 2.6 - uTime * 0.22 * speed, water.y * 5.2 + uTime * 0.62 * speed))) + rings * vec2(1.3, 1.6), 0.0, 1.0);
 }
 
 /* One lamp on the ground or the water at `lamp.xy`, `lamp.z` large, `lamp.w` bright. */
@@ -172,7 +201,9 @@ void drawLamp(vec2 q, vec4 lamp, inout float tone, inout vec3 fire) {
   vec2 p = vec2(d.x, -d.y) / (lamp.z * 1.15);
   float cup = smoothstep(0.03, -0.03, length(vec2(p.x * 0.72, (p.y + 0.02) * 2.4)) - 0.3) * step(p.y, 0.03);
   tone = mix(tone, 0.03, cup * min(1.0, lamp.w * 3.0));
-  vec4 f = flame(p, lamp.x * 40.0, uWind * 0.3);
+  vec2 blown = airAt(pixelOf(lamp.xy));
+  p.y *= 1.0 + 0.8 * min(1.0, dot(blown, blown));
+  vec4 f = flame(p, lamp.x * 40.0, clamp(blown.x * 2.6, -1.4, 1.4));
   float strength = f.a * lamp.w * mix(0.75, 1.0, uLamps);
   fire = mix(fire, f.rgb * 1.15, strength);
   tone = mix(tone, 0.0, strength);

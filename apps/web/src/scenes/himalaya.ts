@@ -40,6 +40,8 @@ export const himalaya: Scene = {
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.34 : 0.4),
   scale: (aspect) => (aspect > 2.2 ? aspect / 2.2 : Math.min(1, Math.max(0.56, aspect / 1.35))),
+  snow: true,
+  blaze: { at: [2.15, 0.09], smokes: false },
   textures: () => ({ uTrees: drawTrees() }),
   bakes: [
     { name: "uTerrain", fragment: terrain, width: 1536, height: 666 },

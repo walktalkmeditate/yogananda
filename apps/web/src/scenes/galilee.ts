@@ -87,6 +87,7 @@ export const galilee: Scene = {
   width: WIDTH,
   horizon: (portrait) => (portrait ? 0.29 : 0.36),
   scale: (aspect) => (aspect > 2.2 ? aspect / 2.2 : Math.min(1, Math.max(0.52, aspect / 1.35))),
+  blaze: { at: [FIRE.x, FIRE.y - 0.02], smokes: true },
   textures: () => ({ uBoatDrawing: drawBoat(), uCoals: drawCoals() }),
   uniforms(time) {
     const birds = new Float32Array(BIRDS * 4);

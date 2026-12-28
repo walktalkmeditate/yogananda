@@ -1,3 +1,4 @@
+import { type Blowing, type Point, Rope } from "@yogananda/core";
 import { gray, seeded } from "../scenes/drawing.ts";
 
 type Ink = CanvasRenderingContext2D;
@@ -95,76 +96,193 @@ const BLOOMS: Record<string, Bloom> = {
   },
 };
 
-interface Strand {
-  points: [number, number][];
+interface Flower {
+  x: number;
+  y: number;
   size: number;
+  turn: number;
+  /** Which of the painted flowers it is. */
+  kind: number;
+  /** How much of the lamp's light reaches it. */
+  warmth: number;
 }
 
+/** Room around the picture for the flowers to swing in, as shares of its width and height. The stylesheet gives the same. */
+const MARGIN = { side: 0.2, below: 0.1 };
+const KINDS = 12;
+const FALLS_AT = 0.42;
+const FALLS_OFTEN = 0.5;
+
 /** A garland over the frame's shoulders and across its foot, with a short strand hanging at each side. */
-function strands(width: number, height: number): Strand[] {
+function strands(width: number, height: number): { points: [number, number][]; size: number }[] {
   const size = width * 0.052;
   const loop: [number, number][] = Array.from({ length: 241 }, (_, i) => {
     const turn = Math.PI * (1 - i / 240);
     return [width * (0.5 + 0.548 * Math.cos(turn)), height * (0.41 + 0.555 * Math.sin(turn) ** 0.6)];
   });
-  const side = (x: number): Strand => ({
-    points: Array.from({ length: 60 }, (_, i) => [x + width * 0.012 * Math.sin(i / 9), height * (0.4 + 0.0037 * i)]),
+  const side = (x: number) => ({
+    points: Array.from({ length: 60 }, (_, i): [number, number] => [x + width * 0.012 * Math.sin(i / 9), height * (0.4 + 0.0037 * i)]),
     size: size * 0.72,
   });
   return [side(-width * 0.085), side(width * 1.085), { points: loop, size }];
 }
 
-function drawFlowers(ink: Ink, flower: string, width: number, height: number, seed: number): void {
-  const random = seeded(seed);
-  const bloom = BLOOMS[flower] ?? BLOOMS["marigold"]!;
-  for (const { points, size } of strands(width, height)) {
-    let walked = 0;
-    for (let i = 1; i < points.length; i += 1) {
-      const [x, y] = points[i]!;
-      const [px, py] = points[i - 1]!;
-      walked += Math.hypot(x - px, y - py);
-      if (walked < size * 1.32) continue;
-      walked = 0;
-      const drift = () => (random() - 0.5) * size * 0.3;
-      bloom(ink, x + drift(), y + drift(), size * (0.92 + 0.22 * random()), Math.atan2(y - py, x - px), random);
-    }
+function string(points: [number, number][], size: number, width: number, height: number, random: () => number): Flower[] {
+  const flowers: Flower[] = [];
+  let walked = size;
+  for (let i = 1; i < points.length; i += 1) {
+    const [x, y] = points[i]!;
+    const [px, py] = points[i - 1]!;
+    walked += Math.hypot(x - px, y - py);
+    if (walked < size * 1.32) continue;
+    walked = 0;
+    const drift = () => (random() - 0.5) * size * 0.3;
+    flowers.push({
+      x: x + drift(),
+      y: y + drift(),
+      size: size * (0.92 + 0.22 * random()),
+      turn: Math.atan2(y - py, x - px),
+      kind: Math.floor(random() * KINDS),
+      warmth: 0.3 + 0.7 * Math.max(0, 1 - Math.hypot(x - width * 1.3, y - height * 0.95) / (width * 1.35)),
+    });
   }
-  for (let i = 0; i < 9; i += 1) {
-    petal(ink, width * (-0.1 + 1.3 * random()), height * (1.035 + 0.035 * random()), width * 0.013, width * 0.007, random() * 3, 0.45 + 0.4 * random());
-  }
+  return flowers;
 }
 
-/** Room around the picture for the flowers, as shares of its width and height. The stylesheet gives the same. */
-const MARGIN = { side: 0.2, below: 0.1 };
+/** What lights a garland: the day, and the lamp beside it, each 0 to 1. */
+export interface FlowerLight {
+  day: number;
+  lamp: number;
+}
 
 /**
- * Fresh flowers for the day. `plain` is how they look by daylight, and `warm` is what the lamp beside them adds,
- * since only fire has color here.
+ * One garland of fresh flowers, new each day. Each strand is a rope that the air moves, and it is painted again
+ * only while it swings or its light changes. By daylight the flowers are silver. The lamp gives them color.
  */
-export function hangGarland(plain: HTMLCanvasElement, warm: HTMLCanvasElement, flower: string, seed: number): void {
-  const ratio = Math.min(devicePixelRatio, 2);
-  const box = plain.getBoundingClientRect();
-  if (!box.width) return;
-  const width = box.width / (1 + 2 * MARGIN.side);
-  const height = box.height / (1 + MARGIN.below);
-  const paint = (canvas: HTMLCanvasElement): Ink => {
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
-    const ink = canvas.getContext("2d")!;
-    ink.setTransform(ratio, 0, 0, ratio, MARGIN.side * width * ratio, 0);
-    drawFlowers(ink, flower, width, height, seed);
-    return ink;
-  };
-  paint(plain);
-  const ink = paint(warm);
-  const glow = ink.createRadialGradient(width * 1.3, height * 0.95, 0, width * 1.3, height * 0.95, width * 1.35);
-  glow.addColorStop(0, "rgb(255,178,78)");
-  glow.addColorStop(0.4, "rgb(248,134,36)");
-  glow.addColorStop(1, "rgb(128,52,10)");
-  ink.globalCompositeOperation = "multiply";
-  ink.fillStyle = glow;
-  ink.fillRect(-width, 0, width * 3, height * 2);
-  ink.globalCompositeOperation = "destination-in";
-  ink.setTransform(1, 0, 0, 1, 0, 0);
-  ink.drawImage(plain, 0, 0);
+export class Garland {
+  private strung: { flowers: Flower[]; rope: Rope }[] = [];
+  private plain = document.createElement("canvas");
+  private warm = document.createElement("canvas");
+  private cell = 0;
+  private ratio = 1;
+  private shown: FlowerLight = { day: -1, lamp: -1 };
+
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly flower: string,
+    private readonly seed: number,
+    private readonly light: () => FlowerLight,
+    private readonly shed: (x: number, y: number, pace: Point) => void,
+  ) {}
+
+  /** Strings and paints the flowers to fit the picture. */
+  hang(high: number): void {
+    const box = this.canvas.getBoundingClientRect();
+    if (!box.width) return;
+    this.ratio = Math.min(devicePixelRatio, 2);
+    const width = box.width / (1 + 2 * MARGIN.side);
+    const height = box.height / (1 + MARGIN.below);
+    this.canvas.width = Math.round(box.width * this.ratio);
+    this.canvas.height = Math.round(box.height * this.ratio);
+    const random = seeded(this.seed);
+    const left = MARGIN.side * width;
+    this.strung = strands(width, height).map(({ points, size }, i) => {
+      const flowers = string(points, size, width, height, random).map((flower) => ({ ...flower, x: flower.x + left }));
+      const home = flowers.map(({ x, y }): Point => [x / high, y / high]);
+      return { flowers, rope: new Rope(home, i < 2 ? [0] : [0, flowers.length - 1]) };
+    });
+    this.paint(width * 0.052, random);
+    this.shown = { day: -1, lamp: -1 };
+    this.draw(high);
+  }
+
+  /** Lets the air at the garland move it. */
+  swing(high: number, air: (left: number, top: number) => Blowing, seconds: number): void {
+    const box = this.canvas.getBoundingClientRect();
+    const here = air(box.left, box.top);
+    let awake = false;
+    for (const { rope, flowers } of this.strung) {
+      rope.step(here, seconds);
+      awake ||= !rope.asleep;
+      flowers.forEach((_, i) => {
+        const pace = rope.speed(i);
+        if (pace < FALLS_AT || Math.random() > pace * FALLS_OFTEN * seconds) return;
+        const [x, y] = rope.at(i);
+        this.shed(x * high + box.left, y * high + box.top, here.at(x, y));
+      });
+    }
+    const { day, lamp } = this.light();
+    if (awake || Math.abs(day - this.shown.day) > 0.004 || Math.abs(lamp - this.shown.lamp) > 0.012) this.draw(high);
+  }
+
+  /** Paints a dozen flowers once, by day and by lamplight, to be laid along the ropes. */
+  private paint(size: number, random: () => number): void {
+    const bloom = BLOOMS[this.flower] ?? marigold;
+    this.cell = Math.ceil(size * 4.6 * this.ratio);
+    const ink = (canvas: HTMLCanvasElement) => {
+      canvas.width = this.cell * KINDS;
+      canvas.height = this.cell;
+      return canvas.getContext("2d")!;
+    };
+    const plain = ink(this.plain);
+    for (let i = 0; i < KINDS; i += 1) {
+      plain.setTransform(this.ratio, 0, 0, this.ratio, (i + 0.5) * this.cell, 0.5 * this.cell);
+      bloom(plain, 0, 0, size, 0, random);
+    }
+    const warm = ink(this.warm);
+    warm.drawImage(this.plain, 0, 0);
+    warm.globalCompositeOperation = "multiply";
+    warm.fillStyle = "rgb(255,142,30)";
+    warm.fillRect(0, 0, this.warm.width, this.warm.height);
+    warm.globalCompositeOperation = "destination-in";
+    warm.drawImage(this.plain, 0, 0);
+  }
+
+  private draw(high: number): void {
+    const ink = this.canvas.getContext("2d")!;
+    const { day, lamp } = this.light();
+    this.shown = { day, lamp };
+    ink.setTransform(1, 0, 0, 1, 0, 0);
+    ink.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    const size = this.strung.at(-1)?.flowers[0]?.size ?? 1;
+    for (const { flowers, rope } of this.strung) {
+      flowers.forEach((flower, i) => {
+        const [x, y] = rope.at(i);
+        const [bx, by] = rope.at(Math.max(0, i - 1));
+        const [ax, ay] = rope.at(Math.min(flowers.length - 1, i + 1));
+        const turn = Math.atan2(ay - by, ax - bx) - (this.flower === "olive" ? 0 : flower.turn);
+        const scale = (flower.size / size) * this.ratio;
+        const [c, s] = [Math.cos(turn) * scale, Math.sin(turn) * scale];
+        const half = this.cell / 2 / this.ratio;
+        const lay = (from: HTMLCanvasElement) =>
+          ink.drawImage(from, flower.kind * this.cell, 0, this.cell, this.cell, -half, -half, half * 2, half * 2);
+        ink.setTransform(c, s, -s, c, x * high * this.ratio, y * high * this.ratio);
+        ink.globalCompositeOperation = "source-over";
+        lay(this.plain);
+        ink.globalAlpha = 1 - (0.08 + 0.86 * day);
+        ink.globalCompositeOperation = "source-atop";
+        lay(this.shade());
+        ink.globalAlpha = Math.min(1, lamp * flower.warmth * 1.9);
+        ink.globalCompositeOperation = "screen";
+        lay(this.warm);
+        ink.globalAlpha = 1;
+      });
+    }
+  }
+
+  private dark: HTMLCanvasElement | undefined;
+
+  /** The flowers' own shapes in black, laid over them as night comes. */
+  private shade(): HTMLCanvasElement {
+    if (this.dark?.width === this.plain.width) return this.dark;
+    this.dark = document.createElement("canvas");
+    this.dark.width = this.plain.width;
+    this.dark.height = this.plain.height;
+    const ink = this.dark.getContext("2d")!;
+    ink.drawImage(this.plain, 0, 0);
+    ink.globalCompositeOperation = "source-in";
+    ink.fillStyle = "#000";
+    ink.fillRect(0, 0, this.dark.width, this.dark.height);
+    return this.dark;
+  }
 }

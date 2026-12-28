@@ -64,18 +64,6 @@ vec4 boat(vec2 q, float wave) {
   return t;
 }
 
-/* Smoke from the coals, leaning down the shore. */
-float smoke(vec2 q) {
-  vec2 d = q - FIRE_AT;
-  float up = -d.y;
-  if (up < 0.0 || up > 0.6) return 0.0;
-  float drift = 0.22 * up * up + 0.05 * (noise(vec2(up * 7.0 - uTime * 0.5, 2.0)) - 0.5) * smoothstep(0.0, 0.2, up) * 2.0;
-  float wide = 0.012 + up * 0.13;
-  float body = exp(-sq((d.x + drift) / wide));
-  float curl = cloud(vec2((d.x + drift) * 14.0, up * 9.0 - uTime * 0.42));
-  return body * smoothstep(0.28, 0.75, curl) * smoothstep(0.6, 0.05, up) * smoothstep(0.0, 0.05, up);
-}
-
 void view(vec2 q, inout float tone, inout vec3 fire) {
   float shore = shoreAt(q.x);
   vec2 fromFire = q - FIRE_AT;
@@ -138,17 +126,8 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float n = float(i);
     vec2 base = FIRE_AT + vec2((n - 1.5) * 0.017, -0.006 - 0.004 * mod(n, 2.0));
     float tall = 0.02 + 0.014 * noise(vec2(uTime * 1.6 + n * 9.0, n));
-    vec4 f = flame(vec2(q.x - base.x, base.y - q.y) / tall, n * 7.0, uWind * 0.4 + 0.15);
+    vec4 f = flame(vec2(q.x - base.x, base.y - q.y) / tall, n * 7.0, 0.15 + clamp(airAt(pixelOf(base)).x * 2.4, -1.3, 1.3));
     fire = mix(fire, f.rgb, f.a * 0.8);
     tone = mix(tone, 0.0, f.a * 0.8);
   }
-  for (int i = 0; i < 7; i++) {
-    float n = float(i);
-    float life = fract(uTime * (0.16 + 0.03 * n) + n * 0.37);
-    vec2 at = FIRE_AT + vec2(0.03 * sin(n * 5.0 + life * 5.0) - 0.05 * life, -0.02 - life * 0.17);
-    fire += FLAME * smoothstep(0.0022, 0.0006, length(q - at)) * (1.0 - life) * 1.3;
-  }
-  float veil = smoke(q);
-  tone = mix(tone, mix(0.14, 0.78, uDay), veil * 0.5);
-  fire += EMBER * veil * 0.16 * exp(-max(0.0, -fromFire.y) * 9.0);
 }

@@ -17,7 +17,7 @@ void glass(vec2 px, inout float tone, inout vec3 fire) {
   tone = 0.018 + sheen * mix(0.4, 1.0, uDay);
   fire = mix(EMBER, FLAME, 0.5) * 0.12 * exp(-length((px - uFlame) / uFlameSize) * 0.9) * uLit;
   vec2 back = vec2(uPicture.z - (uFlame.x - uPicture.z) * 0.55, uFlame.y - uFlameSize * 0.12);
-  vec4 f = flame(vec2(px.x - back.x, back.y - px.y) / (uFlameSize * 0.8), uBeat, -uWind);
+  vec4 f = flame(vec2(px.x - back.x, back.y - px.y) / (uFlameSize * 0.8 * vec2(1.0, uBody.y)), uBeat, -uBody.x);
   fire += f.rgb * f.a * 0.2 * uLit;
   float gathering = uGlass * (1.0 - uGlass) * 2.4;
   fire += whirlingLight(p * 0.8, uTime) * gathering * 0.6;
@@ -33,7 +33,9 @@ void main() {
   /* The ledge: a worn stone top that catches the light, and a face in shadow for the words. */
   float lip = uUnit * 0.052;
   float topEdge = uLedge - lip + (noise(vec2(px.x / uUnit * 9.0, 2.0)) - 0.5) * uUnit * 0.003;
-  float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, uBeat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, uBeat + 7.0)) - 0.5);
+  /* The light is only as strong as the flame: blown low, the stone goes dim. */
+  float glow = mix(0.32, 1.0, clamp(uBody.y, 0.0, 1.1));
+  float flick = glow * (0.86 + 0.2 * (noise(vec2(uTime * 5.0, uBeat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, uBeat + 7.0)) - 0.5));
   vec2 g = px / uUnit;
 
   if (px.y > topEdge) {
@@ -69,11 +71,11 @@ void main() {
   }
 
   float wide = (uPicture.z - uPicture.x) * 0.105;
-  shrine(px, uPicture, wide, vec3(uFlame, uFlameSize), uLit, 1.0, tone, fire);
+  shrine(px, uPicture, wide, vec3(uFlame + vec2(uBody.x * uFlameSize * 0.4, 0.0), uFlameSize), uLit * glow, 1.0, tone, fire);
   if (uGlass > 0.0) glass(px, tone, fire);
   incense(px, vec2(uFlame.x + uFlameSize * 1.02, uFlame.y + uFlameSize * 0.12), uFlameSize * 1.25, tone, fire);
 
-  oilLamp(px, uFlame, uFlameSize, uBeat, uLit, tone, fire);
+  oilLamp(px, uFlame, uFlameSize, uBeat, uLit, uBody, tone, fire);
 
   /* Between altars the world goes dark, except for the flame being carried across. */
   vec2 edge = (px / uSize - 0.5) * vec2(0.9, 0.8);
@@ -89,7 +91,7 @@ void main() {
   if (uCarried.w > 0.0) {
     vec2 c = vec2(px.x - uCarried.x, uCarried.y - px.y) / uCarried.z;
     fire += mix(EMBER, FLAME, 0.45) * exp(-length(c - vec2(0.0, 0.4)) * 1.25) * 0.42 * flick * uCarried.w;
-    vec4 moving = flame(c, 2.0, uWind);
+    vec4 moving = flame(c / vec2(1.0, uCarriedBody.y), 2.0, uCarriedBody.x);
     fire = mix(fire, moving.rgb * 1.2, moving.a * uCarried.w);
     tone = mix(tone, 0.0, moving.a * uCarried.w);
   }

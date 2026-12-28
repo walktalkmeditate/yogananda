@@ -1,0 +1,87 @@
+import { Air, type Blowing, type Point } from "@yogananda/core";
+
+const LONGEST_PAUSE_S = 0.1;
+/** How much of the page's own movement the air feels when it is scrolled. */
+const SCROLL_DRAFT = 0.16;
+
+interface Move {
+  from: Point;
+  to: Point;
+  seconds: number;
+}
+
+/** The hand or pointer, in window pixels, and how fast it moves in window heights a second. */
+export interface Hand {
+  x: number;
+  y: number;
+  pace: number;
+  at: number;
+}
+
+/** The air in the window, shared by everything on the page, and the hand that moves it. */
+class Room {
+  /** One window height, the unit the air is measured in. A phone's address bar coming and going doesn't change it. */
+  high = innerHeight;
+  hand: Hand | undefined;
+  private wide = innerWidth;
+  private air = new Air(innerWidth / innerHeight);
+  private moves: Move[] = [];
+  private breathedAt = 0;
+  private scrolledTo = scrollY;
+
+  constructor() {
+    const follow = (x: number, y: number, now: number) => {
+      const before = this.hand;
+      const seconds = before ? (now - before.at) / 1000 : 0;
+      let pace = 0;
+      if (before && seconds > 0 && seconds < LONGEST_PAUSE_S) {
+        const move: Move = { from: this.point(before.x, before.y), to: this.point(x, y), seconds };
+        pace = Math.hypot(move.to[0] - move.from[0], move.to[1] - move.from[1]) / seconds;
+        this.moves.push(move);
+      }
+      this.hand = { x, y, pace, at: now };
+    };
+    addEventListener("pointermove", (event) => event.pointerType !== "touch" && follow(event.clientX, event.clientY, event.timeStamp), { passive: true });
+    addEventListener("touchstart", () => (this.hand = undefined), { passive: true });
+    addEventListener("touchmove", (event) => follow(event.touches[0]!.clientX, event.touches[0]!.clientY, event.timeStamp), { passive: true });
+    addEventListener("resize", () => {
+      if (innerWidth === this.wide && Math.abs(innerHeight - this.high) < this.high * 0.2) return;
+      this.high = innerHeight;
+      this.wide = innerWidth;
+      this.air = new Air(innerWidth / innerHeight);
+    });
+  }
+
+  private point(x: number, y: number): Point {
+    return [x / this.high, y / this.high];
+  }
+
+  /** Moves the air on to this moment. Every altar asks for this, and the first one each frame does it. */
+  breathe(now: number): void {
+    if (now === this.breathedAt) return;
+    const seconds = Math.min(LONGEST_PAUSE_S, (now - this.breathedAt) / 1000);
+    this.breathedAt = now;
+    for (const { from, to, seconds: took } of this.moves) this.air.stir(from, to, took);
+    this.moves = [];
+    const scrolled = (scrollY - this.scrolledTo) / this.high;
+    this.scrolledTo = scrollY;
+    if (scrolled) this.air.push(0, Math.max(-0.05, Math.min(0.05, -scrolled * SCROLL_DRAFT)));
+    const steps = Math.max(1, Math.min(3, Math.round(seconds * 60)));
+    for (let i = 0; i < steps; i += 1) this.air.step(seconds / steps);
+  }
+
+  /** The air as felt by something drawn from a corner that sits at this place in the window. */
+  from(left: number, top: number): Blowing {
+    return { at: (x, y) => this.air.at(x + left / this.high, y + top / this.high) };
+  }
+
+  warm(x: number, y: number, strength: number, seconds: number): void {
+    this.air.warm(x / this.high, y / this.high, strength, seconds);
+  }
+
+  get grid(): { columns: number; rows: number; picture: Uint8Array } {
+    return { columns: this.air.columns, rows: this.air.rows, picture: this.air.picture() };
+  }
+}
+
+export const room = new Room();

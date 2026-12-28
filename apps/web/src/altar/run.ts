@@ -13,8 +13,9 @@ import {
   type Offering,
 } from "@yogananda/core";
 import { SCENES } from "../scenes/index.ts";
-import { play } from "../scenes/stage.ts";
-import { hangGarland } from "./garland.ts";
+import { room } from "../scenes/room.ts";
+import { type Playing, play } from "../scenes/stage.ts";
+import { Garland } from "./garland.ts";
 import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
@@ -79,8 +80,7 @@ class Altar {
   private flameGone = { away: false, since: -Infinity };
   /** The master whose line it is today. */
   speaker = "";
-  refresh = () => {};
-  warm = () => {};
+  playing: Playing | undefined;
 
   constructor(readonly section: HTMLElement) {
     this.id = section.id;
@@ -143,7 +143,7 @@ class Altar {
 
   sendFlame(away: boolean): void {
     this.flameGone = { away, since: performance.now() };
-    if (still.matches) this.refresh();
+    if (still.matches) this.playing?.refresh();
   }
 
   get isLit(): boolean {
@@ -189,7 +189,7 @@ class Altar {
     this.kindle();
     this.say("Lit for twelve hours. Only you can see it.");
     navigator.vibrate?.(12);
-    if (still.matches) this.refresh();
+    if (still.matches) this.playing?.refresh();
   }
 }
 
@@ -247,7 +247,7 @@ for (const altar of altars) {
   const spots = new Map(
     [...altar.section.querySelectorAll<HTMLElement>(".spot")].map((spot) => [spot.dataset["story"]!, spot]),
   );
-  const playing = play(
+  altar.playing = play(
     scene,
     {
       section: altar.section,
@@ -270,33 +270,42 @@ for (const altar of altars) {
       ...(altar.id === "within" ? { glass: lightInGlass() } : {}),
     },
   );
-  altar.refresh = playing.refresh;
-  altar.warm = playing.warm;
 }
-altars.forEach((altar, i) => setTimeout(() => altar.warm(), (i + 1) * BETWEEN_SCENES_MS));
+altars.forEach((altar, i) => setTimeout(() => altar.playing?.warm(), (i + 1) * BETWEEN_SCENES_MS));
 
-/* The flowers are fresh each day, and dim with the light. */
-const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland.plain")];
-const hangAll = () =>
-  garlands.forEach((plain, i) =>
-    hangGarland(plain, plain.nextElementSibling as HTMLCanvasElement, plain.dataset["flower"]!, dayNumber(today()) * 31 + i),
-  );
-const dimFlowers = () => {
-  const { day, lamps } = lightAt(hour());
-  document.documentElement.style.setProperty("--day", day.toFixed(3));
-  document.documentElement.style.setProperty("--lamps", lamps.toFixed(3));
+/* The flowers are fresh each day. They dim with the light, warm by their lamp, and swing in the air. */
+const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].map((canvas, i) => {
+  const altar = altars.find(({ section }) => section.contains(canvas))!;
+  const place = canvas.closest<HTMLElement>("[data-icon]")?.dataset["icon"];
+  const nth = place ? ONE_ALTAR.indexOf(place) : 0;
+  const light = () => {
+    const { day, lamps } = lightAt(hour());
+    const lit = place ? altar.each[nth]! : altar.lit;
+    return { day, lamp: lit * (0.25 + 0.75 * lamps) * Math.min(1, altar.playing?.flame(nth).height ?? 1) };
+  };
+  const garland = new Garland(canvas, canvas.dataset["flower"]!, dayNumber(today()) * 31 + i, light, (...petal) => altar.playing?.shed(...petal));
+  const one = { garland, seen: false };
+  new IntersectionObserver(([entry]) => (one.seen = entry?.isIntersecting ?? false)).observe(canvas);
+  new ResizeObserver(() => garland.hang(room.high)).observe(canvas);
+  return one;
+});
+let swungAt = performance.now();
+const swing = (now: number) => {
+  requestAnimationFrame(swing);
+  const seconds = Math.min(0.05, (now - swungAt) / 1000);
+  swungAt = now;
+  if (still.matches) return;
+  room.breathe(now);
+  for (const { garland, seen } of garlands) if (seen) garland.swing(room.high, (left, top) => room.from(left, top), seconds);
 };
-const sizes = new ResizeObserver(hangAll);
-garlands.forEach((garland) => sizes.observe(garland));
-dimFlowers();
+requestAnimationFrame(swing);
 
 const refreshAll = () => {
-  dimFlowers();
-  altars.forEach((altar) => altar.refresh());
+  if (still.matches) garlands.forEach(({ garland }) => garland.hang(room.high));
+  altars.forEach((altar) => altar.playing?.refresh());
 };
 const showToday = () => {
   altars.forEach((altar) => altar.showToday());
-  dimFlowers();
 };
 setInterval(showToday, 60_000);
 document.addEventListener("visibilitychange", showToday);

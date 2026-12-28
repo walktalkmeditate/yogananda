@@ -1,6 +1,20 @@
-import { type Afloat, lightAt, moonPhase, OFFERED_AT_MOST } from "@yogananda/core";
+import {
+  type Afloat,
+  Embers,
+  Flakes,
+  Flame,
+  lightAt,
+  moonPhase,
+  OFFERED_AT_MOST,
+  Petals,
+  type Point,
+  Smoke,
+} from "@yogananda/core";
 import { keepDetail } from "./detail.ts";
+import { link } from "./gl.ts";
+import { looseDrawer, type LooseThings } from "./loose.ts";
 import { FINGER, placeGlints } from "./places.ts";
+import { room } from "./room.ts";
 import finish from "./shader/altar.glsl?raw";
 import eye from "./shader/eye.glsl?raw";
 import prelude from "./shader/prelude.glsl?raw";
@@ -46,6 +60,9 @@ export interface Scene {
   uniforms?(time: number): Record<string, Values>;
   /** Where a lamp this visitor set out has got to, and how large it looks there. */
   offered(lamp: Afloat, view: View): [x: number, y: number, size: number];
+  snow?: boolean;
+  /** An open fire in the scene that throws sparks, and whether it smokes. */
+  blaze?: { at: Point; smokes: boolean };
   /** The places that have a story. */
   spots(time: number): Record<string, Spot>;
 }
@@ -81,7 +98,13 @@ export interface Telling {
   today?(): number;
 }
 
-const VERTEX = "attribute vec2 at; void main() { gl_Position = vec4(at, 0.0, 1.0); }";
+/** Where incense stands beside a lamp, and its tip, in the lamp's own size. The shader draws the stick there. */
+const INCENSE_TIP = { x: 1.02 + 0.125, y: 0.12 - 1.25 };
+const TOUCHES = 6;
+const TOUCH_EVERY_S = 0.11;
+/** How long a still picture's smoke has been rising. */
+const SMOKE_ALREADY_S = 5;
+
 const OPENING_TIME = 40;
 /** How long a newly set lamp takes to leave the ledge. */
 const LEAVING_S = 3;
@@ -89,28 +112,6 @@ const LEAVING_S = 3;
 const FRAME = 0.105;
 
 type Setter = (name: string, value: Values) => void;
-
-export function link(gl: WebGLRenderingContext, fragment: string): WebGLProgram {
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error(gl.getShaderInfoLog(shader) ?? "The scene's shader failed to compile");
-    }
-    return shader;
-  };
-  const program = gl.createProgram()!;
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
-  gl.bindAttribLocation(program, 0, "at");
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-    throw new Error(gl.getProgramInfoLog(program) ?? "The scene's shader failed to link");
-  }
-  gl.useProgram(program);
-  return program;
-}
 
 function smoothTexture(gl: WebGLRenderingContext, unit: number): WebGLTexture {
   const texture = gl.createTexture()!;
@@ -134,9 +135,18 @@ function bakeTexture(gl: WebGLRenderingContext, bake: Bake, unit: number): void 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 
+interface Loaded {
+  set: Setter;
+  /** Makes the scene's own program current again, after others have drawn. */
+  use(): void;
+  sendAir(): void;
+  drawLoose: ReturnType<typeof looseDrawer>;
+}
+
 /** Loads the scene onto the graphics card. Runs again if the browser takes the card back. */
-function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+function prepare(gl: WebGLRenderingContext, scene: Scene): Loaded {
+  const corners = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -145,7 +155,7 @@ function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
   const bakes = scene.bakes ?? [];
   bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
 
-  const sizes = { OFFERED: OFFERED_AT_MOST, ...scene.sizes };
+  const sizes = { OFFERED: OFFERED_AT_MOST, TOUCHES, ...scene.sizes };
   const source = Object.entries(sizes).reduce(
     (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
     [prelude, eye, shrine, scene.view, scene.finish ?? finish].join("\n"),
@@ -163,48 +173,87 @@ function prepare(gl: WebGLRenderingContext, scene: Scene): Setter {
     gl.uniform1i(place(name), unit);
   });
   bakes.forEach((bake, i) => gl.uniform1i(place(bake.name), drawings.length + i));
+  const airUnit = drawings.length + bakes.length;
+  const air = smoothTexture(gl, airUnit);
+  gl.uniform1i(place("uAir"), airUnit);
+  const drawLoose = looseDrawer(gl);
 
-  return (name, value) => {
-    if (typeof value === "number") gl.uniform1f(place(name), value);
-    else if (value.length === 2) gl.uniform2fv(place(name), value);
-    else gl.uniform4fv(place(name), value);
+  return {
+    drawLoose,
+    use() {
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    },
+    sendAir() {
+      const { columns, rows, picture } = room.grid;
+      gl.activeTexture(gl.TEXTURE0 + airUnit);
+      gl.bindTexture(gl.TEXTURE_2D, air);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, columns, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    },
+    set(name, value) {
+      if (typeof value === "number") gl.uniform1f(place(name), value);
+      else if (value.length === 2) gl.uniform2fv(place(name), value);
+      else gl.uniform4fv(place(name), value);
+    },
   };
 }
 
-interface Playing {
+export interface Playing {
   /** Draws again now, for a visitor who asked for no motion. */
   refresh(): void;
   /** Builds the scene before it is first seen, so scrolling to it doesn't stutter. */
   warm(): void;
+  /** A petal comes loose at this place in the window, in pixels, moving at this pace in window heights a second. */
+  shed(x: number, y: number, pace: Point): void;
+  /** How the lamp's own flame stands just now, or one of the five on the altar that holds them. */
+  flame(i?: number): Flame;
 }
 
 export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const { canvas } = altar;
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
-  if (!gl) return { refresh() {}, warm() {} };
-  let set: Setter | undefined;
+  const flames = (altar.icons ?? [altar.lamp]).map(() => new Flame());
+  const flameAt = (i = 0) => flames[i] ?? flames[0]!;
+  if (!gl) return { refresh() {}, warm() {}, shed() {}, flame: flameAt };
+  let loaded: Loaded | undefined;
   let broken = false;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let next = keepDetail();
   let detail = 1;
-  let wind = 0;
-  let breeze = 0;
-  let lastX: number | undefined;
+  const traveling = new Flame();
+  const things: LooseThings = { threads: [], petals: new Petals() };
+  const touches: { x: number; y: number; at: number; hard: number }[] = [];
+  let looseFor = 0;
   let frame = 0;
   const began = performance.now();
   let previous = 0;
   let seen = false;
 
-  const draw = (time: number) => {
+  /** Smoke, snow and sparks for a view of this shape. */
+  const letLoose = (aspect: number) => {
+    if (Math.abs(aspect - looseFor) < 0.05) return;
+    looseFor = aspect;
+    if (scene.snow) things.flakes = new Flakes(Math.round(Math.min(340, 110 + 150 * aspect)), aspect, 34);
+    if (scene.blaze) things.embers = new Embers(21);
+    things.threads = [
+      ...(altar.icons ? [] : [{ smoke: new Smoke(1), wide: 1, dense: 0.95 }, { smoke: new Smoke(0.8), wide: 1.5, dense: 0.5 }]),
+      ...(scene.blaze?.smokes ? [{ smoke: new Smoke(1.5), wide: 4.6, dense: 0.34 }] : []),
+    ];
+  };
+
+  const draw = (time: number, passed = 0) => {
     try {
-      set ??= prepare(gl, scene);
+      loaded ??= prepare(gl, scene);
     } catch (error) {
       broken = true;
       canvas.hidden = true;
       console.error(error);
       return;
     }
+    const { set } = loaded;
+    loaded.use();
     const box = canvas.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio, 2) * detail;
     const width = Math.round(box.width * ratio);
@@ -251,7 +300,38 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       set("uToday", telling.today?.() ?? -1);
     }
     set("uGlass", telling.glass ? Math.max(0.001, telling.glass()) : 0);
-    set("uWind", wind);
+
+    /* Everything below is in window heights from the section's corner, which is how the air is measured. */
+    const high = room.high * ratio;
+    const air = room.from(box.left, box.top);
+    const place = (x: number, y: number): Point => [x / high, y / high];
+    const { columns, rows } = room.grid;
+    set("uAirAt", [rows / columns / high, 1 / high, ((box.left / room.high) * rows) / columns, box.top / room.high]);
+    loaded.sendAir();
+    const burning = altar.icons ? altar.icons.map(({ lamp }) => wickOf(lamp)) : [wick];
+    if (passed) {
+      burning.forEach(({ x, y, size }, i) => {
+        flames[i]!.step(air.at(...place(x, y - size * 0.6)), passed);
+        room.warm(x / ratio + box.left, (y - size) / ratio + box.top, 0.3 * telling.lit(), passed);
+      });
+      if (carried) traveling.step(air.at((carried.x - box.left) / room.high, (carried.y - box.top) / room.high), passed);
+    }
+    set("uBody", [flames[0]!.lean, flames[0]!.height]);
+    set("uCarriedBody", [traveling.lean, traveling.height]);
+    if (altar.icons) set("uBodies", flames.flatMap(({ lean, height }) => [lean, height, 0, 0]));
+
+    const hand = room.hand;
+    if (hand && passed && hand.pace > 0.06 && performance.now() - hand.at < 60) {
+      const [hx, hy] = [scene.width - (width - (hand.x - box.left) * ratio) / unit, ((hand.y - box.top) * ratio - horizon) / unit];
+      const wet = hy > 0.004 && (hand.y - box.top) * ratio < wordsTop;
+      if (wet && time - (touches.at(-1)?.at ?? -1) > TOUCH_EVERY_S) {
+        touches.push({ x: hx, y: hy, at: time, hard: Math.min(0.5, 0.1 + hand.pace * 0.22) });
+        if (touches.length > TOUCHES) touches.shift();
+      }
+    }
+    const rings = new Float32Array(TOUCHES * 4);
+    touches.forEach(({ x, y, at, hard }, i) => rings.set([x, y, time - at, time - at < 5 ? hard : 0], i * 4));
+    set("uTouches", rings);
     set("uBeat", telling.beat);
     set("uLit", telling.lit());
     set("uAway", still.matches ? 0 : -box.top / view);
@@ -291,6 +371,37 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     for (const [name, value] of Object.entries(scene.uniforms?.(time) ?? {})) set(name, value);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+    letLoose(width / high);
+    const tip = place(wick.x + wick.size * INCENSE_TIP.x, wick.y + wick.size * INCENSE_TIP.y);
+    const blaze = scene.blaze && place(width - (scene.width - scene.blaze.at[0]) * unit, horizon + scene.blaze.at[1] * unit);
+    const incense = altar.icons ? 0 : 2;
+    const waft = (seconds: number) =>
+      things.threads.forEach(({ smoke }, i) => smoke.step(air, i < incense ? [tip[0] + 0.0006 * i, tip[1]] : blaze!, seconds));
+    if (passed) {
+      waft(passed);
+      things.flakes?.step(air, passed);
+      if (blaze) {
+        things.embers?.step(air, blaze, passed);
+        room.warm(blaze[0] * room.high + box.left, (blaze[1] - 0.03) * room.high + box.top, 0.5, passed);
+      }
+      things.petals.step(air, wordsTop / high - 0.022, passed);
+    } else if (!things.threads[0]?.smoke.points.length) {
+      for (let i = 0; i < SMOKE_ALREADY_S * 60; i += 1) waft(1 / 60);
+    }
+    const [lampX, lampY] = place(wick.x, wick.y - wick.size * 0.5);
+    loaded.drawLoose(
+      things,
+      {
+        day: light.day,
+        fire: blaze ?? [lampX, lampY],
+        carries: blaze ? 0.16 : 0.12,
+        glow: (0.45 + 0.55 * light.lamps) * telling.lit(),
+        ledge: wordsTop / high - 0.012,
+        shown: Math.max(0, 1 - 1.5 * Math.abs(still.matches ? 0 : box.top / view)),
+      },
+      high,
+    );
+
     const frame = (right - left) * FRAME;
     const picture = {
       left: (left - frame) / ratio,
@@ -313,11 +424,11 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const step = (now: number) => {
     if (broken) return;
     frame = requestAnimationFrame(step);
+    const passed = Math.min(0.05, (now - previous) / 1000);
     detail = next(now - previous);
     previous = now;
-    breeze *= 0.93;
-    wind += (breeze - wind) * 0.08;
-    draw((now - began) / 1000 + OPENING_TIME);
+    room.breathe(now);
+    draw((now - began) / 1000 + OPENING_TIME, passed);
   };
 
   const refresh = () => {
@@ -325,10 +436,6 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     if (broken || gl.isContextLost() || !seen) return;
     if (still.matches) draw(OPENING_TIME);
     else if (!document.hidden) frame = requestAnimationFrame(step);
-  };
-  const stir = (event: PointerEvent) => {
-    if (lastX !== undefined) breeze = Math.max(-1.1, Math.min(1.1, breeze + (event.clientX - lastX) * 0.012));
-    lastX = event.clientX;
   };
 
   new IntersectionObserver(([entry]) => {
@@ -343,18 +450,22 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     cancelAnimationFrame(frame);
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    set = undefined;
+    loaded = undefined;
     next = keepDetail();
     refresh();
   });
   document.addEventListener("visibilitychange", refresh);
   still.addEventListener("change", refresh);
-  addEventListener("pointermove", stir, { passive: true });
 
   return {
     refresh,
     warm() {
-      if (!set && !broken && !gl.isContextLost()) draw(OPENING_TIME);
+      if (!loaded && !broken && !gl.isContextLost()) draw(OPENING_TIME);
     },
+    shed(x, y, pace) {
+      const box = canvas.getBoundingClientRect();
+      things.petals.shed([(x - box.left) / room.high, (y - box.top) / room.high], pace);
+    },
+    flame: flameAt,
   };
 }

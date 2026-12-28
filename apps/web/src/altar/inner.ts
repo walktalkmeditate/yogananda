@@ -1,7 +1,7 @@
 import { type Sitting, sittingAt } from "@yogananda/core";
 import eye from "../scenes/shader/eye.glsl?raw";
 import prelude from "../scenes/shader/prelude.glsl?raw";
-import { link } from "../scenes/stage.ts";
+import { link } from "../scenes/gl.ts";
 import view from "./inner.glsl?raw";
 
 const FULLY_FORMED: Sitting = { risen: 1, dark: 1, whirling: 0, formed: 1 };
@@ -17,7 +17,7 @@ export interface Lamp {
 
 function lightProgram(gl: WebGLRenderingContext): WebGLProgram | undefined {
   try {
-    return link(gl, [prelude.replaceAll("OFFERED", "1"), eye, view].join("\n"));
+    return link(gl, [prelude.replaceAll(/OFFERED|TOUCHES/g, "1"), eye, view].join("\n"));
   } catch (error) {
     console.error(error);
     return undefined;

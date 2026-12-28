@@ -72,10 +72,11 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
   float ledge = (uLedge - uHorizon) / uUnit - 0.052;
   float up = ledge - q.y;
   if (up > -0.01 && up < 0.13) {
+    float blown = airAt(pixelOf(vec2(q.x, ledge - 0.04))).x;
     for (int layer = 0; layer < 3; layer++) {
       float n = float(layer);
       float wide = 0.0085 - 0.0014 * n;
-      float gust = 0.24 * sin(uTime * 0.9 + q.x * 5.0 + n) + 0.18 * sin(uTime * 2.1 + q.x * 13.0) - uWind * 0.6;
+      float gust = 0.24 * sin(uTime * 0.9 + q.x * 5.0 + n) + 0.18 * sin(uTime * 2.1 + q.x * 13.0) - clamp(blown * 2.2, -1.6, 1.6);
       float lean = (0.42 + gust) * up * up * 9.0;
       float x = (q.x + lean * 0.12 * (1.0 + n * 0.3)) / wide + n * 0.37;
       float blade = floor(x);

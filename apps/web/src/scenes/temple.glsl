@@ -1,6 +1,7 @@
 /* One altar for all five: a carved stone screen that rises to a point, standing under the open sky. */
 uniform vec4 uPictures[ICONS];
 uniform vec4 uWicks[ICONS];
+uniform vec4 uBodies[ICONS];
 uniform float uToday;
 
 const vec2 MOON_AT = vec2(2.02, -0.86);
@@ -50,6 +51,7 @@ void main() {
   for (int i = 0; i < ICONS; i++) {
     vec2 d = (px - uWicks[i].xy + vec2(0.0, uWicks[i].z * 0.5)) / uWicks[i].z;
     float flick = 0.86 + 0.24 * noise(vec2(uTime * 3.4, float(i) * 9.0));
+    flick *= mix(0.32, 1.0, clamp(uBodies[i].y, 0.0, 1.1));
     glow += (exp(-length(d * vec2(0.62, 0.5))) + 0.1 * exp(-length(d) * 0.2)) * uWicks[i].w * flick;
   }
   float strength = mix(0.6, 1.0, uLamps);
@@ -112,7 +114,9 @@ void main() {
     vec4 wick = uWicks[i];
     vec4 rect = uPictures[i];
     float own = float(i) == uToday ? 1.0 : 0.42;
-    shrine(px, rect, (rect.z - rect.x) * 0.105, wick.xyz, wick.w, own, tone, fire);
+    vec2 body = uBodies[i].xy;
+    vec3 lamp = vec3(wick.xy + vec2(body.x * wick.z * 0.4, 0.0), wick.z);
+    shrine(px, rect, (rect.z - rect.x) * 0.105, lamp, wick.w * mix(0.32, 1.0, clamp(body.y, 0.0, 1.1)), own, tone, fire);
 
     /* A bracket for a lamp that doesn't stand on the ledge. */
     if (wick.y < topEdge - wick.z * 0.4) {
@@ -121,7 +125,7 @@ void main() {
       tone = mix(tone, (0.3 + 0.5 * grain) * mix(0.05, 0.85, uDay) * (1.0 - 1.3 * d.y), body);
       fire = mix(fire, mix(EMBER, FLAME, 0.5) * (0.5 - 0.9 * d.y) * wick.w * strength, body);
     }
-    oilLamp(px, wick.xy, wick.z, float(i) * 3.0 + 1.0, wick.w, tone, fire);
+    oilLamp(px, wick.xy, wick.z, float(i) * 3.0 + 1.0, wick.w, body, tone, fire);
   }
   offeringsOnGround(q, tone, fire);
 

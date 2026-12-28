@@ -39,8 +39,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
   <div class="shelf">
     <div class="picture">
       <img src={picture.src} width={picture.width} height={picture.height} alt={master.picture.alt} />
-      <canvas class="garland plain" data-flower={master.flower} aria-hidden="true"></canvas>
-      <canvas class="garland warm" aria-hidden="true"></canvas>
+      <canvas class="garland" data-flower={master.flower} aria-hidden="true"></canvas>
       {
         pictureStory && (
           <button class="behind" type="button" data-story="picture">

@@ -109,35 +109,19 @@ void molding(vec2 px, float v, float tall, vec3 lamp, float lit, inout float ton
   fire += mix(EMBER, FLAME, 0.5) * light.y * worn * 0.95 * lit * mix(0.62, 1.0, uLamps);
 }
 
-/* A stick of incense standing at `foot`, `tall` high, with its thread of smoke. */
+/* A stick of incense standing at `foot`, `tall` high. Its smoke is drawn over the scene, since the air carries it. */
 void incense(vec2 px, vec2 foot, float tall, inout float tone, inout vec3 fire) {
   vec2 d = vec2(px.x - foot.x, foot.y - px.y) / tall;
-  if (abs(d.x) > 1.6 || d.y < -0.2 || d.y > 6.0) return;
-  float lean = 0.1 * d.y;
-  float stick = smoothstep(0.022, 0.008, abs(d.x - lean)) * step(0.0, d.y) * step(d.y, 1.0);
+  if (abs(d.x) > 0.4 || d.y < -0.2 || d.y > 1.2) return;
+  float stick = smoothstep(0.022, 0.008, abs(d.x - 0.1 * d.y)) * step(0.0, d.y) * step(d.y, 1.0);
   tone = mix(tone, mix(0.05, 0.3, uDay), stick);
-  float cup = smoothstep(0.02, -0.02, length(vec2(d.x, (d.y - 0.0) * 1.5)) - 0.15) * step(0.0, d.y);
+  float cup = smoothstep(0.02, -0.02, length(vec2(d.x, d.y * 1.5)) - 0.15) * step(0.0, d.y);
   tone = mix(tone, mix(0.04, 0.34, uDay) * (1.0 - 1.8 * abs(d.x)), cup);
-  vec2 tip = d - vec2(0.1, 1.0);
-  fire += EMBER * smoothstep(0.045, 0.01, length(tip)) * (1.1 + 0.4 * noise(vec2(uTime * 1.3, 4.0)));
-
-  float up = tip.y;
-  if (up <= 0.0) return;
-  float veil = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float k = float(i);
-    float curl = 0.05 * sin(up * 3.4 - uTime * 0.9 + k * 0.8) * smoothstep(0.3, 1.8, up);
-    curl += 0.62 * (noise(vec2(up * 0.85 - uTime * 0.21, k * 0.55)) - 0.5) * smoothstep(0.5, 3.6, up);
-    float wide = 0.014 + 0.026 * up * (1.0 + 0.5 * k);
-    veil += exp(-sq((tip.x - curl - uWind * 0.05 * up * up) / wide)) * (1.0 - 0.2 * k) * (0.55 + 0.45 * noise(vec2(up * 2.3 - uTime * 0.7, k * 5.0)));
-  }
-  veil *= smoothstep(5.0, 1.2, up) * 0.3;
-  tone = mix(tone, mix(0.3, 0.98, uDay), clamp(veil, 0.0, 0.6));
-  fire += FLAME * veil * 0.09 * uLamps * exp(-up * 0.8);
+  fire += EMBER * smoothstep(0.045, 0.01, length(d - vec2(0.1, 1.0))) * (1.1 + 0.4 * noise(vec2(uTime * 1.3, 4.0)));
 }
 
-/* A small clay cup of oil and one flame, standing at `foot`. */
-void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, inout float tone, inout vec3 fire) {
+/* A small clay cup of oil and one flame, standing at `foot`. `body` is how the air has left the flame. */
+void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, vec2 body, inout float tone, inout vec3 fire) {
   vec2 p = vec2(px.x - foot.x, foot.y - px.y) / size;
   if (abs(p.x) > 1.2 || p.y < -0.8 || p.y > 2.0) return;
   float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, beat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, beat + 7.0)) - 0.5);
@@ -152,7 +136,8 @@ void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, inout float 
   float oil = smoothstep(0.012, -0.012, rim);
   tone = mix(tone, mix(0.03, 0.13, uDay), oil);
   fire = mix(fire, FLAME * 0.75 * flick * exp(-abs(p.x) * 3.4) * lit, oil);
-  vec4 f = flame(vec2(p.x, p.y + 0.01) / (1.02 * mix(0.35, 1.0, lit)), beat, uWind);
+  vec2 grown = 1.02 * mix(0.35, 1.0, lit) * vec2(mix(1.3, 1.0, body.y), body.y / sqrt(1.0 + 0.3 * body.x * body.x));
+  vec4 f = flame(vec2(p.x, p.y + 0.01) / grown, beat, body.x * mix(0.4, 1.0, clamp(body.y, 0.0, 1.0)));
   f.a *= smoothstep(0.0, 0.15, lit);
   fire = mix(fire, f.rgb * 1.2, f.a);
   tone = mix(tone, 0.0, f.a);

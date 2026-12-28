@@ -35,8 +35,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
           <a href={`#${master.id}`}>
             <div class="picture">
               <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} />
-              <canvas class="garland plain" data-flower={master.flower} aria-hidden="true" />
-              <canvas class="garland warm" aria-hidden="true" />
+              <canvas class="garland" data-flower={master.flower} aria-hidden="true" />
             </div>
             <span>{master.name}</span>
           </a>
