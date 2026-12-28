@@ -124,7 +124,7 @@ export const encinitas: Scene = {
       uGull: [2.6 - along, -0.09 - 0.07 * Math.sin(along * 3.1), 0.026, 0.3 + 0.32 * Math.max(0, Math.sin(time * 0.35)) * Math.sin(time * 5)],
     };
   },
-  offered({ age, place }, portrait) {
+  offered({ age, place }, { portrait }) {
     const gone = 1 - Math.exp(-age / 190);
     const y = 0.21 - (0.09 + 0.08 * place) * gone;
     const x = portrait ? 2.14 + 0.13 * place : 2.12 - (0.02 + 0.26 * place) * gone;

@@ -9,14 +9,18 @@ interface Place {
   fire?: number;
   /** A temple bell a long way off. */
   bell?: boolean;
+  /** One low held note, like a tanpura heard through a wall. */
+  hum?: number;
 }
 
 const PLACES: Record<string, Place> = {
+  altar: { fire: 0.3, wind: 0.05, bell: true, hum: 0.16 },
   jesus: { lapping: 0.5, fire: 0.5, wind: 0.06 },
   babaji: { wind: 0.5, fire: 0.55 },
   "lahiri-mahasaya": { lapping: 0.55, wind: 0.05, bell: true },
   "sri-yukteswar": { surf: { every: 7, depth: 620, level: 0.55 }, wind: 0.08 },
   yogananda: { surf: { every: 11, depth: 400, level: 0.52 }, wind: 0.16 },
+  within: { hum: 0.34 },
 };
 
 const FADE_S = 1.8;
@@ -97,7 +101,7 @@ function start(name: string): { out: GainNode; stop: () => void } {
   out.gain.value = 0;
   out.connect(audio.destination);
   const timers = new Set<number>();
-  const running: AudioBufferSourceNode[] = [];
+  const running: AudioScheduledSourceNode[] = [];
   const steady = (type: BiquadFilterType, frequency: number, q: number): Noise => {
     const made = noise(audio, type, frequency, q);
     made.gain.connect(out);
@@ -177,6 +181,17 @@ function start(name: string): { out: GainNode; stop: () => void } {
       snap.source.stop(now + 0.1);
       return Math.random() < 0.3 ? 0.04 + Math.random() * 0.1 : 0.2 + Math.random() * 1.3;
     });
+  }
+  if (place.hum) {
+    for (const [ratio, loud] of [[1, 0.5], [1.004, 0.42], [1.5, 0.2], [2.003, 0.2], [3.01, 0.07]] as const) {
+      const string = audio.createOscillator();
+      string.frequency.value = 98 * ratio;
+      const swell = audio.createGain();
+      swell.gain.value = loud * place.hum;
+      string.connect(swell).connect(out);
+      string.start();
+      running.push(string);
+    }
   }
   if (place.bell) {
     let first = true;

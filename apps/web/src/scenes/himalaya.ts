@@ -48,7 +48,7 @@ export const himalaya: Scene = {
   uniforms: (time) => ({
     uEagle: [1.5 + 0.22 * Math.cos(time * 0.11), -0.27 + 0.05 * Math.sin(time * 0.11), 0.023, 0.34 + 0.07 * Math.sin(time * 0.4)],
   }),
-  offered({ age, place }, portrait) {
+  offered({ age, place }, { portrait }) {
     const climbed = (1 - Math.exp(-age / 160)) * (0.35 + 0.65 * place);
     if (portrait) return [2.14 + 0.13 * place, 0.33 - 0.13 * climbed, 0.016 - 0.005 * climbed];
     return [1.74 + 0.28 * climbed + 0.02 * Math.sin(place * 40), 0.33 - 0.15 * climbed, 0.014 - 0.005 * climbed];

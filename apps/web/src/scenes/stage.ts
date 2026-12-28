@@ -11,6 +11,16 @@ type Values = number | number[] | Float32Array;
 /** A place in a scene, in its own units. */
 export type Spot = [x: number, y: number];
 
+/** What a scene needs to know about the window, in its own units. */
+export interface View {
+  /** A phone held upright shows less of the scene. */
+  portrait: boolean;
+  /** How far down the ledge is. */
+  ledge: number;
+  /** On an altar that holds several, how far along the ledge each lamp stands, from left to right. */
+  lamps: number[];
+}
+
 interface Bake {
   name: string;
   fragment: string;
@@ -34,8 +44,8 @@ export interface Scene {
   /** Costly pictures the graphics card draws once, at the start. */
   bakes?: Bake[];
   uniforms?(time: number): Record<string, Values>;
-  /** Where a lamp this visitor set out has got to, and how large it looks there. A phone shows less of the scene. */
-  offered(lamp: Afloat, portrait: boolean, ledge: number): [x: number, y: number, size: number];
+  /** Where a lamp this visitor set out has got to, and how large it looks there. */
+  offered(lamp: Afloat, view: View): [x: number, y: number, size: number];
   /** The places that have a story. */
   spots(time: number): Record<string, Spot>;
 }
@@ -265,8 +275,15 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       y: (wick.y - horizon) / unit,
       size: wick.size / unit / 1.6,
     };
+    const wicks = (altar.icons ?? []).map(({ lamp }) => wickOf(lamp));
+    const lowest = Math.max(...wicks.map(({ y }) => y));
+    const around: View = {
+      portrait,
+      ledge: (wordsTop - horizon) / unit,
+      lamps: wicks.filter(({ y }) => lowest - y < 2).map(({ x }) => scene.width - (width - x) / unit).sort((a, b) => a - b),
+    };
     telling.offered().forEach((lamp, i) => {
-      const [x, y, size] = scene.offered(lamp, portrait, (wordsTop - horizon) / unit);
+      const [x, y, size] = scene.offered(lamp, around);
       const aboard = still.matches ? 0 : 1 - Math.min(1, lamp.age / LEAVING_S) ** 0.6;
       offered.set([x + (own.x - x) * aboard, y + (own.y - y) * aboard, size + (own.size - size) * aboard, 1], i * 4);
     });

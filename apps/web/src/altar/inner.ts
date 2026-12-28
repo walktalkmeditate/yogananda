@@ -15,25 +15,36 @@ export interface Lamp {
   beat: number;
 }
 
-/** Draws the light over the whole window until told to stop. Without WebGL the page simply goes dark. */
+function lightProgram(gl: WebGLRenderingContext): WebGLProgram | undefined {
+  try {
+    return link(gl, [prelude.replaceAll("OFFERED", "1"), eye, view].join("\n"));
+  } catch (error) {
+    console.error(error);
+    return undefined;
+  }
+}
+
+/** Draws the light over the whole window until told to stop. If it can't be drawn, the page simply goes dark. */
 export function innerLight(from: Lamp, still: boolean): { stop(gently: boolean): void } {
   const canvas = document.createElement("canvas");
   canvas.className = "inner";
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
+  const gl = canvas.getContext("webgl", { antialias: false });
   let frame = 0;
   const stop = (gently: boolean) => {
     canvas.style.opacity = gently ? "0" : "";
     const remove = () => {
       cancelAnimationFrame(frame);
       canvas.remove();
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
     };
     if (gently) setTimeout(remove, LEAVING_MS);
     else remove();
   };
 
-  const gl = canvas.getContext("webgl", { antialias: false });
-  if (!gl) {
+  const program = gl && lightProgram(gl);
+  if (!program) {
     canvas.style.background = "#000";
     return { stop };
   }
@@ -41,7 +52,6 @@ export function innerLight(from: Lamp, still: boolean): { stop(gently: boolean):
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const program = link(gl, [prelude.replaceAll("OFFERED", "1"), eye, view].join("\n"));
   const at = (name: string) => gl.getUniformLocation(program, name);
   const places = { size: at("uSize"), time: at("uTime"), sitting: at("uSitting"), from: at("uFrom") };
   const began = performance.now();

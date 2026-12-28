@@ -21,7 +21,7 @@ export const benares: Scene = {
     uBirds: birdsAt(time),
     uCity: [CITY.width, CITY.above, CITY.below, WATERLINE],
   }),
-  offered({ age, place }, portrait) {
+  offered({ age, place }, { portrait }) {
     const out = 0.27 - (0.13 + 0.09 * place) * (1 - Math.exp(-age / 90));
     const x = portrait ? 2.14 + 0.13 * place : 2.08 - (0.25 + 0.6 * place) * (1 - Math.exp(-age / 260));
     const y = WATERLINE * nearness(x) + out;

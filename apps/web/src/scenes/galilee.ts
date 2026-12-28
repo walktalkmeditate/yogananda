@@ -98,7 +98,7 @@ export const galilee: Scene = {
     }
     return { uBoat: boatAt(time), uBirds: birds };
   },
-  offered({ age, place }, portrait) {
+  offered({ age, place }, { portrait }) {
     const gone = 1 - Math.exp(-age / 200);
     if (portrait) return [2.14 + 0.1 * place, 0.115 - (0.03 + 0.045 * place) * gone, 0.0085];
     const y = 0.17 - (0.07 + 0.06 * place) * gone;

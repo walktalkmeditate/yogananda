@@ -163,7 +163,7 @@ export const puri: Scene = {
     }
     return { uHouseAt: [HOUSE.x, HOUSE.y, HOUSE.width, HOUSE.height], uBirds: birds };
   },
-  offered({ age, place }, portrait) {
+  offered({ age, place }, { portrait }) {
     const gone = 1 - Math.exp(-age / 170);
     const y = 0.16 - (0.05 + 0.055 * place) * gone;
     const x = portrait ? 2.14 + 0.13 * place : 2.16 - (0.02 + 0.24 * place) * gone;

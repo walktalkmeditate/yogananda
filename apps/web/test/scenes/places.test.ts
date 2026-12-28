@@ -53,27 +53,30 @@ describe("two glints", () => {
 
 describe("a lamp set out on a phone", () => {
   const alone = Object.keys(SCENES).filter((id) => id !== "altar");
-  it("stands on the ledge between the two lower lamps on the altar of five", () => {
-    for (const place of [0, 0.5, 0.99]) {
-      const [x, y] = SCENES["altar"]!.offered({ age: 60, place }, true, 0.4);
-      expect(Math.abs(x - 1.2)).toBeLessThan(0.3);
-      expect(y).toBeLessThan(0.4);
-    }
-  });
-  it("never stands behind one of the five lamps on a wide screen", () => {
-    const five = [0.172, 0.332, 0.505, 0.675, 0.835];
-    for (let place = 0; place < 1; place += 0.05) {
-      const [x] = SCENES["altar"]!.offered({ age: 60, place }, false, 0.4);
-      for (const lamp of five) expect(Math.abs(x / 2.4 - lamp)).toBeGreaterThan(0.035);
-    }
-  });
   it.each(alone)("stays between the picture and the marks at %s", (master) => {
     for (const age of [0, 60, hour, 11 * hour]) {
       for (const place of [0, 0.5, 0.99]) {
-        const [x] = SCENES[master]!.offered({ age, place }, true, 0.4);
+        const [x] = SCENES[master]!.offered({ age, place }, { portrait: true, ledge: 0.4, lamps: [] });
         expect(x).toBeGreaterThan(2.11);
         expect(x).toBeLessThan(2.29);
       }
+    }
+  });
+});
+
+describe("a lamp set out on the altar of five", () => {
+  it.each([
+    ["a laptop", [0.41, 0.8, 1.21, 1.62, 2.0]],
+    ["a wide window", [0.58, 0.86, 1.2, 1.54, 1.82]],
+    ["a phone, where two lamps stand on the ledge", [0.42, 1.98]],
+  ])("stands on the ledge between the lamps of %s", (_, lamps) => {
+    for (let place = 0; place < 1; place += 0.05) {
+      const [x, y] = SCENES["altar"]!.offered({ age: 60, place }, { portrait: false, ledge: 0.4, lamps });
+      const near = Math.min(...lamps.map((lamp) => Math.abs(lamp - x)));
+      expect(near).toBeGreaterThan(0.08);
+      expect(x).toBeGreaterThan(lamps[0]!);
+      expect(x).toBeLessThan(lamps.at(-1)!);
+      expect(y).toBeLessThan(0.4);
     }
   });
 });

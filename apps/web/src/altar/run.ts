@@ -85,7 +85,7 @@ class Altar {
   constructor(readonly section: HTMLElement) {
     this.id = section.id;
     this.guru = section.dataset["guru"];
-    this.lamp = find(section, "[data-lamp]");
+    this.lamp = section.querySelector<HTMLElement>(".icon.jesus [data-lamp]") ?? find(section, "[data-lamp]");
     this.lines = JSON.parse(find(section, "[data-lines]").textContent) as Spoken[];
     this.stories = JSON.parse(find(section, "[data-stories]").textContent) as Told[];
     if (!this.guru) this.kindle();
@@ -326,22 +326,24 @@ dialog.addEventListener("click", (event) => event.target === dialog && dialog.cl
 /* Setting a lamp: hold the flame and let go, or use the button. */
 for (const altar of altars) {
   find(altar.section, "[data-offer]").addEventListener("click", () => altar.offer());
-  let held: number | undefined;
-  altar.lamp.addEventListener("pointerdown", (event) => {
-    held = performance.now();
-    altar.lamp.setPointerCapture(event.pointerId);
-    altar.say("Think of someone, and let go.");
-  });
-  altar.lamp.addEventListener("pointerup", () => {
-    if (held !== undefined && performance.now() - held >= HOLD_MS) altar.offer();
-    else altar.say("Hold longer, think of someone, and let go.");
-    held = undefined;
-  });
-  altar.lamp.addEventListener("pointercancel", () => {
-    held = undefined;
-    altar.say("");
-  });
-  altar.lamp.addEventListener("contextmenu", (event) => event.preventDefault());
+  for (const lamp of altar.section.querySelectorAll<HTMLElement>("[data-lamp]")) {
+    let held: number | undefined;
+    lamp.addEventListener("pointerdown", (event) => {
+      held = performance.now();
+      lamp.setPointerCapture(event.pointerId);
+      altar.say("Think of someone, and let go.");
+    });
+    lamp.addEventListener("pointerup", () => {
+      if (held !== undefined && performance.now() - held >= HOLD_MS) altar.offer();
+      else altar.say("Hold longer, think of someone, and let go.");
+      held = undefined;
+    });
+    lamp.addEventListener("pointercancel", () => {
+      held = undefined;
+      altar.say("");
+    });
+    lamp.addEventListener("contextmenu", (event) => event.preventDefault());
+  }
 }
 
 /* One minute: a bell, the flame goes up into the dark and becomes the light, and a bell. */
@@ -362,7 +364,9 @@ for (const altar of altars) {
     altar.section.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
     document.documentElement.dataset["sitting"] = "";
     strikeBell();
-    const { x, y } = altar.flameFoot;
+    const { x, y: down } = altar.flameFoot;
+    const top = altar.section.offsetTop;
+    const y = down + top - Math.min(top, furthest());
     const size = altar.lamp.getBoundingClientRect().height * 0.72;
     const light = innerLight({ x, y, size, beat: altar.guru ? 1 + altars.indexOf(altar) : 1 }, still.matches);
     altar.sendFlame(true);
