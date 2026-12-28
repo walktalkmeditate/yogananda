@@ -11,6 +11,8 @@ export interface Master {
   guru?: string;
   /** Where a visitor's lamp is set, as in "on the river". */
   offering: string;
+  /** What their garland is made of. */
+  flower: string;
   picture: { file: string; from: string; basis: Basis; alt: string };
 }
 
@@ -31,7 +33,7 @@ export const SURENESS = {
   record: "On the record",
 } as const;
 
-/** A true thing hidden in a scene. `at` names its spot there, or "picture". */
+/** A true thing hidden in a scene. `at` names its spot there, or "picture". The last altar is "within". */
 export interface Story {
   master: string;
   at: string;
@@ -49,6 +51,9 @@ export interface Content {
   lines: Line[];
   stories: Story[];
 }
+
+/** The altar after the five, which holds no one's picture. */
+const LAST_ALTAR = "within";
 
 const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Basis[];
 
@@ -112,7 +117,7 @@ function checkLine(line: Line, content: Content): string[] {
 function checkStories({ stories, masters }: Content): string[] {
   const spot = (story: Story) => `${story.master}/${story.at}`;
   return stories.flatMap((story, i) => {
-    if (!masters.some((master) => master.id === story.master)) return [`Story ${spot(story)}: no master called ${story.master}`];
+    if (story.master !== LAST_ALTAR && !masters.some((master) => master.id === story.master)) return [`Story ${spot(story)}: no master called ${story.master}`];
     const problems: string[] = [];
     if (!story.title || !story.text) problems.push(`Story ${spot(story)}: it needs a title and words`);
     if (!story.source) problems.push(`Story ${spot(story)}: name its source`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionOf, lineForDay, lineForMaster, type Line } from "../src/lines.ts";
+import { captionOf, lineForDay, lineForMaster, lineOfTheDay, type Line } from "../src/lines.ts";
 
 const line = (day: string, master: string): Line => ({
   day, master, kind: "quote", text: `${master} on ${day}`, source: "book", at: ["s1"],
@@ -44,5 +44,15 @@ describe("captionOf", () => {
     expect(captionOf({ ...line("03-09", "a"), kind: "reflection", at }, "The Book")).toBe(
       "Our reflection on The Book, chapter 35",
     );
+  });
+});
+
+describe("lineOfTheDay", () => {
+  it("gives the line written for the date", () => {
+    expect(lineOfTheDay(lines, on(3, 10))?.text).toBe("b on 03-10");
+  });
+  it("still has a line on a date without one", () => {
+    expect(lineOfTheDay(lines, on(7, 1))).toBeDefined();
+    expect(lineOfTheDay(lines, on(7, 1))).not.toEqual(lineOfTheDay(lines, on(7, 2)));
   });
 });

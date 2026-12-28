@@ -3,6 +3,7 @@
   name: Jesus Christ
   place: The Sea of Galilee before morning
   offering: on the lake
+  flower: olive
   picture:
     file: jesus.jpg
     from: >-
@@ -16,6 +17,7 @@
   name: Babaji
   place: A Himalayan ledge near Ranikhet
   offering: on the path
+  flower: rhododendron
   picture:
     file: babaji.jpg
     from: Ananda's altar portrait, a finished version of the drawing in Autobiography of a Yogi, chapter 33
@@ -27,6 +29,7 @@
   name: Lahiri Mahasaya
   place: The Ganges at Benares
   offering: on the river
+  flower: marigold
   guru: babaji
   picture:
     file: lahiri-mahasaya.jpg
@@ -39,6 +42,7 @@
   name: Sri Yukteswar
   place: The Bay of Bengal at Puri
   offering: on the sea
+  flower: jasmine
   guru: lahiri-mahasaya
   picture:
     file: sri-yukteswar.jpg
@@ -51,6 +55,7 @@
   name: Yogananda
   place: The Pacific at Encinitas
   offering: on the sea
+  flower: rose
   guru: sri-yukteswar
   picture:
     file: yogananda.jpg

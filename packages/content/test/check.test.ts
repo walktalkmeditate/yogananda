@@ -13,7 +13,7 @@ const good: Line = {
   text: "Always remember that you belong to no one.", source: "book", at: ["s1"],
 };
 const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => ({
-  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", offering: "on the river", picture: { file: "l.jpg", from: "a book", basis: "public-domain", alt: "x" } }],
+  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", offering: "on the river", flower: "marigold", picture: { file: "l.jpg", from: "a book", basis: "public-domain", alt: "x" } }],
   sources: { book: { title: "Book", author: "A", edition: "first", year: 1946, basis: "public-domain", why: "old" } },
   sentences: { book: sentences },
   lines: [{ ...good, ...line }],
@@ -116,6 +116,9 @@ describe("check stories", () => {
   });
   it("rejects a story for an unknown master", () => {
     expect(withStories({ ...story, master: "nobody" })[0]).toMatch(/nobody/);
+  });
+  it("accepts a story on the last altar, which has no master", () => {
+    expect(withStories({ ...story, master: "within" })).toEqual([]);
   });
   it("rejects two stories in one spot", () => {
     expect(withStories(story, story)[0]).toMatch(/two stories/);

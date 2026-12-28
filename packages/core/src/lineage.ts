@@ -1,3 +1,6 @@
+/** How the five stand together on Ananda's altars, from left to right. */
+export const ONE_ALTAR = ["lahiri-mahasaya", "babaji", "jesus", "sri-yukteswar", "yogananda"];
+
 const smooth = (from: number, to: number, value: number): number => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
