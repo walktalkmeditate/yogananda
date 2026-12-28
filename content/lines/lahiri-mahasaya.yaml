@@ -1,0 +1,27 @@
+# A first handful for the look test. The dates are placeholders until the year is chosen,
+# except September 26, the day he died.
+- day: "12-28"
+  kind: quote
+  text: If you don’t invite God to be your summer Guest, He won’t come in the winter of your life.
+  source: aoay-1946
+  at: [aoay.1946.ch24.b2.u2]
+- day: "12-29"
+  kind: quote
+  text: Solve all your problems through meditation.
+  source: aoay-1946
+  at: [aoay.1946.ch35.b26.u3]
+- day: "12-30"
+  kind: quote
+  text: Clear your mind of dogmatic theological debris; let in the fresh, healing waters of direct perception.
+  source: aoay-1946
+  at: [aoay.1946.ch35.b26.u3]
+- day: "12-31"
+  kind: quote
+  text: Attune yourself to the active inner Guidance; the Divine Voice has the answer to every dilemma of life.
+  source: aoay-1946
+  at: [aoay.1946.ch35.b26.u3]
+- day: "09-26"
+  kind: quote
+  text: Always remember that you belong to no one, and no one belongs to you.
+  source: aoay-1946
+  at: [aoay.1946.ch35.b22.u1]

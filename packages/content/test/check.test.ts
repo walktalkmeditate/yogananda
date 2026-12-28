@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { allDays, type Line } from "@yogananda/core";
+import { check, type Content } from "../src/check.ts";
+
+const sentences = {
+  s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
+  s2: "“The second sentence.”",
+};
+const good: Line = {
+  day: "09-26", master: "lahiri", kind: "quote",
+  text: "Always remember that you belong to no one.", source: "book", at: ["s1"],
+};
+const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => ({
+  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", picture: { file: "l.jpg", from: "a book", alt: "x" } }],
+  sources: { book: { title: "Book", author: "A", edition: "first", year: 1946, basis: "public-domain", why: "old" } },
+  sentences: { book: sentences },
+  lines: [{ ...good, ...line }],
+  ...more,
+});
+
+describe("check", () => {
+  it("accepts a quote that matches its source", () => {
+    expect(check(content({}))).toEqual([]);
+  });
+  it("accepts a quote that runs across sentences", () => {
+    const text = "Make the acquaintanceship of God now.” “The second sentence.";
+    expect(check(content({ text, at: ["s1", "s2"] }))).toEqual([]);
+  });
+  it("rejects a quote with a changed word", () => {
+    expect(check(content({ text: "Always remember that you belong to nobody." }))[0]).toMatch(/not in/);
+  });
+  it("rejects a quote that starts partway through a word", () => {
+    expect(check(content({ text: "ways remember that you belong to no one." }))[0]).toMatch(/not in/);
+  });
+  it("rejects a sentence id that doesn't exist", () => {
+    expect(check(content({ at: ["s9"] }))[0]).toMatch(/s9/);
+  });
+  it("rejects a line that points nowhere", () => {
+    expect(check(content({ at: [] }))[0]).toMatch(/where it comes from/);
+  });
+  it("lets a reflection use its own words", () => {
+    expect(check(content({ kind: "reflection", text: "Hold it all lightly." }))).toEqual([]);
+  });
+  it("rejects quotation marks around a reflection", () => {
+    expect(check(content({ kind: "reflection", text: "“Hold it lightly.”" }))[0]).toMatch(/quotation marks/);
+  });
+  it("rejects an unknown source", () => {
+    expect(check(content({ source: "other" }))[0]).toMatch(/other/);
+  });
+  it("rejects an unknown master", () => {
+    expect(check(content({ master: "nobody" }))[0]).toMatch(/nobody/);
+  });
+  it("rejects a date that doesn't exist", () => {
+    expect(check(content({ day: "02-30" }))[0]).toMatch(/02-30/);
+  });
+  it("rejects two lines on one date", () => {
+    expect(check(content({}, { lines: [good, good] }))[0]).toMatch(/two lines/);
+  });
+  it("rejects a source without a reason we may use it", () => {
+    const bare = content({});
+    bare.sources["book"]!.why = "";
+    expect(check(bare)[0]).toMatch(/why/);
+  });
+});
+
+describe("check for release", () => {
+  const year = (): Content => content({}, { lines: allDays().map((day) => ({ ...good, day })) });
+
+  it("accepts a full year of cleared lines", () => {
+    expect(check(year(), { release: true })).toEqual([]);
+  });
+  it("rejects a year with a date missing", () => {
+    const short = year();
+    short.lines = short.lines.filter((line) => line.day !== "07-04");
+    expect(check(short, { release: true })[0]).toMatch(/07-04/);
+  });
+  it("rejects a source still waiting on the lawyer", () => {
+    const waiting = year();
+    waiting.sources["book"]!.basis = "under-review";
+    expect(check(waiting, { release: true })[0]).toMatch(/under review/);
+  });
+});

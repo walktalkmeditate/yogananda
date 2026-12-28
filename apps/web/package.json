@@ -1,0 +1,27 @@
+{
+  "name": "@yogananda/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro build && wrangler dev",
+    "test": "vitest run",
+    "typecheck": "astro check && tsc --noEmit -p worker",
+    "deploy": "cd ../.. && npm run content:release && npm run build && cd apps/web && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/eczar": "^6.0.0",
+    "@yogananda/content": "*",
+    "@yogananda/core": "*",
+    "astro": "^7.5.3",
+    "workers-og": "^0.0.27"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "wrangler": "^4.177.0"
+  }
+}

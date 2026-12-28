@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { lineForDay, lineForMaster, type Line } from "../src/lines.ts";
+
+const line = (day: string, master: string): Line => ({
+  day, master, kind: "quote", text: `${master} on ${day}`, source: "book", at: ["s1"],
+});
+const lines = [line("03-09", "a"), line("03-10", "b"), line("09-26", "a"), line("12-01", "a")];
+const on = (month: number, day: number) => new Date(2027, month - 1, day, 12);
+
+describe("lineForDay", () => {
+  it("gives the line written for the date", () => {
+    expect(lineForDay(lines, on(3, 10))?.text).toBe("b on 03-10");
+  });
+  it("gives nothing for a date without one", () => {
+    expect(lineForDay(lines, on(7, 1))).toBeUndefined();
+  });
+});
+
+describe("lineForMaster", () => {
+  it("gives a master their own line on its date", () => {
+    expect(lineForMaster(lines, "a", on(9, 26))?.day).toBe("09-26");
+  });
+  it("gives a different line on each of the days between", () => {
+    const days = [1, 2, 3].map((d) => lineForMaster(lines, "a", on(7, d))?.day);
+    expect(new Set(days).size).toBe(3);
+  });
+  it("starts again when a master's lines run out", () => {
+    expect(lineForMaster(lines, "a", on(7, 4))).toEqual(lineForMaster(lines, "a", on(7, 1)));
+  });
+  it("gives nothing for a master without lines", () => {
+    expect(lineForMaster(lines, "c", on(7, 1))).toBeUndefined();
+  });
+});

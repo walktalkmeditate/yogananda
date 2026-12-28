@@ -1,0 +1,40 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { findRoot, load } from "../src/load.ts";
+
+function folder(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), "content-"));
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(join(root, path, ".."), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return root;
+}
+const files = {
+  "content/masters.yaml": "- id: a\n  name: A\n",
+  "content/sources.yaml": "book-1900:\n  title: Book\n",
+  "content/lines/a.yaml": '- day: "01-01"\n  kind: quote\n  text: Hi.\n  source: book-1900\n  at: [s1]\n',
+  "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks: [{ units: [{ id: "s1", text: "Hi." }] }] }] }),
+};
+
+describe("load", () => {
+  it("names each line's master after its file", () => {
+    expect(load(folder(files)).lines[0]?.master).toBe("a");
+  });
+  it("finds a source's sentences by their ids", () => {
+    expect(load(folder(files)).sentences["book-1900"]).toEqual({ s1: "Hi." });
+  });
+  it("says how to build the book when it's missing", () => {
+    const { "private/book/book-1900.json": _, ...rest } = files;
+    expect(() => load(folder(rest))).toThrow(/npm run book/);
+  });
+});
+
+describe("findRoot", () => {
+  it("finds the repo from a folder inside it", () => {
+    const root = folder(files);
+    expect(findRoot(join(root, "private", "book"))).toBe(root);
+  });
+});

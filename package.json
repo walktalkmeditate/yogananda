@@ -1,0 +1,26 @@
+{
+  "name": "yogananda",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @yogananda/web",
+    "build": "npm run content && npm run build -w @yogananda/web",
+    "book": "cd tools/book && .venv/bin/book",
+    "content": "node packages/content/src/cli.ts",
+    "content:release": "node packages/content/src/cli.ts --release",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
