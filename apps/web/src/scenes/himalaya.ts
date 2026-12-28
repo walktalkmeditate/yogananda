@@ -54,7 +54,7 @@ export const himalaya: Scene = {
     return [1.74 + 0.28 * climbed + 0.02 * Math.sin(place * 40), 0.33 - 0.15 * climbed, 0.014 - 0.005 * climbed];
   },
   spots: () => ({
-    fire: [2.15, 0.09, 0.05, 0.05],
-    blanket: [2.265, 0.105, 0.04, 0.035],
+    fire: [2.15, 0.09],
+    blanket: [2.265, 0.105],
   }),
 };

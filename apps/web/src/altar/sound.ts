@@ -21,6 +21,12 @@ const PLACES: Record<string, Place> = {
 
 const FADE_S = 1.8;
 
+interface Noise {
+  source: AudioBufferSourceNode;
+  filter: BiquadFilterNode;
+  gain: GainNode;
+}
+
 let context: AudioContext | undefined;
 let hiss: AudioBuffer | undefined;
 
@@ -44,11 +50,12 @@ function open(): AudioContext {
   return context;
 }
 
-function noise(audio: AudioContext, type: BiquadFilterType, frequency: number, q: number): { filter: BiquadFilterNode; gain: GainNode } {
+function noise(audio: AudioContext, type: BiquadFilterType, frequency: number, q: number): Noise {
   const source = audio.createBufferSource();
   source.buffer = hiss!;
   source.loop = true;
   source.loopStart = 0.5;
+  source.loopEnd = hiss!.duration;
   source.playbackRate.value = 0.9 + Math.random() * 0.2;
   const filter = audio.createBiquadFilter();
   filter.type = type;
@@ -58,7 +65,7 @@ function noise(audio: AudioContext, type: BiquadFilterType, frequency: number, q
   gain.gain.value = 0;
   source.connect(filter).connect(gain);
   source.start(0, Math.random() * 5);
-  return { filter, gain };
+  return { source, filter, gain };
 }
 
 /** One struck bell. Its upper tones aren't in tune with its lowest, which is what makes it a bell. */
@@ -90,6 +97,13 @@ function start(name: string): { out: GainNode; stop: () => void } {
   out.gain.value = 0;
   out.connect(audio.destination);
   const timers = new Set<number>();
+  const running: AudioBufferSourceNode[] = [];
+  const steady = (type: BiquadFilterType, frequency: number, q: number): Noise => {
+    const made = noise(audio, type, frequency, q);
+    made.gain.connect(out);
+    running.push(made.source);
+    return made;
+  };
   const again = (work: () => number) => {
     const run = () => {
       const timer = window.setTimeout(() => {
@@ -102,8 +116,7 @@ function start(name: string): { out: GainNode; stop: () => void } {
   };
 
   if (place.wind) {
-    const wind = noise(audio, "bandpass", 420, 0.7);
-    wind.gain.connect(out);
+    const wind = steady("bandpass", 420, 0.7);
     const level = place.wind;
     again(() => {
       const lasts = 3 + Math.random() * 5;
@@ -114,11 +127,9 @@ function start(name: string): { out: GainNode; stop: () => void } {
     });
   }
   if (place.lapping) {
-    const bed = noise(audio, "lowpass", 380, 0.4);
+    const bed = steady("lowpass", 380, 0.4);
     bed.gain.gain.value = place.lapping * 0.32;
-    bed.gain.connect(out);
-    const lap = noise(audio, "bandpass", 700, 1.6);
-    lap.gain.connect(out);
+    const lap = steady("bandpass", 700, 1.6);
     const level = place.lapping;
     again(() => {
       const now = audio.currentTime;
@@ -131,12 +142,10 @@ function start(name: string): { out: GainNode; stop: () => void } {
   }
   if (place.surf) {
     const { every, depth, level } = place.surf;
-    const bed = noise(audio, "lowpass", depth * 0.6, 0.3);
+    const bed = steady("lowpass", depth * 0.6, 0.3);
     bed.gain.gain.value = level * 0.3;
-    bed.gain.connect(out);
     for (const late of [0, 0.5]) {
-      const wave = noise(audio, "lowpass", depth, 0.3);
-      wave.gain.connect(out);
+      const wave = steady("lowpass", depth, 0.3);
       let wait = late * every;
       again(() => {
         if (wait) {
@@ -156,9 +165,8 @@ function start(name: string): { out: GainNode; stop: () => void } {
     }
   }
   if (place.fire) {
-    const bed = noise(audio, "bandpass", 240, 0.5);
+    const bed = steady("bandpass", 240, 0.5);
     bed.gain.gain.value = place.fire * 0.4;
-    bed.gain.connect(out);
     const level = place.fire;
     again(() => {
       const snap = noise(audio, "highpass", 1500 + Math.random() * 2500, 0.8);
@@ -166,7 +174,7 @@ function start(name: string): { out: GainNode; stop: () => void } {
       snap.gain.gain.setValueAtTime(level * (0.3 + Math.random() * 1.6), now);
       snap.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.015 + Math.random() * 0.05);
       snap.gain.connect(out);
-      window.setTimeout(() => snap.gain.disconnect(), 200);
+      snap.source.stop(now + 0.1);
       return Math.random() < 0.3 ? 0.04 + Math.random() * 0.1 : 0.2 + Math.random() * 1.3;
     });
   }
@@ -182,6 +190,7 @@ function start(name: string): { out: GainNode; stop: () => void } {
     out,
     stop() {
       timers.forEach((timer) => clearTimeout(timer));
+      running.forEach((source) => source.stop());
       out.disconnect();
     },
   };

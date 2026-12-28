@@ -1,13 +1,13 @@
 import { type Afloat, lightAt, moonPhase, OFFERED_AT_MOST } from "@yogananda/core";
 import { keepDetail } from "./detail.ts";
-import { besidePicture } from "./places.ts";
+import { FINGER, placeGlints } from "./places.ts";
 import finish from "./shader/altar.glsl?raw";
 import prelude from "./shader/prelude.glsl?raw";
 
 type Values = number | number[] | Float32Array;
 
-/** A place in a scene, in its own units: x and y of the center, then half its width and height. */
-export type Spot = [x: number, y: number, halfWidth: number, halfHeight: number];
+/** A place in a scene, in its own units. */
+export type Spot = [x: number, y: number];
 
 interface Bake {
   name: string;
@@ -81,6 +81,9 @@ function link(gl: WebGLRenderingContext, fragment: string): WebGLProgram {
   gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
   gl.bindAttribLocation(program, 0, "at");
   gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
+    throw new Error(gl.getProgramInfoLog(program) ?? "The scene's shader failed to link");
+  }
   gl.useProgram(program);
   return program;
 }
@@ -156,6 +159,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
   if (!gl) return { refresh() {}, warm() {} };
   let set: Setter | undefined;
+  let broken = false;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let next = keepDetail();
@@ -169,7 +173,14 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   let seen = false;
 
   const draw = (time: number) => {
-    set ??= prepare(gl, scene);
+    try {
+      set ??= prepare(gl, scene);
+    } catch (error) {
+      broken = true;
+      canvas.hidden = true;
+      console.error(error);
+      return;
+    }
     const box = canvas.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio, 2) * detail;
     const width = Math.round(box.width * ratio);
@@ -206,7 +217,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uWind", wind);
     set("uBeat", telling.beat);
     set("uLit", telling.lit());
-    set("uAway", -box.top / view);
+    set("uAway", still.matches ? 0 : -box.top / view);
     set(
       "uCarried",
       carried
@@ -237,21 +248,20 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     const picture = { left: left / ratio, top: top / ratio, right: right / ratio, bottom: bottom / ratio };
-    for (const [name, [x, y, halfWidth, halfHeight]] of Object.entries(scene.spots(time))) {
-      const button = altar.spots.get(name);
-      if (!button) continue;
-      const inScene = { x: (width - (scene.width - x) * unit) / ratio, y: (horizon + y * unit) / ratio };
-      const at = besidePicture(inScene, picture, box.width);
-      const w = Math.max(44, (halfWidth * 2 * unit) / ratio);
-      const h = Math.max(44, (halfHeight * 2 * unit) / ratio);
-      button.style.width = `${w}px`;
-      button.style.height = `${h}px`;
-      button.style.transform = `translate(${at.x - w / 2}px, ${at.y - h / 2}px)`;
+    const places = Object.entries(scene.spots(time)).filter(([name]) => altar.spots.has(name));
+    const glints = places.map(([, [x, y]]) => ({
+      x: (width - (scene.width - x) * unit) / ratio,
+      y: (horizon + y * unit) / ratio,
+    }));
+    placeGlints(glints, picture, box.width).forEach((at, i) => {
+      const button = altar.spots.get(places[i]![0])!;
+      button.style.transform = `translate(${at.x - FINGER / 2}px, ${at.y - FINGER / 2}px)`;
       button.hidden = false;
-    }
+    });
   };
 
   const step = (now: number) => {
+    if (broken) return;
     frame = requestAnimationFrame(step);
     detail = next(now - previous);
     previous = now;
@@ -262,7 +272,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
 
   const refresh = () => {
     cancelAnimationFrame(frame);
-    if (gl.isContextLost() || !seen) return;
+    if (broken || gl.isContextLost() || !seen) return;
     if (still.matches) draw(OPENING_TIME);
     else if (!document.hidden) frame = requestAnimationFrame(step);
   };
@@ -294,7 +304,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   return {
     refresh,
     warm() {
-      if (!set && !gl.isContextLost()) draw(OPENING_TIME);
+      if (!set && !broken && !gl.isContextLost()) draw(OPENING_TIME);
     },
   };
 }

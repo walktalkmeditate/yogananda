@@ -2,7 +2,7 @@ import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import written from "../../../../content/stories.yaml?raw";
 import { SCENES } from "../../src/scenes/index";
-import { besidePicture } from "../../src/scenes/places";
+import { besidePicture, placeGlints } from "../../src/scenes/places";
 
 const stories = parse(written) as { master: string; at: string }[];
 const hour = 3600;
@@ -30,6 +30,24 @@ describe("a story's glint", () => {
   });
   it("keeps clear of the marks down the right side", () => {
     expect(besidePicture({ x: 380, y: 200 }, picture, width)).toEqual({ x: 327, y: 200 });
+  });
+});
+
+describe("two glints", () => {
+  const picture = { left: 35, top: 190, right: 235, bottom: 420 };
+  const width = 393;
+  const gap = ([a, b]: { x: number; y: number }[]) => Math.max(Math.abs(a!.x - b!.x), Math.abs(a!.y - b!.y));
+
+  it("move no further than they must to leave room for a finger", () => {
+    const placed = placeGlints([{ x: 300, y: 270 }, { x: 343, y: 268 }], picture, width);
+    expect(placed).toEqual([{ x: 283, y: 270 }, { x: 327, y: 268 }]);
+  });
+  it("stack at the edge when there is no room beside", () => {
+    expect(gap(placeGlints([{ x: -60, y: 300 }, { x: -20, y: 310 }], picture, width))).toBeGreaterThanOrEqual(44);
+  });
+  it("stay put when they are already apart", () => {
+    const at = [{ x: 260, y: 100 }, { x: 310, y: 300 }];
+    expect(placeGlints(at, picture, width)).toEqual(at);
   });
 });
 

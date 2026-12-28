@@ -31,8 +31,8 @@ export const benares: Scene = {
     const [x = 0, y = 0, size = 0] = boatAt(time);
     const s = nearness(FLOWER_SELLER_X);
     return {
-      boat: [x, y - size * 0.12, size * 0.5, size * 0.25],
-      flowers: [FLOWER_SELLER_X, 0.09 * s, 0.05, 0.05],
+      boat: [x, y - size * 0.12],
+      flowers: [FLOWER_SELLER_X, 0.09 * s],
     };
   },
 };

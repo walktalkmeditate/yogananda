@@ -125,7 +125,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
     height: calc(min(54svh, 40rem) - 0.9rem);
   }
   /* The first time, his picture comes up out of the silver like a plate in the developing tray. */
-  .altar[data-developing] .picture::after {
+  .altar[data-plate] .picture::after {
     content: "";
     position: absolute;
     inset: 0.45rem;
@@ -133,6 +133,8 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
       radial-gradient(circle at 30% 80%, #8d8b86, transparent 60%), radial-gradient(circle at 75% 20%, #a5a39d, transparent 55%),
       #97958f;
     pointer-events: none;
+  }
+  .altar[data-plate="developing"] .picture::after {
     animation: develop 7s 0.4s ease-in-out both;
     mask-image: radial-gradient(
       ellipse at 50% 38%,
@@ -245,6 +247,8 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
   }
   .spot {
     inset: 0 auto auto 0;
+    width: 44px;
+    height: 44px;
     pointer-events: auto;
   }
   .behind {
@@ -325,7 +329,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
       opacity: 0.6;
       animation: none;
     }
-    .altar[data-developing] .picture::after {
+    .altar[data-plate] .picture::after {
       display: none;
     }
   }

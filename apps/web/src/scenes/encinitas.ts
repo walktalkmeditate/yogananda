@@ -133,8 +133,8 @@ export const encinitas: Scene = {
   spots(time) {
     const [x, y, size] = sailAt(time);
     return {
-      hermitage: [1.52, -0.03, 0.12, 0.07],
-      sail: [x, y - size * 0.45, size * 0.5, size * 0.5],
+      hermitage: [1.52, -0.03],
+      sail: [x, y - size * 0.45],
     };
   },
 };

@@ -10,6 +10,7 @@ import {
 import { SCENES } from "../scenes/index.ts";
 import { play } from "../scenes/stage.ts";
 import { keep, recall } from "./keep.ts";
+import { passage } from "./passage.ts";
 import { ambience, strikeBell } from "./sound.ts";
 
 const KINDLING_S = 1.7;
@@ -42,6 +43,7 @@ const askedHour = query.get("hour");
 let hour = askedHour === null ? clock : () => Number(askedHour);
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const furthest = () => document.documentElement.scrollHeight - innerHeight;
 const find = <T extends HTMLElement>(within: ParentNode, selector: string) => within.querySelector<T>(selector)!;
 
 let offerings = recall<Offering[]>("offerings", []);
@@ -54,6 +56,7 @@ class Altar {
   private readonly stories: Told[];
   /** When its lamp was lit, in the page's own time. The first two altars are burning already. */
   private litAt: number | undefined;
+  private plateInView = false;
   refresh = () => {};
   warm = () => {};
 
@@ -64,16 +67,32 @@ class Altar {
     this.lines = JSON.parse(find(section, "[data-lines]").textContent) as Spoken[];
     this.stories = JSON.parse(find(section, "[data-stories]").textContent) as Told[];
     if (!this.guru) this.kindle();
+    if (this.id === "lahiri-mahasaya" && !recall("developed", false)) this.layPlate();
+  }
+
+  /** The first time, this picture is a blank plate until it has been lit and is in view. */
+  private layPlate(): void {
+    this.section.dataset["plate"] = "blank";
+    new IntersectionObserver(
+      ([entry]) => {
+        this.plateInView = entry?.isIntersecting ?? false;
+        this.develop();
+      },
+      { threshold: 0.6 },
+    ).observe(find(this.section, ".picture"));
+  }
+
+  private develop(): void {
+    if (this.section.dataset["plate"] !== "blank" || !this.plateInView || !this.isLit) return;
+    this.section.dataset["plate"] = "developing";
+    keep("developed", true);
   }
 
   kindle(): void {
     if (this.litAt !== undefined) return;
     this.litAt = performance.now();
     this.section.style.setProperty("--lit", "1");
-    if (this.id === "lahiri-mahasaya" && !recall("developed", false)) {
-      keep("developed", true);
-      this.section.dataset["developing"] = "";
-    }
+    this.develop();
   }
 
   get lit(): number {
@@ -116,7 +135,7 @@ class Altar {
   }
 
   offer(): void {
-    offerings = setAfloat(offerings, this.id, Date.now());
+    offerings = setAfloat(recall("offerings", offerings), this.id, Date.now());
     keep("offerings", offerings);
     this.kindle();
     this.say("Lit for twelve hours. Only you can see it.");
@@ -133,8 +152,7 @@ function carried(): { x: number; y: number; strength: number } | undefined {
   for (const [i, to] of altars.entries()) {
     const from = altars[i - 1];
     if (!from || !to.guru) continue;
-    const start = from.section.offsetTop;
-    const progress = (scrollY - start) / (to.section.offsetTop - start);
+    const progress = passage(scrollY, from.section.offsetTop, to.section.offsetTop, furthest());
     if (progress <= 0) continue;
     const flame = carriedFlame(progress);
     if (flame.arrives) to.kindle();
@@ -241,6 +259,7 @@ const rise = (finished: boolean) => {
 for (const altar of altars) {
   find(altar.section, "[data-minute]").addEventListener("click", (event) => {
     event.stopPropagation();
+    if (rising !== undefined) return;
     altar.section.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
     document.documentElement.dataset["sitting"] = "";
     strikeBell();
@@ -270,7 +289,7 @@ const notice = () => {
   const middle = scrollY + innerHeight / 2;
   here = altars.findLast((altar) => altar.section.offsetTop <= middle) ?? altars[0];
   altars.slice(0, altars.indexOf(here!)).forEach((altar) => altar.kindle());
-  if (scrollY + 2 >= here!.section.offsetTop) here!.kindle();
+  if (scrollY + 2 >= Math.min(here!.section.offsetTop, furthest())) here!.kindle();
   for (const altar of altars) {
     const mark = marks.get(altar.id);
     mark?.toggleAttribute("data-lit", altar.isLit || still.matches);

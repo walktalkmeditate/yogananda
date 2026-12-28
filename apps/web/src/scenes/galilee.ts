@@ -107,8 +107,8 @@ export const galilee: Scene = {
   spots(time) {
     const [x, y, size] = boatAt(time);
     return {
-      boat: [x, y - size * 0.35, size * 0.5, size * 0.4],
-      coals: [FIRE.x, FIRE.y - 0.01, 0.1, 0.06],
+      boat: [x, y - size * 0.35],
+      coals: [FIRE.x, FIRE.y - 0.01],
     };
   },
 };

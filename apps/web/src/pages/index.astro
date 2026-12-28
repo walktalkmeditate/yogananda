@@ -28,10 +28,12 @@ const { masters, lines, sources, stories } = loadContent();
   </main>
 
   <dialog aria-labelledby="story-title" data-dialog>
-    <h2 id="story-title" data-title></h2>
-    <p data-text></p>
-    <p class="source"><strong data-sure></strong><span data-source></span></p>
-    <form method="dialog"><button>Close</button></form>
+    <div class="told">
+      <h2 id="story-title" data-title></h2>
+      <p data-text></p>
+      <p class="source"><strong data-sure></strong><span data-source></span></p>
+      <form method="dialog"><button>Close</button></form>
+    </div>
   </dialog>
   <LookControl />
 </Page>
@@ -133,7 +135,7 @@ const { masters, lines, sources, stories } = loadContent();
     width: min(34rem, calc(100vw - 2rem));
     max-height: calc(100svh - 2rem);
     margin: auto;
-    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem) 1rem;
+    padding: 0;
     color: var(--stone-ink);
     background: #1b1a18;
     border: 0;
@@ -141,6 +143,9 @@ const { masters, lines, sources, stories } = loadContent();
     box-shadow:
       inset 0 0 0 1px #3b3733,
       0 1.5rem 4rem rgb(0 0 0 / 0.6);
+  }
+  .told {
+    padding: 1.75rem clamp(1.25rem, 5vw, 2.25rem) 1rem;
   }
   dialog::backdrop {
     background: rgb(8 8 8 / 0.62);

@@ -170,7 +170,7 @@ export const puri: Scene = {
     return [x + 0.01 * Math.sin(age * 0.05), y, 0.005 + 0.07 * y];
   },
   spots: () => ({
-    door: [1.6, 0.06, 0.15, 0.1],
-    sand: [1.7, 0.18, 0.045, 0.035],
+    door: [1.6, 0.06],
+    sand: [1.7, 0.18],
   }),
 };
