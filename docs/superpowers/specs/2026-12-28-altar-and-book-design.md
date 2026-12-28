@@ -28,8 +28,15 @@ The website comes first, then iOS and Android. No accounts anywhere.
 - **Light follows the visitor's clock:** dawn, day, dusk, night. No location request.
 - **Color comes only from fire and light.** Everything else stays close to black and white.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
-- **One minute:** tap the flame for a bell, the line, silence, and a bell.
-- **Lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
+- **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
+- **Your own lamp.** Hold the flame, think of someone, let go. It burns there for twelve hours, only on that device.
+- **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
+- **The photograph that wouldn't take.** The first time, Lahiri Mahasaya's picture comes up out of blank silver. The photograph itself is never altered.
+- **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.
+- **Sound,** off until asked for. Each place has its own, made in the browser with nothing to download.
+- **One minute:** a bell, the line, silence, and a bell. Everything but the picture, the flame and the line steps back.
+- **Bedside altar,** with the apps: the lamp, the line and the clock on a charging phone.
+- **Saints' lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
 
 ## The lines
 
@@ -67,7 +74,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 ## The book
 
-- 48 chapters, about 137,600 words, split into 8,031 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
+- 48 chapters, about 137,600 words, split into 8,036 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
 - Tap a sentence to hear it, save it or share it. While the voice plays, the current sentence is lit.
 - Audio is one file per chapter plus a timing file that gives each sentence its start and end.
 - The site says plainly that the narration is an AI model of the author's voice, made by the author.
@@ -87,7 +94,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 ## Architecture
 
 ```text
-content/          the truth: masters, lines, sources
+content/          the truth: masters, lines, stories, sources
 private/          book text, photographs, voice recordings; never published
 packages/core/    shared logic in plain TypeScript, with no browser or phone code
 packages/content/ reads the content and checks it
@@ -97,7 +104,7 @@ tools/book/       book text to sentences
 tools/voice/      direct, render, align, later
 ```
 
-**What makes the apps cheap later:** everything a screen needs to know comes from `content/` and `packages/core/`. That covers which line belongs to a day, the order for a subscriber (by date or shuffled), sentence IDs, audio timing, the backup file, and the time-of-day light values. The web and the apps only draw it.
+**What makes the apps cheap later:** everything a screen needs to know comes from `content/` and `packages/core/`. That covers which line belongs to a day, the special nights, how the flame passes, how long a visitor's lamp burns, the order for a subscriber (by date or shuffled), sentence IDs, audio timing, the backup file, and the time-of-day light values. The web and the apps only draw it.
 
 **Only the apps have** reminders: one a day, scheduled on the phone, for all masters or the ones a person picks. When a master's lines run out, they start again.
 

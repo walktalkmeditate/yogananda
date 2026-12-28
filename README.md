@@ -17,7 +17,7 @@ npm test && npm run typecheck
 npm run content        # check every line against its source
 ```
 
-Add `?look` to the address to drag through the day, or `?hour=19` to see one hour.
+Add `?look` to the address to drag through the day, `?hour=19` to see one hour, or `?day=09-26` to see a special night.
 
 The build needs two things that aren't in this repo, both in a local `private/` folder: the book's text, which `npm run book` makes (see [`tools/book`](tools/book/README.md)), and the photographs in `private/photos/`.
 
