@@ -11,7 +11,9 @@ uv pip install --python .venv/bin/python -e '.[dev]'
 
 It reads `private/book/pg7452.html`, downloading it the first time, and writes `private/book/aoay-1946.json` and one review file per chapter. Nothing in `private/` is published.
 
-The download must match `pg7452.sha256`. Gutenberg edits its files in place, so keep a backup of `private/`.
+It does the same for the four Gospels of the King James Bible (Project Gutenberg 10), as `private/book/kjv.json`, with ids such as `kjv.john.21.12`.
+
+Each download must match its `.sha256` file. Gutenberg edits its files in place, so keep a backup of `private/`.
 
 To fix a badly split sentence, add a YAML file to `overrides/`, naming the sentence by the hash shown in the review files:
 

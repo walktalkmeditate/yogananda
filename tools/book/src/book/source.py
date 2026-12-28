@@ -6,20 +6,22 @@ from urllib.request import urlopen
 
 from book import BookError
 
-SOURCE_URL = "https://www.gutenberg.org/cache/epub/7452/pg7452-images.html"
+BOOK_URL = "https://www.gutenberg.org/cache/epub/7452/pg7452-images.html"
+BIBLE_URL = "https://www.gutenberg.org/cache/epub/10/pg10.txt"
 
 START_MARKER_RE = re.compile(r"\*\*\* START OF THE PROJECT GUTENBERG EBOOK [^*]+\*\*\*")
 END_MARKER_RE = re.compile(r"\*\*\* END OF THE PROJECT GUTENBERG EBOOK [^*]+\*\*\*")
 
 
-def download_source() -> bytes:
-    with urlopen(SOURCE_URL, timeout=60) as response:
-        return response.read()
+def downloader(url: str) -> Callable[[], bytes]:
+    def download() -> bytes:
+        with urlopen(url, timeout=60) as response:
+            return response.read()
+
+    return download
 
 
-def fetch_if_missing(
-    html_path: Path, pin_path: Path, download: Callable[[], bytes] = download_source
-) -> None:
+def fetch_if_missing(html_path: Path, pin_path: Path, download: Callable[[], bytes]) -> None:
     if html_path.exists():
         return
     raw = download()
@@ -38,7 +40,7 @@ def read_pinned(html_path: Path, pin_path: Path) -> str:
     pinned = _pinned_hash(pin_path)
     if actual != pinned:
         raise BookError(f"sha256 mismatch for {html_path.name}: pinned {pinned}, found {actual}")
-    return raw.decode("utf-8")
+    return raw.decode("utf-8-sig").replace("\r\n", "\n")
 
 
 def cut_boilerplate(raw: str) -> str:
