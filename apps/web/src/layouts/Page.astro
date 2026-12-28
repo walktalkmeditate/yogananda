@@ -1,0 +1,50 @@
+---
+import "@fontsource-variable/eczar";
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141413" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --black: #141413;
+    --stone-ink: #e4e1da;
+    --stone-ink-quiet: #a9a69f;
+    --flame: #f2a24a;
+    color-scheme: dark;
+    background: var(--black);
+    color: var(--stone-ink);
+    font-family: "Eczar Variable", Georgia, serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--flame);
+    outline-offset: 4px;
+  }
+</style>

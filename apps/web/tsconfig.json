@@ -1,0 +1,10 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "exactOptionalPropertyTypes": false,
+    "types": ["astro/client"]
+  },
+  "include": [".astro/types.d.ts", "src"],
+  "exclude": ["dist"]
+}

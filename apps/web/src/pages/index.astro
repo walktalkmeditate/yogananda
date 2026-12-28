@@ -1,0 +1,19 @@
+---
+import { loadContent } from "@yogananda/content";
+import Altar from "../altar/Altar.astro";
+import LookControl from "../altar/LookControl.astro";
+import Page from "../layouts/Page.astro";
+
+const { masters, lines, sources } = loadContent();
+---
+
+<Page title="The altar" description="A line for every day of the year, from five masters.">
+  <main>
+    {
+      masters.map((master) => (
+        <Altar master={master} lines={lines.filter((line) => line.master === master.id)} sources={sources} />
+      ))
+    }
+  </main>
+  <LookControl />
+</Page>

@@ -1,0 +1,183 @@
+---
+import type { Master, Source } from "@yogananda/content";
+import type { Line } from "@yogananda/core";
+
+interface Props {
+  master: Master;
+  lines: Line[];
+  sources: Record<string, Source>;
+}
+const { master, lines, sources } = Astro.props;
+
+const pictures = import.meta.glob<{ default: { src: string; width: number; height: number } }>(
+  "../../../../private/photos/*.jpg",
+  { eager: true },
+);
+const found = Object.entries(pictures).find(([path]) => path.endsWith(`/${master.picture.file}`));
+if (!found) throw new Error(`private/photos/${master.picture.file} is missing`);
+const picture = found[1].default;
+
+const chapterOf = (line: Line) => Number(/\.ch(\d+)\./.exec(line.at[0] ?? "")?.[1]);
+const spoken = lines.map((line) => ({
+  ...line,
+  from: `${sources[line.source]!.title}, chapter ${chapterOf(line)}`,
+}));
+const first = spoken[0];
+---
+
+<section class="altar" data-altar data-master={master.id} aria-labelledby={master.id}>
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="shelf">
+    <img
+      class="picture"
+      src={picture.src}
+      width={picture.width}
+      height={picture.height}
+      alt={master.picture.alt}
+    />
+    <div class="lamp" aria-hidden="true"></div>
+  </div>
+
+  <div class="words">
+    <h1 id={master.id}>{master.name}</h1>
+    <blockquote>
+      <p data-line>{first && (first.kind === "quote" ? `“${first.text}”` : first.text)}</p>
+    </blockquote>
+    <p class="from" data-from>{first?.from}</p>
+  </div>
+
+  <script type="application/json" data-lines set:html={JSON.stringify(spoken).replaceAll("<", "\\u003c")} />
+</section>
+
+<style>
+  .altar {
+    --unit: 100svh;
+    --side: max(1.5rem, 9vw);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    overflow: clip;
+    background: linear-gradient(#0d0d0d, #2a2a29 40%, #161615 70%);
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+  .shelf {
+    display: flex;
+    align-items: end;
+    gap: clamp(0.75rem, 2.4vw, 2.25rem);
+    padding: 12svh var(--side) 0;
+    margin-bottom: 2.3svh;
+  }
+  .picture {
+    display: block;
+    width: auto;
+    height: min(54svh, 40rem);
+    padding: 0.45rem;
+    background: #1c1a18;
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 1px #3b3733,
+      inset -1px 0 0 1px rgb(242 162 74 / 0.4),
+      0 0 3rem rgb(0 0 0 / 0.45);
+  }
+  .lamp {
+    flex: none;
+    width: 9svh;
+    height: 14svh;
+    margin-bottom: -1.4svh;
+  }
+  .words {
+    padding: clamp(1.1rem, 3svh, 2rem) var(--side) calc(clamp(1.5rem, 4.5svh, 3rem) + env(safe-area-inset-bottom));
+    min-height: 28svh;
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.7);
+  }
+  blockquote p {
+    max-width: 30em;
+    font-size: clamp(1.35rem, 1rem + 1.45vw, 2.3rem);
+    line-height: 1.28;
+    text-wrap: balance;
+    hanging-punctuation: first;
+  }
+  h1 {
+    margin-bottom: 0.55rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--flame);
+  }
+  .from {
+    margin-top: 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--stone-ink-quiet);
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .shelf {
+      margin-bottom: 1.35svh;
+    }
+    .picture {
+      height: auto;
+      width: min(56vw, 28svh);
+    }
+    .lamp {
+      width: 7svh;
+      height: 11svh;
+      margin-bottom: -0.8svh;
+    }
+    .words {
+      min-height: 34svh;
+    }
+  }
+</style>
+
+<script>
+  import { lineForMaster, type Line } from "@yogananda/core";
+  import { benares } from "../scenes/benares.ts";
+  import { play, type Scene } from "../scenes/stage.ts";
+
+  const scenes: Record<string, Scene> = { "lahiri-mahasaya": benares };
+
+  const asked = new URLSearchParams(location.search).get("hour");
+  const clock = () => {
+    const now = new Date();
+    return now.getHours() + now.getMinutes() / 60;
+  };
+  let hour = asked === null ? clock : () => Number(asked);
+
+  for (const altar of document.querySelectorAll<HTMLElement>("[data-altar]")) {
+    const find = <T extends HTMLElement>(selector: string) => altar.querySelector<T>(selector)!;
+    const master = altar.dataset["master"]!;
+    const lines = JSON.parse(find("[data-lines]").textContent) as (Line & { from: string })[];
+    const line = lineForMaster(lines, master, new Date()) as (Line & { from: string }) | undefined;
+    if (line) {
+      find("[data-line]").textContent = line.kind === "quote" ? `“${line.text}”` : line.text;
+      find("[data-from]").textContent = line.from;
+    }
+
+    const scene = scenes[master];
+    if (!scene) continue;
+    const refresh = play(
+      scene,
+      {
+        canvas: find<HTMLCanvasElement>("canvas"),
+        picture: find(".picture"),
+        lamp: find(".lamp"),
+        words: find(".words"),
+      },
+      () => hour(),
+    );
+    addEventListener("altar:hour", (event) => {
+      const chosen = (event as CustomEvent<number>).detail;
+      hour = () => chosen;
+      refresh();
+    });
+  }
+</script>
