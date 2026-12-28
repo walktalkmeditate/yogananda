@@ -4,7 +4,7 @@
 
 ## What we're making
 
-1. **The altar.** Scroll through five masters, one at a time. Each has a still black-and-white picture with a living world behind it, and a line for today. There are 365 lines, one per day.
+1. **The altar.** All five masters on one altar, then each on their own, then an altar with no picture at all. Each has a still black-and-white picture with a living world behind it, and a line for today. There are 365 lines, one per day.
 2. **The book.** All of *Autobiography of a Yogi* (1946), to read and to hear in the author's voice, with text and audio in step.
 
 The website comes first, then iOS and Android. No accounts anywhere.
@@ -13,7 +13,11 @@ The website comes first, then iOS and Android. No accounts anywhere.
 
 ## The altar
 
-- **Masters, in order:** Jesus Christ, Babaji, Lahiri Mahasaya, Sri Yukteswar, Yogananda.
+The page is a way inward: from the altar in front of you to the light the altar stands for.
+
+- **One altar for all five** opens the page, in the order they stand on Ananda's: Lahiri Mahasaya, Babaji, Jesus, Sri Yukteswar, Yogananda, under the spiritual eye. Its five lamps are lit one after another. It carries the one line for today, and the light is brightest behind whoever said it.
+- **Then each master alone, in order:** Jesus Christ, Babaji, Lahiri Mahasaya, Sri Yukteswar, Yogananda. Each stands in a carved shrine, with light behind the picture, incense, and a garland that is new each day: olive, rhododendron, marigold, jasmine, rose.
+- **Then you.** The flame passes from Yogananda to a last altar whose frame holds only dark glass, with the line "The kingdom of God is within you." On a phone the glass shows the visitor their own face. No camera is used. Stay still and the spiritual eye forms in it; move and it goes.
 - **The picture is the one on the altar:** the head-and-shoulders portraits that stand on Ananda's altars, in black and white. Not recolored and not animated.
 - **The world behind it moves.** Each master has a place:
 
@@ -26,15 +30,15 @@ The website comes first, then iOS and Android. No accounts anywhere.
 | Yogananda | the Pacific cliffs at Encinitas |
 
 - **Light follows the visitor's clock:** dawn, day, dusk, night. No location request.
-- **Color comes only from fire and light.** Everything else stays close to black and white.
+- **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
-- **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
+- **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, to you, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
 - **Your own lamp.** Hold the flame, think of someone, let go. It burns there for twelve hours, only on that device.
 - **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
 - **The photograph that wouldn't take.** The first time, Lahiri Mahasaya's picture comes up out of blank silver. The photograph itself is never altered.
 - **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.
 - **Sound,** off until asked for. Each place has its own, made in the browser with nothing to download.
-- **One minute:** a bell, the line, silence, and a bell. Everything but the picture, the flame and the line steps back.
+- **One minute:** a bell, and the flame leaves its lamp. The world goes dark, whirling light gathers, and it becomes "the opal-blue spiritual eye, ringed in gold and centered with a white pentagonal star", as Kashi Moni describes it in chapter 31. It breathes, slowly, until the flame comes home and the bell rings.
 - **Bedside altar,** with the apps: the lamp, the line and the clock on a charging phone.
 - **Saints' lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
 
