@@ -14,7 +14,7 @@ The website comes first, then iOS and Android. No accounts anywhere.
 ## The altar
 
 - **Masters, in order:** Jesus Christ, Babaji, Lahiri Mahasaya, Sri Yukteswar, Yogananda.
-- **The picture never changes.** Black and white, not recolored, not animated, not cropped to a head.
+- **The picture is the one on the altar:** the head-and-shoulders portraits that stand on Ananda's altars, in black and white. Not recolored and not animated.
 - **The world behind it moves.** Each master has a place:
 
 | Master | Place |
@@ -123,7 +123,7 @@ The repo started over on 2026-12-28 with a new git history. Two parts were carri
 
 ## Rights
 
-- Every source records its edition and why we may use it. A release refuses a source still under review.
+- Every source and every picture records where it came from and why we may use it. A release refuses any still under review.
 - A lawyer reviews the 1946 *Autobiography*, its photographs and the quotes from it before any public launch.
 - The book's full text, the photographs and the author's voice recordings stay out of this repo, in a local `private/` folder.
 - Never used: SRF's name, emblem or later photographs, or any imitation of Yogananda's own voice.

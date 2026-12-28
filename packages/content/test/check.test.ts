@@ -13,7 +13,7 @@ const good: Line = {
   text: "Always remember that you belong to no one.", source: "book", at: ["s1"],
 };
 const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => ({
-  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", offering: "on the river", picture: { file: "l.jpg", from: "a book", alt: "x" } }],
+  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", offering: "on the river", picture: { file: "l.jpg", from: "a book", basis: "public-domain", alt: "x" } }],
   sources: { book: { title: "Book", author: "A", edition: "first", year: 1946, basis: "public-domain", why: "old" } },
   sentences: { book: sentences },
   lines: [{ ...good, ...line }],
@@ -121,3 +121,18 @@ describe("check stories", () => {
     expect(withStories(story, story)[0]).toMatch(/two stories/);
   });
 });
+
+describe("the pictures", () => {
+  const withBasis = (basis: string) => {
+    const { masters } = content({});
+    return content({}, { masters: masters.map((m) => ({ ...m, picture: { ...m.picture, basis: basis as "permission" } })) });
+  };
+  it("must each say why we may use it", () => {
+    expect(check(withBasis("found online"))[0]).toMatch(/picture of Lahiri Mahasaya.*unknown basis/);
+  });
+  it("may wait for an answer until a release", () => {
+    expect(check(withBasis("under-review"))).toEqual([]);
+    expect(check(withBasis("under-review"), { release: true })).toContain("The picture of Lahiri Mahasaya is still under review");
+  });
+});
+

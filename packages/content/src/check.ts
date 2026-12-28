@@ -1,5 +1,8 @@
 import { allDays, type Line } from "@yogananda/core";
 
+/** Why we may use something. */
+export type Basis = "public-domain" | "permission" | "under-review";
+
 export interface Master {
   id: string;
   name: string;
@@ -8,7 +11,7 @@ export interface Master {
   guru?: string;
   /** Where a visitor's lamp is set, as in "on the river". */
   offering: string;
-  picture: { file: string; from: string; alt: string };
+  picture: { file: string; from: string; basis: Basis; alt: string };
 }
 
 export interface Source {
@@ -16,7 +19,7 @@ export interface Source {
   author: string;
   edition: string;
   year: number;
-  basis: "public-domain" | "permission" | "under-review";
+  basis: Basis;
   why: string;
 }
 
@@ -47,7 +50,7 @@ export interface Content {
   stories: Story[];
 }
 
-const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Source["basis"][];
+const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Basis[];
 
 /** One spelling for what printings vary: italics, spacing and dashes. */
 const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—–]\s*/g, "-").replace(/\s+/g, " ").trim();
@@ -73,6 +76,12 @@ function checkSource(id: string, source: Source): string[] {
   if (!BASES.includes(source.basis)) problems.push(`Source ${id}: unknown basis "${source.basis}"`);
   if (!source.why) problems.push(`Source ${id}: say why we may use it`);
   return problems;
+}
+
+function checkPictures({ masters }: Content): string[] {
+  return masters
+    .filter(({ picture }) => !BASES.includes(picture.basis))
+    .map(({ name, picture }) => `The picture of ${name}: unknown basis "${picture.basis}"`);
 }
 
 function checkLine(line: Line, content: Content): string[] {
@@ -121,6 +130,9 @@ function checkRelease(content: Content): string[] {
   return [
     ...(missing.length ? [`${missing.length} dates have no line: ${missing.slice(0, 5).join(", ")}`] : []),
     ...waiting.map((id) => `Source ${id} is still under review`),
+    ...content.masters
+      .filter(({ picture }) => picture.basis === "under-review")
+      .map(({ name }) => `The picture of ${name} is still under review`),
   ];
 }
 
@@ -129,6 +141,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
   const doubled = [...new Set(days.filter((day, i) => days.indexOf(day) !== i))];
   return [
     ...Object.entries(content.sources).flatMap(([id, source]) => checkSource(id, source)),
+    ...checkPictures(content),
     ...content.lines.flatMap((line) => checkLine(line, content)),
     ...doubled.map((day) => `${day} has two lines`),
     ...checkStories(content),

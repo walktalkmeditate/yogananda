@@ -28,11 +28,11 @@ List the short links in the live database, so no page takes a name that's alread
 - A recording of the names, read in sentences. The script comes from the pronunciation list. (Voice)
 - Premananda's *Sayings of Shyamacharan Lahiri*, $8–10, to read its copyright page. (Step 5)
 - A lawyer to review the sources. Worth starting now: it's the one step we can't speed up. (Step 8)
+- Ananda's written permission to use its altar portraits of Babaji, Lahiri Mahasaya, Sri Yukteswar and Yogananda. Jesus's is a detail of an 1889 painting and is clear. (Step 8)
 - A backup of the `private/` folder. It exists only on this Mac.
 
 ## Risks
 
 - **Few lines for Babaji and Lahiri Mahasaya.** Both depend almost entirely on the 1946 book.
-- **Lahiri Mahasaya's photograph is small,** 471 by 751 pixels. Launch needs a better scan of the 1946 plate.
 - **Heavy backgrounds on old phones.** So far measured only on the Mac, at phone and desktop sizes. The iPhone SE comes next.
 - **The scenes may need redrawing for the apps.** The light and timing values are shared; the drawing code may not be.
