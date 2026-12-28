@@ -231,9 +231,9 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   let previous = 0;
   let seen = false;
 
-  /** Smoke, snow and sparks for a view of this shape. */
+  /** Smoke, snow and sparks for a view of this shape. A still picture starts them afresh each time it is drawn. */
   const letLoose = (aspect: number) => {
-    if (Math.abs(aspect - looseFor) < 0.05) return;
+    if (Math.abs(aspect - looseFor) < 0.05 && !still.matches) return;
     looseFor = aspect;
     if (scene.snow) things.flakes = new Flakes(Math.round(Math.min(340, 110 + 150 * aspect)), aspect, 34);
     if (scene.blaze) things.embers = new Embers(21);
@@ -315,6 +315,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
         room.warm(x / ratio + box.left, (y - size) / ratio + box.top, 0.3 * telling.lit(), passed);
       });
       if (carried) traveling.step(air.at((carried.x - box.left) / room.high, (carried.y - box.top) / room.high), passed);
+    }
+    if (still.matches) {
+      flames.forEach((_, i) => (flames[i] = new Flame()));
+      touches.length = 0;
     }
     set("uBody", [flames[0]!.lean, flames[0]!.height]);
     set("uCarriedBody", [traveling.lean, traveling.height]);

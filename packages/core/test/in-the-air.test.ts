@@ -138,9 +138,8 @@ describe("a garland", () => {
   });
   it("comes to rest where it was hung", () => {
     const rope = brushed();
-    expect(rope.asleep).toBe(false);
+    expect(Math.abs(rope.at(3)[1] - 0.5)).toBeGreaterThan(0.001);
     run(8, () => rope.step(wind(0), STEP));
-    expect(rope.asleep).toBe(true);
     line.forEach(([x, y], i) => {
       expect(rope.at(i)[0]).toBeCloseTo(x, 3);
       expect(rope.at(i)[1]).toBeCloseTo(y, 3);

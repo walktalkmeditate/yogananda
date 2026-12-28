@@ -1,6 +1,8 @@
 export type Point = [x: number, y: number];
 
 const ROWS = 36;
+/** Enough columns for a window more than five times as wide as it is tall. */
+const WIDEST = 200;
 const LONGEST_STEP_S = 1 / 30;
 const FASTEST = 3;
 /** How far a hand reaches into the air around it, and how firmly it drags it along. */
@@ -52,7 +54,7 @@ export class Air {
   private readonly bytes: Uint8Array;
 
   constructor(aspect: number, { breeze = 1 } = {}) {
-    this.columns = Math.min(110, Math.max(14, Math.round(aspect * ROWS)));
+    this.columns = Math.min(WIDEST, Math.max(14, Math.round(aspect * ROWS)));
     this.breeze = breeze;
     const cells = this.columns * ROWS;
     this.across = new Float32Array(cells);

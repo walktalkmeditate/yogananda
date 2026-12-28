@@ -73,6 +73,15 @@ describe("the air", () => {
     expect(Math.max(...left.map(Math.abs))).toBeGreaterThan(0.01);
     expect(together).toBeLessThan(0.8);
   });
+  it("reaches the far side of a very wide window", () => {
+    const air = new Air(4.6, { breeze: 0 });
+    for (let i = 0; i < 12; i += 1) {
+      air.stir([4.1 + i * 0.03, 0.5], [4.13 + i * 0.03, 0.5], STEP);
+      air.step(STEP);
+    }
+    expect(speed(air.at(4.4, 0.5))).toBeGreaterThan(0.2);
+    expect(speed(air.at(3.2, 0.5))).toBeLessThan(0.05);
+  });
   it("never runs away, however wildly it is stirred", () => {
     const air = new Air(1.6, { breeze: 1 });
     for (let i = 0; i < 600; i += 1) {

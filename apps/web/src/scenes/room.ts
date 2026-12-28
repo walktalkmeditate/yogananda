@@ -37,7 +37,7 @@ class Room {
       if (before && seconds > 0 && seconds < LONGEST_PAUSE_S) {
         const move: Move = { from: this.point(before.x, before.y), to: this.point(x, y), seconds };
         pace = Math.hypot(move.to[0] - move.from[0], move.to[1] - move.from[1]) / seconds;
-        this.moves.push(move);
+        if (now - this.breathedAt < LONGEST_PAUSE_S * 1000) this.moves.push(move);
       }
       this.hand = { x, y, pace, at: now };
     };

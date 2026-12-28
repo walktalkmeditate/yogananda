@@ -123,7 +123,8 @@ void incense(vec2 px, vec2 foot, float tall, inout float tone, inout vec3 fire) 
 /* A small clay cup of oil and one flame, standing at `foot`. `body` is how the air has left the flame. */
 void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, vec2 body, inout float tone, inout vec3 fire) {
   vec2 p = vec2(px.x - foot.x, foot.y - px.y) / size;
-  if (abs(p.x) > 1.2 || p.y < -0.8 || p.y > 2.0) return;
+  /* Wide enough for a flame blown flat. */
+  if (abs(p.x) > 2.7 || p.y < -0.8 || p.y > 2.0) return;
   float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, beat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, beat + 7.0)) - 0.5);
   float rim = length(vec2(p.x, (p.y + 0.02) * 3.7)) - 0.42;
   float bowl = max(length(vec2(p.x * 0.96, (p.y + 0.02) * 1.42)) - 0.42, p.y + 0.02);

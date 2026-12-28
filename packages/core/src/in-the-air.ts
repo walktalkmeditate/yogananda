@@ -235,10 +235,6 @@ export class Rope {
     return Math.hypot(this.pace[i * 2]!, this.pace[i * 2 + 1]!);
   }
 
-  get asleep(): boolean {
-    return this.moved.every((v) => Math.abs(v) < 2e-5) && this.pace.every((v) => Math.abs(v) < 2e-4);
-  }
-
   step(air: Blowing, seconds: number): void {
     const { moved, pace, home, tied } = this;
     const last = home.length - 1;

@@ -300,12 +300,16 @@ const swing = (now: number) => {
 };
 requestAnimationFrame(swing);
 
+/** A still page has no frames of its own, so its flowers are hung again whenever something changes. */
+const hangStill = () => garlands.forEach(({ garland }) => garland.hang(room.high));
+still.addEventListener("change", hangStill);
 const refreshAll = () => {
-  if (still.matches) garlands.forEach(({ garland }) => garland.hang(room.high));
+  if (still.matches) hangStill();
   altars.forEach((altar) => altar.playing?.refresh());
 };
 const showToday = () => {
   altars.forEach((altar) => altar.showToday());
+  if (still.matches) hangStill();
 };
 setInterval(showToday, 60_000);
 document.addEventListener("visibilitychange", showToday);

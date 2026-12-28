@@ -110,6 +110,7 @@ interface Flower {
 /** Room around the picture for the flowers to swing in, as shares of its width and height. The stylesheet gives the same. */
 const MARGIN = { side: 0.2, below: 0.1 };
 const KINDS = 12;
+const VISIBLE_PX = 0.5;
 const FALLS_AT = 0.42;
 const FALLS_OFTEN = 0.5;
 
@@ -166,6 +167,9 @@ export class Garland {
   private cell = 0;
   private ratio = 1;
   private shown: FlowerLight = { day: -1, lamp: -1 };
+  /** The window height it was hung in, which its ropes are measured by. */
+  private high = 1;
+  private painted: Point[] = [];
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -179,6 +183,7 @@ export class Garland {
   hang(high: number): void {
     const box = this.canvas.getBoundingClientRect();
     if (!box.width) return;
+    this.high = high;
     this.ratio = Math.min(devicePixelRatio, 2);
     const width = box.width / (1 + 2 * MARGIN.side);
     const height = box.height / (1 + MARGIN.below);
@@ -193,17 +198,16 @@ export class Garland {
     });
     this.paint(width * 0.052, random);
     this.shown = { day: -1, lamp: -1 };
-    this.draw(high);
+    this.draw();
   }
 
   /** Lets the air at the garland move it. */
   swing(high: number, air: (left: number, top: number) => Blowing, seconds: number): void {
+    if (high !== this.high) this.hang(high);
     const box = this.canvas.getBoundingClientRect();
     const here = air(box.left, box.top);
-    let awake = false;
     for (const { rope, flowers } of this.strung) {
       rope.step(here, seconds);
-      awake ||= !rope.asleep;
       flowers.forEach((_, i) => {
         const pace = rope.speed(i);
         if (pace < FALLS_AT || Math.random() > pace * FALLS_OFTEN * seconds) return;
@@ -212,7 +216,19 @@ export class Garland {
       });
     }
     const { day, lamp } = this.light();
-    if (awake || Math.abs(day - this.shown.day) > 0.004 || Math.abs(lamp - this.shown.lamp) > 0.012) this.draw(high);
+    if (this.hasMoved() || Math.abs(day - this.shown.day) > 0.004 || Math.abs(lamp - this.shown.lamp) > 0.03) this.draw();
+  }
+
+  /** Whether any flower is far enough from where it was last painted to be seen to have moved. */
+  private hasMoved(): boolean {
+    let nth = 0;
+    return this.strung.some(({ rope, flowers }) =>
+      flowers.some((_, i) => {
+        const [x, y] = rope.at(i);
+        const [px, py] = this.painted[nth++] ?? [-1, -1];
+        return Math.hypot(x - px, y - py) * this.high > VISIBLE_PX;
+      }),
+    );
   }
 
   /** Paints a dozen flowers once, by day and by lamplight, to be laid along the ropes. */
@@ -238,7 +254,9 @@ export class Garland {
     warm.drawImage(this.plain, 0, 0);
   }
 
-  private draw(high: number): void {
+  private draw(): void {
+    const { high } = this;
+    this.painted = this.strung.flatMap(({ rope, flowers }) => flowers.map((_, i) => rope.at(i)));
     const ink = this.canvas.getContext("2d")!;
     const { day, lamp } = this.light();
     this.shown = { day, lamp };
