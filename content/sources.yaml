@@ -8,3 +8,10 @@ aoay-1946:
   basis: under-review
   why: >-
     Under review before launch.
+kjv:
+  title: King James Bible
+  author: The translators of 1611
+  edition: The standard text, from Project Gutenberg 10
+  year: 1769
+  basis: public-domain
+  why: Published in 1611 and 1769. Public domain in the US.

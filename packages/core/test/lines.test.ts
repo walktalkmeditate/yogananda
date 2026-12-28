@@ -37,6 +37,9 @@ describe("captionOf", () => {
   it("gives a quote its book and chapter", () => {
     expect(captionOf({ ...line("03-09", "a"), at }, "The Book")).toBe("The Book, chapter 35");
   });
+  it("gives a verse its Gospel, chapter and verse", () => {
+    expect(captionOf({ ...line("03-09", "a"), at: ["kjv.john.21.12"] }, "King James Bible")).toBe("John 21:12, King James Bible");
+  });
   it("never passes a reflection off as the book's", () => {
     expect(captionOf({ ...line("03-09", "a"), kind: "reflection", at }, "The Book")).toBe(
       "Our reflection on The Book, chapter 35",

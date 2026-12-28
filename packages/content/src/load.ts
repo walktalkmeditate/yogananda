@@ -43,5 +43,6 @@ export function load(root: string): Content {
     sources,
     sentences: Object.fromEntries(Object.keys(sources).map((id) => [id, sentencesOf(root, id)])),
     lines,
+    stories: readYaml(join(content, "stories.yaml")),
   };
 }

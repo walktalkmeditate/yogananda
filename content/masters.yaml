@@ -1,10 +1,56 @@
-# In altar order. The other four arrive once Lahiri Mahasaya's scene is approved.
+# In altar order. `guru` is who lit this lamp: the flame crosses from theirs.
+- id: jesus
+  name: Jesus Christ
+  place: The Sea of Galilee before morning
+  offering: on the lake
+  picture:
+    file: jesus.jpg
+    from: >-
+      Heinrich Hofmann, Christ, in the Dresden gallery. Photographic card by the
+      Dresdener Galerie, about 1880 (Wikimedia Commons, public domain)
+    alt: >-
+      A photograph of a painting of Jesus, half-length and turned to the side,
+      bearded, with long dark hair, one hand laid on his robe.
+- id: babaji
+  name: Babaji
+  place: A Himalayan ledge near Ranikhet
+  offering: on the path
+  picture:
+    file: babaji.jpg
+    from: Autobiography of a Yogi, 1946, chapter 33
+    alt: >-
+      A drawing of Babaji as a young man, seated cross-legged with his hands
+      in his lap, bare-chested, with long dark hair, looking straight ahead.
 - id: lahiri-mahasaya
   name: Lahiri Mahasaya
   place: The Ganges at Benares
+  offering: on the river
+  guru: babaji
   picture:
     file: lahiri-mahasaya.jpg
     from: Autobiography of a Yogi, 1946, chapter 35
     alt: >-
       Lahiri Mahasaya seated cross-legged with his hands folded in his lap,
       bare-chested, white-haired and mustached, looking out through half-open eyes.
+- id: sri-yukteswar
+  name: Sri Yukteswar
+  place: The Bay of Bengal at Puri
+  offering: on the sea
+  guru: lahiri-mahasaya
+  picture:
+    file: sri-yukteswar.jpg
+    from: Autobiography of a Yogi, 1946, chapter 12
+    alt: >-
+      Sri Yukteswar standing, white-haired and white-bearded, one hand gathering
+      a large shawl across his chest, looking to the side.
+- id: yogananda
+  name: Yogananda
+  place: The Pacific at Encinitas
+  offering: on the sea
+  guru: sri-yukteswar
+  picture:
+    file: yogananda.jpg
+    from: Autobiography of a Yogi, 1946, frontispiece
+    alt: >-
+      Yogananda, head and shoulders, with long dark wavy hair and a pale robe,
+      looking directly at the viewer. His signature is below.

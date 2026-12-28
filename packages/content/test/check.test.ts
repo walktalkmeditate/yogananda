@@ -1,21 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { allDays, type Line } from "@yogananda/core";
-import { check, type Content } from "../src/check.ts";
+import { check, type Content, type Story } from "../src/check.ts";
 
 const sentences = {
   s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
   s2: "“The second sentence.”",
   s3: "“The third sentence.”",
+  s4: "for, behold, the kingdom of God is near-very near.",
 };
 const good: Line = {
   day: "09-26", master: "lahiri", kind: "quote",
   text: "Always remember that you belong to no one.", source: "book", at: ["s1"],
 };
 const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => ({
-  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", picture: { file: "l.jpg", from: "a book", alt: "x" } }],
+  masters: [{ id: "lahiri", name: "Lahiri Mahasaya", place: "Benares", offering: "on the river", picture: { file: "l.jpg", from: "a book", alt: "x" } }],
   sources: { book: { title: "Book", author: "A", edition: "first", year: 1946, basis: "public-domain", why: "old" } },
   sentences: { book: sentences },
   lines: [{ ...good, ...line }],
+  stories: [],
   ...more,
 });
 
@@ -26,6 +28,12 @@ describe("check", () => {
   it("accepts a quote that runs across sentences", () => {
     const text = "Make the acquaintanceship of God now.” “The second sentence.";
     expect(check(content({ text, at: ["s1", "s2"] }))).toEqual([]);
+  });
+  it("lets a quote begin mid-sentence with a capital", () => {
+    expect(check(content({ text: "The kingdom of God is near.", at: ["s4"] }))).toEqual([]);
+  });
+  it("lets a dash be printed as a dash", () => {
+    expect(check(content({ text: "The kingdom of God is near—very near.", at: ["s4"] }))).toEqual([]);
   });
   it("rejects a quote with a changed word", () => {
     expect(check(content({ text: "Always remember that you belong to nobody." }))[0]).toMatch(/not in/);
@@ -90,5 +98,26 @@ describe("check for release", () => {
     const waiting = year();
     waiting.sources["book"]!.basis = "under-review";
     expect(check(waiting, { release: true })[0]).toMatch(/under review/);
+  });
+});
+
+describe("check stories", () => {
+  const story: Story = { master: "lahiri", at: "boat", title: "The boat", text: "It came daily.", sure: "reported", source: "A book" };
+  const withStories = (...stories: Story[]) => check(content({}, { stories }));
+
+  it("accepts a story with a source and how sure we are", () => {
+    expect(withStories(story)).toEqual([]);
+  });
+  it("rejects a story without a source", () => {
+    expect(withStories({ ...story, source: "" })[0]).toMatch(/source/);
+  });
+  it("rejects a story that doesn't say how sure we are", () => {
+    expect(withStories({ ...story, sure: "certain" as never })[0]).toMatch(/how sure/);
+  });
+  it("rejects a story for an unknown master", () => {
+    expect(withStories({ ...story, master: "nobody" })[0]).toMatch(/nobody/);
+  });
+  it("rejects two stories in one spot", () => {
+    expect(withStories(story, story)[0]).toMatch(/two stories/);
   });
 });

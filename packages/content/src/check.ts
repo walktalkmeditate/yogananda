@@ -4,6 +4,10 @@ export interface Master {
   id: string;
   name: string;
   place: string;
+  /** Who lit this lamp. The first two altars are already burning. */
+  guru?: string;
+  /** Where a visitor's lamp is set, as in "on the river". */
+  offering: string;
   picture: { file: string; from: string; alt: string };
 }
 
@@ -16,24 +20,46 @@ export interface Source {
   why: string;
 }
 
+export const SURENESS = {
+  gospel: "From the Gospels",
+  witness: "Told by someone who was there",
+  reported: "Passed down, and not confirmed",
+  legend: "A sacred story, as his disciples told it",
+  record: "On the record",
+} as const;
+
+/** A true thing hidden in a scene. `at` names its spot there, or "picture". */
+export interface Story {
+  master: string;
+  at: string;
+  title: string;
+  text: string;
+  sure: keyof typeof SURENESS;
+  source: string;
+}
+
 export interface Content {
   masters: Master[];
   sources: Record<string, Source>;
   /** The text of each source, by sentence id. */
   sentences: Record<string, Record<string, string>>;
   lines: Line[];
+  stories: Story[];
 }
 
 const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Source["basis"][];
 
-const plain = (text: string): string => text.replaceAll("*", "").replace(/\s+/g, " ").trim();
+/** One spelling for what printings vary: italics, spacing and dashes. */
+const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—–]\s*/g, "-").replace(/\s+/g, " ").trim();
 
 /** The end of a quote may close with a period where the source runs on. */
 const withoutLastStop = (text: string): string => text.replace(/[.,;]$/, "");
 
 function contains(source: string, quote: string): boolean {
-  const escaped = quote.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "u").test(source);
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const [first = "", ...rest] = quote;
+  const opening = `[${escape(first.toLowerCase())}${escape(first.toUpperCase())}]`;
+  return new RegExp(`(?<![\\p{L}\\p{N}])${opening}${escape(rest.join(""))}(?![\\p{L}\\p{N}])`, "u").test(source);
 }
 
 function inOrder(ids: string[], sentences: Record<string, string>): boolean {
@@ -74,6 +100,19 @@ function checkLine(line: Line, content: Content): string[] {
     : [`${name}: these words are not in ${line.at.join(", ")}: ${line.text}`];
 }
 
+function checkStories({ stories, masters }: Content): string[] {
+  const spot = (story: Story) => `${story.master}/${story.at}`;
+  return stories.flatMap((story, i) => {
+    if (!masters.some((master) => master.id === story.master)) return [`Story ${spot(story)}: no master called ${story.master}`];
+    const problems: string[] = [];
+    if (!story.title || !story.text) problems.push(`Story ${spot(story)}: it needs a title and words`);
+    if (!story.source) problems.push(`Story ${spot(story)}: name its source`);
+    if (!(story.sure in SURENESS)) problems.push(`Story ${spot(story)}: say how sure we are`);
+    if (stories.findIndex((other) => spot(other) === spot(story)) !== i) problems.push(`${spot(story)} has two stories`);
+    return problems;
+  });
+}
+
 function checkRelease(content: Content): string[] {
   const taken = new Set(content.lines.map((line) => line.day));
   const missing = allDays().filter((day) => !taken.has(day));
@@ -92,6 +131,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...Object.entries(content.sources).flatMap(([id, source]) => checkSource(id, source)),
     ...content.lines.flatMap((line) => checkLine(line, content)),
     ...doubled.map((day) => `${day} has two lines`),
+    ...checkStories(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }

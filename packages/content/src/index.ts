@@ -1,7 +1,8 @@
 import { check, type Content } from "./check.ts";
 import { findRoot, load } from "./load.ts";
 
-export type { Content, Master, Source } from "./check.ts";
+export { SURENESS } from "./check.ts";
+export type { Content, Master, Source, Story } from "./check.ts";
 
 /** The site's content, refused outright if any line fails its checks. */
 export function loadContent(): Content {

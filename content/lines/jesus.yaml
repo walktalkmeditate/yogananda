@@ -1,0 +1,6 @@
+# Placeholders until the year is chosen, except December 25.
+- { day: "12-25", kind: quote, source: kjv, at: [kjv.john.14.27], text: "Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you." }
+- { day: "01-01", kind: quote, source: kjv, at: [kjv.matthew.11.28], text: "Come unto me, all ye that labour and are heavy laden, and I will give you rest." }
+- { day: "01-02", kind: quote, source: kjv, at: [kjv.luke.17.21], text: "The kingdom of God is within you." }
+- { day: "01-03", kind: quote, source: kjv, at: [kjv.matthew.5.8], text: "Blessed are the pure in heart: for they shall see God." }
+- { day: "01-04", kind: quote, source: kjv, at: [kjv.john.21.12], text: "Come and dine." }

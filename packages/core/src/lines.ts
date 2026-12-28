@@ -24,7 +24,14 @@ export function lineForMaster(lines: Line[], master: string, date: Date): Line |
 
 /** Where a line comes from, in words. A reflection always says that it is ours. */
 export function captionOf(line: Line, title: string): string {
-  const chapter = /\.ch(\d+)\./.exec(line.at[0] ?? "")?.[1];
-  const place = chapter ? `${title}, chapter ${Number(chapter)}` : title;
+  const place = placeOf(line.at[0] ?? "", title);
   return line.kind === "reflection" ? `Our reflection on ${place}` : place;
+}
+
+function placeOf(sentence: string, title: string): string {
+  const chapter = /\.ch(\d+)\./.exec(sentence)?.[1];
+  if (chapter) return `${title}, chapter ${Number(chapter)}`;
+  const [, gospel, verse] = /^kjv\.([a-z]+)\.(\d+\.\d+)$/.exec(sentence) ?? [];
+  if (!gospel || !verse) return title;
+  return `${gospel[0]!.toUpperCase()}${gospel.slice(1)} ${verse.replace(".", ":")}, ${title}`;
 }
