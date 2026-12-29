@@ -33,6 +33,17 @@ export interface Saint {
   name: string;
 }
 
+/** A small drawing a reader can take as their own. Touching it opens the sentence where its story is, or the day whose line it's from. */
+export interface Sign {
+  id: string;
+  name: string;
+  story: string;
+  at?: string;
+  day?: string;
+  /** The drawing itself, as SVG in one color. */
+  drawing: string;
+}
+
 export const SURENESS = {
   gospel: "From the Gospels",
   witness: "Told by someone who was there",
@@ -59,6 +70,7 @@ export interface Content {
   lines: Line[];
   stories: Story[];
   saints: Saint[];
+  signs: Sign[];
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -149,6 +161,27 @@ function checkSaints({ saints, sentences }: Content): string[] {
   });
 }
 
+function checkSigns({ signs, sentences, lines }: Content): string[] {
+  const sources = Object.values(sentences);
+  const whole = sources.map((source) => plain(Object.values(source).join(" ")));
+  const doubled = [...new Set(signs.map(({ id }) => id).filter((id, i, ids) => ids.indexOf(id) !== i))];
+  return [
+    ...doubled.map((id) => `There are two signs called ${id}`),
+    ...signs.flatMap(({ id, name, story, at, day, drawing }) => {
+      const problems: string[] = [];
+      if (!name || !story) problems.push("it needs a name and a story");
+      if (!drawing) problems.push("it has no drawing");
+      if (!at === !day) problems.push("it opens one sentence, or one day");
+      if (at && !sources.some((source) => at in source)) problems.push(`no sentence ${at}`);
+      if (day && !lines.some((line) => line.day === day)) problems.push(`${day} has no line`);
+      for (const [marked, words] of (story ?? "").matchAll(/“([^”]*)”/g)) {
+        if (!whole.some((source) => contains(source, withoutLastStop(plain(words!))))) problems.push(`${marked} is not in any source`);
+      }
+      return problems.map((problem) => `Sign ${id}: ${problem}`);
+    }),
+  ];
+}
+
 function checkRelease(content: Content): string[] {
   const taken = new Set(content.lines.map((line) => line.day));
   const missing = allDays().filter((day) => !taken.has(day));
@@ -173,6 +206,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...content.lines.flatMap((line) => checkLine(line, content)),
     ...doubled.map((day) => `${day} has two lines`),
     ...checkStories(content),
+    ...checkSigns(content),
     ...checkSaints(content),
     ...(options.release ? checkRelease(content) : []),
   ];

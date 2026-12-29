@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allDays, type Line } from "@yogananda/core";
-import { check, type Content, type Story } from "../src/check.ts";
+import { check, type Content, type Sign, type Story } from "../src/check.ts";
 
 const sentences = {
   s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
@@ -22,6 +22,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   lines: [{ ...good, ...line }],
   stories: [],
   saints: [],
+  signs: [],
   ...more,
 });
 
@@ -143,6 +144,36 @@ describe("check saints", () => {
   });
   it("rejects two saints in one chapter, whose lamps would stand in one place", () => {
     expect(withSaints({ chapter: 3, name: "A" }, { chapter: 3, name: "B" })).toEqual(["Chapter 3 has two saints"]);
+  });
+});
+
+describe("check signs", () => {
+  const sign: Sign = { id: "kites", name: "The two kites", story: "Both of them come.", at: "s1", drawing: "<svg/>" };
+  const withSigns = (...signs: Sign[]) => check(content({}, { signs }));
+
+  it("accepts a sign that opens a sentence", () => {
+    expect(withSigns(sign)).toEqual([]);
+  });
+  it("accepts a sign that opens a day's line", () => {
+    expect(withSigns({ ...sign, at: undefined, day: good.day })).toEqual([]);
+  });
+  it("rejects a sign whose sentence isn't in the book", () => {
+    expect(withSigns({ ...sign, at: "s99" })).toEqual(["Sign kites: no sentence s99"]);
+  });
+  it("rejects a sign for a day without a line", () => {
+    expect(withSigns({ ...sign, at: undefined, day: "01-01" })).toEqual(["Sign kites: 01-01 has no line"]);
+  });
+  it("rejects a sign without a drawing", () => {
+    expect(withSigns({ ...sign, drawing: "" })).toEqual(["Sign kites: it has no drawing"]);
+  });
+  it("rejects two signs with one id, since a note keeps only the id", () => {
+    expect(withSigns(sign, sign)).toEqual(["There are two signs called kites"]);
+  });
+  it("accepts words in quotation marks that the book has", () => {
+    expect(withSigns({ ...sign, story: "“Divine union,” he says." })).toEqual([]);
+  });
+  it("rejects words in quotation marks that nobody said", () => {
+    expect(withSigns({ ...sign, story: "“Fly well,” he says." })).toEqual(["Sign kites: “Fly well,” is not in any source"]);
   });
 });
 

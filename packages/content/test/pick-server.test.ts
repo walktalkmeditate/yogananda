@@ -13,6 +13,7 @@ const files = {
   "content/lines/a.yaml": "[]\n",
   "content/stories.yaml": "[]\n",
   "content/saints.yaml": "[]\n",
+  "content/signs.yaml": "[]\n",
   "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks: [{ id: "b1", units: [{ id: "s1", text: "Hi." }] }] }] }),
   "private/lines/candidates.json": JSON.stringify([line("one"), line("two")]),
 };

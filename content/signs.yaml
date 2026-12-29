@@ -1,0 +1,436 @@
+# The 108 signs a reader can choose from, one for each bead of a mala: 96 from the Autobiography, in its order, and 12 from
+# the Gospels. Each drawing is svg in this folder's signs/, made by tools/signs. `at` is the sentence where its story
+# is, or `day` the date whose line it comes from. The stories are told in our own words.
+
+- id: kites
+  name: "The two kites"
+  at: aoay.1946.ch01.b80.u2
+  story: "Uma dares her little brother to ask the Divine Mother for two kites. Both of them come."
+- id: parrot
+  name: "The parrots in the neem tree"
+  at: aoay.1946.ch01.b64.u3
+  story: "He is meant to be learning to read, but the parrots are eating the fruit."
+- id: banana
+  name: "One small banana"
+  at: aoay.1946.ch01.b17.u4
+  story: "His father’s only breakfast as a boy, before miles of walking to school."
+- id: camera
+  name: "The camera that caught nothing"
+  at: aoay.1946.ch01.b50.u2
+  story: "“Can your camera reflect the omnipresent Invisible?” asks Lahiri Mahasaya."
+- id: amulet
+  name: "The silver amulet"
+  at: aoay.1946.ch02.b38.u3
+  story: "It appears between his mother’s hands, to be kept for him until its work is done."
+- id: sandals
+  name: "The wooden sandals"
+  at: aoay.1946.ch03.b24.u4
+  story: "A swami in wooden sandals outpaces a man in stout walking shoes, being in two places at once."
+- id: mountains
+  name: "The Himalayan snows"
+  at: aoay.1946.ch04.b2.u6
+  story: "He runs away toward them, to look for the face he sees in visions."
+- id: beads
+  name: "The string of prayer beads"
+  at: aoay.1946.ch04.b4.u2
+  story: "Tied in a blanket with a few holy things, and thrown from a third-story window."
+- id: jasmine
+  name: "The scent of jasmine"
+  at: aoay.1946.ch05.b57.u1
+  story: "The Perfume Saint gives it to a flower that has none."
+- id: tangerine
+  name: "A tangerine out of season"
+  at: aoay.1946.ch05.b67.u5
+  story: "It turns up, peeled, inside a piece of puffed bread."
+- id: tiger
+  name: "The tiger who was a pussycat"
+  at: aoay.1946.ch06.b8.u4
+  story: "“You look upon tigers as tigers,” says the Tiger Swami. “I know them as pussycats.”"
+- id: yogi
+  name: "The saint who sat in the air"
+  at: aoay.1946.ch07.b1.u1
+  story: "A friend has seen him the night before, several feet above the ground."
+- id: frog
+  name: "The leaping frog"
+  at: aoay.1946.ch07.b9.u2
+  story: "How a yogi’s body begins to leave the ground, he explains."
+- id: fern
+  name: "The fern that felt"
+  at: aoay.1946.ch08.b26.u1
+  story: "Dr. Bose’s instrument shows a plant growing, and what makes it stop."
+- id: snail
+  name: "The express snail"
+  at: aoay.1946.ch08.b26.u2
+  story: "Magnified as much as the fern, its crawl would look like an express train."
+- id: bioscope
+  name: "The other bioscope"
+  at: aoay.1946.ch09.b48.u1
+  story: "The street falls silent around him, a moving picture made by a tap on the heart."
+- id: skull
+  name: "A few unadorned skulls"
+  at: aoay.1946.ch10.b3.u5
+  story: "Where he spends the nights when he is supposed to be studying."
+- id: sheets
+  name: "The pages in the weeds"
+  at: aoay.1946.ch10.b12.u2
+  story: "He picks them up on a short walk, and they turn out to be on the Sanskrit examination."
+- id: coins
+  name: "The clink of coins"
+  at: aoay.1946.ch11.b28.u1
+  story: "“There is something reassuring” about it, says Jitendra, who is about to set out without any."
+- id: sweets
+  name: "The gift of sweetmeats"
+  at: aoay.1946.ch11.b69.u4
+  story: "A stranger has been told in a vision to look after two penniless boys."
+- id: taj
+  name: "The Taj Mahal"
+  at: aoay.1946.ch11.b85.u1
+  story: "They see it after all, and are home by midnight, having asked for nothing."
+- id: dog
+  name: "The neighbor’s ugly dog"
+  at: aoay.1946.ch12.b30.u1
+  story: "As a boy, Sri Yukteswar wants no other. He learns from it how blind attachment is."
+- id: mosquito
+  name: "How to outwit a mosquito"
+  at: aoay.1946.ch12.b50.u1
+  story: "A lesson from Sri Yukteswar, whom the mosquitoes leave alone."
+- id: cobra
+  name: "The cobra and the clapping hands"
+  at: aoay.1946.ch12.b69.u2
+  story: "It races at Sri Yukteswar with its hood spread. He chuckles, as though to a child."
+- id: whale
+  name: "The whales of inspiration"
+  at: aoay.1946.ch12.b112.u4
+  story: "In an oceanic mind they “make hardly a ruffle.”"
+- id: lion
+  name: "The lion of self-control"
+  at: aoay.1946.ch12.b180.u5
+  story: "“See that the frogs of weakness don’t kick you around.”"
+- id: stone
+  name: "The round stone"
+  at: aoay.1946.ch13.b12.u1
+  story: "It has no beginning and no end. He is too proud to bow to it, and loses his way."
+- id: wave
+  name: "The blissful wave"
+  at: aoay.1946.ch14.b6.u2
+  story: "His guru welcomes him back, and it goes over them both."
+- id: broom
+  name: "The broom"
+  at: aoay.1946.ch14.b25.u1
+  story: "He has just come back from cosmic consciousness. His guru says it’s time to sweep the floor."
+- id: cauliflower
+  name: "The stolen cauliflower"
+  at: aoay.1946.ch15.b14.u4
+  story: "He leaves the back door unlocked, and his guru sees to it that his six cauliflowers become five."
+- id: radio
+  name: "The human radio"
+  at: aoay.1946.ch15.b21.u2
+  story: "How one man’s longing for a cauliflower is heard among all the thoughts in the world."
+- id: clouds
+  name: "The umbrella of clouds"
+  at: aoay.1946.ch15.b35.u2
+  story: "Promised for a barefoot procession over burning sand, and sent."
+- id: harmonium
+  name: "The harmonium"
+  at: aoay.1946.ch15.b43.u1
+  story: "It leads the chanting on the second floor, until Sri Yukteswar hears that they are off key."
+- id: cymbals
+  name: "Brahma’s cymbals"
+  at: aoay.1946.ch15.b45.u3
+  story: "He keeps time with them for the dance that makes the worlds."
+- id: drum
+  name: "Vishnu’s drum"
+  at: aoay.1946.ch15.b45.u3
+  story: "The mridanga. The Trinity were the first musicians."
+- id: peacock
+  name: "The peacock’s note"
+  at: aoay.1946.ch15.b49.u3
+  story: "Its cry is the first note of the scale, and its color is green."
+- id: stars
+  name: "The stars that cannot rule us"
+  at: aoay.1946.ch16.b9.u5
+  story: "“The soul is ever-free,” says Sri Yukteswar."
+- id: bangle
+  name: "The bangle against the stars"
+  at: aoay.1946.ch16.b21.u1
+  story: "He is told to wear it, and his six months of illness take twenty-four days."
+- id: sapphires
+  name: "The three sapphires"
+  at: aoay.1946.ch17.b34.u2
+  story: "Sasi brings them a year late. “They will be of no use then,” his guru had said."
+- id: watch
+  name: "The watch that vanished"
+  at: aoay.1946.ch18.b29.u1
+  story: "Afzal Khan has it whisked away by a spirit. It comes back tumbling out of the air."
+- id: jug
+  name: "The boy with the silver jug"
+  at: aoay.1946.ch19.b23.u4
+  story: "Just as Sri Yukteswar foretold, he walks ahead of him off the train."
+- id: hookah
+  name: "The falling hookah"
+  at: aoay.1946.ch20.b25.u2
+  story: "A nephew asks to borrow a servant, and his uncle jumps so hard that everything goes flying."
+- id: strawberries
+  name: "The strawberries"
+  at: aoay.1946.ch21.b5.u2
+  story: "He spits one out in Simla. Sri Yukteswar tells him how he will come to love them, in America."
+- id: hill
+  name: "The temple on the mountain"
+  at: aoay.1946.ch21.b22.u1
+  story: "Looking at it, he sees a hilltop house in a far country, where he will one day live."
+- id: grapes
+  name: "The invisible grapes"
+  at: aoay.1946.ch21.b28.u1
+  story: "A friend had dreamed of a feast of them in Kashmir. There are hardly any, and he won’t let him forget it."
+- id: houseboat
+  name: "The houseboat on Dal Lake"
+  at: aoay.1946.ch21.b29.u1
+  story: "It glides through canals “like a watery spider web.”"
+- id: kali
+  name: "The Dakshineswar temple"
+  at: aoay.1946.ch22.b5.u2
+  story: "The Mother in the stone image smiles at him there, and feeds a man who has laughed at her."
+- id: bicycle
+  name: "The bicycle"
+  at: aoay.1946.ch23.b13.u1
+  story: "He sets out on it every morning with flowers for his guru, and is glad to forget about college."
+- id: robe
+  name: "The robe of silk"
+  at: aoay.1946.ch24.b6.u4
+  story: "His guru dyes it himself and drapes it around him, for he will go to the West."
+- id: pearl
+  name: "The pearl for Nalini"
+  at: aoay.1946.ch25.b47.u1
+  story: "It’s worn against the skin for one month, and his sister can walk."
+- id: monkey
+  name: "The restless monkey"
+  at: aoay.1946.ch26.b20.u4
+  story: "It breathes 32 times a minute, nearly twice as often as we do."
+- id: tortoise
+  name: "The slow tortoise"
+  at: aoay.1946.ch26.b20.u6
+  story: "It breathes four times a minute, and may live for three hundred years."
+- id: honey
+  name: "The honey and the hive"
+  at: aoay.1946.ch27.b4.u4
+  story: "“God is the Honey, organizations are the hives; both are necessary.”"
+- id: fawn
+  name: "The little deer"
+  at: aoay.1946.ch27.b24.u1
+  story: "It comes to him in a dream: “You are holding me back. Please let me go.”"
+- id: hand
+  name: "The hands that listened"
+  at: aoay.1946.ch28.b22.u2
+  story: "He turns with them raised, like an antenna, to find a boy who has been born again."
+- id: flute
+  name: "A voice like a flute"
+  at: aoay.1946.ch29.b14.u5
+  story: "What Tagore’s speaking sounds like, to a visitor in his study."
+- id: atoms
+  name: "The nine atoms"
+  at: aoay.1946.ch30.b23.u1
+  story: "One in each corner of a cube and one in the center, seen for the first time as points of light."
+- id: lightning
+  name: "The lightning and the book"
+  at: aoay.1946.ch31.b31.u3
+  story: "It strikes what two women are reading. “Lahiri Mahasaya, protect us!” they had said."
+- id: train
+  name: "The train that could not leave"
+  at: aoay.1946.ch31.b36.u1
+  story: "Its wheels go round and round, and it waits for Abhoya."
+- id: kitten
+  name: "The divine kitten"
+  at: aoay.1946.ch31.b82.u1
+  story: "It stays wherever its Mother has put it. So does Lahiri Mahasaya, says Trailanga."
+- id: lamp
+  name: "Seven drops from the lamp"
+  at: aoay.1946.ch32.b20.u5
+  story: "Its oil is put to the lips of Rama, who has died. At the seventh drop he sits up."
+- id: staff
+  name: "Babaji’s bamboo staff"
+  at: aoay.1946.ch33.b18.u5
+  story: "“Let us lift our camp and staff,” he says, and is somewhere else."
+- id: fire
+  name: "The burning log"
+  at: aoay.1946.ch33.b20.u3
+  story: "Babaji strikes a student with it, lightly, and a painful death is spared."
+- id: palace
+  name: "The palace in the Himalayas"
+  at: aoay.1946.ch34.b28.u1
+  story: "All of gold, made in a night to end one man’s last wish."
+- id: bowl
+  name: "The bowl that filled itself"
+  at: aoay.1946.ch34.b47.u1
+  story: "First with a feast, and then with water “clear as from a mountain stream.”"
+- id: balloon
+  name: "The balloon of God-perception"
+  at: aoay.1946.ch35.b22.u3
+  story: "Ride in it every day, says Lahiri Mahasaya, and be ready for the last journey."
+- id: ant
+  name: "The wise ant"
+  at: aoay.1946.ch36.b18.u3
+  story: "It takes only the sugar, and leaves the sand."
+- id: banyan
+  name: "The banyan by the river"
+  at: aoay.1946.ch36.b45.u6
+  story: "Sri Yukteswar looks back, and in its shade sits Babaji."
+- id: ship
+  name: "The City of Sparta"
+  at: aoay.1946.ch37.b46.u1
+  story: "The first passenger boat to America after the war, and he is on it."
+- id: torch
+  name: "The torch in the harbor"
+  at: aoay.1946.ch37.b70.u1
+  story: "He finds the heart of America in the lines at its foot."
+- id: cactus
+  name: "The cactus without thorns"
+  at: aoay.1946.ch38.b2.u3
+  story: "“You don’t need your defensive thorns,” Burbank tells it. “I will protect you.”"
+- id: potato
+  name: "The Burbank potato"
+  at: aoay.1946.ch38.b6.u1
+  story: "The great gardener’s first triumph, and it has his name."
+- id: walnut
+  name: "The walnut tree"
+  at: aoay.1946.ch38.b8.u1
+  story: "Loved along, it grows up in half the time."
+- id: rose
+  name: "Burbank’s rose"
+  at: aoay.1946.ch38.b20.u1
+  story: "It grows in the garden of a saint who talks to his plants."
+- id: car
+  name: "The Ford from America"
+  at: aoay.1946.ch39.b17.u3
+  story: "A village in Bavaria comes out to look at it, and at the swami inside."
+- id: fishbowl
+  name: "Therese’s fish"
+  at: aoay.1946.ch39.b49.u3
+  story: "She bears the wounds of Christ, and looks after an aquarium."
+- id: conch
+  name: "The conch that welcomed him"
+  at: aoay.1946.ch40.b4.u1
+  story: "After fifteen years away, he is driven home to the sound of it."
+- id: garland
+  name: "The garland"
+  at: aoay.1946.ch40.b16.u3
+  story: "Around Lahiri Mahasaya’s picture, in a bare room with cobwebs on the chandelier."
+- id: cane
+  name: "The umbrella-cane"
+  at: aoay.1946.ch40.b23.u3
+  story: "Of all the gifts he brings his guru, the one he had bought for himself."
+- id: gopuram
+  name: "The Chamundi temple"
+  at: aoay.1946.ch41.b2.u2
+  story: "High in the hills above Mysore, one tier upon another."
+- id: elephant
+  name: "The elephant ride"
+  at: aoay.1946.ch41.b11.u3
+  story: "“Too much thrilled to worry or exclaim, but hanging on for dear life!”"
+- id: camel
+  name: "The slow-paced camel"
+  at: aoay.1946.ch42.b32.u2
+  story: "One of the sights at the Kumbha Mela, where the first day goes in staring."
+- id: bell
+  name: "The temple bells"
+  at: aoay.1946.ch42.b34.u4
+  story: "High above the din of the great fair, they call without ceasing."
+- id: rainbow
+  name: "The rainbow rivers"
+  at: aoay.1946.ch43.b22.u5
+  story: "They run beside opal lakes, in the world Sri Yukteswar has gone to."
+- id: mermaid
+  name: "The mermaid"
+  at: aoay.1946.ch43.b23.u1
+  story: "She lives there too, with fairies, goblins and gnomes."
+- id: mango
+  name: "The mango for the asking"
+  at: aoay.1946.ch43.b26.u5
+  story: "In that world any tree will give one, if it is asked."
+- id: neem
+  name: "Gandhi’s neem leaves"
+  at: aoay.1946.ch44.b12.u5
+  story: "So bitter that he swallows his whole. Gandhi eats them like a sweet."
+- id: charkha
+  name: "The spinning wheel"
+  at: aoay.1946.ch44.b19.u1
+  story: "There is one in every room at Gandhi’s ashram."
+- id: cow
+  name: "The cow"
+  at: aoay.1946.ch44.b32.u6
+  story: "“A poem of pity,” Gandhi calls her."
+- id: marigold
+  name: "The shower of marigolds"
+  at: aoay.1946.ch45.b27.u4
+  story: "They fall over the Blissful Mother while the children shout “Victory!”"
+- id: cart
+  name: "The jolt of the bullock cart"
+  at: aoay.1946.ch46.b10.u5
+  story: "The only way to the saint who never eats, they are told. They take the Ford."
+- id: hut
+  name: "The hut with God’s name on it"
+  at: aoay.1946.ch46.b36.u2
+  story: "It’s on the door, in a village where children run from the car."
+- id: cup
+  name: "The silver cup"
+  at: aoay.1946.ch47.b21.u1
+  story: "Mr. Dickinson has waited forty-three years for it."
+- id: tree
+  name: "The Christmas tree"
+  at: aoay.1946.ch47.b10.u2
+  story: "He is home in America, with a fire of cypress logs beside it."
+- id: palm
+  name: "The palm grove by the sea"
+  at: aoay.1946.ch48.b25.u1
+  story: "A reader in wartime England sees it as in a dream."
+- id: lotus
+  name: "The lotus pool"
+  at: aoay.1946.ch48.b44.u1
+  story: "Two friends stop above it, with the whole Pacific below."
+- id: lilies
+  name: "The lilies of the field"
+  day: "05-06"
+  story: "“They toil not, neither do they spin.”"
+- id: dove
+  name: "The dove"
+  day: "01-23"
+  story: "Be as harmless as one, he says, and as wise as a serpent."
+- id: mustard
+  name: "The mustard seed"
+  day: "01-28"
+  story: "That much faith is enough to move a mountain."
+- id: lamb
+  name: "The lamb"
+  day: "02-10"
+  story: "Its shepherd would give his life for it."
+- id: wheat
+  name: "The corn of wheat"
+  day: "04-03"
+  story: "It falls into the ground, and comes up as much fruit."
+- id: well
+  name: "The well that springs up"
+  day: "05-31"
+  story: "Whoever drinks from it has it within them."
+- id: net
+  name: "The net on the right side"
+  day: "07-28"
+  story: "All night they have caught nothing. They try once more."
+- id: boat
+  name: "The boat in the storm"
+  day: "06-24"
+  story: "“Peace, be still.”"
+- id: fox
+  name: "The fox"
+  day: "09-05"
+  story: "It has a hole to sleep in, and he has nowhere to lay his head."
+- id: sparrow
+  name: "The sparrow"
+  day: "09-20"
+  story: "You are worth more than many of them, and not one is forgotten."
+- id: city
+  name: "The city on a hill"
+  day: "07-20"
+  story: "It cannot be hid, and neither can you."
+- id: door
+  name: "The door"
+  day: "01-08"
+  story: "“Knock, and it shall be opened unto you.”"

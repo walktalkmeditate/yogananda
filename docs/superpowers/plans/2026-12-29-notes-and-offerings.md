@@ -1,6 +1,6 @@
 # Notes and offerings: plan
 
-**Status:** asked for by the author on 2026-12-29. The first eight signs are drawn and wait for the author's eye. Nothing is built yet.
+**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. The rest isn't built yet.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
@@ -8,16 +8,16 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 ## What a reader sees
 
 - **Writing.** Saving a sentence, or a daily line, now asks “Write what it means to you”. A note can take in the next sentences too, up to six in a row. It covers whole sentences because each has a permanent address, so a note never loses its place.
-- **A sign.** The first time, they pick one of the signs drawn from the book's own stories: the two kites, the silver amulet, the tiger, the stolen cauliflower. Touching a sign opens its story.
+- **A sign.** The first time, they pick one of 108 signs, the beads of a mala that they turn with a finger: 96 from the book's own stories, in its order, and 12 from the Gospels. The guru bead is a plain flame, for anyone who would rather not choose. Touching a sign opens its story.
 - **In the book.** Their sign stands at the end of the sentence, and touching it opens the note. A small flame there means others have left something. A sentence never has more than these two marks, however many offerings it has.
-- **Offering.** “Offer it to others” asks for a name, any name, and a place if they like. It says plainly what will happen: the words, name, place and sign leave the device, the author reads them, and they may then be shown on the site and in the apps.
+- **Offering.** “Offer it to others” asks only what to call them, and any name will do. It doesn't ask for a real name, a place, an age or an email. One line over the button says that the author reads it first and that others will then be able to read it, here and in the apps.
 - **After.** The note says “Waiting to be read”, then “Others can see this”. “Take it back” removes it everywhere.
 - **On a daily line,** an offering returns with the line each year.
 
 ## How it works
 
 - **A note is part of a save.** `Saved` gets an optional note, so the Saved page and the backup file carry it. When two devices are joined, the newer note stays. Removing a save that has a note asks first.
-- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name or place), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address lately. The address is used for that and not kept.
+- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address lately. The address is used for that and not kept.
 - **It waits in the site's database** (D1), in a table of its own.
 - **Telegram is the doorbell.** A bot sends the author the sentence, the words, the name and the sign, with two buttons: “Welcome it” and “Not this one”. The answer goes back to the Worker, which trusts it only with the bot's secret and from the author's own account. An answer can be undone. If a message can't be sent, a daily check sends it again.
 - **A welcomed offering is on the site within a minute,** with no new release. The apps read the same address.
@@ -29,7 +29,7 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 
 | # | Step | Done when |
 |---|---|---|
-| 1 | **The signs.** Eight, then about 24, each tied to the sentence where its story begins. | The author likes them, and each reads clearly at 20 pixels on both page colors. |
+| 1 | **The signs.** 108 of them, each tied to the sentence where its story is. | The author likes them, and each reads clearly at 20 pixels on both page colors. |
 | 2 | **Notes.** Writing, changing, removing, on the book and the daily lines, on the Saved page and in the backup. | A note survives a reload and comes back from a backup in another browser. |
 | 3 | **The Worker.** Taking in, checking, storing, the bot, welcoming, taking back, reporting. | On this Mac, a made-up offering goes the whole way, and every bad one in the tests is refused. |
 | 4 | **Offerings on the page.** The form, the flame, reading, the state of one's own. | The same, in a browser, on a phone-sized window, by keyboard and with a screen reader. |
@@ -40,7 +40,6 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 - A Telegram bot, made with Telegram's BotFather. Its secret goes straight into Cloudflare and never into this repo. (Step 5)
 - A Turnstile widget for yogananda.app, in the author's Cloudflare account. (Step 5)
 - A yes before anything is put online. (Step 5)
-- For the lawyer's list: the sentence that asks a reader's permission to show their words on the site and in the apps, and the youngest age to accept. (Before launch)
 
 ## Risks
 

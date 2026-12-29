@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { Chapter, Line } from "@yogananda/core";
 import { parse } from "yaml";
-import type { Content } from "./check.ts";
+import type { Content, Sign } from "./check.ts";
 
 /** The repo's root, from any folder inside it. */
 export function findRoot(from: string): string {
@@ -37,6 +37,11 @@ function linesIn(folder: string): Line[] {
     .flatMap((file) => readYaml<Omit<Line, "master">[]>(join(folder, file)).map((line) => ({ ...line, master: basename(file, ".yaml") })));
 }
 
+function drawingOf(content: string, id: string): string {
+  const path = join(content, "signs", `${id}.svg`);
+  return existsSync(path) ? readFileSync(path, "utf8").trim() : "";
+}
+
 /** Everything the site says. Lines from a source still under review wait in private/lines, out of the public repo. */
 export function load(root: string): Content {
   const content = join(root, "content");
@@ -48,5 +53,6 @@ export function load(root: string): Content {
     lines: [...linesIn(join(content, "lines")), ...linesIn(join(root, "private", "lines"))],
     stories: readYaml(join(content, "stories.yaml")),
     saints: readYaml(join(content, "saints.yaml")),
+    signs: readYaml<Omit<Sign, "drawing">[]>(join(content, "signs.yaml")).map((sign) => ({ ...sign, drawing: drawingOf(content, sign.id) })),
   };
 }

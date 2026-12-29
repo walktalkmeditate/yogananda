@@ -18,6 +18,8 @@
 
 **Also before launch: notes and offerings,** with [their own plan](2026-12-29-notes-and-offerings.md). A reader writes what a sentence means to them, and may offer it to others.
 
+**And the altar you carry,** also with [its own plan](2026-12-29-the-altar-you-carry.md), once the author has said yes to it: the phone, turned sideways, is an altar.
+
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
 ## Before step 2 picks page names

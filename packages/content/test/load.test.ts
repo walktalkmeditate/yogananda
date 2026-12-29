@@ -18,6 +18,8 @@ const files = {
   "content/lines/a.yaml": '- day: "01-01"\n  kind: quote\n  text: Hi.\n  source: book-1900\n  at: [s1]\n',
   "content/stories.yaml": "[]\n",
   "content/saints.yaml": "[]\n",
+  "content/signs.yaml": "- id: kites\n  name: Kites\n- id: owl\n  name: Owl\n",
+  "content/signs/kites.svg": "<svg/>\n",
   "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks: [{ units: [{ id: "s1", text: "Hi." }] }] }] }),
 };
 
@@ -36,6 +38,9 @@ describe("load", () => {
     const blocks = [{ id: "b1", note: "1: A note.", units: [{ id: "s1", text: "Hi." }] }, { id: "b2", units: [{ id: "s2", text: "Ho." }] }];
     const noted = { ...files, "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks }] }) };
     expect(Object.entries(load(folder(noted)).sentences["book-1900"]!)).toEqual([["s1", "Hi."], ["s2", "Ho."], ["b1.note", "1: A note."]]);
+  });
+  it("gives each sign its drawing, or none", () => {
+    expect(load(folder(files)).signs.map(({ id, drawing }) => [id, drawing])).toEqual([["kites", "<svg/>"], ["owl", ""]]);
   });
   it("says how to build the book when it's missing", () => {
     const { "private/book/book-1900.json": _, ...rest } = files;
