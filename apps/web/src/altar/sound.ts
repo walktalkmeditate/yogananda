@@ -72,9 +72,22 @@ function noise(audio: AudioContext, type: BiquadFilterType, frequency: number, q
   return { source, filter, gain };
 }
 
-/** One struck bell. Its upper tones aren't in tune with its lowest, which is what makes it a bell. */
+let waitingToRing = false;
+
+/** Strikes a bell. A browser that is still waiting for a tap rings once when it gets one, however often it was asked. */
 export function strikeBell(level = 0.3, pitch = 392): void {
   const audio = open();
+  if (audio.state === "running") return ring(audio, level, pitch);
+  if (waitingToRing) return;
+  waitingToRing = true;
+  void audio.resume().then(() => {
+    waitingToRing = false;
+    ring(audio, level, pitch);
+  });
+}
+
+/** One struck bell. Its upper tones aren't in tune with its lowest, which is what makes it a bell. */
+function ring(audio: AudioContext, level: number, pitch: number): void {
   const now = audio.currentTime;
   const out = audio.createGain();
   out.gain.value = level;

@@ -24,6 +24,13 @@ void glass(vec2 px, inout float tone, inout vec3 fire) {
   fire += spiritualEye(p, uTime) * smoothstep(0.35, 1.0, uGlass) * 0.9;
 }
 
+/* The lamps set on the last altar burn inside its glass, in a ring around where the light forms. */
+void lampsWithin(vec2 q, inout float tone, inout vec3 fire) {
+  for (int i = 0; i < OFFERED; i++) {
+    if (uOffered[i].w > 0.0) ownFlame(q, uOffered[i], float(i), tone, fire);
+  }
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 q = vec2(uWidth - (uSize.x - px.x) / uUnit, (px.y - uHorizon) / uUnit);
@@ -34,7 +41,7 @@ void main() {
   float lip = uUnit * 0.052;
   float topEdge = uLedge - lip + (noise(vec2(px.x / uUnit * 9.0, 2.0)) - 0.5) * uUnit * 0.003;
   /* The light is only as strong as the flame: blown low, the stone goes dim. */
-  float glow = mix(0.32, 1.0, clamp(uBody.y, 0.0, 1.1));
+  float glow = mix(0.32, 1.0, clamp(uBody.y, 0.0, 1.7));
   float flick = glow * (0.86 + 0.2 * (noise(vec2(uTime * 5.0, uBeat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, uBeat + 7.0)) - 0.5));
   vec2 g = px / uUnit;
 
@@ -51,15 +58,21 @@ void main() {
     float inShade = smoothstep(uUnit * 0.05, 0.0, max(uPicture.x - px.x, px.x - uPicture.z));
     tone *= 1.0 - 0.72 * isTop * inShade * exp(-sq((px.y - uPicture.w) / (lip * 0.42)));
 
-    vec2 d = (px - uFlame) / uFlameSize;
+    /* A lamp raised over the ledge lights it more widely, and less. */
+    float raised = max(0.0, (uStand.y - uFlame.y) / uFlameSize);
+    vec2 d = (px - uStand) / uFlameSize / (1.0 + 0.4 * raised);
     float pool = exp(-length(d * vec2(0.42, 1.5)));
     float spill = exp(-length(d * vec2(0.36, 0.62)) * 1.05);
-    float light = flick * mix(0.62, 1.0, uLamps) * uLit;
+    float light = flick * mix(0.62, 1.0, uLamps) * uLit / (1.0 + 0.22 * raised);
     fire = mix(EMBER, FLAME, 0.6) * (isTop * pool * 1.35 + (1.0 - isTop) * spill * 0.3) * (0.15 + 1.25 * grain) * light;
 
     float tall = uUnit * 0.07;
-    molding(px, (px.y - topEdge - lip - uUnit * 0.006) / tall, tall, vec3(uFlame, uFlameSize), uLit * flick, tone, fire);
+    molding(px, (px.y - topEdge - lip - uUnit * 0.006) / tall, tall, vec3(uStand, uFlameSize * (1.0 + 0.3 * raised)), uLit * flick / (1.0 + 0.22 * raised), tone, fire);
 
+    if (uHand.w > 0.0) {
+      vec2 h = (px - pixelOf(uHand.xy)) / (uHand.z * uUnit);
+      fire += mix(EMBER, FLAME, 0.6) * exp(-length(h) * 0.55) * 0.8 * (0.15 + 1.25 * grain) * (0.4 + 0.6 * isTop);
+    }
     vec2 c = (px - uCarried.xy) / uCarried.z;
     fire += mix(EMBER, FLAME, 0.6) * exp(-length(c) * 0.5) * 0.62 * (0.15 + 1.25 * grain) * flick * uCarried.w
       * smoothstep(0.0, 0.14, 1.0 - px.y / uSize.y);
@@ -72,8 +85,11 @@ void main() {
 
   float wide = (uPicture.z - uPicture.x) * 0.105;
   shrine(px, uPicture, wide, vec3(uFlame + vec2(uBody.x * uFlameSize * 0.4, 0.0), uFlameSize), uLit * glow, 1.0, tone, fire);
-  if (uGlass > 0.0) glass(px, tone, fire);
-  incense(px, vec2(uFlame.x + uFlameSize * 1.02, uFlame.y + uFlameSize * 0.12), uFlameSize * 1.25, tone, fire);
+  if (uGlass > 0.0) {
+    glass(px, tone, fire);
+    lampsWithin(q, tone, fire);
+  }
+  incense(px, vec2(uStand.x + uFlameSize * 1.02, uStand.y + uFlameSize * 0.12), uFlameSize * 1.25, tone, fire);
 
   oilLamp(px, uFlame, uFlameSize, uBeat, uLit, uBody, tone, fire);
 

@@ -39,7 +39,11 @@ export function birdsAt(time: number): Float32Array {
   return birds;
 }
 
-export function lampsAt(time: number): Float32Array {
+/** How far around a visitor's lamp the others burn brighter, and how much. */
+const ANSWERS = { within: 0.13, by: 1.1 };
+
+/** The lamps on the river. Those a visitor's own lamp passes among burn brighter while it is near. */
+export function lampsAt(time: number, offered: { x: number; y: number }[] = []): Float32Array {
   const afloat = new Float32Array(AFLOAT * 4);
   lamps.forEach((lamp, i) => {
     const x = (((lamp.start - time * lamp.speed) % CITY.width) + CITY.width) % CITY.width;
@@ -47,7 +51,8 @@ export function lampsAt(time: number): Float32Array {
     const size = 0.0035 + 0.075 * y;
     const edge = Math.min(1, Math.min(x, CITY.width - x) / 0.08);
     const flicker = 0.85 + 0.15 * Math.sin(time * 5.1 + lamp.bob) * Math.sin(time * 2.3 + lamp.bob);
-    afloat.set([x, y + Math.sin(time * 0.9 + lamp.bob) * size * 0.06, size, edge * flicker], i * 4);
+    const answer = Math.max(0, ...offered.map((own) => Math.exp(-(((x - own.x) / ANSWERS.within) ** 2) - ((y - own.y) / (ANSWERS.within * 0.6)) ** 2)));
+    afloat.set([x, y + Math.sin(time * 0.9 + lamp.bob) * size * 0.06, size * (1 + 0.35 * answer), edge * flicker * (1 + ANSWERS.by * answer)], i * 4);
   });
   return afloat;
 }

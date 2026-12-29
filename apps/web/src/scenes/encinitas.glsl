@@ -43,10 +43,30 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float white = mix(0.09, 0.97, pow(uDay, 0.8)) + lowSun() * 0.1 + 0.24 * moonlight();
     tone = mix(tone, white, foam);
 
+    /* "An oceanic joy broke upon calm endless shores": a lamp set here gives itself to the waves, and they break gold. */
+    for (int i = 0; i < OFFERED; i++) {
+      vec4 lamp = uOffered[i];
+      if (lamp.w <= 0.0) continue;
+      float there = 1.0 / (lamp.y + 0.03);
+      float since = uOfferedAge[i].x - 1.4;
+      float joy = smoothstep(0.0, 3.5, since) * exp(-max(0.0, since - 6.0) / 7.0);
+      float shoreward = (lamp.x - surfAt(lamp.y)) * there - out_;
+      float near = exp(-sq((away - there) / (1.7 + 9.0 * joy)) - sq((shoreward - 1.2) / (2.4 + 7.0 * joy)));
+      float line_ = max(foam, 0.32 * smoothstep(0.1, 0.9, swell) * smoothstep(6.0, 1.0, out_));
+      fire += mix(EMBER, FLAME, 0.4 + 0.6 * foam) * line_ * near * (0.62 + 0.9 * joy) * mix(0.62, 1.0, uLamps) * lamp.w;
+      tone *= 1.0 - 0.55 * foam * near;
+    }
+
     float haze = uMist * exp(-reach * 16.0) * smoothstep(0.2, 0.7, cloud(vec2(q.x * 1.8 - uTime * 0.012, reach * 8.0)));
     tone = mix(tone, clearSky(vec2(q.x, 0.0), SUN_X) * 0.96, clamp(haze, 0.0, 0.85));
     feast(q, wave, tone, fire);
-    offerings(q, wave, tone, fire);
+    streaks(q, 0.0, wave, fire);
+  }
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 lamp = uOffered[i];
+    if (lamp.w <= 0.0) continue;
+    rose(around(q, lamp), lamp.w, tone, fire);
+    ownFlame(q, lamp, float(i), tone, fire);
   }
 
   vec2 s = (q - uSailAt.xy) / uSailAt.z;

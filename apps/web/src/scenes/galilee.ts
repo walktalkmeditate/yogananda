@@ -1,6 +1,7 @@
 import { fade, gray, line, person, seeded, shape, sheet } from "./drawing.ts";
 import view from "./galilee.glsl?raw";
 import type { Scene } from "./stage.ts";
+import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
 const WIDTH = 2.4;
 const BIRDS = 9;
@@ -81,8 +82,12 @@ const boatAt = (time: number): [number, number, number, number] => [
   0.02 * Math.sin(time * 0.7),
 ];
 
+/** The lake, down to where the shore crosses it. */
+const WATER: Area = { top: 0.018, bottom: (x) => 0.07 + (WIDTH - x) * 0.27 };
+
 export const galilee: Scene = {
   view,
+  vessel: "spouted",
   sizes: { BIRDS },
   width: WIDTH,
   horizon: (portrait) => (portrait ? 0.29 : 0.36),
@@ -99,11 +104,9 @@ export const galilee: Scene = {
     }
     return { uBoat: boatAt(time), uBirds: birds };
   },
-  offered({ age, place }, { portrait }) {
-    const gone = 1 - Math.exp(-age / 200);
-    if (portrait) return [2.14 + 0.1 * place, 0.115 - (0.03 + 0.045 * place) * gone, 0.0085];
-    const y = 0.17 - (0.07 + 0.06 * place) * gone;
-    return [1.98 - (0.1 + 0.55 * place) * gone, y, 0.004 + 0.075 * y];
+  offered(lamp, view) {
+    const at = standing(lamp.where ?? openPlaces(view, WATER)[lamp.slot]!, view, WATER);
+    return [...bobbing(at, lamp), (view.portrait ? 0.021 : 0.013) + 0.1 * at[1]];
   },
   spots(time) {
     const [x, y, size] = boatAt(time);

@@ -39,7 +39,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
             </div>
             <span>{master.name}</span>
           </a>
-          <div class="lamp" data-lamp title="Hold the flame, think of someone, and let go" />
+          <div class="lamp" data-lamp title="Take the flame and circle it before them" />
         </div>
       ))
     }
@@ -51,10 +51,10 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
     <p class="from" data-from></p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
-      <button type="button" data-offer>Set a lamp on the altar</button>
+      <button type="button" data-offer>Offer the light</button>
       <button type="button" data-minute>Sit for one minute</button>
+      <p class="said" role="status" data-said></p>
     </div>
-    <p class="said" role="status" data-said></p>
   </div>
 
   <script type="application/json" data-lines set:html={json(spoken)} />

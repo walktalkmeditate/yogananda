@@ -16,7 +16,7 @@
 - id: babaji
   name: Babaji
   place: A Himalayan ledge near Ranikhet
-  offering: on the path
+  offering: on the mountain
   flower: rhododendron
   picture:
     file: babaji.jpg
@@ -41,7 +41,7 @@
 - id: sri-yukteswar
   name: Sri Yukteswar
   place: The Bay of Bengal at Puri
-  offering: on the sea
+  offering: in the sky
   flower: jasmine
   guru: lahiri-mahasaya
   picture:

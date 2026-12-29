@@ -109,7 +109,13 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     tone = mix(tone, passing.r * mix(0.1, 0.8, uDay), passing.a);
     for (int i = 0; i < AFLOAT; i++) fire += lampStreak(q, uAfloat[i], wave);
     feast(q, wave, tone, fire);
-    offerings(q, wave, tone, fire);
+    streaks(q, shore, wave, fire);
   }
   for (int i = 0; i < AFLOAT; i++) drawLamp(q, uAfloat[i], tone, fire);
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 lamp = uOffered[i];
+    if (lamp.w <= 0.0) continue;
+    leafBoat(around(q, lamp), lamp.w, tone, fire);
+    ownFlame(q, lamp, float(i), tone, fire);
+  }
 }

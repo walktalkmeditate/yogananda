@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Air, type Point } from "../src/air.ts";
-import { Embers, Flakes, Flame, Petals, Rope, Smoke } from "../src/in-the-air.ts";
+import { Embers, Flakes, Flame, Hanging, Petals, Rope, Smoke } from "../src/in-the-air.ts";
 
 const STEP = 1 / 60;
 const wind = (x: number, y = 0) => ({ at: (): Point => [x, y] });
@@ -47,6 +47,42 @@ describe("a flame", () => {
       least = Math.max(least, Math.abs(far.lean));
     }
     expect(most).toBeGreaterThan(least * 5);
+  });
+});
+
+describe("a flame that is offered", () => {
+  it("leaps up, stays high a while, and settles", () => {
+    const flame = new Flame();
+    flame.flare();
+    run(0.6, () => flame.step([0, 0], STEP));
+    expect(flame.height).toBeGreaterThan(1.3);
+    run(6, () => flame.step([0, 0], STEP));
+    expect(flame.height).toBeCloseTo(1, 1);
+  });
+});
+
+describe("a lamp hung on a chain", () => {
+  it("swings back past the middle when the air lets it go, and comes to rest", () => {
+    const lamp = new Hanging();
+    run(1, () => lamp.step(0.6, STEP));
+    expect(lamp.swing).toBeGreaterThan(0.01);
+    let least = 1;
+    run(3, () => {
+      lamp.step(0, STEP);
+      least = Math.min(least, lamp.swing);
+    });
+    expect(least).toBeLessThan(-0.01);
+    run(40, () => lamp.step(0, STEP));
+    expect(Math.abs(lamp.swing)).toBeLessThan(0.002);
+  });
+  it("never swings wildly, however hard it is blown", () => {
+    const lamp = new Hanging();
+    let most = 0;
+    run(10, () => {
+      lamp.step(9, STEP);
+      most = Math.max(most, Math.abs(lamp.swing));
+    });
+    expect(most).toBeLessThan(0.2);
   });
 });
 

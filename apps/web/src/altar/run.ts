@@ -7,14 +7,16 @@ import {
   lineOfTheDay,
   occasionOn,
   ONE_ALTAR,
-  setAfloat,
+  setLamp,
   SITTING_S,
   type Line,
   type Offering,
+  type Point,
 } from "@yogananda/core";
 import { SCENES } from "../scenes/index.ts";
 import { room } from "../scenes/room.ts";
 import { type Playing, play } from "../scenes/stage.ts";
+import { Carrying, type LetGo } from "./carry.ts";
 import { Garland } from "./garland.ts";
 import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
@@ -30,8 +32,14 @@ const FLAME_LEAVES_MS = 500;
 const STILL_S = 5;
 const FORMING_S = 11;
 const PARTING_S = 1.4;
-const HOLD_MS = 650;
 const BETWEEN_SCENES_MS = 250;
+/** The light is offered three times around, and then the eye over the altar opens for a while. */
+const ROUNDS = 3;
+const [WAKES_S, AWAKE_S, SLEEPS_S] = [1.4, 7, 3.5];
+/** When the light offers itself: how long it takes to reach the altar, and to go around once. */
+const [TO_THE_ALTAR_S, ONE_ROUND_S] = [1.3, 2.3];
+const PETALS_A_ROUND = 11;
+const BURNS = "Lit for twelve hours. Only you can see it.";
 
 type Spoken = Line & { from: string; who?: string };
 interface Told {
@@ -65,7 +73,8 @@ const smooth = (value: number) => {
 const furthest = () => document.documentElement.scrollHeight - innerHeight;
 const find = <T extends HTMLElement>(within: ParentNode, selector: string) => within.querySelector<T>(selector)!;
 
-let offerings = recall<Offering[]>("offerings", []);
+let offerings = recall<Offering[]>("lamps", []);
+const carrying = new Carrying(() => still.matches);
 
 class Altar {
   readonly id: string;
@@ -78,6 +87,7 @@ class Altar {
   private plateInView = false;
   /** Whether its flame has gone up into the dark for a sitting, and since when. */
   private flameGone = { away: false, since: -Infinity };
+  private wokenAt = -Infinity;
   /** The master whose line it is today. */
   speaker = "";
   playing: Playing | undefined;
@@ -183,13 +193,91 @@ class Altar {
     find(this.section, "[data-said]").textContent = words;
   }
 
-  offer(): void {
-    offerings = setAfloat(recall("offerings", offerings), this.id, Date.now());
-    keep("offerings", offerings);
+  /** Sets a lamp where the visitor let the flame go, or in a place of its own. */
+  offer(where?: Point): void {
+    offerings = setLamp(recall("lamps", offerings), this.id, Date.now(), where);
+    keep("lamps", offerings);
     this.kindle();
-    this.say("Lit for twelve hours. Only you can see it.");
     navigator.vibrate?.(12);
     if (still.matches) this.playing?.refresh();
+  }
+
+  /** A circle closes before the altar: a bell, every flame leaps, and petals fall. After the third, the eye opens. */
+  honor(rounds: number): void {
+    strikeBell(0.2, rounds % ROUNDS === 0 ? 392 : 440);
+    navigator.vibrate?.(8);
+    if (this.holdsAll && rounds === ROUNDS) this.wokenAt = performance.now();
+    if (still.matches) return;
+    this.playing?.flare();
+    const [across, pictures] = [this.section.getBoundingClientRect(), [...this.section.querySelectorAll(".picture")].map((one) => one.getBoundingClientRect())];
+    const left = Math.min(...pictures.map((one) => one.left));
+    const right = this.holdsAll ? Math.max(...pictures.map((one) => one.right)) : across.right;
+    const top = Math.min(...pictures.map((one) => one.top));
+    for (let i = 0; i < PETALS_A_ROUND; i += 1) {
+      this.playing?.shed(left + (right - left) * Math.random(), top + (Math.random() - 0.7) * 0.2 * innerHeight, [0, 0.1 * Math.random()]);
+    }
+  }
+
+  /** How far the carved eye over the altar of five has opened, 0 to 1. */
+  get awake(): number {
+    if (still.matches) return 0;
+    const since = (performance.now() - this.wokenAt) / 1000;
+    return smooth(since / WAKES_S) * (1 - smooth((since - AWAKE_S) / SLEEPS_S));
+  }
+
+  /** Whether the flame may stay where it was let go. */
+  private receive({ x, y, rounds, heldInPlace }: LetGo): boolean {
+    const lamp = this.lamp.getBoundingClientRect();
+    const away = Math.hypot(x - lamp.left - lamp.width / 2, y - lamp.top - lamp.height * 0.76) > lamp.height * 0.7;
+    const where = this.playing?.under(x, y);
+    if (!heldInPlace && !rounds && (!away || !where)) {
+      this.say("It’s back on its lamp. Carry it out a little farther, and let go.");
+      return false;
+    }
+    this.offer(heldInPlace || !away ? undefined : where);
+    this.say(BURNS);
+    return true;
+  }
+
+  get watching(): Parameters<Carrying["from"]>[2] {
+    return {
+      take: () => {
+        this.kindle();
+        this.say(this.holdsAll ? "Circle the light before them, and a bell rings each time around. Then let go." : "Think of someone. Carry the flame where you want it, and let go.");
+      },
+      round: (rounds) => this.honor(rounds),
+      letGo: (at) => this.receive(at),
+      tapped: () => this.say(this.holdsAll ? "Hold the flame, then circle it before them." : "Hold the flame, then carry it out."),
+    };
+  }
+
+  /** Offers the light by itself: up from its lamp, three times around before all five, and down onto the altar. */
+  offerTheLight(): void {
+    if (still.matches) {
+      strikeBell(0.2);
+      this.offer();
+      this.say(BURNS);
+      return;
+    }
+    const pictures = [...this.section.querySelectorAll(".picture")].map((one) => one.getBoundingClientRect());
+    const box = {
+      left: Math.min(...pictures.map((one) => one.left)),
+      right: Math.max(...pictures.map((one) => one.right)),
+      top: Math.min(...pictures.map((one) => one.top)),
+      bottom: Math.max(...pictures.map((one) => one.bottom)),
+    };
+    const middle = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+    const reach = { x: (box.right - box.left) * 0.36, y: (box.bottom - box.top) * 0.36 };
+    const from = this.lamp.getBoundingClientRect();
+    const home = { x: from.left + from.width / 2, y: from.bottom - from.height * 0.24 };
+    const seconds = TO_THE_ALTAR_S + ONE_ROUND_S * (ROUNDS + 0.06);
+    carrying.perform(this.id, this.lamp, this.watching, seconds, (along) => {
+      const passed = along * seconds;
+      const rising = smooth(passed / TO_THE_ALTAR_S);
+      const turn = (Math.max(0, passed - TO_THE_ALTAR_S * 0.6) / ONE_ROUND_S) * 2 * Math.PI;
+      const circle = { x: middle.x - reach.x * Math.sin(turn), y: middle.y + reach.y * Math.cos(turn) };
+      return { x: home.x + (circle.x - home.x) * rising, y: home.y + (circle.y - home.y) * rising };
+    });
   }
 }
 
@@ -265,6 +353,8 @@ for (const altar of altars) {
       beat: altar.guru ? 1 + altars.indexOf(altar) : 1,
       feast: () => occasionOn(today())?.masters.includes(altar.id) ?? false,
       offered: () => lampsAt(offerings, altar.id, Date.now()),
+      held: () => (carrying.altar === altar.id ? carrying.flame : undefined),
+      awake: () => altar.awake,
       each: () => altar.each,
       today: () => ONE_ALTAR.indexOf(altar.speaker),
       ...(altar.id === "within" ? { glass: lightInGlass() } : {}),
@@ -281,7 +371,10 @@ const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].m
   const light = () => {
     const { day, lamps } = lightAt(hour());
     const lit = place ? altar.each[nth]! : altar.lit;
-    return { day, lamp: lit * (0.25 + 0.75 * lamps) * Math.min(1, altar.playing?.flame(nth).height ?? 1) };
+    const { flame } = carrying;
+    const box = flame && canvas.getBoundingClientRect();
+    const byHand = box ? Math.exp(-Math.hypot(flame.x - box.left - box.width / 2, flame.y - box.top - box.height / 2) / (0.22 * innerHeight)) : 0;
+    return { day, lamp: Math.min(1.5, lit * (0.25 + 0.75 * lamps) * Math.min(1.3, altar.playing?.flame(nth).height ?? 1) + byHand * 0.7) };
   };
   const garland = new Garland(canvas, canvas.dataset["flower"]!, dayNumber(today()) * 31 + i, light, (...petal) => altar.playing?.shed(...petal));
   const one = { garland, seen: false };
@@ -336,28 +429,35 @@ for (const altar of altars) {
 }
 dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
 
-/* Setting a lamp: hold the flame and let go, or use the button. */
+/* Setting a lamp: carry the flame out and let go, or use the button. */
 for (const altar of altars) {
-  find(altar.section, "[data-offer]").addEventListener("click", () => altar.offer());
-  for (const lamp of altar.section.querySelectorAll<HTMLElement>("[data-lamp]")) {
-    let held: number | undefined;
-    lamp.addEventListener("pointerdown", (event) => {
-      held = performance.now();
-      lamp.setPointerCapture(event.pointerId);
-      altar.say("Think of someone, and let go.");
-    });
-    lamp.addEventListener("pointerup", () => {
-      if (held !== undefined && performance.now() - held >= HOLD_MS) altar.offer();
-      else altar.say("Hold longer, think of someone, and let go.");
-      held = undefined;
-    });
-    lamp.addEventListener("pointercancel", () => {
-      held = undefined;
-      altar.say("");
-    });
-    lamp.addEventListener("contextmenu", (event) => event.preventDefault());
-  }
+  find(altar.section, "[data-offer]").addEventListener("click", () => {
+    if (altar.holdsAll) return altar.offerTheLight();
+    altar.offer();
+    altar.say(`${BURNS} You can also carry the flame there yourself.`);
+  });
+  for (const lamp of altar.section.querySelectorAll<HTMLElement>("[data-lamp]")) carrying.from(altar.id, lamp, altar.watching);
 }
+
+/* The flame in the hand lights the pictures it passes. */
+const pictures = [...document.querySelectorAll<HTMLElement>(".picture")];
+let lighting = false;
+const lightPictures = () => {
+  const { flame } = carrying;
+  if (flame || lighting) {
+    for (const picture of pictures) {
+      const box = picture.getBoundingClientRect();
+      const [x, y] = flame ? [flame.x - box.left, flame.y - flame.size * 0.5 - box.top] : [0, 0];
+      const beyond = Math.hypot(Math.max(0, -x, x - box.width), Math.max(0, -y, y - box.height));
+      picture.style.setProperty("--hand", flame ? Math.exp(-beyond / (0.13 * innerHeight)).toFixed(3) : "0");
+      picture.style.setProperty("--hand-x", `${Math.round(x)}px`);
+      picture.style.setProperty("--hand-y", `${Math.round(y)}px`);
+    }
+  }
+  lighting = flame !== undefined;
+  requestAnimationFrame(lightPictures);
+};
+requestAnimationFrame(lightPictures);
 
 /* One minute: a bell, the flame goes up into the dark and becomes the light, and a bell. */
 let rising: number | undefined;

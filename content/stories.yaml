@@ -1,4 +1,5 @@
 # True things hidden in the scenes, in our own words. `sure` says how far each can be trusted.
+# The one at "lamp" waits beside a visitor's own lamp, so it is told only to someone who has set one.
 - master: jesus
   at: boat
   title: A night with no fish
@@ -16,6 +17,15 @@
     He had made them breakfast. “Come and dine,” he said. Nobody dared ask who he was. They knew.
   sure: gospel
   source: John 21:9–12
+- master: jesus
+  at: lamp
+  title: A great calm
+  text: >-
+    One evening they were crossing this lake when a storm came up and the waves began to fill the boat. He
+    was asleep in the back, on a pillow. They woke him. He got up, rebuked the wind, and said to the sea,
+    “Peace, be still.” And there was a great calm.
+  sure: gospel
+  source: Mark 4:35–39
 - master: jesus
   at: picture
   title: Nobody knows his face
@@ -44,6 +54,16 @@
   sure: legend
   source: Lahiri Mahasaya’s account, in Autobiography of a Yogi, chapter 34
 - master: babaji
+  at: lamp
+  title: A palace for one wish
+  text: >-
+    In a life long before, Lahiri had wished to enjoy the beauties of a palace. One midnight in these hills
+    “a vast palace of dazzling gold” stood before him. Babaji had made it so that the wish could be finished.
+    He gave Lahiri his practice there. In the morning he said, “Close your eyes,” and when Lahiri opened them
+    he was sitting on bare ground.
+  sure: legend
+  source: Lahiri Mahasaya’s account, in Autobiography of a Yogi, chapter 34
+- master: babaji
   at: picture
   title: Drawn from memory
   text: >-
@@ -67,6 +87,16 @@
     Kedar Ghat. Lahiri had a job and a family himself, and taught people who did too.
   sure: reported
   source: Two books about him, from about 1927 and 1981
+- master: lahiri-mahasaya
+  at: lamp
+  title: The lamp that had to last till dawn
+  text: >-
+    Abhoya had lost eight babies. He told her the ninth would live if an oil lamp was kept burning until dawn
+    on the night she was born. Toward morning Abhoya and the nurse fell asleep, and the oil ran low. The door
+    flew open, and there he stood. “Abhoya, behold, the light is almost gone!” They filled it, and he was gone.
+    The child lived.
+  sure: legend
+  source: Autobiography of a Yogi, chapter 31
 - master: lahiri-mahasaya
   at: picture
   title: The photograph that wouldn’t take
@@ -95,6 +125,15 @@
     in rhythm. The snake stopped. Its hood went down. It slid between his feet and into the bushes.
   sure: witness
   source: Prafulla, in Autobiography of a Yogi, chapter 12
+- master: sri-yukteswar
+  at: lamp
+  title: Not ruled by the stars
+  text: >-
+    He knew the old science of the stars, and he had Yogananda wear a bangle on account of them. But the
+    sky you were born under, he said, isn’t there to tell you your fate. It’s there to wake up your will to be
+    free of it. “The soul is ever-free; it is deathless because birthless. It cannot be regimented by stars.”
+  sure: witness
+  source: Autobiography of a Yogi, chapter 16
 - master: yogananda
   at: hermitage
   title: The surprise
@@ -112,6 +151,15 @@
     noticed “a tiny white sailing boat, and the lonely flight of a seagull.” He put them in the book.
   sure: witness
   source: Autobiography of a Yogi, chapter 48
+- master: yogananda
+  at: lamp
+  title: After the ocean, a broom
+  text: >-
+    Sri Yukteswar struck him gently over the heart, and the whole universe seemed to glow inside him. “An
+    oceanic joy broke upon calm endless shores of my soul,” he wrote. When his breath came back, his teacher
+    was standing there. “Come; let us sweep the balcony floor; then we shall walk by the Ganges.”
+  sure: witness
+  source: Autobiography of a Yogi, chapter 14
 - master: within
   at: picture
   title: What Kashi Moni saw

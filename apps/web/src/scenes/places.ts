@@ -1,12 +1,8 @@
+import type { Box } from "./view.ts";
+
 interface Point {
   x: number;
   y: number;
-}
-interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
 }
 
 /** Room for the five marks down the right side. */

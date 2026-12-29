@@ -1,6 +1,7 @@
 import { boulder, fade, gray, line, palm, seeded, shape, sheet } from "./drawing.ts";
 import view from "./encinitas.glsl?raw";
 import type { Scene } from "./stage.ts";
+import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
 const BLUFF = { x: 0.6, y: -0.34, width: 1.3, height: 0.8 };
 const SAILING_S = 420;
@@ -107,8 +108,12 @@ const sailAt = (time: number): [number, number, number, number] => {
   return [2.55 - along * 1.0, 0.012 + 0.0008 * Math.sin(time * 0.6), 0.05, 0];
 };
 
+/** The sea, out from where the surf breaks under the bluff. */
+const SEA: Area = { left: 1.8, top: 0.02, bottom: (x) => (x - 1.7) / 1.02 };
+
 export const encinitas: Scene = {
   view,
+  vessel: "lotus",
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.26 : 0.34),
   scale: (aspect) => (aspect > 1.8 ? aspect / 1.8 : Math.min(1, Math.max(0.52, aspect / 1.35))),
@@ -124,11 +129,9 @@ export const encinitas: Scene = {
       uGull: [2.6 - along, -0.09 - 0.07 * Math.sin(along * 3.1), 0.026, 0.3 + 0.32 * Math.max(0, Math.sin(time * 0.35)) * Math.sin(time * 5)],
     };
   },
-  offered({ age, place }, { portrait }) {
-    const gone = 1 - Math.exp(-age / 190);
-    const y = 0.21 - (0.09 + 0.08 * place) * gone;
-    const x = portrait ? 2.14 + 0.13 * place : 2.12 - (0.02 + 0.26 * place) * gone;
-    return [x, y, 0.004 + 0.07 * y];
+  offered(lamp, view) {
+    const at = standing(lamp.where ?? openPlaces(view, SEA)[lamp.slot]!, view, SEA);
+    return [...bobbing(at, lamp), (view.portrait ? 0.021 : 0.015) + 0.085 * Math.min(0.25, at[1])];
   },
   spots(time) {
     const [x, y, size] = sailAt(time);

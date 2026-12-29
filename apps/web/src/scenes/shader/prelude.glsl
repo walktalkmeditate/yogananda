@@ -16,6 +16,10 @@ uniform vec4 uAirAt;
 /* Where a hand has touched the water: its place in the scene, how long ago in seconds, and how hard. */
 uniform vec4 uTouches[TOUCHES];
 
+/* Where the lamp meets the ledge, and how far it swings if it hangs over it. */
+uniform vec2 uStand;
+uniform float uSwing;
+
 /* The lamp's own flame: how far it leans, and how tall it stands. */
 uniform vec2 uBody;
 uniform vec2 uCarriedBody;
@@ -38,7 +42,13 @@ uniform float uFeast;
 uniform float uGlass;
 
 uniform float uWidth;
+
+/* The lamps this visitor has set: where, how large, and how far each has come to rest, 0 where there is none. */
 uniform vec4 uOffered[OFFERED];
+/* How many seconds ago each was let go, in x. */
+uniform vec4 uOfferedAge[OFFERED];
+/* The flame in the visitor's hand: where in the scene, how large, and whether there is one. */
+uniform vec4 uHand;
 
 const vec3 SILVER = vec3(1.0, 0.985, 0.955);
 const vec3 FLAME = vec3(1.0, 0.56, 0.17);
@@ -247,20 +257,6 @@ void feast(vec2 q, float wave, inout float tone, inout vec3 fire) {
     drawLamp(q, lamp, litTone, litFire);
     tone = mix(tone, litTone, near);
     fire = mix(fire, litFire, near);
-  }
-}
-
-/* The lamps this visitor has set out on dry ground. */
-void offeringsOnGround(vec2 q, inout float tone, inout vec3 fire) {
-  for (int i = 0; i < OFFERED; i++) drawLamp(q, uOffered[i], tone, fire);
-}
-
-/* The lamps this visitor has set out on the water. */
-void offerings(vec2 q, float wave, inout float tone, inout vec3 fire) {
-  for (int i = 0; i < OFFERED; i++) {
-    if (uOffered[i].w <= 0.0) continue;
-    fire += lampStreak(q, uOffered[i], wave);
-    drawLamp(q, uOffered[i], tone, fire);
   }
 }
 

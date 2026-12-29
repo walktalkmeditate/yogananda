@@ -34,17 +34,37 @@ class Spring {
 export class Flame {
   private readonly tilt = new Spring(0, 11, 0.24);
   private readonly tall = new Spring(1, 9, 0.42);
+  /** How much of a flare is left, from 1 down to 0. */
+  private flaring = 0;
 
   get lean(): number {
     return this.tilt.value;
   }
   get height(): number {
-    return clamp(this.tall.value, 0.2, 1.25);
+    return clamp(this.tall.value, 0.2, 1.8);
+  }
+  /** It leaps up, and settles over a few seconds. */
+  flare(): void {
+    this.flaring = 1;
   }
   step([across, down]: Point, seconds: number): void {
     this.tilt.step(clamp(across * 2.4, -1.5, 1.5), seconds);
     const gust = Math.abs(across) + Math.max(0, down);
-    this.tall.step(Math.max(0.24, 1 / (1 + 0.85 * gust * gust)), seconds);
+    this.flaring *= Math.exp(-seconds * 0.9);
+    this.tall.step(Math.max(0.24, 1 / (1 + 0.85 * gust * gust)) * (1 + 0.62 * this.flaring), seconds);
+  }
+}
+
+/** A lamp hung on a long chain. The air pushes it, and it swings like the pendulum it is. */
+export class Hanging {
+  private readonly tilt = new Spring(0, 3.2, 0.055);
+
+  /** How far it hangs from straight down, in radians. */
+  get swing(): number {
+    return this.tilt.value;
+  }
+  step(across: number, seconds: number): void {
+    this.tilt.step(clamp(across * 0.1, -0.075, 0.075), seconds);
   }
 }
 

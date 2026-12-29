@@ -1,6 +1,7 @@
 import { fade, gray, line, palm, person, seeded, shape, sheet } from "./drawing.ts";
 import view from "./puri.glsl?raw";
 import type { Scene } from "./stage.ts";
+import { type Area, openPlaces, standing } from "./standing.ts";
 
 const BIRDS = 7;
 const HOUSE = { x: 0.7, y: -0.3, width: 1.25, height: 0.75 };
@@ -145,8 +146,12 @@ function drawBeach(): { house: HTMLCanvasElement; lights: HTMLCanvasElement } {
   return { house: canvas, lights: glow.canvas };
 }
 
+/** The open sky, clear of the palms and the roof. */
+const SKY: Area = { left: 1.5, bottom: -0.12 };
+
 export const puri: Scene = {
   view,
+  vessel: "hanging",
   sizes: { BIRDS },
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.3 : 0.36),
@@ -163,11 +168,8 @@ export const puri: Scene = {
     }
     return { uHouseAt: [HOUSE.x, HOUSE.y, HOUSE.width, HOUSE.height], uBirds: birds };
   },
-  offered({ age, place }, { portrait }) {
-    const gone = 1 - Math.exp(-age / 170);
-    const y = 0.16 - (0.05 + 0.055 * place) * gone;
-    const x = portrait ? 2.14 + 0.13 * place : 2.16 - (0.02 + 0.24 * place) * gone;
-    return [x + 0.01 * Math.sin(age * 0.05), y, 0.005 + 0.07 * y];
+  offered({ slot, where }, view) {
+    return [...standing(where ?? openPlaces(view, SKY)[slot]!, view, SKY), view.portrait ? 0.02 : 0.013];
   },
   spots: () => ({
     door: [1.6, 0.06],

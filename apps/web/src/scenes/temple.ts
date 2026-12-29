@@ -1,4 +1,4 @@
-import { ONE_ALTAR } from "@yogananda/core";
+import { OFFERED_AT_MOST, ONE_ALTAR } from "@yogananda/core";
 import type { Scene } from "./stage.ts";
 import finish from "./temple.glsl?raw";
 
@@ -12,12 +12,13 @@ export const temple: Scene = {
   width: WIDTH,
   horizon: () => 0.62,
   scale: (aspect) => aspect / WIDTH,
-  offered({ place }, { portrait, ledge, lamps }) {
-    const size = portrait ? 0.05 : 0.02;
-    const along = place * (lamps.length - 1);
-    const gap = Math.floor(along);
+  offered({ slot }, { ledge, lamp, lamps }) {
+    const size = (lamp.bottom - lamp.top) * 0.3;
+    const gaps = lamps.length - 1;
+    const inEach = Math.ceil(OFFERED_AT_MOST / gaps);
+    const gap = (slot + Math.floor(gaps / 2)) % gaps;
     const [left = 0, right = WIDTH] = lamps.slice(gap, gap + 2);
-    return [left + (right - left) * (0.32 + 0.36 * (along - gap)), ledge - size * 0.6, size];
+    return [left + ((right - left) * (Math.floor(slot / gaps) + 1)) / (inEach + 1), ledge - size * 0.55, size];
   },
   spots: () => ({}),
 };

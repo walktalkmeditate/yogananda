@@ -64,6 +64,24 @@ vec4 boat(vec2 q, float wave) {
   return t;
 }
 
+/* "And there was a great calm." Stillness spreads from each lamp set on the lake, behind one ring. */
+float calmAt(vec2 q, out float ring) {
+  float calm = 0.0;
+  ring = 0.0;
+  float away = 1.0 / (max(q.y, 0.002) + 0.02);
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 lamp = uOffered[i];
+    float since = uOfferedAge[i].x - 1.2;
+    if (lamp.w <= 0.0 || since <= 0.0) continue;
+    float there = 1.0 / (lamp.y + 0.02);
+    float r = length(vec2((q.x - lamp.x) * there, (away - there) * 0.8));
+    float reach = 3.1 * (1.0 - exp(-since / 4.5));
+    calm = max(calm, smoothstep(reach, reach * 0.5, r));
+    ring += exp(-sq((r - reach) / 0.16)) * exp(-since / 5.0);
+  }
+  return calm;
+}
+
 void view(vec2 q, inout float tone, inout vec3 fire) {
   float shore = shoreAt(q.x);
   vec2 fromFire = q - FIRE_AT;
@@ -75,12 +93,14 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
       tone = mix(tone, tone * 0.3, bird((q - uBirds[i].xy) / uBirds[i].z, uBirds[i].w) * uDay);
     }
   } else if (q.y < shore) {
-    vec2 ab = ripples(q, 0.6);
-    float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4;
+    float ring;
+    float calm = calmAt(q, ring);
+    vec2 ab = mix(ripples(q, 0.6), vec2(0.5), calm * 0.95);
+    float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4 + ring * 0.35;
     float reach = max(q.y, 0.002);
     float mirror = landAndSky(vec2(q.x + wave * reach * 0.1, min(-0.001, -q.y + wave * reach * 0.8)));
     float open = openWater(q, ab, SUN_X, MOON_AT);
-    tone = mix(mirror * 0.88, open, smoothstep(0.0, 0.2, reach));
+    tone = mix(mirror * 0.88, open, smoothstep(0.0, 0.2, reach) * (1.0 - 0.92 * calm)) + ring * 0.06;
     float mist = uMist * exp(-reach * 10.0) * smoothstep(0.15, 0.7, cloud(vec2(q.x * 2.0 - uTime * 0.015, reach * 6.0)));
     tone = mix(tone, clearSky(vec2(q.x, 0.0), SUN_X) * 0.92, clamp(mist, 0.0, 0.88));
 
@@ -90,7 +110,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     tone += lapping * mix(0.03, 0.26, uDay);
     fire += FLAME * exp(-length(fromFire * vec2(1.0, 0.8)) * 9.0) * 0.32 * smoothstep(-0.1, 0.3, wave + 0.1) * breath * uLamps;
     feast(q, wave, tone, fire);
-    offerings(q, wave, tone, fire);
+    streaks(q, 0.0, wave, fire);
   } else {
     float away = 1.0 / (q.y + 0.06);
     vec2 ground = vec2((q.x - 1.2) * away, away * 1.25);
@@ -112,6 +132,13 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
 
   vec4 standing = boat(q, 0.0);
   if (q.y < 0.0) tone = mix(tone, standing.r * mix(0.1, 0.85, uDay), standing.a);
+
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 lamp = uOffered[i];
+    if (lamp.w <= 0.0) continue;
+    spoutedLamp(around(q, lamp), lamp.w, tone, fire);
+    ownFlame(q, lamp, float(i), tone, fire);
+  }
 
   vec2 uv = vec2(fromFire.x / 0.2 + 0.5, 0.5 - fromFire.y / 0.1);
   if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {

@@ -3,6 +3,7 @@ import {
   Embers,
   Flakes,
   Flame,
+  Hanging,
   lightAt,
   moonPhase,
   OFFERED_AT_MOST,
@@ -17,23 +18,12 @@ import { FINGER, placeGlints } from "./places.ts";
 import { room } from "./room.ts";
 import finish from "./shader/altar.glsl?raw";
 import eye from "./shader/eye.glsl?raw";
+import offeredLamps from "./shader/offered.glsl?raw";
 import prelude from "./shader/prelude.glsl?raw";
 import shrine from "./shader/shrine.glsl?raw";
+import { type Box, type Framing, FRAME, type Layout, LIP, type Spot, type View, viewOf } from "./view.ts";
 
 type Values = number | number[] | Float32Array;
-
-/** A place in a scene, in its own units. */
-export type Spot = [x: number, y: number];
-
-/** What a scene needs to know about the window, in its own units. */
-export interface View {
-  /** A phone held upright shows less of the scene. */
-  portrait: boolean;
-  /** How far down the ledge is. */
-  ledge: number;
-  /** On an altar that holds several, how far along the ledge each lamp stands, from left to right. */
-  lamps: number[];
-}
 
 interface Bake {
   name: string;
@@ -42,23 +32,32 @@ interface Bake {
   height: number;
 }
 
-export interface Scene {
+/** A lamp this visitor set out, as it is drawn just now. */
+export interface Offered {
+  x: number;
+  y: number;
+  size: number;
+  /** Seconds since it was let go. */
+  age: number;
+}
+
+/** What holds the altar's own flame. The shader draws each. */
+const VESSELS = { clay: 0, spouted: 1, stone: 2, standing: 3, hanging: 4, lotus: 5 };
+
+export interface Scene extends Framing {
   /** GLSL that draws everything above the ledge, as `void view(vec2 q, inout float tone, inout vec3 fire)`. */
   view: string;
   /** GLSL with its own `main`, for a scene that isn't one picture on a ledge. */
   finish?: string;
   /** Array sizes the GLSL names in capitals. */
   sizes?: Record<string, number>;
-  width: number;
-  /** How far down the view the horizon sits, 0 to 1. */
-  horizon(portrait: boolean): number;
-  /** How large the scene is drawn for the shape of the view. */
-  scale(aspect: number): number;
+  /** The altar's own lamp. A small clay cup, unless it says otherwise. */
+  vessel?: keyof typeof VESSELS;
   textures?(): Record<string, HTMLCanvasElement>;
   /** Costly pictures the graphics card draws once, at the start. */
   bakes?: Bake[];
-  uniforms?(time: number): Record<string, Values>;
-  /** Where a lamp this visitor set out has got to, and how large it looks there. */
+  uniforms?(time: number, offered: Offered[], view: View): Record<string, Values>;
+  /** Where a lamp this visitor set out stands, and how large it looks there. */
   offered(lamp: Afloat, view: View): [x: number, y: number, size: number];
   snow?: boolean;
   /** An open fire in the scene that throws sparks, and whether it smokes. */
@@ -90,6 +89,10 @@ export interface Telling {
   feast(): boolean;
   /** The lamps this visitor has set out here. */
   offered(): Afloat[];
+  /** The flame in the visitor's hand, in the window's own pixels. */
+  held(): { x: number; y: number; size: number } | undefined;
+  /** How far the carved eye over the altar of five has woken, 0 to 1. */
+  awake?(): number;
   /** How far the light has formed in the last altar's dark glass, 0 to 1. Other altars have none. */
   glass?(): number;
   /** On the altar that holds several, how far each lamp has been lit. */
@@ -98,18 +101,25 @@ export interface Telling {
   today?(): number;
 }
 
-/** Where incense stands beside a lamp, and its tip, in the lamp's own size. The shader draws the stick there. */
+/** Where the tip of the incense is from the place its lamp stands, in the lamp's own size. The shader draws the stick there. */
 const INCENSE_TIP = { x: 1.02 + 0.125, y: 0.12 - 1.25 };
+/** How far above the picture's foot an ordinary lamp's flame begins, in the lamp's own size. */
+const STANDS = 0.2;
+/** How many times a browser may take the graphics card back before a scene that won't build is left alone. */
+const GIVES_UP_AFTER = 3;
 const TOUCHES = 6;
 const TOUCH_EVERY_S = 0.11;
 /** How long a still picture's smoke has been rising. */
 const SMOKE_ALREADY_S = 5;
 
 const OPENING_TIME = 40;
-/** How long a newly set lamp takes to leave the ledge. */
+/** How long a lamp takes to come to rest: from the altar's own lamp, and from the hand that let it go. */
 const LEAVING_S = 3;
-/** The carved frame's width, as a share of its picture's. The shader draws it at the same size. */
-const FRAME = 0.105;
+const LETTING_GO_S = 1.6;
+/** How long after a lamp is set before its story's glint shows beside it. */
+const TELLS_AFTER_S = 9;
+/** The story that a visitor's own lamp opens. */
+const LAMP_STORY = "lamp";
 
 type Setter = (name: string, value: Values) => void;
 
@@ -155,10 +165,10 @@ function prepare(gl: WebGLRenderingContext, scene: Scene): Loaded {
   const bakes = scene.bakes ?? [];
   bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
 
-  const sizes = { OFFERED: OFFERED_AT_MOST, TOUCHES, ...scene.sizes };
+  const sizes = { OFFERED: OFFERED_AT_MOST, TOUCHES, VESSEL: VESSELS[scene.vessel ?? "clay"], ...scene.sizes };
   const source = Object.entries(sizes).reduce(
     (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
-    [prelude, eye, shrine, scene.view, scene.finish ?? finish].join("\n"),
+    [prelude, eye, shrine, offeredLamps, scene.view, scene.finish ?? finish].join("\n"),
   );
   const program = link(gl, source);
   const places = new Map<string, WebGLUniformLocation | null>();
@@ -208,6 +218,10 @@ export interface Playing {
   shed(x: number, y: number, pace: Point): void;
   /** How the lamp's own flame stands just now, or one of the five on the altar that holds them. */
   flame(i?: number): Flame;
+  /** Every flame here leaps up. */
+  flare(): void;
+  /** The place in the scene under a point in the window, unless the ledge or the words are there. */
+  under(x: number, y: number): Spot | undefined;
 }
 
 export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
@@ -215,14 +229,16 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
   const flames = (altar.icons ?? [altar.lamp]).map(() => new Flame());
   const flameAt = (i = 0) => flames[i] ?? flames[0]!;
-  if (!gl) return { refresh() {}, warm() {}, shed() {}, flame: flameAt };
+  if (!gl) return { refresh() {}, warm() {}, shed() {}, flame: flameAt, flare() {}, under: () => undefined };
   let loaded: Loaded | undefined;
   let broken = false;
+  let restored = 0;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let next = keepDetail();
   let detail = 1;
   const traveling = new Flame();
+  const hanging = scene.vessel === "hanging" ? new Hanging() : undefined;
   const things: LooseThings = { threads: [], petals: new Petals() };
   const touches: { x: number; y: number; at: number; hard: number }[] = [];
   let looseFor = 0;
@@ -242,6 +258,51 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       ...(scene.blaze?.smokes ? [{ smoke: new Smoke(1.5), wide: 4.6, dense: 0.34 }] : []),
     ];
   };
+
+  /** The view is only measured afresh when something on the altar has moved. */
+  let measured = "";
+  let view: View | undefined;
+  const lookAround = (): View => {
+    const box = canvas.getBoundingClientRect();
+    const inside = (element: HTMLElement): Box => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+      return { left: left - box.left, top: top - box.top, right: right - box.left, bottom: bottom - box.top };
+    };
+    const beside = (altar.icons ?? []).map(({ lamp }) => inside(lamp));
+    const lowest = Math.max(...beside.map(({ bottom }) => bottom));
+    const layout: Layout = {
+      wide: box.width,
+      high: Math.min(box.height, innerHeight),
+      ledge: inside(altar.words).top,
+      picture: inside(altar.picture),
+      lamp: inside(altar.lamp),
+      lamps: beside
+        .filter(({ bottom }) => lowest - bottom < 2)
+        .map(({ left, right }) => (left + right) / 2)
+        .sort((a, b) => a - b),
+    };
+    const now = JSON.stringify(layout, (_, value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value));
+    if (!view || now !== measured) view = viewOf(scene, layout);
+    measured = now;
+    return view;
+  };
+
+  /** Where each of the visitor's lamps is: on its way from a hand or from the altar's lamp, and then at rest. */
+  const offeredNow = (around: View, own: Offered): (Offered & { settled: number })[] =>
+    telling.offered().map((lamp) => {
+      const [x, y, size] = scene.offered(lamp, around);
+      const [fromX, fromY] = lamp.where ?? [own.x, own.y];
+      const gone = still.matches ? 1 : Math.min(1, lamp.age / (lamp.where ? LETTING_GO_S : LEAVING_S));
+      const aboard = 1 - gone ** 0.6;
+      const lift = 0.07 * Math.sin(Math.PI * Math.min(1, gone ** 0.6)) * (lamp.where ? 0 : 1);
+      return {
+        x: x + (fromX - x) * aboard,
+        y: y + (fromY - y) * aboard - lift,
+        size: size + (own.size - size) * aboard,
+        age: still.matches ? Math.max(lamp.age, 3600) : lamp.age,
+        settled: Math.max(0.001, Math.min(1, gone * 2 - 1)),
+      };
+    });
 
   const draw = (time: number, passed = 0) => {
     try {
@@ -263,6 +324,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       canvas.height = height;
     }
     gl.viewport(0, 0, width, height);
+    const around = lookAround();
     const inside = (element: HTMLElement) => {
       const r = element.getBoundingClientRect();
       return [r.left - box.left, r.top - box.top, r.right - box.left, r.bottom - box.top].map((v) => v * ratio);
@@ -273,12 +335,14 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       return { x: (l + r) / 2, y: b - (b - t) * 0.24, size: (b - t) * 0.72 };
     };
     const wick = wickOf(altar.lamp);
+    /* Where the lamp stands on the ledge, or would, if it hangs over it. */
+    const stand = { x: wick.x, y: bottom - wick.size * STANDS };
+    if (hanging) wick.x += Math.tan(hanging.swing) * wick.y;
     const [, wordsTop = 0] = inside(altar.words);
-    const view = Math.min(box.height, innerHeight);
-    const aspect = box.width / view;
-    const unit = view * ratio * scene.scale(aspect);
-    const portrait = aspect < 0.8;
-    const horizon = view * ratio * scene.horizon(portrait);
+    const unit = around.unit * ratio;
+    const horizon = around.horizon * ratio;
+    const across = (px: number) => scene.width - (width - px) / unit;
+    const down = (px: number) => (px - horizon) / unit;
     const light = lightAt(telling.hour());
     const carried = telling.carried();
 
@@ -290,6 +354,9 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uPicture", [left, top, right, bottom]);
     set("uFlame", [wick.x, wick.y]);
     set("uFlameSize", wick.size);
+    set("uStand", [stand.x, stand.y]);
+    if (hanging) set("uSwing", hanging.swing);
+    set("uAwake", telling.awake?.() ?? 0);
     if (altar.icons) {
       const lit = telling.each?.() ?? [];
       set("uPictures", altar.icons.flatMap(({ picture }) => inside(picture)));
@@ -314,6 +381,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
         flames[i]!.step(air.at(...place(x, y - size * 0.6)), passed);
         room.warm(x / ratio + box.left, (y - size) / ratio + box.top, 0.3 * telling.lit(), passed);
       });
+      hanging?.step(air.at(...place(wick.x, wick.y))[0], passed);
       if (carried) traveling.step(air.at((carried.x - box.left) / room.high, (carried.y - box.top) / room.high), passed);
     }
     if (still.matches) {
@@ -326,7 +394,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
 
     const hand = room.hand;
     if (hand && passed && hand.pace > 0.06 && performance.now() - hand.at < 60) {
-      const [hx, hy] = [scene.width - (width - (hand.x - box.left) * ratio) / unit, ((hand.y - box.top) * ratio - horizon) / unit];
+      const [hx, hy] = [across((hand.x - box.left) * ratio), down((hand.y - box.top) * ratio)];
       const wet = hy > 0.004 && (hand.y - box.top) * ratio < wordsTop;
       if (wet && time - (touches.at(-1)?.at ?? -1) > TOUCH_EVERY_S) {
         touches.push({ x: hx, y: hy, at: time, hard: Math.min(0.5, 0.1 + hand.pace * 0.22) });
@@ -338,7 +406,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uTouches", rings);
     set("uBeat", telling.beat);
     set("uLit", telling.lit());
-    set("uAway", still.matches ? 0 : -box.top / view);
+    set("uAway", still.matches ? 0 : -box.top / around.high);
     set(
       "uCarried",
       carried
@@ -353,30 +421,22 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uMoon", moonPhase(new Date()));
     set("uFeast", telling.feast() ? telling.lit() : 0);
     set("uWidth", scene.width);
-    const offered = new Float32Array(OFFERED_AT_MOST * 4);
-    const own = {
-      x: scene.width - (width - wick.x) / unit,
-      y: (wick.y - horizon) / unit,
-      size: wick.size / unit / 1.6,
-    };
-    const wicks = (altar.icons ?? []).map(({ lamp }) => wickOf(lamp));
-    const lowest = Math.max(...wicks.map(({ y }) => y));
-    const around: View = {
-      portrait,
-      ledge: (wordsTop - horizon) / unit,
-      lamps: wicks.filter(({ y }) => lowest - y < 2).map(({ x }) => scene.width - (width - x) / unit).sort((a, b) => a - b),
-    };
-    telling.offered().forEach((lamp, i) => {
-      const [x, y, size] = scene.offered(lamp, around);
-      const aboard = still.matches ? 0 : 1 - Math.min(1, lamp.age / LEAVING_S) ** 0.6;
-      offered.set([x + (own.x - x) * aboard, y + (own.y - y) * aboard, size + (own.size - size) * aboard, 1], i * 4);
+    const offered = offeredNow(around, { x: across(wick.x), y: down(wick.y), size: wick.size / unit / 1.6, age: 0 });
+    const lamps = new Float32Array(OFFERED_AT_MOST * 4);
+    const ages = new Float32Array(OFFERED_AT_MOST * 4);
+    offered.forEach(({ x, y, size, age, settled }, i) => {
+      lamps.set([x, y, size, settled], i * 4);
+      ages.set([age], i * 4);
     });
-    set("uOffered", offered);
-    for (const [name, value] of Object.entries(scene.uniforms?.(time) ?? {})) set(name, value);
+    set("uOffered", lamps);
+    set("uOfferedAge", ages);
+    const held = telling.held();
+    set("uHand", held ? [across((held.x - box.left) * ratio), down((held.y - box.top) * ratio), (held.size * ratio) / unit, 1] : [0, 0, 1, 0]);
+    for (const [name, value] of Object.entries(scene.uniforms?.(time, offered, around) ?? {})) set(name, value);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     letLoose(width / high);
-    const tip = place(wick.x + wick.size * INCENSE_TIP.x, wick.y + wick.size * INCENSE_TIP.y);
+    const tip = place(stand.x + wick.size * INCENSE_TIP.x, stand.y + wick.size * INCENSE_TIP.y);
     const blaze = scene.blaze && place(width - (scene.width - scene.blaze.at[0]) * unit, horizon + scene.blaze.at[1] * unit);
     const incense = altar.icons ? 0 : 2;
     const waft = (seconds: number) =>
@@ -401,7 +461,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
         carries: blaze ? 0.16 : 0.12,
         glow: (0.45 + 0.55 * light.lamps) * telling.lit(),
         ledge: wordsTop / high - 0.012,
-        shown: Math.max(0, 1 - 1.5 * Math.abs(still.matches ? 0 : box.top / view)),
+        shown: Math.max(0, 1 - 1.5 * Math.abs(still.matches ? 0 : box.top / around.high)),
       },
       high,
     );
@@ -413,15 +473,17 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       right: (right + frame) / ratio,
       bottom: bottom / ratio,
     };
-    const places = Object.entries(scene.spots(time)).filter(([name]) => altar.spots.has(name));
+    const newest = offered.at(-1);
+    const told = { ...scene.spots(time), ...(newest && newest.age > TELLS_AFTER_S ? { [LAMP_STORY]: [newest.x, newest.y - newest.size * 2.4] as Spot } : {}) };
+    const places = Object.entries(told).filter(([name]) => altar.spots.has(name));
     const glints = places.map(([, [x, y]]) => ({
       x: (width - (scene.width - x) * unit) / ratio,
       y: (horizon + y * unit) / ratio,
     }));
+    for (const [name, button] of altar.spots) button.hidden = !(name in told);
     placeGlints(glints, picture, box.width).forEach((at, i) => {
       const button = altar.spots.get(places[i]![0])!;
       button.style.transform = `translate(${at.x - FINGER / 2}px, ${at.y - FINGER / 2}px)`;
-      button.hidden = false;
     });
   };
 
@@ -455,6 +517,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   });
   canvas.addEventListener("webglcontextrestored", () => {
     loaded = undefined;
+    /* A card that is taken back while a shader is being built looks just like a shader that can't be built. */
+    restored += 1;
+    broken &&= restored > GIVES_UP_AFTER;
+    canvas.hidden = broken;
     next = keepDetail();
     refresh();
   });
@@ -471,5 +537,15 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       things.petals.shed([(x - box.left) / room.high, (y - box.top) / room.high], pace);
     },
     flame: flameAt,
+    flare() {
+      if (!still.matches) flames.forEach((flame) => flame.flare());
+    },
+    under(x, y) {
+      const around = lookAround();
+      const box = canvas.getBoundingClientRect();
+      const [left, top] = [x - box.left, y - box.top];
+      const at: Spot = [scene.width - (around.wide - left) / around.unit, (top - around.horizon) / around.unit];
+      return at[1] < around.ledge - LIP ? at : undefined;
+    },
   };
 }

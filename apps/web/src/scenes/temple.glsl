@@ -3,6 +3,8 @@ uniform vec4 uPictures[ICONS];
 uniform vec4 uWicks[ICONS];
 uniform vec4 uBodies[ICONS];
 uniform float uToday;
+/* How far the carved eye over the altar has woken, 0 to 1. */
+uniform float uAwake;
 
 const vec2 MOON_AT = vec2(2.02, -0.86);
 const float SUN_X = 1.2;
@@ -51,8 +53,12 @@ void main() {
   for (int i = 0; i < ICONS; i++) {
     vec2 d = (px - uWicks[i].xy + vec2(0.0, uWicks[i].z * 0.5)) / uWicks[i].z;
     float flick = 0.86 + 0.24 * noise(vec2(uTime * 3.4, float(i) * 9.0));
-    flick *= mix(0.32, 1.0, clamp(uBodies[i].y, 0.0, 1.1));
+    flick *= mix(0.32, 1.0, clamp(uBodies[i].y, 0.0, 1.7));
     glow += (exp(-length(d * vec2(0.62, 0.5))) + 0.1 * exp(-length(d) * 0.2)) * uWicks[i].w * flick;
+  }
+  if (uHand.w > 0.0) {
+    vec2 d = (px - pixelOf(uHand.xy)) / (uHand.z * uUnit);
+    glow += 0.85 * exp(-length(d) * 0.5) + 0.12 * exp(-length(d) * 0.17);
   }
   float strength = mix(0.6, 1.0, uLamps);
 
@@ -107,6 +113,14 @@ void main() {
         tone = mix(tone, 0.6 * lightOn.x * mix(0.05, 1.0, uDay), smoothstep(1.35, 1.1, length(p)));
         fire = mix(fire, mix(EMBER, FLAME, 0.75) * (lightOn.y * 0.8 + h * 0.52 * breath) * strength * uLit, smoothstep(1.35, 1.1, length(p)));
       }
+
+      /* When the light has been offered three times, it opens. */
+      if (uAwake > 0.0) {
+        float breath = 1.0 + 0.05 * sin(uTime * 1.2);
+        fire *= 1.0 - 0.9 * uAwake * smoothstep(1.25, 0.95, length(p));
+        fire += spiritualEye(p / (1.02 * breath), uTime) * uAwake * 1.1;
+        fire += mix(EMBER, FLAME, 0.7) * exp(-length(p) * 0.42) * 0.5 * uAwake * (0.4 + 0.8 * grain);
+      }
     }
   }
 
@@ -116,7 +130,7 @@ void main() {
     float own = float(i) == uToday ? 1.0 : 0.42;
     vec2 body = uBodies[i].xy;
     vec3 lamp = vec3(wick.xy + vec2(body.x * wick.z * 0.4, 0.0), wick.z);
-    shrine(px, rect, (rect.z - rect.x) * 0.105, lamp, wick.w * mix(0.32, 1.0, clamp(body.y, 0.0, 1.1)), own, tone, fire);
+    shrine(px, rect, (rect.z - rect.x) * 0.105, lamp, wick.w * mix(0.32, 1.0, clamp(body.y, 0.0, 1.7)), max(own, uAwake), tone, fire);
 
     /* A bracket for a lamp that doesn't stand on the ledge. */
     if (wick.y < topEdge - wick.z * 0.4) {
@@ -127,7 +141,14 @@ void main() {
     }
     oilLamp(px, wick.xy, wick.z, float(i) * 3.0 + 1.0, wick.w, body, tone, fire);
   }
-  offeringsOnGround(q, tone, fire);
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 lamp = uOffered[i];
+    if (lamp.w <= 0.0) continue;
+    vec2 at = pixelOf(lamp.xy);
+    vec2 blown = airAt(at);
+    ownFlame(q, lamp, float(i), tone, fire);
+    oilLamp(px, at, lamp.z * uUnit * 1.2, float(i) * 5.0 + 2.0, 1.0, vec2(clamp(blown.x * 2.4, -1.4, 1.4), 1.0), tone, fire);
+  }
 
   vec2 edge = (px / uSize - 0.5) * vec2(0.9, 0.8);
   tone *= 1.0 - 0.93 * dot(edge, edge);

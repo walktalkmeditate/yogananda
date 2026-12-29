@@ -2,11 +2,16 @@ import { CITY, drawBoat, drawCity, nearness } from "./benares-city.ts";
 import { AFLOAT, BIRDS, birdsAt, boatAt, lampsAt, scale, WATERLINE } from "./benares-motion.ts";
 import view from "./benares.glsl?raw";
 import type { Scene } from "./stage.ts";
+import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
 const FLOWER_SELLER_X = 2.02;
 
+/** The river, out from the foot of the steps. */
+const RIVER: Area = { top: (x) => WATERLINE * nearness(x) + 0.03 };
+
 export const benares: Scene = {
   view,
+  vessel: "standing",
   sizes: { AFLOAT, BIRDS },
   width: CITY.width,
   horizon: (portrait) => (portrait ? 0.3 : 0.37),
@@ -15,17 +20,15 @@ export const benares: Scene = {
     const { stone, lights } = drawCity();
     return { uStone: stone, uLights: lights, uBoatman: drawBoat() };
   },
-  uniforms: (time) => ({
-    uAfloat: lampsAt(time),
+  uniforms: (time, offered) => ({
+    uAfloat: lampsAt(time, offered),
     uBoat: boatAt(time),
     uBirds: birdsAt(time),
     uCity: [CITY.width, CITY.above, CITY.below, WATERLINE],
   }),
-  offered({ age, place }, { portrait }) {
-    const out = 0.27 - (0.13 + 0.09 * place) * (1 - Math.exp(-age / 90));
-    const x = portrait ? 2.14 + 0.13 * place : 2.08 - (0.25 + 0.6 * place) * (1 - Math.exp(-age / 260));
-    const y = WATERLINE * nearness(x) + out;
-    return [x, y, 0.0035 + 0.075 * y];
+  offered(lamp, view) {
+    const at = standing(lamp.where ?? openPlaces(view, RIVER)[lamp.slot]!, view, RIVER);
+    return [...bobbing(at, lamp), (view.portrait ? 0.022 : 0.016) + 0.085 * Math.min(0.25, at[1])];
   },
   spots(time) {
     const [x = 0, y = 0, size = 0] = boatAt(time);

@@ -5,10 +5,10 @@ import { SCENES } from "../../src/scenes/index";
 import { besidePicture, placeGlints } from "../../src/scenes/places";
 
 const stories = parse(written) as { master: string; at: string }[];
-const hour = 3600;
 
 describe("the stories in a scene", () => {
-  it.each(stories.filter(({ at }) => at !== "picture"))("$master has a place for $at", ({ master, at }) => {
+  const inTheScene = stories.filter(({ at }) => at !== "picture" && at !== "lamp");
+  it.each(inTheScene)("$master has a place for $at", ({ master, at }) => {
     expect(Object.keys(SCENES[master]!.spots(0))).toContain(at);
   });
 });
@@ -48,35 +48,5 @@ describe("two glints", () => {
   it("stay put when they are already apart", () => {
     const at = [{ x: 260, y: 100 }, { x: 310, y: 300 }];
     expect(placeGlints(at, picture, width)).toEqual(at);
-  });
-});
-
-describe("a lamp set out on a phone", () => {
-  const alone = Object.keys(SCENES).filter((id) => id !== "altar");
-  it.each(alone)("stays between the picture and the marks at %s", (master) => {
-    for (const age of [0, 60, hour, 11 * hour]) {
-      for (const place of [0, 0.5, 0.99]) {
-        const [x] = SCENES[master]!.offered({ age, place }, { portrait: true, ledge: 0.4, lamps: [] });
-        expect(x).toBeGreaterThan(2.11);
-        expect(x).toBeLessThan(2.29);
-      }
-    }
-  });
-});
-
-describe("a lamp set out on the altar of five", () => {
-  it.each([
-    ["a laptop", [0.41, 0.8, 1.21, 1.62, 2.0]],
-    ["a wide window", [0.58, 0.86, 1.2, 1.54, 1.82]],
-    ["a phone, where two lamps stand on the ledge", [0.42, 1.98]],
-  ])("stands on the ledge between the lamps of %s", (_, lamps) => {
-    for (let place = 0; place < 1; place += 0.05) {
-      const [x, y] = SCENES["altar"]!.offered({ age: 60, place }, { portrait: false, ledge: 0.4, lamps });
-      const near = Math.min(...lamps.map((lamp) => Math.abs(lamp - x)));
-      expect(near).toBeGreaterThan(0.08);
-      expect(x).toBeGreaterThan(lamps[0]!);
-      expect(x).toBeLessThan(lamps.at(-1)!);
-      expect(y).toBeLessThan(0.4);
-    }
   });
 });

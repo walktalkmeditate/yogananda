@@ -11,9 +11,49 @@ float edgeAt(float x) {
   return 0.022 + 0.158 * smoothstep(1.15, 2.05, x) + 0.05 * smoothstep(2.0, 2.6, x) + 0.004 * noise(vec2(x * 11.0, 5.0));
 }
 
+/* A visitor's flames among the stars, each joined to the one before it by a thread of light. */
+void ownStars(vec2 q, inout float tone, inout vec3 fire) {
+  vec4 before = vec4(0.0);
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 star = uOffered[i];
+    if (star.w <= 0.0) break;
+    vec2 d = (q - star.xy) / star.z;
+    float r = length(d);
+    if (before.w > 0.0) {
+      vec2 way = star.xy - before.xy;
+      float drawn = smoothstep(0.6, 1.0, star.w) * smoothstep(1.5, 4.5, uOfferedAge[i].x);
+      float along = clamp(dot(q - before.xy, way) / dot(way, way), 0.0, drawn);
+      float thread = exp(-sq(length(q - before.xy - way * along) * uUnit / 0.9));
+      fire += FLAME * thread * mix(0.42, 0.7, uDay) * (0.75 + 0.25 * noise(vec2(along * 9.0 - uTime * 0.6, float(i))));
+      tone *= 1.0 - 0.5 * thread * uDay;
+    }
+    before = star;
+    if (r > 9.0) continue;
+    float twinkle = 0.86 + 0.14 * sin(uTime * 1.9 + float(i) * 2.0) + 0.1 * sin(uTime * 5.3 + float(i));
+    vec2 a = abs(d);
+    float rays = exp(-a.x * 1.05 - a.y * 11.0) + exp(-a.y * 1.05 - a.x * 11.0) + 0.45 * exp(-length(a) * 1.4) * smoothstep(0.24, 0.0, abs(a.x - a.y) / (r + 0.4));
+    float shine = star.w * twinkle;
+    float core = smoothstep(0.52, 0.16, r) * star.w;
+    fire += (mix(EMBER, FLAME, 0.75) * exp(-r * 0.8) * 0.42 + mix(FLAME, CORE, 0.45) * rays * 0.95) * shine;
+    fire = mix(fire, CORE * 1.15, core);
+    tone = mix(tone, tone * 0.35, max(core, exp(-r * 0.9) * 0.8 * star.w));
+  }
+}
+
+/* Their light on the sea, a thin path under each. */
+vec3 starPaths(vec2 q, vec2 ab) {
+  vec3 light = vec3(0.0);
+  for (int i = 0; i < OFFERED; i++) {
+    if (uOffered[i].w <= 0.0) break;
+    light += FLAME * exp(-sq((q.x - uOffered[i].x) / (0.006 + q.y * 0.075))) * uOffered[i].w;
+  }
+  return light * smoothstep(0.5, 0.8, ab.y) * (0.25 + 0.75 * ab.x) * 0.55 * uLamps;
+}
+
 void view(vec2 q, inout float tone, inout vec3 fire) {
   if (q.y < 0.0) {
     tone = heavens(q, SUN_X, MOON_AT, 0.05);
+    ownStars(q, tone, fire);
     for (int i = 0; i < BIRDS; i++) {
       tone = mix(tone, tone * 0.35, bird((q - uBirds[i].xy) / uBirds[i].z, uBirds[i].w) * uDay);
     }
@@ -64,8 +104,19 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float salt = uMist * exp(-reach * 13.0) * smoothstep(0.2, 0.7, cloud(vec2(q.x * 2.0 - uTime * 0.03, reach * 8.0)));
     tone = mix(tone, clearSky(vec2(q.x, 0.0), SUN_X) * 0.95, clamp(salt, 0.0, 0.7));
 
+    fire += starPaths(q, ab) * (1.0 - land) * (1.0 - foam);
     if (land < 0.5) feast(q, wave, tone, fire);
-    offerings(q, wave, tone, fire);
+    if (uHand.w > 0.0) fire += lampStreak(q, vec4(uHand.x, max(uHand.y, 0.004), uHand.z * 0.8, 1.0), wave) * (1.0 - 0.7 * land);
+  }
+
+  /*
+   * On its way up it is still a flame, and it dwindles into its star.
+   * Asking for `w` between 0 and 1 in one `if` crashes the shader compiler of macOS 26, and every altar with it.
+   */
+  for (int i = 0; i < OFFERED; i++) {
+    vec4 star = uOffered[i];
+    if (star.w <= 0.0 || star.w >= 1.0) continue;
+    ownFlame(q, vec4(star.xy, star.z * (1.02 - star.w), 1.0), float(i), tone, fire);
   }
 
   vec2 uv = (q - uHouseAt.xy) / uHouseAt.zw;
