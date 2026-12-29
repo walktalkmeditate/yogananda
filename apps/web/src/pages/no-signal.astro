@@ -1,0 +1,38 @@
+---
+import Page from "../layouts/Page.astro";
+import Ways from "../layouts/Ways.astro";
+---
+
+<Page title="No signal" description="This page needs a signal the first time it is opened.">
+  <Ways altar />
+  <main>
+    <h1>No signal here</h1>
+    <p>This page needs one the first time you open it. The altar, the year, what you saved and every chapter you have opened before are on this device.</p>
+    <p><a href="/">Go to the altar</a></p>
+  </main>
+</Page>
+
+<style>
+  main {
+    display: grid;
+    gap: 1rem;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: max(9rem, 24vh) clamp(1.25rem, 5vw, 2rem) 4rem;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  main a {
+    display: inline-grid;
+    place-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    text-decoration-color: var(--flame);
+    text-underline-offset: 0.3em;
+  }
+</style>

@@ -1,0 +1,156 @@
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { keepTheAltar } from "../../src/offline/keeper.js";
+
+const SITE = "https://altar.test";
+const at = (path: string) => new URL(path, SITE).href;
+
+/** The browser's caches, by name. */
+class Shelves {
+  readonly all = new Map<string, Map<string, Response>>();
+  constructor(private readonly get: (address: string) => Promise<Response>) {}
+  async open(name: string) {
+    const shelf = this.all.get(name) ?? new Map<string, Response>();
+    this.all.set(name, shelf);
+    return {
+      addAll: async (paths: string[]) => {
+        for (const path of paths) shelf.set(at(path), await this.get(at(path)));
+      },
+      put: async (path: string, answer: Response) => void shelf.set(at(path), answer),
+    };
+  }
+  async match(path: string) {
+    for (const shelf of this.all.values()) if (shelf.has(at(path))) return shelf.get(at(path))!.clone();
+    return undefined;
+  }
+  keys = async () => [...this.all.keys()];
+  delete = async (name: string) => this.all.delete(name);
+}
+
+let site: Record<string, string>;
+let network: "up" | "down" | "slow" | "in trouble";
+let shelves: Shelves;
+const ask = async (address: string): Promise<Response> => {
+  if (network === "down") throw new TypeError("no network");
+  if (network === "slow") return new Promise(() => undefined);
+  if (network === "in trouble") return new Response("sorry", { status: 503 });
+  const { pathname } = new URL(address);
+  return pathname in site ? new Response(site[pathname]) : new Response("not here", { status: 404 });
+};
+
+/** A browser with the worker in it, for one version of the site. */
+function browser(version: string, needs: string[]) {
+  const heard: Record<string, (event: unknown) => void> = {};
+  const scope = {
+    addEventListener: (name: string, listener: (event: unknown) => void) => (heard[name] = listener),
+    caches: shelves,
+    fetch: (asked: { url: string }) => ask(asked.url),
+    location: { origin: SITE },
+    clients: { claim: async () => undefined },
+  };
+  keepTheAltar(scope as unknown as Parameters<typeof keepTheAltar>[0], { version, needs });
+  const happen = async (name: string, more: object = {}) => {
+    const until: Promise<unknown>[] = [];
+    let answer: Promise<Response> | undefined;
+    heard[name]!({ ...more, waitUntil: (work: Promise<unknown>) => until.push(work), respondWith: (given: Promise<Response>) => (answer = given) });
+    return { until, answer };
+  };
+  return {
+    start: async () => {
+      for (const name of ["install", "activate"]) await Promise.all((await happen(name)).until);
+    },
+    /** What the worker answers, or nothing if it leaves the request to the browser. */
+    get: async (path: string, mode = "navigate", method = "GET") => {
+      const { answer } = await happen("fetch", { request: { url: new URL(path, SITE).href, mode, method } });
+      return answer && (await answer).text();
+    },
+  };
+}
+
+beforeEach(() => {
+  site = { "/": "the altar", "/_astro/run.1.js": "the flames", "/book/7/": "chapter seven", "/_astro/book.1.css": "its look" };
+  network = "up";
+  shelves = new Shelves(ask);
+});
+afterEach(() => void vi.useRealTimers());
+
+test("the altar opens with no signal", async () => {
+  const phone = browser("1", ["/", "/_astro/run.1.js"]);
+  await phone.start();
+  network = "down";
+  expect(await phone.get("/")).toBe("the altar");
+  expect(await phone.get("/_astro/run.1.js", "cors")).toBe("the flames");
+});
+
+test("an address with something after the question mark is the same page", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  network = "down";
+  expect(await phone.get("/?hour=20")).toBe("the altar");
+});
+
+test("with a signal, the page is today's and not the one that was kept", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  site["/"] = "the altar, mended";
+  expect(await phone.get("/")).toBe("the altar, mended");
+});
+
+test("when the signal is too weak to answer, it opens anyway after a moment", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  network = "slow";
+  vi.useFakeTimers();
+  const opened = phone.get("/");
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(await opened).toBe("the altar");
+});
+
+test("when the site itself is in trouble, the kept altar opens", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  network = "in trouble";
+  expect(await phone.get("/")).toBe("the altar");
+});
+
+test("a chapter that was opened once can be read again with no signal", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  await phone.get("/book/7/");
+  await phone.get("/_astro/book.1.css", "no-cors");
+  network = "down";
+  expect(await phone.get("/book/7/")).toBe("chapter seven");
+  expect(await phone.get("/_astro/book.1.css", "no-cors")).toBe("its look");
+});
+
+test("a page that was never opened says that it needs a signal", async () => {
+  site["/no-signal/"] = "it needs a signal";
+  const phone = browser("1", ["/", "/no-signal/"]);
+  await phone.start();
+  network = "down";
+  expect(await phone.get("/book/7/")).toBe("it needs a signal");
+});
+
+test("a page that isn't there isn't kept", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  await phone.get("/book/99/");
+  expect(await shelves.match("/book/99/")).toBeUndefined();
+});
+
+test.each([
+  ["a short link", "/d/someone", "navigate", "GET"],
+  ["another short link", "/retreat", "navigate", "GET"],
+  ["a recording", "/voice/01-01.mp3", "no-cors", "GET"],
+  ["something being sent", "/", "navigate", "POST"],
+  ["another site", "https://elsewhere.test/", "navigate", "GET"],
+])("%s is left to the browser", async (_, path, mode, method) => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  expect(await phone.get(path, mode, method)).toBeUndefined();
+});
+
+test("a new version takes the place of the old", async () => {
+  await browser("1", ["/"]).start();
+  await browser("2", ["/"]).start();
+  expect(await shelves.keys()).toEqual(["altar-2"]);
+});

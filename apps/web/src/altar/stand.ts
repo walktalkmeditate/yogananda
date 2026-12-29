@@ -1,6 +1,7 @@
 import { lightAt, Shy } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { StaysAwake } from "./awake.ts";
+import { keep, recall } from "./keep.ts";
 
 /** A phone lying on its side, as it stands in a holder. */
 const ON_ITS_SIDE = matchMedia("(orientation: landscape) and (max-height: 34rem) and (pointer: coarse)");
@@ -14,6 +15,9 @@ const LOOKS_EVERY_MS = 500;
 /** The whole picture wanders by a few pixels, so that no edge burns into a screen that is on for hours. */
 const [WANDERS_PX, WANDERS_EVERY_S] = [4, 40];
 const SHOWS_WAY_OUT_MS = 5000;
+/** Long enough to read how to put the altar on a Home Screen, which is said once. */
+const SHOWS_HOME_MS = 14_000;
+const FROM_HOME_SCREEN = matchMedia("(display-mode: standalone)");
 
 interface Page {
   /** The altar in front of the visitor. */
@@ -29,7 +33,7 @@ export function letItStand(page: Page): void {
   const open = document.querySelector<HTMLButtonElement>("[data-stand]");
   if (!open) return;
   const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-  const [bar, dusk, said, fill] = [find("[data-way-out]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]")];
+  const [bar, dusk, said, fill, home] = [find("[data-way-out]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]"), find("[data-stand-home]")];
   const settling = new Shy(SETTLES);
   const screen = new StaysAwake(document, navigator.wakeLock, (on) => (said.textContent = on ? "" : "This browser may let the screen go dark. A phone that is charging stays on longer."));
   let looking: number | undefined;
@@ -44,7 +48,18 @@ export function letItStand(page: Page): void {
     fill.hidden = !canFill();
     bar.dataset["shown"] = "";
     clearTimeout(hides);
-    hides = window.setTimeout(() => delete bar.dataset["shown"], SHOWS_WAY_OUT_MS);
+    hides = window.setTimeout(hideWayOut, home.hidden ? SHOWS_WAY_OUT_MS : SHOWS_HOME_MS);
+  };
+
+  const hideWayOut = () => {
+    delete bar.dataset["shown"];
+    home.hidden = true;
+  };
+
+  const tellOfHomeScreen = () => {
+    if (document.fullscreenEnabled || FROM_HOME_SCREEN.matches || recall("told-home-screen", false)) return;
+    home.hidden = false;
+    keep("told-home-screen", true);
   };
 
   const look = () => {
@@ -69,6 +84,7 @@ export function letItStand(page: Page): void {
     began = performance.now();
     looking = window.setInterval(look, LOOKS_EVERY_MS);
     void screen.keep();
+    tellOfHomeScreen();
     showWayOut();
   };
 

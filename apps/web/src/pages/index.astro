@@ -42,6 +42,7 @@ const { masters, lines, stories } = content;
     <button type="button" data-fill>Hide the browser</button>
     <button type="button" data-leave>Leave the altar</button>
     <p role="status" data-stand-said></p>
+    <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>
   </div>
 
   <StoryDialog />
@@ -51,6 +52,9 @@ const { masters, lines, stories } = content;
 <script>
   import "../altar/standing.css";
   import "../altar/run.ts";
+
+  /** Once here, the altar is kept on the phone and opens with no signal. */
+  if (import.meta.env.PROD) addEventListener("load", () => void navigator.serviceWorker?.register("/sw.js").catch(() => undefined));
 </script>
 
 <style is:global>

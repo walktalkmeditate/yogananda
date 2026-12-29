@@ -1,0 +1,28 @@
+import type { AstroIntegration } from "astro";
+import { createHash } from "node:crypto";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { whatTheyNeed } from "./needs.ts";
+
+/** What opens with no signal after one visit to the altar. */
+const PAGES = ["/", "/book/", "/saved/", "/year/", "/no-signal/"];
+const IS_TEXT = /\.(?:css|js)$/;
+
+/** Writes the service worker once the site is built, when the names of its files are known. */
+export function offline(): AstroIntegration {
+  return {
+    name: "offline",
+    hooks: {
+      "astro:build:done": async ({ dir, logger }) => {
+        const inside = (path: string) => new URL(`.${path}`, dir);
+        const names = await readdir(inside("/_astro/"));
+        const files = new Map(await Promise.all(names.map(async (name) => [name, IS_TEXT.test(name) ? await readFile(inside(`/_astro/${name}`), "utf8") : ""] as const)));
+        const pages = await Promise.all(PAGES.map((path) => readFile(inside(`${path}index.html`), "utf8")));
+        const needs = [...PAGES, ...whatTheyNeed(pages, files).map((name) => `/_astro/${name}`)];
+        const keeper = (await readFile(new URL("./keeper.js", import.meta.url), "utf8")).replace("export function", "function");
+        const version = createHash("sha256").update([keeper, ...needs, ...pages].join("\n")).digest("hex").slice(0, 12);
+        await writeFile(inside("/sw.js"), `${keeper}\nkeepTheAltar(self, ${JSON.stringify({ version, needs })});\n`);
+        logger.info(`${needs.length} files open with no signal`);
+      },
+    },
+  };
+}
