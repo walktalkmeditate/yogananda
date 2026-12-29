@@ -144,6 +144,31 @@ article {
   background: var(--wash);
 }
 
+/* A reader's own sign, after what they wrote about. */
+.mark {
+  position: relative;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.1em;
+  padding: 0;
+  vertical-align: -0.22em;
+  color: var(--flame);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Room for a finger, without moving the words. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -0.55rem;
+}
+
 /* The lamp stands in the margin by the sentence, and its light falls on the page around it. */
 .flame {
   position: absolute;
@@ -263,7 +288,7 @@ article {
   text-decoration-color: var(--flame);
 }
 :is(.start, .saint, .bar) [hidden] {
-  display: none;
+  display: none !important;
 }
 .look [aria-pressed="true"] {
   text-decoration-color: var(--flame);

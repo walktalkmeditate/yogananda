@@ -92,6 +92,14 @@ test("every page that is kept with the altar opens with no signal", async () => 
   expect(await phone.get("/anything/")).toBe("a page of its own");
 });
 
+test("so does whatever those pages ask for", async () => {
+  site["/signs.json"] = "all the signs";
+  const phone = browser("1", ["/", "/signs.json"]);
+  await phone.start();
+  network = "down";
+  expect(await phone.get("/signs.json", "cors")).toBe("all the signs");
+});
+
 test("an address with something after the question mark is the same page", async () => {
   const phone = browser("1", ["/"]);
   await phone.start();

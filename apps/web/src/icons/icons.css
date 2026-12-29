@@ -101,7 +101,7 @@
   fill: var(--flame);
   stroke: var(--flame);
 }
-.glyph[data-speaking] {
+.glyph:is([data-speaking], [data-noted]) {
   color: var(--flame);
 }
 .glyph[data-speaking] .icon-hear,

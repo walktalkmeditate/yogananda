@@ -1,6 +1,7 @@
 import { asSpoken, backup, merged, placeIn, readBackup, unsave, type Kept, type Saved } from "@yogananda/core";
 import { keepPlace, keepSaints, place, saints } from "../book/kept.ts";
-import { hearing, keepSaves, onSaves, saves } from "./deeds.ts";
+import { drawingOf } from "../notes/signs.ts";
+import { hearing, isSure, keepSaves, onSaves, openNote, saves, showNoted, WITH_ITS_NOTE } from "./deeds.ts";
 import { voice } from "./voice.ts";
 
 const find = <T extends HTMLElement>(selector: string, within: ParentNode = document) => within.querySelector<T>(selector)!;
@@ -24,7 +25,19 @@ function row(saved: Saved): Node {
   read.hidden = !at;
   if (at) read.href = `/book/${at.chapter}/#${at.anchor}`;
   hearing(find<HTMLButtonElement>("[data-hear]", one), () => day?.voice, say);
+  const { on: _, note, ...words } = saved;
+  const write = find<HTMLButtonElement>("[data-write]", one);
+  showNoted(write, saved);
+  write.addEventListener("click", () => void openNote(words, say));
+  if (note) {
+    const shown = find("[data-note]", one);
+    shown.hidden = false;
+    find("p", shown).textContent = note.words;
+    const sign = find("[data-sign]", shown);
+    void drawingOf(note.sign).then((drawing) => (sign.innerHTML = drawing));
+  }
   find("[data-remove]", one).addEventListener("click", () => {
+    if (!isSure(saved)) return void say(WITH_ITS_NOTE);
     if (day?.voice && voice.saying === day.voice) voice.hush();
     keepSaves(unsave(saves(), saved));
     say("Removed.");

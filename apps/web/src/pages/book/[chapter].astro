@@ -109,6 +109,7 @@ const anchorOf = (id: string) => placeIn(id)!.anchor;
         {SPEEDS.map((times) => <option value={times}>{times}×</option>)}
       </select>
       <button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
+      <button type="button" class="glyph" data-write aria-label="Write what it means to you" hidden><Icon name="write" /></button>
       <button type="button" class="glyph" data-share aria-label="Share it"><Icon name="share" /></button>
       <button type="button" class="glyph" data-find aria-label="Find the lamp" hidden><Icon name="find" /></button>
       <span class="signs">

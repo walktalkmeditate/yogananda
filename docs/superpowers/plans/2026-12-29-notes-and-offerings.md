@@ -1,14 +1,15 @@
 # Notes and offerings: plan
 
-**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. The rest isn't built yet.
+**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Step 2, the notes, is built. Steps 3 to 5 aren't yet.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
 
 ## What a reader sees
 
-- **Writing.** Saving a sentence, or a daily line, now asks “Write what it means to you”. A note can take in the next sentences too, up to six in a row. It covers whole sentences because each has a permanent address, so a note never loses its place.
+- **Writing.** Once a sentence or a daily line is saved, a pen appears beside the ribbon: “Write what it means to you”. What is written is kept while it is written. A note can take in the next sentences too, up to six in a row. It covers whole sentences because each has a permanent address, so a note never loses its place.
 - **A sign.** The first time, they pick one of 108 signs, the beads of a mala that they turn with a finger: 96 from the book's own stories, in its order, and 12 from the Gospels. The guru bead is a plain flame, for anyone who would rather not choose. Touching a sign opens its story.
+- **A note opens on a sheet,** the same one on the altars, in the book and on the Saved page. The last sign chosen is there for the next note.
 - **In the book.** Their sign stands at the end of the sentence, and touching it opens the note. A small flame there means others have left something. A sentence never has more than these two marks, however many offerings it has.
 - **Offering.** “Offer it to others” asks only what to call them, and any name will do. It doesn't ask for a real name, a place, an age or an email. One line over the button says that the author reads it first and that others will then be able to read it, here and in the apps.
 - **After.** The note says “Waiting to be read”, then “Others can see this”. “Take it back” removes it everywhere.

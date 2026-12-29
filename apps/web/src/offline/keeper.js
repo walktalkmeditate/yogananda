@@ -77,7 +77,7 @@ export function keepTheAltar(here, { version, needs }) {
     const { method, mode, url } = event.request;
     const { origin, pathname } = new URL(url);
     if (method !== "GET" || origin !== here.location.origin) return;
-    if (pathname.startsWith("/_astro/")) event.respondWith(file(event, pathname));
+    if (pathname.startsWith("/_astro/") || (mode !== "navigate" && needs.includes(pathname))) event.respondWith(file(event, pathname));
     else if (mode === "navigate" && (needs.includes(pathname) || ONCE_OPENED.test(pathname))) event.respondWith(page(event, pathname));
   });
 }

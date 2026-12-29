@@ -1,7 +1,8 @@
-import { onItsOwn, sentenceAt, sentenceToSave } from "@yogananda/core";
+import { NOTE, onItsOwn, sentenceAt, sentenceToSave, unsave, type Saved } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { LAMP, SmallLamp } from "../lamps/small.ts";
-import { DID_NOT_LOAD, onSaves, saves, share, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
+import { DID_NOT_LOAD, isSure, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave, WITH_ITS_NOTE } from "../line/deeds.ts";
+import { drawingOf } from "../notes/signs.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
 import { keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
@@ -97,18 +98,22 @@ const shareIt = find("[data-share]");
 const hearIt = find<HTMLButtonElement>("[data-hear]");
 const findIt = find("[data-find]");
 const speedIs = find<HTMLSelectElement>("[data-speed]");
-const nowToSave = () => sentenceToSave({ id: idOf(now), text: wordsOf(now) }, from);
+const writeIt = find<HTMLButtonElement>("[data-write]");
+const toBeSaved = (sentence: HTMLElement) => sentenceToSave({ id: idOf(sentence), text: wordsOf(sentence) }, from);
+/** What is saved of this sentence: alone, or among others that a note is about. */
+const savedWith = (sentence: HTMLElement): Saved | undefined => saves().find(({ kind, at }) => kind === "sentence" && at.includes(idOf(sentence)));
 
 function showBar(): void {
   if (bar.hidden) return;
   const away = !isInView(now);
   findIt.hidden = !away;
   saveIt.hidden = shareIt.hidden = away;
+  showNoted(writeIt, away ? undefined : savedWith(now));
   hearIt.hidden = !recording;
   showSpeaking(hearIt, isSpeaking());
   speedIs.hidden = !isSpeaking();
   bar.toggleAttribute("data-speaking", isSpeaking());
-  showSaved(saveIt, nowToSave());
+  showSaved(saveIt, savedWith(now) ?? toBeSaved(now));
 }
 
 function step(by: number): void {
@@ -133,7 +138,21 @@ text.addEventListener("click", ({ target }) => {
   remember(sentence);
   if (isSpeaking()) void speakFrom(sentence);
 });
-saveIt.addEventListener("click", () => say(toggleSave(nowToSave())));
+saveIt.addEventListener("click", () => {
+  const one = savedWith(now);
+  if (!one || one.at.length === 1) return say(toggleSave(toBeSaved(now)));
+  if (!isSure(one)) return say(WITH_ITS_NOTE);
+  keepSaves(unsave(saves(), one));
+  say("They’re no longer saved.");
+});
+/** A note begins at its first sentence, and can take in the ones after it. */
+function write(sentence: HTMLElement): void {
+  const about = savedWith(sentence);
+  const first = Math.max(0, sentences.findIndex((one) => idOf(one) === (about?.at[0] ?? idOf(sentence))));
+  const [one, ...after] = sentences.slice(first, first + NOTE.sentences).map(toBeSaved);
+  if (one) void openNote(one, say, after, about?.at.length);
+}
+writeIt.addEventListener("click", () => write(now));
 shareIt.addEventListener("click", async () => say(await share(from, `${onItsOwn(wordsOf(now))} (${from})`, pageOf(now))));
 findIt.addEventListener("click", () => goTo(now));
 find("[data-back]").addEventListener("click", () => step(-1));
@@ -146,7 +165,7 @@ find("[data-choose]").addEventListener("click", () => {
   find("[data-on]").focus();
 });
 addEventListener("keydown", (event) => {
-  if (bar.hidden || event.target === speedIs || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (bar.hidden || event.target === speedIs || document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") putDown();
   if (event.key === "ArrowRight") step(1);
   if (event.key === "ArrowLeft") step(-1);
@@ -155,8 +174,40 @@ addEventListener("keydown", (event) => {
 const markSaved = () => {
   const kept = new Set(saves().flatMap(({ at }) => at));
   for (const sentence of sentences) sentence.toggleAttribute("data-kept", kept.has(idOf(sentence)));
+  void markNotes();
   showBar();
 };
+
+/** The reader's sign stands after the last sentence that a note is about, and opens it. */
+async function markNotes(): Promise<void> {
+  const noted = saves().filter(({ kind, note }) => kind === "sentence" && note);
+  const last = new Map(noted.map((one) => [one.at.at(-1)!, one]));
+  for (const sentence of sentences) {
+    const one = last.get(idOf(sentence));
+    const beside = sentence.nextElementSibling;
+    const mark = beside?.matches(".mark") ? (beside as HTMLButtonElement) : undefined;
+    if (!one) {
+      mark?.remove();
+      continue;
+    }
+    const button = mark ?? document.createElement("button");
+    if (!mark) {
+      button.type = "button";
+      button.className = "mark";
+      button.ariaLabel = "Your note";
+      button.addEventListener("click", () => {
+        acted = true;
+        bring(sentence);
+        write(sentence);
+      });
+      sentence.after(button);
+    }
+    const sign = one.note!.sign ?? "";
+    if (button.dataset["sign"] === sign) continue;
+    button.dataset["sign"] = sign;
+    button.innerHTML = await drawingOf(sign);
+  }
+}
 onSaves(markSaved);
 
 /* ---- The voice ---- */
