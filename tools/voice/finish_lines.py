@@ -2,10 +2,13 @@
 
     ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/finish_lines.py
 
-Reads private/voice/lines.reading.json and the takes and heard.json in private/voice/render-lines/. A take named in
-private/voice/lines.choices.json, such as {"01-01": "t2"}, wins over the one chosen here. Writes
-private/voice/lines/MM-DD.mp3, with MM-DD.json beside it (how loud the voice is, 20 times a second, 0 to 99, for the
-altar's flame to follow), private/voice/lines.json and private/voice/lines.html.
+Reads what collect.py and hear.py left in private/voice/render-lines/. Only a take of the line as it is now counts: if
+its words, or how a name in it is spelled for the voice, have changed since, the day has to be recorded again. A take
+named in private/voice/lines.choices.json, such as {"01-01": "t2"}, wins over the one chosen here.
+
+Writes private/voice/lines/MM-DD.mp3, with MM-DD.json beside it: the line it says, so the site never plays it for
+another, and how loud the voice is, 20 times a second, 0 to 99, for the altar's flame to follow. Also writes
+private/voice/lines.json and the listening page, private/voice/lines.html.
 """
 import calendar
 import html
@@ -18,9 +21,9 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import yaml
 
-from finish import ROOT, VOICE, trimmed
+from finish import VOICE, trimmed
+from lines import directed, year
 from takes import best, misheard
 
 SPEECH_DB, PEAK = -16, 0.84
@@ -44,57 +47,52 @@ def levels(audio: np.ndarray, rate: int) -> list[int]:
     return [int(level) for level in np.clip((loud - QUIET_DB) / (FULL_DB - QUIET_DB), 0, 1) * 99]
 
 
-def finish(day: str, take: str) -> float:
+def finish(day: str, take: str, line: str) -> float:
     audio, rate = sf.read(TAKES / f"{day}.{take}.wav", dtype="float32")
     voice = leveled(trimmed(audio, rate), rate)
     whole = np.concatenate([np.zeros(int(BEFORE_S * rate), np.float32), voice, np.zeros(int(AFTER_S * rate), np.float32)])
     with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
         sf.write(wav.name, whole, rate)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav.name, "-ac", "1", "-b:a", "96k", OUT / f"{day}.mp3"], check=True)
-    (OUT / f"{day}.json").write_text(json.dumps({"levels": levels(whole, rate)}, separators=(",", ":")), "utf-8")
+    (OUT / f"{day}.json").write_text(json.dumps({"line": line, "levels": levels(whole, rate)}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return round(len(whole) / rate, 2)
-
-
-def lines() -> dict[str, dict]:
-    files = [*(ROOT / "content/lines").glob("*.yaml"), *(ROOT / "private/lines").glob("*.yaml")]
-    return {line["day"]: {"text": line["text"], "master": MASTERS[file.stem]} for file in files for line in yaml.safe_load(file.read_text("utf-8")) or []}
 
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
-    reading = json.loads((VOICE / "lines.reading.json").read_text("utf-8"))
-    heard = json.loads((TAKES / "heard.json").read_text("utf-8"))
+    lines, (reading, names) = year(), directed()
+    given, heard = (json.loads((TAKES / file).read_text("utf-8")) for file in ("takes.json", "heard.json"))
     chosen = VOICE / "lines.choices.json"
     choices = json.loads(chosen.read_text("utf-8")) if chosen.exists() else {}
     takes: dict[str, dict[str, dict]] = {}
-    for name, take in heard.items():
-        day, number = name.split(".")
-        takes.setdefault(day, {})[number] = {**take, "wrong": misheard(take["wrong"], names)}
+    for line in reading:
+        for name in (name for name, text in given.items() if name.startswith(line["day"]) and text == line["text"]):
+            take = heard[name]
+            takes.setdefault(line["day"], {})[name.split(".")[1]] = {**take, "wrong": misheard(take["wrong"], line["text"], names)}
     usual = statistics.median(take["pitch"] for one in takes.values() for take in one.values())
 
     picked = {day: choices.get(day) or best(one, usual) for day, one in takes.items()}
     with ThreadPool(6) as pool:
-        seconds = dict(zip(picked, pool.starmap(finish, picked.items())))
+        seconds = dict(zip(picked, pool.starmap(finish, [(day, take, lines[day]["text"]) for day, take in picked.items()])))
     done = {day: {"take": take, "seconds": seconds[day], "wrong": takes[day][take]["wrong"]} for day, take in picked.items()}
     (VOICE / "lines.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
     moods = {line["day"]: line["note"].removeprefix("very slow, very soft, ") for line in reading}
-    (VOICE / "lines.html").write_text(page(lines(), moods, done, names), "utf-8")
+    (VOICE / "lines.html").write_text(page(lines, moods, done, names), "utf-8")
     missing = [line["day"] for line in reading if line["day"] not in done]
     doubtful = {day: one["wrong"] for day, one in done.items() if one["wrong"]}
-    print(f"{len(done)} lines, {sum(seconds.values()) / 60:.1f} minutes; {len(missing)} not recorded; {len(doubtful)} to hear again: {doubtful}")
+    print(f"{len(done)} lines, {sum(seconds.values()) / 60:.1f} minutes; {len(missing)} to record: {' '.join(missing)}; {len(doubtful)} to hear again: {doubtful}")
 
 
-def page(year: dict[str, dict], moods: dict[str, str], done: dict[str, dict], names: dict[str, str]) -> str:
+def page(lines: dict[str, dict], moods: dict[str, str], done: dict[str, dict], names: dict[str, str]) -> str:
     months = []
     for month in range(1, 13):
         rows = []
         for day in sorted(day for day in done if day.startswith(f"{month:02}-")):
-            line = year[day]
+            line = lines[day]
             respelled = [f"{name}: {sound}" for name, sound in names.items() if name in line["text"].split() or f"{name}." in line["text"]]
             rows.append(
                 f'<li><button data-day="{day}"><span class="day">{int(day[3:])}</span><span class="text">{html.escape(line["text"])}</span>'
-                f'<span class="by">{line["master"]}, {moods[day]}{"".join(f" ({html.escape(one)})" for one in respelled)}</span></button></li>'
+                f'<span class="by">{MASTERS[line["master"]]}, {moods[day]}{"".join(f" ({html.escape(one)})" for one in respelled)}</span></button></li>'
             )
         if rows:
             months.append(f'<h2>{calendar.month_name[month]}</h2><ol>{"".join(rows)}</ol>')

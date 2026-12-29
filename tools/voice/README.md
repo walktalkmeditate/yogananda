@@ -20,8 +20,10 @@ The lines are read very slowly and very softly, one person to one listener. The 
 1. `directions/lines.yaml` gives each day its mood.
 2. `tools/book/.venv/bin/python tools/voice/lines.py` writes the script and the score to `private/voice/`. Name some days to write only those, such as `lines.py again 01-02 03-09`.
 3. On the mini: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …`, about 45 lines at a time. That Mac stops a program that takes too much memory, and a stopped batch starts again from its first line.
-4. Copy the takes back as `private/voice/render-lines/MM-DD.tN.wav`. `hear.py` compares each with its text, and `takes.py` chooses.
-5. `finish_lines.py` makes `private/voice/lines/MM-DD.mp3` from the best takes, and `private/voice/lines.html`, where the author can hear the year. A take named in `private/voice/lines.choices.json` wins over the one it would choose.
+4. Copy the rendered folder back and run `collect.py private/voice/lines.reading.json FOLDER`. It files each take under its day in `private/voice/render-lines/`, and a day recorded again gets new numbers.
+5. `hear.py` compares each take with its words. `finish_lines.py` makes `private/voice/lines/MM-DD.mp3` from the best ones, and `private/voice/lines.html`, where the author can hear the year. It names the days still to record, which includes any whose line, or whose spelling of a name, has changed since. A take named in `private/voice/lines.choices.json` wins over the one it would choose.
+
+The site offers a recording only while the day still has the line it was made from.
 
 What to know: a semicolon, a colon or a dash is given to the voice as "...", or it hurries past. An exclamation mark makes it shout, so it never gets one.
 

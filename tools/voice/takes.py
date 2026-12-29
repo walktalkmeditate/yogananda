@@ -1,5 +1,6 @@
 """Chooses between takes of a line, from what hear.py heard."""
 import math
+import re
 
 ALIKE = [
     {"labour", "labor"},
@@ -15,14 +16,22 @@ ALIKE = [
 UNHURRIED_WPM = 115
 
 
-def misheard(wrong: list[list[str]], names: dict[str, str]) -> list[list[str]]:
+def words(text: str) -> list[str]:
+    return re.sub(r"[^a-z0-9' ]", " ", text.lower().replace("’", "'")).split()
+
+
+def runs_through(part: list[str], whole: list[str]) -> bool:
+    return any(whole[i : i + len(part)] == part for i in range(len(whole) - len(part) + 1))
+
+
+def misheard(wrong: list[list[str]], text: str, names: dict[str, str]) -> list[list[str]]:
     """What was truly heard wrong. A respelled name is left to the author's ear: the recognizer can't spell it."""
-    respelled = {part for sound in names.values() for part in sound.lower().replace("-", " ").split()}
-    return [
-        [said, heard]
-        for said, heard in wrong
-        if not (said and set(said.split()) & respelled) and not any({said, heard} <= alike for alike in ALIKE)
-    ]
+    here = [sound for sound in map(words, names.values()) if runs_through(sound, words(text))]
+
+    def is_name(said: list[str]) -> bool:
+        return bool(said) and any(runs_through(said, sound) or runs_through(sound, said) for sound in here)
+
+    return [[said, heard] for said, heard in wrong if not is_name(said.split()) and not any({said, heard} <= alike for alike in ALIKE)]
 
 
 def cost(take: dict, usual_pitch: float) -> float:

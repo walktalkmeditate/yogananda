@@ -1,10 +1,10 @@
 import { asSpoken, unsave, type Saved } from "@yogananda/core";
-import { keep } from "../altar/keep.ts";
-import { hearing, saves } from "./deeds.ts";
+import { hearing, keepSaves, onSaves, saves } from "./deeds.ts";
 import { voice } from "./voice.ts";
 
 const find = <T extends HTMLElement>(selector: string, within: ParentNode = document) => within.querySelector<T>(selector)!;
-const { names, recorded } = JSON.parse(find("[data-site]").textContent) as { names: Record<string, string>; recorded: string[] };
+/** The masters' names, and each day's line as it is now, with its recording. */
+const { names, days } = JSON.parse(find("[data-site]").textContent) as { names: Record<string, string>; days: Record<string, { text: string; voice?: string }> };
 const list = find("[data-saves]");
 const say = (words: string) => (find("[data-said]").textContent = words);
 
@@ -13,14 +13,15 @@ function row(saved: Saved): Node {
   find("h2", one).textContent = names[saved.master] ?? "";
   find("blockquote p", one).textContent = asSpoken(saved);
   find(".from", one).textContent = saved.from;
+  /* A day can be given another line after someone saved this one. Then the day no longer opens or says these words. */
+  const day = saved.day && days[saved.day]?.text === saved.text ? days[saved.day] : undefined;
   const open = find<HTMLAnchorElement>("[data-open]", one);
-  open.hidden = !saved.day;
+  open.hidden = !day;
   open.href = `/day/${saved.day}/`;
-  if (saved.day && recorded.includes(saved.day)) hearing(find<HTMLButtonElement>("[data-hear]", one), () => `/voice/${saved.day}.mp3`, say);
+  hearing(find<HTMLButtonElement>("[data-hear]", one), () => day?.voice, say);
   find("[data-remove]", one).addEventListener("click", () => {
-    if (saved.day && voice.saying === `/voice/${saved.day}.mp3`) voice.hush();
-    keep("saves", unsave(saves(), saved));
-    show();
+    if (day?.voice && voice.saying === day.voice) voice.hush();
+    keepSaves(unsave(saves(), saved));
     say("Removed.");
   });
   return one;
@@ -32,6 +33,5 @@ function show(): void {
   find("[data-kept]").hidden = all.length === 0;
   list.replaceChildren(...all.map(row));
 }
-addEventListener("storage", show);
-addEventListener("pageshow", show);
+onSaves(show);
 show();

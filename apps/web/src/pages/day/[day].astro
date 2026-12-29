@@ -88,7 +88,8 @@ const [before, after] = [dayBeside(day, -1), dayBeside(day, 1)];
   [rel="next"]::after {
     rotate: 225deg;
   }
-  @media (max-aspect-ratio: 4/5) {
+  /* Where the dates would run into the links to the site, they take the row below. */
+  @media (max-width: 60rem) {
     header {
       top: calc(max(0.4rem, env(safe-area-inset-top)) + 2.4rem);
       gap: 0;

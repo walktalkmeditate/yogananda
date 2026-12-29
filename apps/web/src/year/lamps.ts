@@ -1,5 +1,5 @@
 import { dayKey, dayName, Flame, type Saved } from "@yogananda/core";
-import { saves } from "../line/deeds.ts";
+import { onSaves, saves } from "../line/deeds.ts";
 import { room } from "../scenes/room.ts";
 import { draw, type Lamp } from "./drawing.ts";
 
@@ -70,7 +70,7 @@ const daysOf = (all: Saved[]) => new Set(all.flatMap(({ day }) => day ?? []));
 let savedDays = daysOf(saves());
 const steps = [...document.querySelectorAll<HTMLElement>("[data-lamps]")].map((row) => new Step(row));
 const drawAll = () => steps.forEach((step) => step.draw(performance.now(), 0));
-addEventListener("pageshow", () => {
+onSaves(() => {
   savedDays = daysOf(saves());
   drawAll();
 });

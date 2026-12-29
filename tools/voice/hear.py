@@ -1,28 +1,24 @@
 """Listens to every take of the daily lines: what a speech recognizer hears, and how the voice sounds.
 
-    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear.py lines.reading.json TAKES
+    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear.py
 
-Writes TAKES/heard.json, {"01-01.t1": {"wrong": [["said", "heard"]], "pitch", "voiced", "wpm", "seconds"}}. Takes that
-were heard before are kept.
+Reads private/voice/render-lines/, where collect.py puts the takes, and writes heard.json there: {"01-01.t1": {"wrong": [["said", "heard"]], "pitch", "voiced", "wpm", "seconds"}}.
+A take is listened to once.
 """
 import difflib
 import json
 import os
-import re
-import sys
 from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
+from takes import words
+
 FRAME_S, LOW_HZ, HIGH_HZ = 0.04, 65, 300
 WORKERS = 5
 model = None
-
-
-def words(text: str) -> list[str]:
-    return re.sub(r"[^a-z0-9' ]", " ", text.lower().replace("’", "'")).split()
 
 
 def differences(said: str, heard: str) -> list[list[str]]:
@@ -70,10 +66,11 @@ def hear(task: tuple[Path, str]) -> tuple[str, dict]:
 
 
 def main() -> None:
-    reading, takes = json.loads(Path(sys.argv[1]).read_text("utf-8")), Path(sys.argv[2])
+    takes = Path(__file__).resolve().parents[2] / "private/voice/render-lines"
+    given = json.loads((takes / "takes.json").read_text("utf-8"))
     out = takes / "heard.json"
     done = json.loads(out.read_text("utf-8")) if out.exists() else {}
-    tasks = [(path, line["text"]) for line in reading for path in sorted(takes.glob(f"{line['day']}.t*.wav")) if path.stem not in done]
+    tasks = [(takes / f"{name}.wav", text) for name, text in given.items() if name not in done]
     if tasks:
         with Pool(min(WORKERS, os.cpu_count() or 1), ready) as pool:
             done |= dict(pool.imap_unordered(hear, tasks, chunksize=2))

@@ -2,11 +2,11 @@
 import { loadContent } from "@yogananda/content";
 import Page from "../layouts/Page.astro";
 import Ways from "../layouts/Ways.astro";
-import { isRecorded, json } from "../line/spoken.ts";
+import { json, spokenLines } from "../line/spoken.ts";
 
-const { lines, masters } = loadContent();
-const names = Object.fromEntries(masters.map(({ id, name }) => [id, name]));
-const recorded = lines.map(({ day }) => day).filter(isRecorded);
+const content = loadContent();
+const names = Object.fromEntries(content.masters.map(({ id, name }) => [id, name]));
+const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, text, voice }) => [day, { text, voice }]));
 ---
 
 <Page title="Saved" description="The lines you saved, kept on this device.">
@@ -34,7 +34,7 @@ const recorded = lines.map(({ day }) => day).filter(isRecorded);
       </div>
     </li>
   </template>
-  <script type="application/json" data-site set:html={json({ names, recorded })} />
+  <script type="application/json" data-site set:html={json({ names, days })} />
 </Page>
 
 <script>

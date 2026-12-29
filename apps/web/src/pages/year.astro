@@ -247,7 +247,8 @@ const months = MONTHS.map((name, i) => ({
       display: none;
     }
   }
-  @media (max-aspect-ratio: 4/5) {
+  /* Too narrow for a month in one row: two rows of lamps, and four on a phone. */
+  @media (max-width: 60rem) {
     .step {
       --in: 0;
     }
@@ -256,7 +257,7 @@ const months = MONTHS.map((name, i) => ({
       padding: 0 0.75rem;
     }
     .lamps li {
-      flex: 0 0 12.5%;
+      flex: 0 0 6.25%;
     }
     .lamps a {
       height: 5.1rem;
@@ -270,6 +271,11 @@ const months = MONTHS.map((name, i) => ({
     }
     .lines .who {
       grid-column: 2;
+    }
+  }
+  @media (max-width: 40rem) {
+    .lamps li {
+      flex-basis: 12.5%;
     }
   }
 </style>

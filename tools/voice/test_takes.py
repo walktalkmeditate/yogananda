@@ -25,12 +25,20 @@ def test_equal_takes_keep_the_first():
 
 
 def test_a_respelled_name_is_never_counted_as_misheard():
-    assert misheard([["kree yah", "korea"]], {"Kriya": "Kree-yah"}) == []
+    assert misheard([["kree yah", "korea"]], "those who practice Kree-yah.", {"Kriya": "Kree-yah"}) == []
+
+
+def test_a_piece_of_a_respelled_name_is_not_counted_either():
+    assert misheard([["yah", "a"]], "those who practice Kree-yah.", {"Kriya": "Kree-yah"}) == []
+
+
+def test_a_common_word_that_is_also_a_syllable_still_counts():
+    assert misheard([["day", "die"]], "this day", {"Gurudeva": "Goo-roo-day-va"}) == [["day", "die"]]
 
 
 def test_a_spelling_variant_is_not_a_mistake():
-    assert misheard([["labour", "labor"], ["thy", "thigh"]], {}) == []
+    assert misheard([["labour", "labor"], ["thy", "thigh"]], "", {}) == []
 
 
 def test_a_wrong_word_is_a_mistake():
-    assert misheard([["strength", "death"]], {}) == [["strength", "death"]]
+    assert misheard([["strength", "death"]], "strength", {}) == [["strength", "death"]]

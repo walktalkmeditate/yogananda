@@ -370,7 +370,7 @@ blockquote p[data-size="small"] {
 }
 
 /* One minute: everything steps back but the picture, the flame and the line. */
-[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .look) {
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, header, .look) {
   opacity: 0;
   visibility: hidden;
 }
@@ -378,10 +378,10 @@ blockquote p[data-size="small"] {
   overflow: hidden;
 }
 /* A tap in the dark ends the sitting and does nothing else. */
-[data-sitting] main * {
+[data-sitting] body * {
   pointer-events: none !important;
 }
-:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .look) {
+:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, header, .look) {
   transition:
     opacity 1.6s,
     visibility 1.6s;

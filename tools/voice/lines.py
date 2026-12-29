@@ -52,16 +52,25 @@ def as_script(reading: list[dict]) -> tuple[str, dict]:
     return script, {"version": 2, "slug": "yogananda-lines", "paragraphs": {str(n): {"note": line["note"]} for n, line in enumerate(reading, 1)}}
 
 
-def main() -> None:
+def year() -> dict[str, dict]:
+    """Every day's line and whose it is."""
     files = [*(ROOT / "content/lines").glob("*.yaml"), *(ROOT / "private/lines").glob("*.yaml")]
-    lines = {line["day"]: line["text"] for file in files for line in yaml.safe_load(file.read_text("utf-8")) or []}
+    lines = {line["day"]: {"text": line["text"], "master": file.stem} for file in files for line in yaml.safe_load(file.read_text("utf-8")) or []}
+    return dict(sorted(lines.items()))
+
+
+def directed() -> tuple[list[dict], dict[str, str]]:
+    """The year as the voice should read it now, and the names it respells."""
     names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
     names = dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
     direction = yaml.safe_load((ROOT / "tools/voice/directions/lines.yaml").read_text("utf-8"))
-    reading = to_read(dict(sorted(lines.items())), direction, names)
+    return to_read({day: line["text"] for day, line in year().items()}, direction, names), names
 
+
+def main() -> None:
+    reading, _ = directed()
     name, only = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("lines", [])
-    if stray := set(only) - lines.keys():
+    if stray := set(only) - {line["day"] for line in reading}:
         raise SystemExit(f"no line on {', '.join(sorted(stray))}")
     reading = [line for line in reading if not only or line["day"] in only]
     script, score = as_script(reading)

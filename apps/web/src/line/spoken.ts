@@ -8,7 +8,11 @@ export type Spoken = Line & { who: string; from: string; voice?: string };
 
 const recording = (file: string): string => join(findRoot(process.cwd()), "private", "voice", "lines", file);
 
-export const isRecorded = (day: string): boolean => existsSync(recording(`${day}.mp3`));
+/** Whether the line can be heard. A recording made of other words, before the day's line changed, doesn't count. */
+export function isRecorded({ day, text }: Pick<Line, "day" | "text">): boolean {
+  const beside = recording(`${day}.json`);
+  return existsSync(beside) && (JSON.parse(readFileSync(beside, "utf8")) as { line?: string }).line === text;
+}
 
 export const recordingOf = (file: string): Uint8Array<ArrayBuffer> => new Uint8Array(readFileSync(recording(file)));
 
@@ -17,7 +21,7 @@ export function spokenLines(lines: Line[], { masters, sources }: Pick<Content, "
     ...line,
     who: masters.find(({ id }) => id === line.master)!.name,
     from: captionOf(line, sources[line.source]!.title),
-    ...(isRecorded(line.day) && { voice: `/voice/${line.day}.mp3` }),
+    ...(isRecorded(line) && { voice: `/voice/${line.day}.mp3` }),
   }));
 }
 

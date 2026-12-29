@@ -7,6 +7,17 @@ const WHOSE_VOICE = "This is an AI model of the site maker’s own voice.";
 
 export const saves = (): Saved[] => recall<Saved[]>("saves", []);
 
+/** One line can be shown in two places on a page, and each has to know when it is saved. */
+const watchers = new Set<() => void>();
+export function onSaves(watcher: () => void): void {
+  watchers.add(watcher);
+}
+export function keepSaves(all: Saved[]): void {
+  keep("saves", all);
+  watchers.forEach((watcher) => watcher());
+}
+for (const change of ["storage", "pageshow"]) addEventListener(change, () => watchers.forEach((watcher) => watcher()));
+
 const pageOf = (day: string): string => new URL(`/day/${day}/`, location.origin).href;
 
 async function share(line: Spoken): Promise<string> {
@@ -58,15 +69,12 @@ export function attend(within: ParentNode, line: () => Spoken, say: (words: stri
   };
   saveIt.addEventListener("click", () => {
     const kept = isSaved(saves(), line());
-    const wanted = kept ? unsave(saves(), line()) : save(saves(), line(), line().from, Date.now());
-    keep("saves", wanted);
-    show();
+    keepSaves(kept ? unsave(saves(), line()) : save(saves(), line(), line().from, Date.now()));
     if (isSaved(saves(), line()) === kept) say("This browser isn’t letting the site save anything. A private window does that.");
     else say(kept ? "It’s no longer saved." : "Saved on this device. Only you can see it.");
   });
   shareIt.addEventListener("click", async () => say(await share(line())));
-  addEventListener("storage", show);
-  addEventListener("pageshow", show);
+  onSaves(show);
   show();
   return show;
 }
