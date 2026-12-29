@@ -85,7 +85,7 @@ Rules, enforced by the build:
 
 Lines sit on real dates where one exists, such as March 7 (Yogananda's passing), March 9 (Sri Yukteswar's) and September 26 (Lahiri Mahasaya's).
 
-The split between masters follows what each one left us, not an even 73. A first guess: Yogananda 120, Jesus 90, Sri Yukteswar 80, Lahiri 45, Babaji 30.
+The split between masters follows what each one left us, not an even 73. The suggested year: Yogananda 108, Sri Yukteswar 90, Jesus 82, Lahiri Mahasaya 48, Babaji 38.
 
 ### Where quotes may come from
 
