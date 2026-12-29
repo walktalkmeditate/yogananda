@@ -119,7 +119,9 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 - VoxCPM2, directed line by line, as the Pilgrim Age essays already are.
 - It takes plain text with no phonetic input, so names need a pronunciation list (roughly 700 words, by a rough count) and recordings of the author saying them in sentences.
-- The 366 lines are read very slowly and very softly, from a calmer recording of the author than the book's storyteller. Added 2026-12-29.
+- Everything is read very slowly and very softly, one person to one listener, cloned from the author's calmest recording. The lines came first; the author asked for the same voice for the whole book on 2026-12-29, in place of a livelier storyteller.
+- The book can be heard at 1, 1.25, 1.5, 1.75 or 2 times the speed, at the same pitch. The choice is kept.
+- A name is said the way the author says it in their own recordings, wherever they have said it.
 - The untrained clone is the voice. Fine-tuning (LoRA) was tried three times on 2026-12-28 and lost every blind listen: it learns the room along with the voice, so the background shifts partway through a read.
 
 ## Saving, with no accounts

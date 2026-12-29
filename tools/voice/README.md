@@ -2,32 +2,38 @@
 
 Prepares the book's chapters and the year's lines for the author's cloned voice. The voice itself lives in the author's `thepilgrimage` repo on the Mac mini.
 
-## A chapter
+Everything is read very slowly and very softly, one person to one listener. The mood comes from the recording the clone copies: the author reading the breathing instructions in their Buddha episode (`~/altar-voice/refs/breath.wav` on the mini).
 
-1. `python3 tools/voice/script.py 10 --lines` lists the chapter's lines with their numbers.
-2. Write `directions/ch10.yaml`: how each passage is read and where the silence goes. Few notes, and at most five held lines.
-3. `python3 tools/voice/script.py 10` writes the script and the score to `private/voice/`.
-4. On the mini: `clone_tts.py --file ch10.md --direction ch10.direction.json --slug aoay-ch10`
-5. Copy the manifest and clips back to `private/voice/render-ch10/`, listen to every phrase against its text, and record the wrong ones again. Name each better take in `private/voice/ch10.choices.json`.
-6. `finish.py 10` joins the chosen takes and makes `private/voice/ch10.html`, where the author can hear each name and any passage.
+`PY` below is `tools/book/.venv/bin/python`, and `HEAR` is `~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python`.
 
-7. `sentences.py 10` finds when each sentence begins and writes `private/voice/chapters/ch10.mp3` and `ch10.json`, which the site plays. A chapter without them has no "Hear it".
+## Writing the script
 
-What to listen for, from chapter 10: a phrase of two or three words is the least steady. "Hushed" and "whisper" make the voice truly whisper, and "bright" or "eager" lift it until it sounds like someone else. "Quiet", "slow" and "earnest" are safe.
+**A chapter.** `PY tools/voice/script.py 10 --lines` lists its lines with their numbers. Write `directions/ch10.yaml`: the shade of each passage and where the silence goes. Few notes, and at most five held lines. Then `PY tools/voice/script.py 10` writes the phrases to `private/voice/ch10.*`.
 
-## The daily lines
+**The daily lines.** `directions/lines.yaml` gives each day its mood. `PY tools/voice/lines.py` writes them to `private/voice/lines.*`.
 
-The lines are read very slowly and very softly, one person to one listener. The mood comes from the recording the clone copies: for the lines it's the author reading the breathing instructions in their Buddha episode (`~/altar-voice/refs/breath.wav` on the mini), not the storyteller's read the book uses.
+To write only some, give a name and the ones you want: `script.py 10 again 007 123` or `lines.py again 01-02 03-09` writes `private/voice/again.*`.
 
-1. `directions/lines.yaml` gives each day its mood.
-2. `tools/book/.venv/bin/python tools/voice/lines.py` writes the script and the score to `private/voice/`. Name some days to write only those, such as `lines.py again 01-02 03-09`.
-3. On the mini: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …`, about 45 lines at a time. That Mac stops a program that takes too much memory, and a stopped batch starts again from its first line.
-4. Copy the rendered folder back and run `collect.py private/voice/lines.reading.json FOLDER`. It files each take under its day in `private/voice/render-lines/`, and a day recorded again gets new numbers.
-5. `hear.py` compares each take with its words. `finish_lines.py` makes `private/voice/lines/MM-DD.mp3` from the best ones, and `private/voice/lines.html`, where the author can hear the year. It names the days still to record, which includes any whose line, or whose spelling of a name, has changed since. A take named in `private/voice/lines.choices.json` wins over the one it would choose.
+## Recording
 
-The site offers a recording only while the day still has the line it was made from.
+1. On the mini: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …`, about 45 at a time. That Mac stops a program that takes too much memory, and a stopped batch starts again from its first line.
+2. Copy the rendered folder back and run `collect.py private/voice/ch10.reading.json FOLDER ch10`, or `… lines` for the daily lines. It files each take in `private/voice/render-ch10/`, and one recorded again gets new numbers.
+3. `HEAR tools/voice/hear.py ch10` compares each take with its words.
 
-What to know: a semicolon, a colon or a dash is given to the voice as "...", or it hurries past. An exclamation mark makes it shout, so it never gets one.
+## Finishing
+
+**A chapter.** `HEAR tools/voice/finish.py 10` joins the best takes and makes `private/voice/ch10.html`, where the author can hear each name and any passage. `HEAR tools/voice/sentences.py 10` then finds when each sentence begins and writes `private/voice/chapters/ch10.mp3` and `ch10.json`, which the site plays. A chapter without them has no "Hear it".
+
+**The daily lines.** `HEAR tools/voice/finish_lines.py` makes `private/voice/lines/MM-DD.mp3`, and `private/voice/lines.html`, where the author can hear the year. The site offers a recording only while the day still has the line it was made from.
+
+Both name what is still to record, which includes anything whose words, or whose spelling of a name, has changed since. A take named in `private/voice/ch10.choices.json` or `lines.choices.json` wins over the one they would choose.
+
+## What to know
+
+- A semicolon, a colon or a dash is given to the voice as "...", or it hurries past. An exclamation mark makes it shout, so it never gets one.
+- A phrase of two or three words is the least steady.
+- "Hushed" and "whisper" make the voice truly whisper, and "bright" or "eager" lift it until it sounds like someone else.
+- A name cut into many syllables with hyphens is read as a list, and its last syllable goes up. Spell it with as few hyphens as it takes. `names.yaml` follows how the author says each name in their own episodes, where they have said it.
 
 `tools/book/.venv/bin/python -m pytest tools/voice` runs the tests.
 

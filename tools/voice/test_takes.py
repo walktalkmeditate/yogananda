@@ -1,5 +1,5 @@
 """tools/book/.venv/bin/python -m pytest tools/voice"""
-from takes import best, misheard
+from takes import best, choose, misheard, takes_of
 
 GOOD = {"wrong": [], "pitch": 104, "voiced": 0.75, "wpm": 110}
 
@@ -42,3 +42,22 @@ def test_a_spelling_variant_is_not_a_mistake():
 
 def test_a_wrong_word_is_a_mistake():
     assert misheard([["strength", "death"]], "strength", {}) == [["strength", "death"]]
+
+
+def test_only_a_take_of_the_words_as_they_are_now_counts():
+    given = {"001.t1": "in Beh-nah-riz.", "001.t2": "in Benares."}
+    found = takes_of([{"id": "001", "text": "in Benares."}], given, {"001.t1": GOOD, "001.t2": GOOD}, {})
+    assert list(found["001"]) == ["001.t2"]
+
+
+def test_a_phrase_keeps_its_takes_when_its_number_changes():
+    assert list(takes_of([{"id": "007", "text": "Be still."}], {"006.t1": "Be still."}, {"006.t1": GOOD}, {})["007"]) == ["006.t1"]
+
+
+def test_a_phrase_that_was_never_recorded_has_none():
+    assert takes_of([{"id": "001", "text": "Be still."}], {}, {}, {}) == {}
+
+
+def test_the_author_s_choice_wins():
+    found = {"001": {"001.t1": GOOD, "001.t2": GOOD | {"wrong": [["peace", "piece of"]]}}}
+    assert choose(found, {"001": "001.t2"}) == {"001": "001.t2"}

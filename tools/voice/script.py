@@ -1,7 +1,8 @@
 """Turns a chapter and its direction into what thepilgrimage's clone_tts.py reads: a script and a score.
 
-    python3 tools/voice/script.py 10          writes private/voice/ch10.md and ch10.direction.json
-    python3 tools/voice/script.py 10 --lines  lists every line with its numbers, for writing the direction
+    tools/book/.venv/bin/python tools/voice/script.py 10                  every phrase, to private/voice/ch10.*
+    tools/book/.venv/bin/python tools/voice/script.py 10 again 007 123    only those phrases, to private/voice/again.*
+    tools/book/.venv/bin/python tools/voice/script.py 10 --lines          lists the lines with their numbers, for writing the direction
 
 The direction, tools/voice/directions/ch10.yaml, holds only numbers and notes, so it carries none of the book's text.
 """
@@ -15,7 +16,13 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 CLONE = Path(os.environ.get("PILGRIMAGE", Path.home() / "GitHub/momentmaker/thepilgrimage")) / "tools/voice-clone"
+sys.path.insert(0, str(CLONE))
 NUMBERS = "Zero One Two Three Four Five Six Seven Eight Nine Ten".split()
+LONGEST = 220
+"""Characters in a phrase, unless one line is longer. In a long phrase the voice forgets to be slow."""
+SENTENCE_S, PARAGRAPH_S, SCENE_S, HELD_S = 0.45, 0.8, 1.6, 0.9
+REST_S = {"breath": 0.7, "beat": 1.1, "held": 1.4}
+"""How long the silences are, in seconds."""
 
 
 def spoken(text: str) -> str:
@@ -29,48 +36,114 @@ def said(line: str, names: dict[str, str]) -> str:
     return line
 
 
-def main() -> None:
-    number = int(sys.argv[1])
+def quiet(text: str, run_on: bool = False) -> str:
+    """The words as they should be read quietly: a rest at each turn, and nothing shouted."""
+    text = text.translate(str.maketrans("“”‘’", '"\"\'\''))
+    text = re.sub(r"(?<!\w)'|'(?!\w)|\"", "", text)
+    text = re.sub(r"\s*\(([^)]*)\)(?=[.?!,;:]|$)", r", \1", text)
+    text = re.sub(r"\s*\(([^)]*)\)", r", \1,", text)
+    text = re.sub(r"!(?=—)", "", text)
+    text = re.sub(r"(?<=\bO)!|!(?=\s+[a-z])", ",", text).replace("!", ".")
+    text = re.sub(r"\b[A-Z]{2,}\b", lambda word: word[0].capitalize(), text)
+    text = re.sub(r"(?<=\w)\n", "\n" if run_on else ",\n", text)
+    text = re.sub(r"[,;:]?—\s*|[;:]\s+", "... ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def as_read(paragraphs: list[list[str]], direction: dict, names: dict[str, str]) -> list[list[dict]]:
+    """How each line is read: the chapter's one way of reading, the shade the direction adds, and the names as they sound."""
+    if stray := [i for i in direction if isinstance(i, int) and i >= len(paragraphs)]:
+        raise SystemExit(f"no paragraph {stray}")
+    read = []
+    for i, sentences in enumerate(paragraphs):
+        entry = direction.get(i, {})
+        if stray := [k for k in entry if isinstance(k, int) and k >= len(sentences)]:
+            raise SystemExit(f"paragraph {i} has no line {stray}")
+        lines = [(sentence, entry.get(k, {})) for k, sentence in enumerate(sentences)]
+        read.append(
+            [
+                {
+                    "printed": sentence,
+                    "text": said(quiet(sentence), names),
+                    "note": ", ".join(filter(None, [direction["every"], line.get("note", entry.get("note"))])),
+                    "after": line.get("after"),
+                }
+                for sentence, line in lines
+            ]
+        )
+    return read
+
+
+def phrases(paragraphs: list[list[dict]], breaks) -> list[dict]:
+    """What the voice is given at a time: a line, or a few short ones that are read alike, and the rests around them."""
+    found: list[dict] = []
+    for i, lines in enumerate(paragraphs):
+        if found:
+            found[-1]["after"] = max(found[-1]["after"], SCENE_S if i in breaks else PARAGRAPH_S)
+        joins = False
+        for line in lines:
+            held = line["after"] == "held"
+            if joins and not held and found[-1]["note"] == line["note"] and len(found[-1]["text"]) + len(line["text"]) < LONGEST:
+                found[-1]["text"] += " " + line["text"]
+                found[-1]["printed"] += " " + line["printed"]
+            else:
+                found.append({"text": line["text"], "note": line["note"], "printed": line["printed"], "before": HELD_S if held else 0, "after": SENTENCE_S})
+            if line["after"]:
+                found[-1]["after"] = REST_S[line["after"]]
+            joins = line["after"] is None
+    return [{"id": f"{n:03}", **phrase} for n, phrase in enumerate(found, 1)]
+
+
+def as_script(reading: list[dict]) -> tuple[str, dict]:
+    """A script and score for clone_tts.py. It always reads a title first, which is thrown away."""
+    script = "# The lines.\n\n" + "\n\n".join(line["text"] for line in reading) + "\n"
+    return script, {"version": 2, "slug": "yogananda-lines", "paragraphs": {str(n): {"note": line["note"]} for n, line in enumerate(reading, 1)}}
+
+
+def write(reading: list[dict], name: str, only: list[str]) -> None:
+    """Writes a script, or only some of its lines, to private/voice/."""
+    if stray := set(only) - {line["id"] for line in reading}:
+        raise SystemExit(f"no line {', '.join(sorted(stray))}")
+    reading = [line for line in reading if not only or line["id"] in only]
+    script, score = as_script(reading)
+    out = ROOT / "private/voice"
+    (out / f"{name}.md").write_text(script, "utf-8")
+    (out / f"{name}.direction.json").write_text(json.dumps(score, ensure_ascii=False, indent=1), "utf-8")
+    (out / f"{name}.reading.json").write_text(json.dumps(reading, ensure_ascii=False, indent=1), "utf-8")
+    print(f"{len(reading)} lines, {sum(len(line['text'].split()) for line in reading)} words")
+
+
+def names_as_said() -> dict[str, str]:
+    names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
+    return dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
+
+
+def lines_of(number: int) -> list[list[str]]:
+    """The chapter's title and paragraphs, each cut into its lines."""
+    from clone_tts import split_sentences
+
     book = json.loads((ROOT / "private/book/aoay-1946.json").read_text("utf-8"))
     chapter = next(c for c in book["chapters"] if int(c["number"]) == number)
     title = f"Chapter {NUMBERS[number]}. {chapter['title'].strip()}."
-    paragraphs = [title] + [spoken(" ".join(u["text"] for u in b["units"])) for b in chapter["blocks"]]
+    return [split_sentences(p) for p in [title] + [spoken(" ".join(u["text"] for u in b["units"])) for b in chapter["blocks"]]]
 
-    sys.path.insert(0, str(CLONE))
-    from clone_tts import split_sentences
 
-    lines = [split_sentences(p) for p in paragraphs]
-    if "--lines" in sys.argv:
-        for i, sentences in enumerate(lines):
+def directed(number: int) -> tuple[list[dict], dict[str, str]]:
+    """The chapter's phrases as the voice should read them now, and the names it respells."""
+    names = names_as_said()
+    direction = yaml.safe_load((ROOT / f"tools/voice/directions/ch{number:02}.yaml").read_text("utf-8"))
+    breaks = {i for i, entry in direction.items() if isinstance(i, int) and entry.get("break")}
+    return phrases(as_read(lines_of(number), direction, names), breaks), names
+
+
+def main() -> None:
+    number, rest = int(sys.argv[1]), sys.argv[2:]
+    if rest == ["--lines"]:
+        for i, sentences in enumerate(lines_of(number)):
             print(f"[{i}] " + " ".join(f"({k}) {s}" for k, s in enumerate(sentences)))
         return
-
-    names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
-    names = dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
-    direction = yaml.safe_load((ROOT / f"tools/voice/directions/ch{number:02}.yaml").read_text("utf-8"))
-    score: dict[str, dict] = {}
-    for i, sentences in enumerate(lines):
-        entry = direction.get(i, {})
-        noted = {k: v for k, v in entry.items() if isinstance(k, int)}
-        if stray := [k for k in noted if k >= len(sentences)]:
-            raise SystemExit(f"paragraph {i} has no line {stray}")
-        by_line = {str(k): dict(v) for k, v in noted.items()}
-        for k, sentence in enumerate(sentences):
-            if (say := said(sentence, names)) != sentence:
-                by_line.setdefault(str(k), {})["say"] = say
-        if entry.get("note") or by_line:
-            score[str(i)] = {**({"note": entry["note"]} if entry.get("note") else {}), **({"lines": by_line} if by_line else {})}
-    if stray := [i for i in direction if i >= len(paragraphs)]:
-        raise SystemExit(f"no paragraph {stray}")
-    rested = [("---\n\n" if direction.get(i, {}).get("break") else "") + p for i, p in enumerate(paragraphs)]
-
-    out = ROOT / "private/voice"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / f"ch{number:02}.md").write_text(f"# {title}\n\n" + "\n\n".join(rested[1:]) + "\n", "utf-8")
-    (out / f"ch{number:02}.direction.json").write_text(
-        json.dumps({"version": 2, "slug": f"aoay-ch{number:02}", "paragraphs": score}, ensure_ascii=False, indent=1), "utf-8"
-    )
-    print(f"{len(paragraphs)} paragraphs, {len(score)} with direction")
+    reading, _ = directed(number)
+    write(reading, rest[0] if rest else f"ch{number:02}", rest[1:])
 
 
 if __name__ == "__main__":

@@ -2,23 +2,28 @@
 
     ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/finish.py 10
 
-Reads private/voice/render-ch10/ (the manifest and clips from the mini) and private/voice/ch10.choices.json, which
-names a better take for a phrase, such as {"11": "t2", "86": "r3"}. Writes ch10.mp3, ch10.times.json and ch10.html.
+Reads what collect.py and hear.py left in private/voice/render-ch10/. Only a take of the phrase as it is now counts: if
+its words, or how a name in it is spelled for the voice, have changed since, it has to be recorded again. A take named
+in private/voice/ch10.choices.json, such as {"086": "086.t2"}, wins over the one chosen here. Writes ch10.mp3,
+ch10.times.json and ch10.html.
 """
 import html
 import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+from script import ROOT, directed
+from takes import choose, takes_of
+
 VOICE = ROOT / "private/voice"
-LUFS = -16
+SPEECH_DB, PEAK = -16, 0.84
+"""How loud the voice is while it speaks, the same for every line. A two-word line is too short for LUFS to measure."""
 EDGE_S = 0.12
 """Silence kept at each end of a clip. The pauses are the direction's."""
 
@@ -36,44 +41,55 @@ def trimmed(audio: np.ndarray, rate: int) -> np.ndarray:
     return clip
 
 
-def clip_of(folder: Path, unit: dict, choices: dict[str, str]) -> Path:
-    take = choices.get(str(unit["index"]), f"t{unit['take']}")
-    return folder / ("again" if take.startswith("r") else "clips") / f"{unit['index']:04}.{take}.wav"
+def leveled(audio: np.ndarray, rate: int) -> np.ndarray:
+    frame = int(rate * 0.04)
+    levels = np.sqrt((audio[: len(audio) // frame * frame].reshape(-1, frame) ** 2).mean(1))
+    speech = np.sqrt((levels[levels > np.percentile(levels, 95) * 0.1] ** 2).mean())
+    return audio * min(10 ** (SPEECH_DB / 20) / speech, PEAK / np.abs(audio).max())
+
+
+def picked(reading: list[dict], names: dict[str, str], name: str) -> tuple[dict[str, str], dict[str, list]]:
+    """The take to use for each line of what is being read, and what was heard wrong in it."""
+    folder, chosen = VOICE / f"render-{name}", VOICE / f"{name}.choices.json"
+    given, heard = (json.loads((folder / file).read_text("utf-8")) for file in ("takes.json", "heard.json"))
+    found = takes_of(reading, given, heard, names)
+    take = choose(found, json.loads(chosen.read_text("utf-8")) if chosen.exists() else {})
+    wrong = {id: found[id][one]["wrong"] for id, one in take.items()}
+    print(f"{len(take)} recorded; to record: {' '.join(line['id'] for line in reading if line['id'] not in take) or 'none'}")
+    print(f"to hear again: { {id: one for id, one in wrong.items() if one} }")
+    return take, wrong
 
 
 def main() -> None:
-    name = f"ch{int(sys.argv[1]):02}"
-    folder = VOICE / f"render-{name}"
-    units = json.loads((folder / "manifest.json").read_text("utf-8"))["units"]
-    chosen = VOICE / f"{name}.choices.json"
-    choices = json.loads(chosen.read_text("utf-8")) if chosen.exists() else {}
+    number = int(sys.argv[1])
+    name = f"ch{number:02}"
+    reading, names = directed(number)
+    takes, _ = picked(reading, names, name)
+    if len(takes) < len(reading):
+        raise SystemExit("the chapter isn't whole yet")
 
     pieces, times, at, rate = [], [], 0, 48000
-    for unit in units:
-        audio, found = sf.read(clip_of(folder, unit, choices), dtype="float32")
+    for phrase in reading:
+        audio, found = sf.read(VOICE / f"render-{name}/{takes[phrase['id']]}.wav", dtype="float32")
         if found != rate:
-            raise SystemExit(f"phrase {unit['index']} is {found} Hz, not {rate}")
-        clip = trimmed(audio, rate)
-        before, after = int(unit.get("gap_before", 0) * rate), int(max(0, unit["gap"] - EDGE_S) * rate)
-        times.append({"index": unit["index"], "start": round((at + before) / rate, 2), "end": round((at + before + len(clip)) / rate, 2), "text": unit["text"]})
+            raise SystemExit(f"phrase {phrase['id']} is {found} Hz, not {rate}")
+        clip = leveled(trimmed(audio, rate), rate)
+        before, after = int(phrase["before"] * rate), int(max(0, phrase["after"] - EDGE_S) * rate)
+        times.append({"index": phrase["id"], "start": round((at + before) / rate, 2), "end": round((at + before + len(clip)) / rate, 2), "text": phrase["printed"]})
         pieces += [np.zeros(before, np.float32), clip, np.zeros(after, np.float32)]
         at += before + len(clip) + after
 
-    joined = folder / "joined.wav"
-    sf.write(joined, np.concatenate(pieces), rate)
-    subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", joined, "-af", f"loudnorm=I={LUFS}:TP=-1.5:LRA=11", "-ar", "48000", "-b:a", "160k", VOICE / f"{name}.mp3"],
-        check=True,
-    )
+    with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
+        sf.write(wav.name, np.concatenate(pieces), rate)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav.name, "-b:a", "160k", VOICE / f"{name}.mp3"], check=True)
     (VOICE / f"{name}.times.json").write_text(json.dumps(times, ensure_ascii=False, indent=1), "utf-8")
-    (VOICE / f"{name}.html").write_text(page(name, times), "utf-8")
-    print(f"{len(units)} phrases, {at / rate / 60:.1f} minutes")
+    (VOICE / f"{name}.html").write_text(page(name, times, names), "utf-8")
+    print(f"{len(reading)} phrases, {at / rate / 60:.1f} minutes")
 
 
-def page(name: str, times: list[dict]) -> str:
-    names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
+def page(name: str, times: list[dict], names: dict[str, str]) -> str:
     rows = []
-    for word, sound in names.items():
+    for word, sound in sorted(names.items()):
         if first := next((t for t in times if re.search(rf"\b{word}\b", t["text"])), None):
             rows.append(f'<li><button data-from="{first["start"]}" data-to="{first["end"]}">{html.escape(word)}</button> <span>{html.escape(sound)}</span></li>')
     lines = " ".join(f'<span class="line" data-from="{t["start"]}" data-to="{t["end"]}">{html.escape(t["text"])}</span>' for t in times)

@@ -16,7 +16,7 @@ def rendered(folder, texts, takes=2):
     return folder
 
 
-READING = [{"day": "01-01", "text": "Be still."}, {"day": "01-02", "text": "Peace."}]
+READING = [{"id": "01-01", "text": "Be still."}, {"id": "01-02", "text": "Peace."}]
 
 
 def test_each_take_is_named_for_its_day(tmp_path):

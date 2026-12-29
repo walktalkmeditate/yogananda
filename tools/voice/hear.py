@@ -1,13 +1,15 @@
-"""Listens to every take of the daily lines: what a speech recognizer hears, and how the voice sounds.
+"""Listens to every take of the daily lines, or of a chapter: what a speech recognizer hears, and how the voice sounds.
 
-    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear.py
+    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear.py lines
+    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear.py ch10
 
-Reads private/voice/render-lines/, where collect.py puts the takes, and writes heard.json there: {"01-01.t1": {"wrong": [["said", "heard"]], "pitch", "voiced", "wpm", "seconds"}}.
+Reads private/voice/render-lines/ or render-ch10/, where collect.py puts the takes, and writes heard.json there: {"01-01.t1": {"wrong": [["said", "heard"]], "pitch", "voiced", "wpm", "seconds"}}.
 A take is listened to once.
 """
 import difflib
 import json
 import os
+import sys
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -66,7 +68,7 @@ def hear(task: tuple[Path, str]) -> tuple[str, dict]:
 
 
 def main() -> None:
-    takes = Path(__file__).resolve().parents[2] / "private/voice/render-lines"
+    takes = Path(__file__).resolve().parents[2] / f"private/voice/render-{sys.argv[1]}"
     given = json.loads((takes / "takes.json").read_text("utf-8"))
     out = takes / "heard.json"
     done = json.loads(out.read_text("utf-8")) if out.exists() else {}

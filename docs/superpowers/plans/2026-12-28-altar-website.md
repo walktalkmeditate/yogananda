@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author still has to say whether the voice's tone is right. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapter 10, saving, the saints' lamps and the backup file. It waits for a real phone too.
+**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapter 10, saving, the saints' lamps and the backup file. It waits for a real phone too.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -14,7 +14,7 @@
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are recorded too, softly, 54 minutes in all. The other 47 chapters are recorded only after the author has heard chapter 10 and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, with the names matched to how the author says them in their own episodes. The other 47 chapters are recorded only after the author has heard it and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
@@ -24,7 +24,7 @@ List the short links in the live database, so no page takes a name that's alread
 
 ## Needed from the author
 
-- A recording of the names, read in sentences. The script comes from the pronunciation list. (Voice)
+- A recording of the names that the author's own episodes don't have, once every chapter's names are listed. (Voice)
 - *The Holy Science* as printed in 1920. Every scan found online is a later, edited edition. Crystal Clarity, Ananda's publisher, reissued the 1920 text in December 2026. Sri Yukteswar has enough lines without it. (Later)
 - Premananda's *Sayings of Shyamacharan Lahiri*, $8–10, to read its copyright page. (Step 5)
 - A lawyer to review the sources. Worth starting now: it's the one step we can't speed up. (Step 8)
