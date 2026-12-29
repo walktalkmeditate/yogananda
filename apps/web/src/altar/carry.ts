@@ -44,6 +44,13 @@ export class Carrying {
     this.still = still;
   }
 
+  /** Draws a flame once out of sight, so the first one to be picked up doesn't stutter. */
+  warm(): void {
+    if (this.flame) return;
+    const unseen = new HeldFlame(-innerWidth, -innerHeight, 1, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => unseen.stop()));
+  }
+
   private wick(lamp: HTMLElement): { x: number; y: number; size: number } {
     const box = lamp.getBoundingClientRect();
     return { x: box.left + box.width / 2, y: box.bottom - box.height * 0.24, size: box.height * 0.5 };

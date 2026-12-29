@@ -362,6 +362,7 @@ for (const altar of altars) {
   );
 }
 altars.forEach((altar, i) => setTimeout(() => altar.playing?.warm(), (i + 1) * BETWEEN_SCENES_MS));
+setTimeout(() => carrying.warm(), (altars.length + 2) * BETWEEN_SCENES_MS);
 
 /* The flowers are fresh each day. They dim with the light, warm by their lamp, and swing in the air. */
 const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].map((canvas, i) => {
