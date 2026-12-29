@@ -1,7 +1,8 @@
 ---
 /* What a visitor can do with a line. deeds.ts wires them up. */
+import Icon from "../icons/Icon.astro";
 ---
 
-<button type="button" data-hear hidden>Hear it</button>
-<button type="button" data-save aria-pressed="false">Save it</button>
-<button type="button" data-share>Share it</button>
+<button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
+<button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
+<button type="button" class="glyph" data-share aria-label="Share it"><Icon name="share" /></button>

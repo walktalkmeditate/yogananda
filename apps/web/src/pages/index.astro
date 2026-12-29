@@ -3,6 +3,7 @@ import { loadContent } from "@yogananda/content";
 import Altar from "../altar/Altar.astro";
 import LookControl from "../altar/LookControl.astro";
 import StoryDialog from "../altar/StoryDialog.astro";
+import Icon from "../icons/Icon.astro";
 import Ways from "../layouts/Ways.astro";
 import Temple from "../altar/Temple.astro";
 import Within from "../altar/Within.astro";
@@ -39,8 +40,8 @@ const { masters, lines, stories } = content;
 
   <div class="dusk" data-dusk aria-hidden="true" hidden></div>
   <div class="way-out" data-way-out hidden>
-    <button type="button" data-fill>Hide the browser</button>
-    <button type="button" data-leave>Leave the altar</button>
+    <button type="button" class="glyph below from-right" data-fill aria-label="Hide the browser"><Icon name="fill" /></button>
+    <button type="button" class="glyph below from-left" data-leave aria-label="Leave the altar"><Icon name="leave" /></button>
     <p role="status" data-stand-said></p>
     <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>
   </div>

@@ -1,6 +1,7 @@
 ---
 import { loadContent } from "@yogananda/content";
 import Page from "../layouts/Page.astro";
+import Icon from "../icons/Icon.astro";
 import Ways from "../layouts/Ways.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 
@@ -17,7 +18,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
   </header>
   <main>
     <p class="none" data-none hidden>
-      Nothing is saved yet. When a line or a sentence speaks to you, choose “Save it” and it will wait for you here. <a href="/">Go to the altar</a> or <a href="/book/">open the book</a>
+      Nothing is saved yet. When a line or a sentence speaks to you, touch the ribbon <Icon name="save" /> under it, and it will wait for you here. <a href="/">Go to the altar</a> or <a href="/book/">open the book</a>
     </p>
     <ol data-saves></ol>
     <p class="said" role="status" data-said></p>
@@ -37,10 +38,10 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
       <blockquote><p></p></blockquote>
       <p class="from"></p>
       <div class="deeds">
-        <button type="button" data-hear hidden>Hear it</button>
-        <a data-open>Open its day</a>
-        <a data-read>Read on in the book</a>
-        <button type="button" data-remove>Remove it</button>
+        <button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
+        <a class="glyph" data-open aria-label="Open its day"><Icon name="year" /></a>
+        <a class="glyph" data-read aria-label="Read on in the book"><Icon name="book" /></a>
+        <button type="button" class="glyph" data-remove aria-label="Remove it"><Icon name="unsave" /></button>
       </div>
     </li>
   </template>
@@ -114,6 +115,19 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
     gap: 0 1.5rem;
     margin-top: 0.2rem;
   }
+  li .deeds {
+    gap: 0 0.75rem;
+    margin-left: -0.55rem;
+  }
+  .none :global(svg) {
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -0.3em;
+    fill: none;
+    stroke: var(--stone-ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
   .copy {
     margin-top: 4rem;
     padding-top: 1.6rem;
@@ -137,7 +151,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .deeds :is(a, button, label) {
+  .deeds :is(a, button, label):not(.glyph) {
     display: grid;
     align-items: center;
     min-height: 2.75rem;
@@ -153,7 +167,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
   .deeds :is(a, button, label)[hidden] {
     display: none;
   }
-  .deeds :is(a, button, label):hover {
+  .deeds :is(a, button, label):not(.glyph):hover {
     text-decoration-color: var(--flame);
   }
   .said {

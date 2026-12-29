@@ -1,6 +1,7 @@
 ---
 import type { Content } from "@yogananda/content";
 import { ONE_ALTAR, type Line } from "@yogananda/core";
+import Icon from "../icons/Icon.astro";
 import LineDeeds from "../line/LineDeeds.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 import "./altar.css";
@@ -47,8 +48,8 @@ const spoken = spokenLines(lines, content);
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
       <LineDeeds />
-      <button type="button" data-offer>Offer the light</button>
-      <button type="button" data-minute>Sit for one minute</button>
+      <button type="button" class="glyph" data-offer aria-label="Offer the light"><Icon name="offer" /></button>
+      <button type="button" class="glyph" data-minute aria-label="Sit for one minute"><Icon name="sit" /></button>
       <p class="said" role="status" data-said></p>
     </div>
   </div>

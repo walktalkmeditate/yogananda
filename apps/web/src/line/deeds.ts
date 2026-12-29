@@ -1,5 +1,6 @@
 import { asSpoken, isSaved, save, toSave, unsave, type Saved } from "@yogananda/core";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
+import { rename } from "../icons/names.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
 
@@ -41,12 +42,17 @@ export async function share(title: string, text: string, page: string): Promise<
   }
 }
 
+export function showSpeaking(button: HTMLButtonElement, speaking: boolean): void {
+  rename(button, speaking ? "Stop" : "Hear it");
+  button.toggleAttribute("data-speaking", speaking);
+}
+
 /** Makes a button that reads a recording aloud, and stops it. Call what it returns whenever the recording changes. */
 export function hearing(button: HTMLButtonElement, recording: () => string | undefined, say: (words: string) => void): () => void {
   const show = () => {
     const address = recording();
     button.hidden = !address;
-    button.textContent = address && voice.saying === address ? "Stop" : "Hear it";
+    showSpeaking(button, address !== undefined && voice.saying === address);
     if (address && voice.broken && voice.lately === address) say(DID_NOT_LOAD);
   };
   button.addEventListener("click", async () => {
@@ -70,7 +76,7 @@ export function toggleSave(one: Omit<Saved, "on">): string {
 
 export function showSaved(button: HTMLButtonElement, one: Pick<Saved, "at" | "text">): void {
   const kept = isSaved(saves(), one);
-  button.textContent = kept ? "Saved" : "Save it";
+  rename(button, kept ? "Saved" : "Save it");
   button.setAttribute("aria-pressed", String(kept));
 }
 

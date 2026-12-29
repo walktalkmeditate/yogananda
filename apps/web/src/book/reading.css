@@ -245,7 +245,7 @@ article {
   color: var(--stone-ink-quiet);
 }
 
-:is(.start, .saint, .bar, .look div) :is(button, a, select) {
+:is(.start, .saint, .bar, .look div) :is(button, a, select):not(.glyph) {
   display: grid;
   align-items: center;
   min-height: 2.75rem;
@@ -259,14 +259,13 @@ article {
   border: 0;
   cursor: pointer;
 }
-:is(.start, .saint, .bar, .look div) :is(button, a, select):hover {
+:is(.start, .saint, .bar, .look div) :is(button, a, select):not(.glyph):hover {
   text-decoration-color: var(--flame);
 }
 :is(.start, .saint, .bar) [hidden] {
   display: none;
 }
-.look [aria-pressed="true"],
-.bar [aria-pressed="true"] {
+.look [aria-pressed="true"] {
   text-decoration-color: var(--flame);
   text-decoration-thickness: 2px;
 }
@@ -288,9 +287,12 @@ article {
 }
 .bar div {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1.4rem;
+  gap: 0.5rem;
+  margin: 0 auto;
+}
+.bar div > :first-child {
+  margin-left: -0.55rem;
 }
 .said {
   padding: 0.4rem 0 0.1rem;
@@ -314,30 +316,6 @@ article {
   display: flex;
   margin: 0 -0.8rem 0 auto;
 }
-.bar .step,
-.bar .close {
-  width: 2.75rem;
-  place-items: center;
-}
-.bar .step::before {
-  content: "";
-  width: 0.7rem;
-  height: 0.7rem;
-  border: solid currentColor;
-  border-width: 0 0 2px 2px;
-  rotate: 135deg;
-  translate: 0 0.2rem;
-}
-.bar [data-on]::before {
-  rotate: -45deg;
-  translate: 0 -0.2rem;
-}
-.bar .close::before {
-  content: "";
-  width: 1.05rem;
-  height: 1.05rem;
-  background: linear-gradient(45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0);
-}
 .bar select {
   appearance: none;
   field-sizing: content;
@@ -348,7 +326,7 @@ article {
 }
 @media (max-width: 30rem) {
   .bar div {
-    gap: 1rem;
+    gap: 0.1rem;
   }
   .bar[data-speaking] [data-share] {
     display: none;

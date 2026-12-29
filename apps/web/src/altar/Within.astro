@@ -1,6 +1,7 @@
 ---
 import { SURENESS, type Content, type Story } from "@yogananda/content";
 import { asSpoken, type Line } from "@yogananda/core";
+import Icon from "../icons/Icon.astro";
 import LineDeeds from "../line/LineDeeds.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 import "./altar.css";
@@ -35,8 +36,8 @@ const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
       <LineDeeds />
-      <button type="button" data-offer>Set a lamp within</button>
-      <button type="button" data-minute>Sit for one minute</button>
+      <button type="button" class="glyph" data-offer aria-label="Set a lamp within"><Icon name="lamp" /></button>
+      <button type="button" class="glyph" data-minute aria-label="Sit for one minute"><Icon name="sit" /></button>
       <p class="said" role="status" data-said></p>
     </div>
   </div>

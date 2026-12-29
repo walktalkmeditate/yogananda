@@ -107,20 +107,7 @@
   visibility: visible;
 }
 .way-out button {
-  min-height: 2.75rem;
-  padding: 0;
   pointer-events: auto;
-  font: inherit;
-  font-size: 1rem;
-  color: var(--stone-ink);
-  text-decoration: underline #6f6c66;
-  text-underline-offset: 0.3em;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.way-out button[hidden] {
-  display: none;
 }
 .way-out p {
   flex-basis: 100%;

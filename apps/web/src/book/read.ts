@@ -1,7 +1,7 @@
 import { onItsOwn, sentenceAt, sentenceToSave } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { LAMP, SmallLamp } from "../lamps/small.ts";
-import { DID_NOT_LOAD, onSaves, saves, share, showSaved, toggleSave, WHOSE_VOICE } from "../line/deeds.ts";
+import { DID_NOT_LOAD, onSaves, saves, share, showSaved, showSpeaking, toggleSave, WHOSE_VOICE } from "../line/deeds.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
 import { keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
@@ -94,7 +94,7 @@ function putDown(): void {
 
 const saveIt = find<HTMLButtonElement>("[data-save]");
 const shareIt = find("[data-share]");
-const hearIt = find("[data-hear]");
+const hearIt = find<HTMLButtonElement>("[data-hear]");
 const findIt = find("[data-find]");
 const speedIs = find<HTMLSelectElement>("[data-speed]");
 const nowToSave = () => sentenceToSave({ id: idOf(now), text: wordsOf(now) }, from);
@@ -105,7 +105,7 @@ function showBar(): void {
   findIt.hidden = !away;
   saveIt.hidden = shareIt.hidden = away;
   hearIt.hidden = !recording;
-  hearIt.textContent = isSpeaking() ? "Stop" : "Hear it";
+  showSpeaking(hearIt, isSpeaking());
   speedIs.hidden = !isSpeaking();
   bar.toggleAttribute("data-speaking", isSpeaking());
   showSaved(saveIt, nowToSave());

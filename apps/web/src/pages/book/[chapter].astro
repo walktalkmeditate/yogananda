@@ -4,6 +4,7 @@ import { placeIn } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
 import { recordingOf, SPEEDS, voiceOf } from "../../book/chapter.ts";
 import Notes from "../../book/Notes.astro";
+import Icon from "../../icons/Icon.astro";
 import "../../book/reading.css";
 import Words from "../../book/Words.astro";
 import Page from "../../layouts/Page.astro";
@@ -103,17 +104,17 @@ const anchorOf = (id: string) => placeIn(id)!.anchor;
     <p class="said" role="status" data-said></p>
     <p class="unseen" aria-live="polite" data-read-out></p>
     <div>
-      <button type="button" data-hear hidden>Hear it</button>
+      <button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
       <select data-speed aria-label="Speed" hidden>
         {SPEEDS.map((times) => <option value={times}>{times}×</option>)}
       </select>
-      <button type="button" data-save aria-pressed="false">Save it</button>
-      <button type="button" data-share>Share it</button>
-      <button type="button" class="find" data-find hidden>Find the lamp</button>
+      <button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
+      <button type="button" class="glyph" data-share aria-label="Share it"><Icon name="share" /></button>
+      <button type="button" class="glyph" data-find aria-label="Find the lamp" hidden><Icon name="find" /></button>
       <span class="signs">
-        <button type="button" class="step" data-back aria-label="The sentence before"></button>
-        <button type="button" class="step" data-on aria-label="The next sentence"></button>
-        <button type="button" class="close" data-close aria-label="Close"></button>
+        <button type="button" class="glyph" data-back aria-label="The sentence before"><Icon name="back" /></button>
+        <button type="button" class="glyph" data-on aria-label="The next sentence"><Icon name="on" /></button>
+        <button type="button" class="glyph from-right" data-close aria-label="Close"><Icon name="leave" /></button>
       </span>
     </div>
   </aside>
