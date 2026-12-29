@@ -8,13 +8,13 @@
 | 1 | **Clear the repo** | The repo holds only this design, the plan, a README and a `.gitignore`, on a new history. |
 | 2 | **Foundation.** Workspace, `packages/core`, the content format and its checks, an Astro site, the short-link worker brought back. | The build rejects a misquoted line, a source without a basis and a missing date. A local run serves a page and still redirects a short link and a `/d/` link. |
 | 3 | **Look test.** One master, Lahiri Mahasaya at Benares, at full quality on phone and desktop. | The author approves the look. Nothing else is drawn before that. |
-| 4 | **Seven altars.** All five on one altar, each alone in a shrine, and the last one of dark glass. The other four worlds, the flame passed between them, the visitor's lamp, the hidden stories, the developing photograph, the special nights, sound, the one minute, reduced motion. | All seven run smoothly on a real phone. |
+| 4 | **Seven altars.** All five on one altar, each alone in a shrine, and the last one of dark glass. The other four worlds, the flame passed between them, the flame the visitor carries and what it becomes at each altar, offering the light, the hidden stories, the developing photograph, the special nights, sound, the one minute, reduced motion. | All seven run smoothly on a real phone. |
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. | The author has picked 366. |
 | 6 | **The altar site.** Today's line, day pages with share cards, the year, saving. | Every date has a page, and saves survive a reload. |
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** Chapter 10, the untrained clone against the fine-tuned one, heard blind. The full book is rendered only after the author picks a voice and the lawyer has answered.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Next is chapter 10, scored and rendered, for the author to hear. The full book is rendered only after that and after the lawyer has answered.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
@@ -24,7 +24,6 @@ List the short links in the live database, so no page takes a name that's alread
 
 ## Needed from the author
 
-- The Saints & Sages narration WAV files; only their transcripts are on this Mac. (Voice)
 - A recording of the names, read in sentences. The script comes from the pronunciation list. (Voice)
 - Premananda's *Sayings of Shyamacharan Lahiri*, $8–10, to read its copyright page. (Step 5)
 - A lawyer to review the sources. Worth starting now: it's the one step we can't speed up. (Step 8)

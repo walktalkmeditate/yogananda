@@ -34,7 +34,20 @@ The page is a way inward: from the altar in front of you to the light the altar 
 - **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
 - **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, to you, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
-- **Your own lamp.** Hold the flame, think of someone, let go. It burns there for twelve hours, only on that device.
+- **Each lamp is its own.** A spouted clay lamp for Galilee, a hollowed stone with snow on it, a brass stand, a brass lamp hung on a chain that swings in the air, an alabaster lotus, and a plain clay cup at the last altar. No two stand in the same place.
+- **The flame can be carried.** Take it from any lamp, carry it, and let go. It lights what it passes, leaves a line of light, and stays where it was let go, or as near as it can be seen. The button does the same for someone who can't drag. A visitor's lamp burns for twelve hours, only on that device.
+- **At each altar it becomes something else:**
+
+| Altar | What the flame becomes | The story beside it |
+|---|---|---|
+| Jesus | a clay lamp, and the lake goes still around it | "Peace, be still" |
+| Babaji | a lamp in the cliff, and the golden palace of chapter 34 gathers from the cloud, stands a few seconds, and is gone | a palace for one wish |
+| Lahiri Mahasaya | a leaf boat of marigolds, and the lamps it passes burn brighter | the lamp that had to last till dawn |
+| Sri Yukteswar | a star, joined by a thread of light to the one before it | not ruled by the stars |
+| Yogananda | a rose on the sea, and the waves break gold | after the ocean, a broom |
+| You | a flame inside the dark glass, in a ring around where the light forms | |
+
+- **Offering the light.** On the altar of five, circle the flame before the pictures, or press "Offer the light" and it circles by itself. Each time around, a bell rings, the lamps leap and petals fall. After the third, the carved eye over the altar opens for a few seconds.
 - **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
 - **The photograph that wouldn't take.** The first time, Lahiri Mahasaya's picture comes up out of blank silver. The photograph itself is never altered.
 - **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.
@@ -88,7 +101,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 - VoxCPM2, directed line by line, as the Pilgrim Age essays already are.
 - It takes plain text with no phonetic input, so names need a pronunciation list (roughly 700 words, by a rough count) and recordings of the author saying them in sentences.
-- Fine-tuning (LoRA) against the current untrained clone is decided by a blind listen to one chapter.
+- The untrained clone is the voice. Fine-tuning (LoRA) was tried three times on 2026-12-28 and lost every blind listen: it learns the room along with the voice, so the background shifts partway through a read.
 
 ## Saving, with no accounts
 
