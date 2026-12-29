@@ -9,6 +9,11 @@ uniform float uAwake;
 /* How far the room has dimmed around the flame lifted in arati, and whether the lamps wait for the morning's flame. */
 uniform float uArati;
 uniform float uWaiting;
+/* The incense: its foot, how tall a whole stick is, and how much of one stands there. Then whether it burns, and whether it has burned out. */
+uniform vec4 uStick;
+uniform vec2 uStickBurns;
+/* The light that rises when it is out. */
+uniform float uRisen;
 
 /* The sun rises and sets behind the middle of the altar. */
 const float SUN_X = 1.2;
@@ -201,6 +206,50 @@ void landscape(vec2 r, vec2 q, vec2 sides, float moonAcross, inout float tone, i
   }
 }
 
+/* A stick in a small brass cup, with ashes around it. A thin gray end of ash clings over the ember. */
+void stickOfIncense(vec2 px, float glow, inout float tone, inout vec3 fire) {
+  float whole = uStick.z;
+  vec2 p = vec2(px.x - uStick.x, uStick.y - px.y);
+  if (whole <= 0.0 || abs(p.x) > whole * 0.5 || p.y < -whole * 0.12 || p.y > whole * 1.35) return;
+  float by = (0.5 + 0.6 * clamp(glow, 0.0, 1.4)) * uLit;
+  float stands = whole * 0.045;
+  float tall = stands + whole * uStick.w;
+  float middle = 0.05 * p.y;
+  float half_ = max(1.0, whole * 0.0115);
+  float on = smoothstep(half_ + 0.6, half_ - 0.6, abs(p.x - middle)) * smoothstep(tall + 0.6, tall - 0.6, p.y) * step(stands, p.y);
+  float round_ = 0.4 + 0.6 * sqrt(max(0.0, 1.0 - sq((p.x - middle) / (half_ + 0.6))));
+  /* Bare bamboo at the foot, and rolled dark paste above it, with a grain. */
+  float bare = smoothstep(whole * 0.014, 0.0, p.y - stands - whole * 0.055);
+  float rolled = mix(0.72 + 0.4 * noise(vec2(p.x / half_, p.y / half_ * 0.6)), 1.25, bare);
+  tone = mix(tone, (0.06 + 0.4 * uDay) * round_ * rolled, on);
+  fire = mix(fire, mix(EMBER, FLAME, 0.62) * (0.5 + 0.35 * bare) * by * round_ * rolled, on);
+
+  /* The cup, turned from brass, and the ashes that have fallen by it. */
+  float ash = whole * 0.16;
+  float strewn = smoothstep(0.58, 0.8, noise(px / max(1.0, whole * 0.012))) * exp(-sq(p.x / ash) - sq((p.y + whole * 0.004) / (whole * 0.02)));
+  strewn *= max(uStickBurns.y, uStickBurns.x * 0.55) * step(px.y, uLedge - 1.0);
+  tone = mix(tone, 0.34 + 0.45 * uDay, strewn);
+  fire = mix(fire, mix(FLAME, CORE, 0.35) * 0.42 * by, strewn * 0.8);
+  vec2 c = vec2(p.x, p.y) / (whole * 0.085);
+  float up = clamp(c.y / 0.8, 0.0, 1.0);
+  float wide = max(0.44 * smoothstep(0.3, 0.0, up), 0.95 * pow(up, 0.42) * smoothstep(0.08, 0.3, up));
+  float bowl = smoothstep(0.07, -0.07, max(abs(c.x) - max(wide, 0.22), max(-c.y, c.y - 0.8)));
+  float shine = 0.22 + 0.8 * exp(-sq((c.x / max(wide, 0.22) - 0.35) / 0.28)) + 0.55 * exp(-sq((c.y - 0.75) / 0.09));
+  tone = mix(tone, (0.05 + 0.4 * uDay) * shine, bowl);
+  fire = mix(fire, mix(EMBER, FLAME, 0.55) * 0.8 * by * shine, bowl);
+
+  if (uStickBurns.x > 0.0) {
+    vec2 tip = vec2(0.05 * tall, tall);
+    float away = length(p - tip);
+    float breath = 0.75 + 0.35 * noise(vec2(uTime * 0.9, 4.0));
+    float r = max(1.8, whole * 0.016);
+    fire += (mix(EMBER, FLAME, 0.4) * 2.2 * exp(-sq(away / r)) + EMBER * (0.42 * exp(-away / (r * 3.2)) + 0.1 * exp(-away / (r * 14.0)))) * breath;
+    vec2 a = p - tip - vec2(0.0, r * 0.7);
+    float clings = smoothstep(half_ + 0.5, half_ - 0.5, abs(a.x - 0.18 * a.y)) * step(0.0, a.y) * smoothstep(r * 3.4, r * 3.0, a.y);
+    tone = mix(tone, 0.2 + 0.45 * uDay, clings * 0.8);
+  }
+}
+
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 q = vec2(uWidth - (uSize.x - px.x) / uUnit, (px.y - uHorizon) / uUnit);
@@ -348,6 +397,7 @@ void main() {
       fire += uWaiting * breath * (mix(EMBER, FLAME, 0.55) * (2.4 * exp(-sq(away / 0.05)) + 0.75 * exp(-away * 5.5)) + EMBER * 0.34 * exp(-away * 1.15));
     }
   }
+  stickOfIncense(px, glow, tone, fire);
   for (int i = 0; i < OFFERED; i++) {
     vec4 lamp = uOffered[i];
     if (lamp.w <= 0.0) continue;
@@ -358,6 +408,12 @@ void main() {
   }
 
   tone *= 1.0 - 0.62 * uArati;
+  /* Light fills the altar like a slow dawn, brightest where the star is. */
+  if (uRisen > 0.0) {
+    float from = length(vec2(px.x - mid, uPictures[CENTER].y - across * 0.43 - px.y)) / across;
+    tone = mix(tone, tone * 1.6 + 0.05, uRisen);
+    fire += (fire * 0.7 + mix(FLAME, CORE, 0.45) * (0.5 * exp(-from * 0.75) + 0.13)) * uRisen;
+  }
   vec2 edge = (px / uSize - 0.5) * vec2(0.9, 0.8);
   tone *= 1.0 - 0.93 * dot(edge, edge);
   float gone = smoothstep(0.0, 0.75, abs(uAway));

@@ -366,7 +366,7 @@ blockquote p[data-size="small"] {
 }
 
 /* One minute: everything steps back but the picture, the flame and the line. */
-[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, nav, header, .look) {
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, nav, header, .look) {
   opacity: 0;
   visibility: hidden;
 }
@@ -377,7 +377,7 @@ blockquote p[data-size="small"] {
 [data-sitting] body * {
   pointer-events: none !important;
 }
-:is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, nav, header, .look) {
+:is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, nav, header, .look) {
   transition:
     opacity 1.6s,
     visibility 1.6s;
@@ -446,13 +446,26 @@ blockquote p[data-size="small"] {
   z-index: 3;
   cursor: grabbing;
 }
+/* A stick of incense, which the scene draws. */
+.incense {
+  position: absolute;
+  z-index: 2;
+  width: 44px;
+  border-radius: 0.5rem;
+  cursor: ns-resize;
+  touch-action: pan-y;
+  transform: translate(-50%, -100%);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
 /* Hands are held to the flame, and nothing on the altar itself is under them. The buttons still are, for whoever wants to leave. */
 [data-blessing] {
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
 }
-[data-blessing] :is(.five *, .gift) {
+[data-blessing] :is(.five *, .gift, .incense) {
   pointer-events: none !important;
 }
 .icon a {

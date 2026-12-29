@@ -94,7 +94,8 @@ export class Smoke {
     this.restless = restless;
   }
 
-  step(air: Blowing, tip: Point, seconds: number): void {
+  /** Without a tip nothing burns, and only what is already in the air goes on. */
+  step(air: Blowing, tip: Point | undefined, seconds: number): void {
     this.time += seconds;
     for (const puff of this.points) {
       puff.age += seconds;
@@ -110,6 +111,7 @@ export class Smoke {
       puff.y += puff.vy * seconds;
     }
     while (this.points[0] && this.points[0].age > SMOKE_LASTS_S) this.points.shift();
+    if (!tip) return;
     for (this.waited += seconds; this.waited >= PUFF_EVERY_S; this.waited -= PUFF_EVERY_S) {
       const late = this.waited - PUFF_EVERY_S;
       this.points.push({ x: tip[0], y: tip[1] - SMOKE_RISES * late, vx: 0, vy: -SMOKE_RISES, age: late });

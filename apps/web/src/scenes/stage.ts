@@ -91,6 +91,16 @@ export interface Altar {
   icons?: { picture: HTMLElement; lamp: HTMLElement }[];
 }
 
+/** A stick of incense: its foot, how tall a whole one is, and how much of one stands there, 0 to 1. */
+export interface Incense {
+  x: number;
+  y: number;
+  whole: number;
+  height: number;
+  burns: boolean;
+  out: boolean;
+}
+
 /** What the rest of the page tells a scene, asked for on every frame. */
 export interface Telling {
   hour(): number;
@@ -119,12 +129,17 @@ export interface Telling {
   /** How far the room has dimmed around a flame lifted before the five, and whether their lamps wait to be lit, 0 to 1. */
   arati?(): number;
   waiting?(): number;
+  /** The stick of incense on the altar of five, in the window's own pixels, and how high the light has risen since it went out. */
+  incense?(): Incense | undefined;
+  risen?(): number;
   /** Which of those pictures today's line belongs to. */
   today?(): number;
 }
 
 /** Where the tip of the incense is from the place its lamp stands, in the lamp's own size. The shader draws the stick there. */
 const INCENSE_TIP = { x: 1.02 + 0.125, y: 0.12 - 1.25 };
+/** How far the stick on the altar of five leans, as a share of its height, and how high in its cup it stands. */
+const STICK = { leans: 0.05, stands: 0.045 };
 /** How far above the picture's foot an ordinary lamp's flame begins, in the lamp's own size. */
 const STANDS = 0.2;
 /** How many times a browser may take the graphics card back before a scene that won't build is left alone. */
@@ -136,6 +151,8 @@ const DEPTH = { across: 0.008, down: 0.005, follows: 0.7 };
 /** How long the land behind an altar takes to come into view, once it is drawn. */
 const ARRIVES_MS = 1400;
 const TOUCHES = 6;
+/** Every stick of incense gives two threads of smoke, one thin and one wide. */
+const INCENSE_THREADS = 2;
 const TOUCH_EVERY_S = 0.11;
 /** How long a still picture's smoke has been rising. */
 const SMOKE_ALREADY_S = 5;
@@ -314,7 +331,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     if (scene.snow) things.flakes = new Flakes(Math.round(Math.min(340, 110 + 150 * aspect)), aspect, 34);
     if (scene.blaze) things.embers = new Embers(21);
     things.threads = [
-      ...(altar.icons ? [] : [{ smoke: new Smoke(1), wide: 1, dense: 0.95 }, { smoke: new Smoke(0.8), wide: 1.5, dense: 0.5 }]),
+      { smoke: new Smoke(1), wide: 1, dense: 0.95 },
+      { smoke: new Smoke(0.8), wide: 1.5, dense: 0.5 },
       ...(scene.blaze?.smokes ? [{ smoke: new Smoke(1.5), wide: 4.6, dense: 0.34 }] : []),
     ];
   };
@@ -457,7 +475,18 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       set("uToday", telling.today?.() ?? -1);
       set("uArati", telling.arati?.() ?? 0);
       set("uWaiting", telling.waiting?.() ?? 0);
+      set("uRisen", telling.risen?.() ?? 0);
     }
+    const stick = telling.incense?.();
+    if (stick) {
+      set("uStick", [(stick.x - box.left) * ratio, (stick.y - box.top) * ratio, stick.whole * ratio, stick.height]);
+      set("uStickBurns", [stick.burns ? 1 : 0, stick.out ? 1 : 0]);
+    }
+    const tipOf = (one: Incense | undefined): Point | undefined => {
+      if (!one?.burns) return undefined;
+      const up = one.whole * (STICK.stands + one.height);
+      return [(one.x - box.left + up * STICK.leans) / room.high, (one.y - box.top - up) / room.high];
+    };
     set("uGlass", telling.glass ? Math.max(0.001, telling.glass()) : 0);
 
     /* Everything below is in window heights from the section's corner, which is how the air is measured. */
@@ -530,11 +559,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     letLoose(width / high);
-    const tip = place(stand.x + wick.size * INCENSE_TIP.x, stand.y + wick.size * INCENSE_TIP.y);
+    const tip = altar.icons ? tipOf(stick) : place(stand.x + wick.size * INCENSE_TIP.x, stand.y + wick.size * INCENSE_TIP.y);
     const blaze = scene.blaze && place(...onScreen(scene.blaze.at));
-    const incense = altar.icons ? 0 : 2;
     const waft = (seconds: number) =>
-      things.threads.forEach(({ smoke }, i) => smoke.step(air, i < incense ? [tip[0] + 0.0006 * i, tip[1]] : blaze!, seconds));
+      things.threads.forEach(({ smoke }, i) => smoke.step(air, i < INCENSE_THREADS ? tip && [tip[0] + 0.0006 * i, tip[1]] : blaze!, seconds));
     if (passed) {
       waft(passed);
       things.flakes?.step(air, passed);

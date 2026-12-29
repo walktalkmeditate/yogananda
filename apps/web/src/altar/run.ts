@@ -1,4 +1,4 @@
-import { altarDay, asSpoken, carriedFlame, dayNumber, DOWN_THE_LINE_S, downTheLine, fallen, type Gift, giftNow, lampsAt, lightAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, placeOfZone, type Point, setLamp, Shy, SITTING_S, skyHour, starInStillness } from "@yogananda/core";
+import { altarDay, asSpoken, carriedFlame, dayNumber, DOWN_THE_LINE_S, downTheLine, fallen, type Gift, giftNow, lampsAt, lightAfter, lightAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, placeOfZone, type Point, setLamp, Shy, SITTING_S, skyHour, starInStillness } from "@yogananda/core";
 import { rename } from "../icons/names.ts";
 import { attend } from "../line/deeds.ts";
 import type { Spoken } from "../line/spoken.ts";
@@ -11,6 +11,7 @@ import { Carrying, type LetGo, type Stay } from "./carry.ts";
 import { Garland } from "./garland.ts";
 import { DayFlower } from "./gift.ts";
 import { holdHandsTo } from "./hands.ts";
+import { Incense } from "./stick.ts";
 import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
@@ -530,6 +531,10 @@ for (const altar of altars) {
       awake: () => altar.awake,
       ...(altar.holdsAll ? { open: () => (still.matches ? 0 : star()) } : {}),
       each: () => altar.each,
+      ...(altar.holdsAll && {
+        incense: () => incense && { ...incense.place, ...incense.standing() },
+        risen: () => (still.matches ? 0 : lightAfter(incense?.outFor ?? -1)),
+      }),
       arati: dimming,
       waiting: () => (altar.waits ? 1 : 0),
       today: () => ONE_ALTAR.indexOf(altar.line.master),
@@ -561,6 +566,27 @@ async function openTheAltars(): Promise<void> {
   }
   carrying.warm();
 }
+
+/* The incense keeps the time of a sitting. */
+const incense = five && new Incense(find(five.section, "[data-incense]"), five.section, {
+  fire: () => {
+    if (five.waits) five.lightTheLamps();
+    return five.isLit && !five.lighting;
+  },
+  say: (words) => five.say(words),
+  changed: () => still.matches && refreshAll(),
+});
+/** When it goes out, the altar comes up out of the dim it settled into, as it does at a touch. */
+let burning = incense?.standing().burns;
+setInterval(() => {
+  const burns = incense?.standing().burns;
+  if (burning && !burns) {
+    movedAt = performance.now();
+    incense?.describe();
+    if (still.matches) refreshAll();
+  }
+  burning = burns;
+}, 1000);
 
 /* The flowers are fresh each day. They dim with the light, warm by their lamp, and swing in the air. */
 const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].map((canvas, i) => {
@@ -656,6 +682,7 @@ const showToday = () => {
     five?.say("");
     notice();
   }
+  incense?.describe();
   gift = recall("gift", gift);
   flower?.settle();
   if (still.matches) hangStill();

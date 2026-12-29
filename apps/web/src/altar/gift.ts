@@ -1,6 +1,7 @@
 import { drawBlossom, KINDS, SHEET } from "./blossom.ts";
 import { rename } from "../icons/names.ts";
 import type { FlowerLight } from "./garland.ts";
+import { measureLedge, whenLedgeMoves } from "./ledge.ts";
 
 const MOVED_PX = 6;
 /** How far outside a picture a flower may be let go and still be laid before it, as a share of its width. */
@@ -41,8 +42,7 @@ export class DayFlower {
     this.icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.canvas.ariaHidden = "true";
     button.append(this.canvas);
-    const sizes = new ResizeObserver(() => this.settle());
-    for (const part of [section, section.querySelector(".words")!]) sizes.observe(part);
+    whenLedgeMoves(section, () => this.settle());
     button.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       button.removeAttribute("data-dropped");
@@ -103,29 +103,25 @@ export class DayFlower {
   /** Puts it where it belongs just now: before someone, or waiting on the ledge. */
   settle(): void {
     rename(this.button, this.given.name());
-    const box = this.section.getBoundingClientRect();
-    const pictures = this.icons.map((icon) => icon.querySelector(".picture")!.getBoundingClientRect());
-    const lamps = this.icons.map((icon) => icon.querySelector(".lamp")!.getBoundingClientRect());
-    if (!box.width || !pictures[0]?.width) return;
+    const ledge = measureLedge(this.section);
+    if (!ledge) return;
+    const { box, icons, pictures, lamps, size, foot, between } = ledge;
     const before = this.given.before();
-    const laid = this.icons.findIndex((icon) => icon.dataset["icon"] === before);
-    const lowest = Math.max(...lamps.map(({ bottom }) => bottom));
-    const row = pictures.filter((_, i) => lowest - lamps[i]!.bottom < 2);
-    const size = Math.min(...pictures.map(({ width }) => width));
+    const laid = icons.findIndex((icon) => icon.dataset["icon"] === before);
     let spot: { x: number; y: number; wide: number };
     if (laid >= 0) {
       const { left, width, bottom } = pictures[laid]!;
       spot = { x: left + width * 0.24, y: bottom + width * 0.075, wide: size * 0.62 };
-    } else if (row.length === 2) {
-      /* Upright, there is room on the ledge between the lower two. */
-      const [a, b] = row.sort((one, other) => one.left - other.left) as [DOMRect, DOMRect];
-      spot = { x: (a.right + b.left) / 2, y: lowest, wide: size * 0.86 };
+    } else if (between) {
+      /* To the right of the incense. */
+      const [{ right: from }, { left: to }] = between;
+      const wide = Math.min(size * 0.86, (to - from) * 0.56);
+      spot = { x: to - (to - from) * 0.06 - wide / 2, y: foot, wide };
     } else {
       /* In a row it lies past the last of them, in what room there is beside the lamp. */
-      const last = row.reduce((most, one) => (one.right > most.right ? one : most));
       const free = box.right - Math.max(...lamps.map(({ right }) => right));
       const wide = Math.min(size * 0.72, free * 0.92);
-      spot = { x: Math.min(box.right - free * 0.03 - wide / 2, last.right + size * 0.38), y: lowest, wide };
+      spot = { x: Math.min(box.right - free * 0.03 - wide / 2, Math.max(...pictures.map(({ right }) => right)) + size * 0.38), y: foot, wide };
     }
     this.wide = spot.wide;
     const high = (spot.wide * SHEET.high) / SHEET.wide;

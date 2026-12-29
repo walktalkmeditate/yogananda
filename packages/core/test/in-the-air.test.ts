@@ -87,6 +87,16 @@ describe("a lamp hung on a chain", () => {
 });
 
 describe("a thread of smoke", () => {
+  it("ends with the stick, and what is in the air goes on rising until it is gone", () => {
+    const smoke = new Smoke();
+    run(2, () => smoke.step(wind(0), [0.5, 0.8], STEP));
+    const highest = smoke.points[0]!.y;
+    run(1, () => smoke.step(wind(0), undefined, STEP));
+    expect(smoke.points[0]!.y).toBeLessThan(highest);
+    expect(Math.min(...smoke.points.map(({ age }) => age))).toBeGreaterThan(0.9);
+    run(6, () => smoke.step(wind(0), undefined, STEP));
+    expect(smoke.points).toHaveLength(0);
+  });
   const risen = (air: { at(x: number, y: number): Point }, seconds = 3) => {
     const smoke = new Smoke();
     run(seconds, () => smoke.step(air, [0.5, 0.8], STEP));
