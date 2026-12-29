@@ -5,7 +5,7 @@ import pytest
 from book import BookError
 from book.scans import Scan, build_scans, parse_scan
 
-SCAN = Scan(id="songs-1923", title="Songs of the Soul", folder="songs", pages=[[13, 14, 7]], fixes=[])
+SCAN = Scan(id="songs-1923", title="Songs of the Soul", folder="songs", pages=[[13, 14, 7]], hyphens=[], fixes=[])
 
 
 def page(ocr: str, **changes) -> str:
@@ -30,6 +30,46 @@ def test_a_number_alone_is_not_the_books_words(number):
 
 def test_a_word_cut_by_the_line_is_made_whole():
     assert page("the permanent avoid-\nance of pain") == "the permanent avoidance of pain"
+
+
+def pages(*ocr: str) -> list[str]:
+    scan = SCAN._replace(pages=[[13, 12 + len(ocr), 7]])
+    blocks = parse_scan(scan, {13 + i: text for i, text in enumerate(ocr)})["chapters"][0]["blocks"]
+    return [block["units"][0]["text"] for block in blocks]
+
+
+def test_a_compound_cut_by_the_line_keeps_its_hyphen_if_the_book_writes_it_with_one():
+    assert pages("the life-force flows", "all life-\nforce is one")[1] == "all life-force is one"
+
+
+def test_a_compound_is_known_by_its_parts():
+    assert pages("deep-sea-spaces", "the deep sea-\nspaces")[1] == "the deep sea-spaces"
+
+
+def test_a_compound_may_be_named_when_the_book_writes_it_only_once():
+    assert page("Love-\ndrunk eyes", hyphens=["love-drunk"]) == "Love-drunk eyes"
+
+
+def test_a_word_the_book_mostly_writes_whole_is_made_whole():
+    assert pages("today, today and to-day", "to-\nday")[1] == "today"
+
+
+def test_a_word_cut_by_the_page_is_whole_on_the_first_page():
+    assert pages("I beheld the resur-", "rection of all\nthings") == ["I beheld the resurrection", "of all\nthings"]
+
+
+def test_only_the_rest_of_the_word_leaves_the_second_page():
+    assert pages("the resur-", "rection\nof all") == ["the resurrection", "of all"]
+
+
+def test_a_dash_at_the_end_of_a_page_is_not_a_cut_word():
+    assert pages("wait—", "then go") == ["wait—", "then go"]
+
+
+def test_a_cut_word_does_not_reach_over_a_gap_in_the_scan():
+    scan = SCAN._replace(pages=[[13, 13, 7], [15, 15, 9]])
+    blocks = parse_scan(scan, {13: "the resur-", 15: "rection"})["chapters"][0]["blocks"]
+    assert blocks[1]["units"][0]["text"] == "rection"
 
 
 def test_lines_and_stanzas_keep_their_shape():

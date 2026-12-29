@@ -1,11 +1,13 @@
 # Old printings read from page scans. Each page keeps the number printed on it.
 # pages: runs of [first page of the scan, last page of the scan, number printed on the first].
+# hyphens: compounds that a line's end cut at their own hyphen, and the book writes nowhere else.
 # fixes: where the reading machine misread the scan, looked up on the page itself. In Whispers from Eternity
 # each prayer's title stands in the margin, and the machine read it into the first lines.
 songs-1923:
   title: Songs of the Soul
   folder: songs-of-the-soul-1923
   pages: [[13, 112, 7]]
+  hyphens: [lustre-smeared]
   fixes:
     - { page: 8, was: "at night, ~", now: "at night," }
     - { page: 22, was: "‘Hello, playmate, I am here!”’", now: "“Hello, playmate, I am here!”" }
@@ -13,6 +15,7 @@ religion-1925:
   title: The Science of Religion
   folder: science-of-religion-1925
   pages: [[25, 131, 1]]
+  hyphens: [all-merciful, long-continued, pain-consciousness, root-cause, standard-bearers]
   fixes:
     - page: 35
       was: "Jit is"
@@ -22,6 +25,11 @@ whispers-1929:
   folder: whispers-from-eternity-1929
   # The scan has page 71 twice, once out of order.
   pages: [[11, 63, 17], [65, 214, 70], [216, 224, 220]]
+  hyphens:
+    [all-serving, brain-made, clay-ball, daily-acting, flower-footprints, flower-qualities, gloom-shrouded,
+     harvest-fields, ignorance-stricken, love-drunk, mercy-face, myriad-hued, om-holy, purity-exuding, self-respect,
+     sense-pleasures, soul-craving, soul-nourishing, soul-songs, summer-zephyrs, symbol-idols, symbol-veil,
+     violet-dreams, war-cry]
   fixes:
     - page: 36
       was: "Demand for the O Father, when I was blind opening of the _I found not a door which led to spiritual temple Thee, but now that Thou hast doors every: opened my eyes, I find doors where. everywhere:"
