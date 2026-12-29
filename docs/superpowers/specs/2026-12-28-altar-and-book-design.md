@@ -67,7 +67,7 @@ The page is a way inward: from the altar in front of you to the light the altar 
 - **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.
 - **One minute:** the flame leaves its lamp. The world goes dark, whirling light gathers, and it becomes "the opal-blue spiritual eye, ringed in gold and centered with a white pentagonal star", as Kashi Moni describes it in chapter 31. It breathes, slowly, until the flame comes home.
 - **Bedside altar,** with the apps: the lamp, the line and the clock on a charging phone.
-- **Saints' lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
+- **Saints' lamps:** each chapter with a saint in it has a lamp to light when you finish it. No streaks and no counts.
 
 ## The lines
 
@@ -106,7 +106,12 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 ## The book
 
 - 48 chapters, about 137,600 words, split into 9,257 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
-- Tap a sentence to hear it, save it or share it. While the voice plays, the current sentence is lit.
+- **A lamp stands in the margin by the sentence you are on.** Tap a sentence to bring it there, and to hear it, save it or share it. While the voice reads, the lamp moves down with it and the page follows, until you look away. It waits where you stopped.
+- **The chapters are the courses of a lamp pillar,** a *deepastambha*, as stands before a temple. A saint's chapter reaches out to hold a lamp. You light it yourself at the end of the chapter, or it lights when the voice has read you to the end.
+- A daily line from the book links to its sentence. Someone who only came to see it keeps their own place.
+- Notes stand in the margin where there's room, and open under their paragraph where there isn't. The text comes in five sizes, on a dark page or a light one.
+- Set in Vollkorn, which has the italics that Eczar lacks.
+- A sentence cut from a longer speech gets its missing quotation mark when it stands alone.
 - Audio is one file per chapter plus a timing file that gives each sentence its start and end.
 - The site says plainly that the narration is an AI model of the author's voice, made by the author.
 

@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 is built: hear, save and share a line, a page and a card for every day, the year as lamps on the steps to the river, and the saved lines. It waits for the last recordings.
+**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author still has to say whether the voice's tone is right. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapter 10, saving, the saints' lamps and the backup file. It waits for a real phone too.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -14,7 +14,7 @@
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are being recorded too, softly, and the altar gets a way to hear them in step 6. The full book is rendered only after that and after the lawyer has answered.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are recorded too, softly, 54 minutes in all. The other 47 chapters are recorded only after the author has heard chapter 10 and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file), or it goes to R2, where a part of a file can be sent without reading all of it.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
