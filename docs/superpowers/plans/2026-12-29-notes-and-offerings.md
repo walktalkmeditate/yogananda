@@ -39,20 +39,16 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 
 ## Needed from the author
 
-- A Telegram bot, made with Telegram's BotFather. Its secret goes straight into Cloudflare and never into this repo. (Step 5)
-- A Turnstile widget for yogananda.app, in the author's Cloudflare account. (Step 5)
+- A Telegram bot, made with Telegram's BotFather, and one run of `npm run offerings:open`. (Step 5)
 - A yes before anything is put online. (Step 5)
 
 ## Turning it on (step 5)
 
-The site takes no offerings until these five are set, and says “Offerings are resting”. The pages ask for offerings either way, so the table is made before the first deploy, with `npx wrangler d1 migrations apply yogananda-db --remote`.
+The site takes no offerings until these five are set, and says “Offerings are resting”. The pages ask for offerings either way, so the table is made before the first deploy.
 
-1. In Cloudflare, make a Turnstile widget for yogananda.app. Its site key is `TURNSTILE_SITEKEY`, and its secret key is `TURNSTILE_SECRET`.
-2. In Telegram, make a bot with BotFather. Its token is `TELEGRAM_TOKEN`.
-3. Make up a long random `TELEGRAM_SECRET`, and give it to Telegram as `secret_token` with `setWebhook`, for `https://yogananda.app/api/telegram`.
-4. Send the bot `/start`. It answers with your number, which is `TELEGRAM_AUTHOR`.
+In Telegram, open @BotFather and send `/newbot`. Then, in a terminal, `npm run offerings:open` does the rest: it asks for the bot's token without showing it, finds your number when you press Start, makes the Turnstile widget, sets the five values in Cloudflare, makes the table and tells Telegram where to send your answers. It publishes nothing. If Cloudflare needs a new sign-in for Turnstile, a browser window opens.
 
-Each is set with `npx wrangler secret put`, typed in by the author.
+The five are `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET`, `TELEGRAM_TOKEN`, `TELEGRAM_SECRET` (made up on the spot, and given to Telegram as the webhook's `secret_token`) and `TELEGRAM_AUTHOR`.
 
 Then look at one error line in Cloudflare's logs. If it has a visitor's address in it, turn the logs off altogether, because Cloudflare's documentation doesn't say.
 
