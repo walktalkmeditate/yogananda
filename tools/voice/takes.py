@@ -8,6 +8,8 @@ ALIKE = [
     {"thee", "the"},
     {"o", "oh"},
     {"ye", "you", "yee"},
+    {"e'er", "ere", "air"},
+    {"cubit", "qubit"},
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
