@@ -3,7 +3,6 @@ uniform sampler2D uLights;
 uniform vec4 uHouseAt;
 uniform vec4 uBirds[BIRDS];
 
-const vec2 MOON_AT = vec2(2.05, -0.24);
 const float SUN_X = 2.1;
 
 /* The water's edge runs across the view, bending away down the beach on the left. */
@@ -22,7 +21,7 @@ void ownStars(vec2 q, inout float tone, inout vec3 fire) {
     if (before.w > 0.0) {
       vec2 way = star.xy - before.xy;
       float drawn = smoothstep(0.6, 1.0, star.w) * smoothstep(1.5, 4.5, uOfferedAge[i].x);
-      float along = clamp(dot(q - before.xy, way) / dot(way, way), 0.0, drawn);
+      float along = clamp(dot(q - before.xy, way) / max(dot(way, way), 1e-6), 0.0, drawn);
       float thread = exp(-sq(length(q - before.xy - way * along) * uUnit / 0.9));
       fire += FLAME * thread * mix(0.42, 0.7, uDay) * (0.75 + 0.25 * noise(vec2(along * 9.0 - uTime * 0.6, float(i))));
       tone *= 1.0 - 0.5 * thread * uDay;
@@ -52,7 +51,7 @@ vec3 starPaths(vec2 q, vec2 ab) {
 
 void view(vec2 q, inout float tone, inout vec3 fire) {
   if (q.y < 0.0) {
-    tone = heavens(q, SUN_X, MOON_AT, 0.05);
+    tone = heavens(q, SUN_X, 0.05);
     ownStars(q, tone, fire);
     for (int i = 0; i < BIRDS; i++) {
       tone = mix(tone, tone * 0.35, bird((q - uBirds[i].xy) / uBirds[i].z, uBirds[i].w) * uDay);
@@ -68,7 +67,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float along = (q.x - 1.2) * away;
     vec2 ab = ripples(q, 1.5);
     float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4;
-    float sea = openWater(q, ab, SUN_X, MOON_AT);
+    float sea = openWater(q, ab, SUN_X);
     float white = mix(0.1, 0.98, pow(uDay, 0.8)) + lowSun() * 0.1 + 0.26 * moonlight();
 
     /* Breakers: each lifts, darkens in front, turns over white, and spends itself up the sand. */

@@ -91,6 +91,7 @@ export const galilee: Scene = {
   sizes: { BIRDS },
   width: WIDTH,
   horizon: (portrait) => (portrait ? 0.29 : 0.36),
+  moon: [1.45, -0.3],
   scale: (aspect) => (aspect > 2.2 ? aspect / 2.2 : Math.min(1, Math.max(0.52, aspect / 1.35))),
   blaze: { at: [FIRE.x, FIRE.y - 0.02], smokes: true },
   textures: () => ({ uBoatDrawing: drawBoat(), uCoals: drawCoals() }),

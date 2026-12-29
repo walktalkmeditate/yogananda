@@ -63,6 +63,10 @@
   opacity: var(--hand, 0);
   pointer-events: none;
 }
+/* The last altar has no picture to light, only glass. */
+.within .picture::before {
+  display: none;
+}
 .held {
   position: fixed;
   z-index: 4;
@@ -83,7 +87,8 @@
   --lamp-up: 9.6svh;
 }
 #sri-yukteswar {
-  --lamp-along: 33vw;
+  /* As far out as a third of the window, but only over what the picture leaves free. */
+  --lamp-along: clamp(0px, 60vw - 37svh, 33vw);
   --lamp-up: 21svh;
 }
 #yogananda {
@@ -322,6 +327,10 @@ blockquote p {
   .words {
     min-height: 34svh;
   }
+  /* What is said here takes two lines on a phone, and must not push the altar up when it appears. */
+  .said {
+    min-height: 2.8em;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .spot::before {
@@ -340,7 +349,7 @@ blockquote p {
 }
 
 /* One minute: everything steps back but the picture, the flame and the line. */
-[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .look) {
   opacity: 0;
   visibility: hidden;
 }
@@ -351,7 +360,7 @@ blockquote p {
 [data-sitting] main * {
   pointer-events: none !important;
 }
-:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .sound, .look) {
+:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, .look) {
   transition:
     opacity 1.6s,
     visibility 1.6s;

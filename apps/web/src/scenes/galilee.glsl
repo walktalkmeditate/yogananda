@@ -3,7 +3,6 @@ uniform sampler2D uCoals;
 uniform vec4 uBoat;
 uniform vec4 uBirds[BIRDS];
 
-const vec2 MOON_AT = vec2(1.45, -0.3);
 const float SUN_X = 1.95;
 const vec2 FIRE_AT = vec2(2.13, 0.235);
 
@@ -41,7 +40,7 @@ vec2 hills(vec2 q) {
 }
 
 float landAndSky(vec2 q) {
-  float v = heavens(q, SUN_X, MOON_AT, 0.02);
+  float v = heavens(q, SUN_X, 0.02);
   vec2 h = hills(q);
   float air = clearSky(vec2(q.x, 0.0), SUN_X);
   float folds = 0.8 + 0.35 * noise(vec2(q.x * 16.0 + q.y * 40.0, q.y * 30.0));
@@ -99,7 +98,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4 + ring * 0.35;
     float reach = max(q.y, 0.002);
     float mirror = landAndSky(vec2(q.x + wave * reach * 0.1, min(-0.001, -q.y + wave * reach * 0.8)));
-    float open = openWater(q, ab, SUN_X, MOON_AT);
+    float open = openWater(q, ab, SUN_X);
     tone = mix(mirror * 0.88, open, smoothstep(0.0, 0.2, reach) * (1.0 - 0.92 * calm)) + ring * 0.06;
     float mist = uMist * exp(-reach * 10.0) * smoothstep(0.15, 0.7, cloud(vec2(q.x * 2.0 - uTime * 0.015, reach * 6.0)));
     tone = mix(tone, clearSky(vec2(q.x, 0.0), SUN_X) * 0.92, clamp(mist, 0.0, 0.88));

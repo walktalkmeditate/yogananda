@@ -13,6 +13,9 @@ export interface Area {
   right?: number;
   top?: Edge;
   bottom?: Edge;
+  /** How much room it needs all around, and over it, in pixels. */
+  room?: number;
+  headroom?: number;
 }
 
 const edge = (value: Edge, x: number) => (typeof value === "function" ? value(x) : value);
@@ -23,17 +26,17 @@ const distance = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[1] - b[1]);
  * Where a lamp stands: where it was asked for, or as near as it can be seen.
  * The picture, the altar's own lamp, the ledge and the window's edges all hide what is behind them.
  */
-export function standing(asked: Spot, view: View, { left = -9, right = 9, top = -9, bottom = 9 }: Area = {}): Spot {
-  const clear = CLEAR / view.unit;
+export function standing(asked: Spot, view: View, { left = -9, right = 9, top = -9, bottom = 9, room = CLEAR, headroom = 2 * room }: Area = {}): Spot {
+  const clear = room / view.unit;
   const { picture, lamp } = view;
   const radius = (picture.right - picture.left) / 2;
   const [midX, midY] = [picture.left + radius, picture.top + radius];
   const reach = radius * (1 + 2 * FRAME) + clear;
 
   const inArea = ([x, y]: Spot): Spot => {
-    const across = clamp(x, Math.max(left, view.left + clear), Math.min(right, view.right - MARKS / view.unit));
+    const across = clamp(x, Math.max(left, view.left + clear), Math.min(right, view.right - (MARKS - CLEAR + room) / view.unit));
     const lowest = Math.min(edge(bottom, across), view.ledge - LIP - clear);
-    return [across, Math.min(lowest, Math.max(y, edge(top, across), view.top + 2 * clear))];
+    return [across, Math.min(lowest, Math.max(y, edge(top, across), view.top + headroom / view.unit))];
   };
   const behindPicture = ([x, y]: Spot) => (y < midY ? Math.hypot(x - midX, y - midY) : Math.abs(x - midX)) < reach - 1e-6;
   const behindLamp = ([x, y]: Spot) => x > lamp.left - clear / 2 && x < lamp.right + clear / 2 && y > lamp.top - clear / 2 && y < lamp.bottom + clear;
@@ -93,9 +96,21 @@ export function openPlaces(view: View, area: Area): Spot[] {
     for (const one of room) one.clear = places.length ? Math.min(one.clear, distance(one.at, at)) : distance(one.at, at);
     places.push(at);
   }
+  /* In a window with hardly any room, lamps share the places there are. */
+  if (!places.length) places.push(standing([(from + to) / 2, highest], view, area));
+  for (let i = 0; places.length < OFFERED_AT_MOST; i += 1) places.push(places[i]!);
   found.set(view, places);
   return places;
 }
+
+/** The moon's radius, as a share of the window's height. */
+export const MOON_SIZE = 0.03;
+
+/** Where the moon is, whole and clear of the picture, as near as can be to the place the scene has for it. */
+export const moonIn = (at: Spot, view: View): Spot => {
+  const room = MOON_SIZE * view.high + 14;
+  return standing(at, view, { bottom: -0.06, room, headroom: room });
+};
 
 /** The small movement of something afloat. */
 export const bobbing = ([x, y]: Spot, { age, slot }: Afloat): Spot => [

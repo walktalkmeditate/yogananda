@@ -30,7 +30,8 @@ The page is a way inward: from the altar in front of you to the light the altar 
 | Yogananda | the Pacific cliffs at Encinitas |
 
 - **One air moves everything.** The window is filled with a thin sheet of simulated air. A hand stirs only what is near it, harder the faster it goes, and the swirls outlast it. Flames lean, shrink and spring back but never go out, and the stone dims with them. Incense stretches and tears. Light snow answers sooner than heavy. Garlands swing like ropes and drop petals. Water rings where it is touched. With no hand, a breeze still crosses the page and reaches one lamp before the next.
-- **Light follows the visitor's clock:** dawn, day, dusk, night. No location request.
+- **Light follows the visitor's clock:** dawn, day, dusk, night. No location request. The moon's phase is the real one, to within an hour, as it looks from the northern half of the earth.
+- **The page is silent.** The author took the ambient sound and the bells out on 2026-12-28. Only the book will have a voice.
 - **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
 - **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, to you, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
@@ -47,12 +48,11 @@ The page is a way inward: from the altar in front of you to the light the altar 
 | Yogananda | a rose on the sea, and the waves break gold | after the ocean, a broom |
 | You | a flame inside the dark glass, in a ring around where the light forms | |
 
-- **Offering the light.** On the altar of five, circle the flame before the pictures, or press "Offer the light" and it circles by itself. Each time around, a bell rings, the lamps leap and petals fall. After the third, the carved eye over the altar opens for a few seconds.
+- **Offering the light.** On the altar of five, circle the flame before the pictures, or press "Offer the light" and it circles by itself. Each time around, the lamps leap and petals fall. After the third, the carved eye over the altar opens for a few seconds.
 - **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
 - **The photograph that wouldn't take.** The first time, Lahiri Mahasaya's picture comes up out of blank silver. The photograph itself is never altered.
 - **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.
-- **Sound,** off until asked for. Each place has its own, made in the browser with nothing to download.
-- **One minute:** a bell, and the flame leaves its lamp. The world goes dark, whirling light gathers, and it becomes "the opal-blue spiritual eye, ringed in gold and centered with a white pentagonal star", as Kashi Moni describes it in chapter 31. It breathes, slowly, until the flame comes home and the bell rings.
+- **One minute:** the flame leaves its lamp. The world goes dark, whirling light gathers, and it becomes "the opal-blue spiritual eye, ringed in gold and centered with a white pentagonal star", as Kashi Moni describes it in chapter 31. It breathes, slowly, until the flame comes home.
 - **Bedside altar,** with the apps: the lamp, the line and the clock on a charging phone.
 - **Saints' lamps:** each chapter with a saint in it lights that saint's lamp when you finish it. No streaks and no counts.
 

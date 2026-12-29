@@ -11,6 +11,8 @@ export const temple: Scene = {
   sizes: { ICONS: ONE_ALTAR.length, CENTER: ONE_ALTAR.indexOf("jesus") },
   width: WIDTH,
   horizon: () => 0.62,
+  /* In the corner of the sky, over the shoulder of the stone screen. */
+  moon: [2.3, -2],
   scale: (aspect) => aspect / WIDTH,
   offered({ slot }, { ledge, lamp, lamps }) {
     const size = (lamp.bottom - lamp.top) * 0.3;

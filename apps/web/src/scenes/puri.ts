@@ -155,6 +155,7 @@ export const puri: Scene = {
   sizes: { BIRDS },
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.3 : 0.36),
+  moon: [2.05, -0.24],
   scale: (aspect) => (aspect > 1.7 ? aspect / 1.7 : Math.min(1, Math.max(0.52, aspect / 1.35))),
   textures() {
     const { house, lights } = drawBeach();

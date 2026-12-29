@@ -5,7 +5,6 @@ uniform vec4 uBluffAt;
 uniform vec4 uSailAt;
 uniform vec4 uGull;
 
-const vec2 MOON_AT = vec2(1.98, -0.27);
 const float SUN_X = 2.06;
 
 /* The foot of the bluff, where the surf breaks. */
@@ -15,7 +14,7 @@ float surfAt(float y) {
 
 void view(vec2 q, inout float tone, inout vec3 fire) {
   if (q.y < 0.0) {
-    tone = heavens(q, SUN_X, MOON_AT, -0.02);
+    tone = heavens(q, SUN_X, -0.02);
     float fog = uMist * exp(q.y * 22.0) * smoothstep(0.25, 0.7, cloud(vec2(q.x * 1.6 - uTime * 0.012, 3.0)));
     tone = mix(tone, clearSky(vec2(q.x, 0.0), SUN_X), fog * 0.8);
   } else {
@@ -23,7 +22,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     float away = 1.0 / (reach + 0.03);
     vec2 ab = ripples(q, 1.0);
     float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4;
-    tone = openWater(q, ab, SUN_X, MOON_AT);
+    tone = openWater(q, ab, SUN_X);
 
     /* Long Pacific swells coming in, and the white lines they break into below the bluff. */
     float along = away;

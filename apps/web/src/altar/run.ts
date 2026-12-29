@@ -21,7 +21,6 @@ import { Garland } from "./garland.ts";
 import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
-import { ambience, strikeBell } from "./sound.ts";
 
 const KINDLING_S = 1.7;
 /** On the altar of five, the lamps are lit one after another, Jesus's first and then down the line. */
@@ -202,9 +201,8 @@ class Altar {
     if (still.matches) this.playing?.refresh();
   }
 
-  /** A circle closes before the altar: a bell, every flame leaps, and petals fall. After the third, the eye opens. */
+  /** A circle closes before the altar: every flame leaps, and petals fall. After the third, the eye opens. */
   honor(rounds: number): void {
-    strikeBell(0.2, rounds % ROUNDS === 0 ? 392 : 440);
     navigator.vibrate?.(8);
     if (this.holdsAll && rounds === ROUNDS) this.wokenAt = performance.now();
     if (still.matches) return;
@@ -226,9 +224,8 @@ class Altar {
   }
 
   /** Whether the flame may stay where it was let go. */
-  private receive({ x, y, rounds, heldInPlace }: LetGo): boolean {
-    const lamp = this.lamp.getBoundingClientRect();
-    const away = Math.hypot(x - lamp.left - lamp.width / 2, y - lamp.top - lamp.height * 0.76) > lamp.height * 0.7;
+  private receive({ x, y, away: far, rounds, heldInPlace }: LetGo): boolean {
+    const away = far > this.lamp.offsetHeight * 0.7;
     const where = this.playing?.under(x, y);
     if (!heldInPlace && !rounds && (!away || !where)) {
       this.say("It’s back on its lamp. Carry it out a little farther, and let go.");
@@ -243,7 +240,7 @@ class Altar {
     return {
       take: () => {
         this.kindle();
-        this.say(this.holdsAll ? "Circle the light before them, and a bell rings each time around. Then let go." : "Think of someone. Carry the flame where you want it, and let go.");
+        this.say(this.holdsAll ? "Circle the light before them, three times around, and let go." : "Think of someone. Carry the flame where you want it, and let go.");
       },
       round: (rounds) => this.honor(rounds),
       letGo: (at) => this.receive(at),
@@ -254,11 +251,11 @@ class Altar {
   /** Offers the light by itself: up from its lamp, three times around before all five, and down onto the altar. */
   offerTheLight(): void {
     if (still.matches) {
-      strikeBell(0.2);
       this.offer();
       this.say(BURNS);
       return;
     }
+    const before = this.section.getBoundingClientRect().top;
     const pictures = [...this.section.querySelectorAll(".picture")].map((one) => one.getBoundingClientRect());
     const box = {
       left: Math.min(...pictures.map((one) => one.left)),
@@ -276,7 +273,9 @@ class Altar {
       const rising = smooth(passed / TO_THE_ALTAR_S);
       const turn = (Math.max(0, passed - TO_THE_ALTAR_S * 0.6) / ONE_ROUND_S) * 2 * Math.PI;
       const circle = { x: middle.x - reach.x * Math.sin(turn), y: middle.y + reach.y * Math.cos(turn) };
-      return { x: home.x + (circle.x - home.x) * rising, y: home.y + (circle.y - home.y) * rising };
+      const { top, bottom } = this.section.getBoundingClientRect();
+      if (bottom < innerHeight * 0.4 || top > innerHeight * 0.6) return undefined;
+      return { x: home.x + (circle.x - home.x) * rising, y: home.y + (circle.y - home.y) * rising + top - before };
     });
   }
 }
@@ -460,7 +459,7 @@ const lightPictures = () => {
 };
 requestAnimationFrame(lightPictures);
 
-/* One minute: a bell, the flame goes up into the dark and becomes the light, and a bell. */
+/* One minute: the flame goes up into the dark, becomes the light, and comes home. */
 let rising: number | undefined;
 let comeBack = (_finished: boolean) => {};
 const rise = (finished: boolean) => {
@@ -469,7 +468,6 @@ const rise = (finished: boolean) => {
   rising = undefined;
   comeBack(finished);
   delete document.documentElement.dataset["sitting"];
-  if (finished) strikeBell();
 };
 for (const altar of altars) {
   find(altar.section, "[data-minute]").addEventListener("click", (event) => {
@@ -477,7 +475,6 @@ for (const altar of altars) {
     if (rising !== undefined) return;
     altar.section.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
     document.documentElement.dataset["sitting"] = "";
-    strikeBell();
     const { x, y: down } = altar.flameFoot;
     const top = altar.section.offsetTop;
     const y = down + top - Math.min(top, furthest());
@@ -494,25 +491,13 @@ for (const altar of altars) {
 addEventListener("click", () => rise(false));
 addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 
-/* Sound, and the small lamps that show where you are. */
-const sound = find(document, "[data-sound]");
-const playPlace = ambience();
-let here = altars[0];
-let audible = false;
-const tune = () => playPlace(audible && !document.hidden ? here?.id : undefined);
-sound.addEventListener("click", () => {
-  audible = !audible;
-  sound.setAttribute("aria-pressed", String(audible));
-  tune();
-});
-document.addEventListener("visibilitychange", tune);
-
+/* The small lamps that show where you are. */
 const marks = new Map(
   [...document.querySelectorAll<HTMLAnchorElement>("nav a")].map((link) => [link.hash.slice(1), link]),
 );
 const notice = () => {
   const middle = scrollY + innerHeight / 2;
-  here = altars.findLast((altar) => altar.section.offsetTop <= middle) ?? altars[0];
+  const here = altars.findLast((altar) => altar.section.offsetTop <= middle) ?? altars[0];
   altars.slice(0, altars.indexOf(here!)).forEach((altar) => altar.kindle());
   if (scrollY + 2 >= Math.min(here!.section.offsetTop, furthest())) here!.kindle();
   for (const altar of altars) {
@@ -521,7 +506,6 @@ const notice = () => {
     if (altar === here) mark?.setAttribute("aria-current", "true");
     else mark?.removeAttribute("aria-current");
   }
-  tune();
 };
 addEventListener("scroll", notice, { passive: true });
 addEventListener("resize", notice);

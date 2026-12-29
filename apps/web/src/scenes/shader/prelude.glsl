@@ -35,7 +35,9 @@ uniform float uDay;
 uniform float uStars;
 uniform float uMist;
 uniform float uLamps;
+/* The moon: how far through its month, and where it is and how large. */
 uniform float uMoon;
+uniform vec4 uMoonAt;
 uniform float uFeast;
 
 /* 0 behind a picture. On the last altar, how far the light has formed in its dark glass. */
@@ -139,21 +141,42 @@ float stars(vec2 q) {
   return smoothstep(0.2, 0.0, d) * twinkle * smoothstep(-0.03, -0.4, q.y) * (0.35 + 9.0 * (seed - 0.965));
 }
 
-float moon(vec2 q, vec2 at) {
-  vec2 p = (q - at) / 0.03;
-  float d = length(p);
-  float halo = 0.085 * exp(-d * 0.42) * (0.3 + 0.7 * sin(3.14159 * uMoon));
-  if (d > 1.05) return halo;
-  float edge = sqrt(max(0.0, 1.0 - p.y * p.y));
-  float side = cos(6.28318 * uMoon) * edge;
-  float lit = uMoon < 0.5 ? smoothstep(side - 0.05, side + 0.05, p.x) : smoothstep(-side + 0.05, -side - 0.05, p.x);
-  float seas = 0.84 + 0.16 * noise(p * 2.6 + 4.0);
-  return halo + smoothstep(1.04, 0.96, d) * mix(0.03, 0.92 * seas, lit);
+/* The dark seas of the near side, as they lie seen from the northern half of the earth. */
+float seas(vec2 p) {
+  vec2 a = p + 0.05 * (vec2(noise(p * 5.0), noise(p * 5.0 + 7.0)) - 0.5);
+  float dark = 0.95 * exp(-dot(a - vec2(-0.3, 0.48), a - vec2(-0.3, 0.48)) * 13.0);
+  dark += 0.9 * exp(-dot(a - vec2(0.24, 0.43), a - vec2(0.24, 0.43)) * 26.0);
+  dark += 0.95 * exp(-dot(a - vec2(0.42, 0.12), a - vec2(0.42, 0.12)) * 20.0);
+  dark += 0.8 * exp(-dot(a - vec2(0.73, 0.28), a - vec2(0.73, 0.28)) * 80.0);
+  dark += 0.75 * exp(-dot((a - vec2(0.66, -0.08)) * vec2(1.4, 1.0), a - vec2(0.66, -0.08)) * 32.0);
+  dark += 0.7 * exp(-dot((a - vec2(-0.62, 0.12)) * vec2(1.2, 0.5), a - vec2(-0.62, 0.12)) * 10.0);
+  dark += 0.7 * exp(-dot(a - vec2(-0.22, -0.3), a - vec2(-0.22, -0.3)) * 15.0);
+  dark += 0.7 * exp(-dot(a - vec2(-0.56, -0.4), a - vec2(-0.56, -0.4)) * 60.0);
+  return min(1.0, dark);
 }
 
-float heavens(vec2 q, float sunX, vec2 moonAt, float cover) {
+/*
+ * A round body lit from one side, so its edge of night is soft. The sun is below the horizon, so the lit side
+ * leans down toward it. The rest is faintly there by the earth's own light.
+ */
+float moon(vec2 q) {
+  vec2 p = vec2(q.x - uMoonAt.x, uMoonAt.y - q.y) / uMoonAt.z;
+  float d = length(p);
+  float full = 0.5 - 0.5 * cos(6.28318 * uMoon);
+  float halo = 0.085 * exp(-d * 0.42) * (0.25 + 0.75 * full);
+  if (d > 1.05) return halo;
+  float lean = uMoon < 0.5 ? -0.38 : 0.38;
+  vec2 r = vec2(cos(lean) * p.x + sin(lean) * p.y, cos(lean) * p.y - sin(lean) * p.x);
+  vec3 out_ = vec3(r, sqrt(max(0.0, 1.0 - dot(r, r))));
+  float sun = dot(out_, vec3(sin(6.28318 * uMoon), 0.0, -cos(6.28318 * uMoon)));
+  float lit = smoothstep(-0.03, 0.42, sun);
+  float face = 0.93 - 0.36 * seas(p) + 0.1 * (noise(p * 13.0) - 0.5) + 0.06 * exp(-dot(p - vec2(-0.1, -0.7), p - vec2(-0.1, -0.7)) * 30.0);
+  return halo * (1.0 - 0.6 * lit) + smoothstep(1.03, 0.95, d) * (face * lit * 0.96 + 0.045 * face * (1.0 - lit));
+}
+
+float heavens(vec2 q, float sunX, float cover) {
   float night = 1.0 - smoothstep(0.1, 0.4, uDay);
-  return cloudySky(q, sunX, cover) + stars(q) * uStars + moon(q, moonAt) * night;
+  return cloudySky(q, sunX, cover) + stars(q) * uStars + moon(q) * night;
 }
 
 /* A bird's two wings, drawn into a unit box. `lift` raises and lowers them. */
@@ -261,7 +284,7 @@ void feast(vec2 q, float wave, inout float tone, inout vec3 fire) {
 }
 
 /* Open water under the sky, with the sun's or the moon's path on it. */
-float openWater(vec2 q, vec2 ab, float sunX, vec2 moonAt) {
+float openWater(vec2 q, vec2 ab, float sunX) {
   float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4;
   float reach = max(q.y, 0.002);
   float v = clearSky(vec2(q.x, -reach * 1.5 - wave * reach * 0.9), sunX);
@@ -269,7 +292,7 @@ float openWater(vec2 q, vec2 ab, float sunX, vec2 moonAt) {
   float glint = smoothstep(0.5, 0.82, ab.y) * (0.25 + 0.75 * ab.x);
   float sunPath = exp(-sq((q.x - sunX) / (0.035 + reach * 0.42)));
   v += sunPath * glint * (0.75 * lowSun() + 0.32 * uDay);
-  float moonPath = exp(-sq((q.x - moonAt.x) / (0.03 + reach * 0.3)));
+  float moonPath = exp(-sq((q.x - uMoonAt.x) / (0.03 + reach * 0.3)));
   v += moonPath * glint * 0.55 * moonlight();
   v += smoothstep(0.66, 0.9, ab.y) * smoothstep(0.45, 0.8, ab.x) * mix(0.012, 0.16, uDay);
   return v;

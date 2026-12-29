@@ -21,6 +21,7 @@ import eye from "./shader/eye.glsl?raw";
 import offeredLamps from "./shader/offered.glsl?raw";
 import prelude from "./shader/prelude.glsl?raw";
 import shrine from "./shader/shrine.glsl?raw";
+import { MOON_SIZE, moonIn } from "./standing.ts";
 import { type Box, type Framing, FRAME, type Layout, LIP, type Spot, type View, viewOf } from "./view.ts";
 
 type Values = number | number[] | Float32Array;
@@ -57,6 +58,8 @@ export interface Scene extends Framing {
   /** Costly pictures the graphics card draws once, at the start. */
   bakes?: Bake[];
   uniforms?(time: number, offered: Offered[], view: View): Record<string, Values>;
+  /** The place in the sky this scene has for the moon. */
+  moon?: Spot;
   /** Where a lamp this visitor set out stands, and how large it looks there. */
   offered(lamp: Afloat, view: View): [x: number, y: number, size: number];
   snow?: boolean;
@@ -419,6 +422,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uMist", light.mist);
     set("uLamps", light.lamps * telling.lit());
     set("uMoon", moonPhase(new Date()));
+    if (scene.moon) set("uMoonAt", [...moonIn(scene.moon, around), (MOON_SIZE * around.high) / around.unit, 0]);
     set("uFeast", telling.feast() ? telling.lit() : 0);
     set("uWidth", scene.width);
     const offered = offeredNow(around, { x: across(wick.x), y: down(wick.y), size: wick.size / unit / 1.6, age: 0 });
@@ -473,6 +477,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       right: (right + frame) / ratio,
       bottom: bottom / ratio,
     };
+    const [lampLeft = 0, lampTop = 0, lampRight = 0, lampBottom = 0] = inside(altar.lamp).map((v) => v / ratio);
+    const lampBox = { left: lampLeft, top: lampTop, right: lampRight, bottom: lampBottom };
     const newest = offered.at(-1);
     const told = { ...scene.spots(time), ...(newest && newest.age > TELLS_AFTER_S ? { [LAMP_STORY]: [newest.x, newest.y - newest.size * 2.4] as Spot } : {}) };
     const places = Object.entries(told).filter(([name]) => altar.spots.has(name));
@@ -481,7 +487,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       y: (horizon + y * unit) / ratio,
     }));
     for (const [name, button] of altar.spots) button.hidden = !(name in told);
-    placeGlints(glints, picture, box.width).forEach((at, i) => {
+    placeGlints(glints, [picture, lampBox], box.width).forEach((at, i) => {
       const button = altar.spots.get(places[i]![0])!;
       button.style.transform = `translate(${at.x - FINGER / 2}px, ${at.y - FINGER / 2}px)`;
     });

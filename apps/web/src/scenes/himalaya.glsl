@@ -5,7 +5,6 @@ uniform vec4 uEagle;
 uniform sampler2D uPalaceDrawing;
 uniform vec4 uPalace;
 
-const vec2 MOON_AT = vec2(1.02, -0.36);
 const float SUN_X = 0.75;
 const vec2 HEARTH = vec2(2.15, 0.112);
 
@@ -48,7 +47,7 @@ void niche(vec2 q, vec4 lamp, float grain, inout float tone, inout vec3 fire) {
 }
 
 void view(vec2 q, inout float tone, inout vec3 fire) {
-  tone = heavens(q, SUN_X, MOON_AT, -0.05);
+  tone = heavens(q, SUN_X, -0.05);
   tone = mix(tone, tone * 0.25, bird((q - uEagle.xy) / uEagle.z, uEagle.w) * smoothstep(0.1, 0.4, uDay));
 
   vec4 land = texture2D(uTerrain, vec2(q.x / 2.4, 1.0 - (q.y + 0.62) / 1.04));

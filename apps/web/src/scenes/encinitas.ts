@@ -116,6 +116,7 @@ export const encinitas: Scene = {
   vessel: "lotus",
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.26 : 0.34),
+  moon: [1.98, -0.27],
   scale: (aspect) => (aspect > 1.8 ? aspect / 1.8 : Math.min(1, Math.max(0.52, aspect / 1.35))),
   textures() {
     const { bluff, lights } = drawBluff();

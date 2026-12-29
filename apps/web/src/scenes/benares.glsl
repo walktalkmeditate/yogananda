@@ -6,7 +6,6 @@ uniform vec4 uAfloat[AFLOAT];
 uniform vec4 uBoat;
 uniform vec4 uBirds[BIRDS];
 
-const vec2 MOON_AT = vec2(1.5, -0.27);
 const float SUN_X = 1.15;
 
 float nearness(float x) {
@@ -48,7 +47,7 @@ vec3 cityAt(vec2 q, float s) {
 
 /* Everything above the water: tone in x, firelight in y. */
 vec2 land(vec2 q, float s) {
-  float v = heavens(q, SUN_X, MOON_AT, 0.0);
+  float v = heavens(q, SUN_X, 0.0);
   for (int i = 0; i < BIRDS; i++) {
     v = mix(v, v * 0.28, bird((q - uBirds[i].xy) / uBirds[i].z, uBirds[i].w) * uDay);
   }
@@ -98,7 +97,7 @@ void view(vec2 q, inout float tone, inout vec3 fire) {
     tone = seen.x * mix(0.9, 0.42, steep) * (1.0 + wave * 0.34);
     float fleck = smoothstep(0.62, 0.86, ab.y) * smoothstep(0.4, 0.75, ab.x);
     tone += fleck * mix(0.02, 0.3, uDay) * (0.35 + 0.65 * steep);
-    float path = exp(-sq((q.x - MOON_AT.x) / (0.03 + reach * 0.3)));
+    float path = exp(-sq((q.x - uMoonAt.xy.x) / (0.03 + reach * 0.3)));
     tone += path * smoothstep(0.5, 0.8, ab.y) * (0.25 + 0.75 * ab.x) * 0.5 * moonlight();
     fire += warm(seen.y) * mix(0.8, 0.3, steep) * (0.75 + 0.9 * wave);
 

@@ -1,6 +1,6 @@
 import type { Layout } from "../../src/scenes/view";
 
-/** Where the pictures, the lamps and the words lie on each altar, measured in Chrome at eight window sizes. */
+/** Where the pictures, the lamps and the words lie on each altar, measured in Chrome at many window sizes. */
 export const WINDOWS: Record<string, Record<string, Layout>> = {
   "a laptop": {
     altar: { wide: 1440, high: 900, ledge: 581, picture: { left: 619, top: 233, right: 821, bottom: 491 }, lamp: { left: 680, top: 496, right: 761, bottom: 581 }, lamps: [242, 473, 720, 967, 1198] },
@@ -40,21 +40,21 @@ export const WINDOWS: Record<string, Record<string, Layout>> = {
   },
   "a phone": {
     altar: { wide: 393, high: 852, ledge: 555, picture: { left: 147, top: 133, right: 246, bottom: 258 }, lamp: { left: 167, top: 263, right: 226, bottom: 327 }, lamps: [80, 313] },
-    jesus: { wide: 393, high: 852, ledge: 538, picture: { left: 35, top: 266, right: 240, bottom: 526 }, lamp: { left: 252, top: 440, right: 311, bottom: 533 }, lamps: [] },
-    babaji: { wide: 393, high: 852, ledge: 516, picture: { left: 35, top: 244, right: 240, bottom: 505 }, lamp: { left: 252, top: 418, right: 311, bottom: 511 }, lamps: [] },
-    "lahiri-mahasaya": { wide: 393, high: 852, ledge: 538, picture: { left: 35, top: 266, right: 240, bottom: 526 }, lamp: { left: 252, top: 387, right: 311, bottom: 472 }, lamps: [] },
-    "sri-yukteswar": { wide: 393, high: 852, ledge: 562, picture: { left: 35, top: 291, right: 240, bottom: 551 }, lamp: { left: 260, top: 336, right: 319, bottom: 430 }, lamps: [] },
-    yogananda: { wide: 393, high: 852, ledge: 562, picture: { left: 35, top: 291, right: 240, bottom: 551 }, lamp: { left: 252, top: 464, right: 311, bottom: 558 }, lamps: [] },
-    within: { wide: 393, high: 852, ledge: 562, picture: { left: 95, top: 291, right: 299, bottom: 551 }, lamp: { left: 311, top: 464, right: 371, bottom: 558 }, lamps: [] },
+    jesus: { wide: 393, high: 852, ledge: 517, picture: { left: 35, top: 245, right: 240, bottom: 505 }, lamp: { left: 252, top: 419, right: 311, bottom: 512 }, lamps: [] },
+    babaji: { wide: 393, high: 852, ledge: 495, picture: { left: 35, top: 223, right: 240, bottom: 484 }, lamp: { left: 252, top: 397, right: 311, bottom: 490 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 393, high: 852, ledge: 517, picture: { left: 35, top: 245, right: 240, bottom: 505 }, lamp: { left: 252, top: 366, right: 311, bottom: 451 }, lamps: [] },
+    "sri-yukteswar": { wide: 393, high: 852, ledge: 545, picture: { left: 35, top: 273, right: 240, bottom: 533 }, lamp: { left: 260, top: 318, right: 319, bottom: 412 }, lamps: [] },
+    yogananda: { wide: 393, high: 852, ledge: 545, picture: { left: 35, top: 273, right: 240, bottom: 533 }, lamp: { left: 252, top: 446, right: 311, bottom: 540 }, lamps: [] },
+    within: { wide: 393, high: 852, ledge: 545, picture: { left: 95, top: 273, right: 299, bottom: 533 }, lamp: { left: 311, top: 446, right: 371, bottom: 540 }, lamps: [] },
   },
   "a small phone": {
     altar: { wide: 360, high: 640, ledge: 453, picture: { left: 140, top: 108, right: 220, bottom: 210 }, lamp: { left: 158, top: 214, right: 202, bottom: 262 }, lamps: [85, 275] },
     jesus: { wide: 360, high: 640, ledge: 305, picture: { left: 32, top: 77, right: 205, bottom: 297 }, lamp: { left: 217, top: 231, right: 262, bottom: 302 }, lamps: [] },
-    babaji: { wide: 360, high: 640, ledge: 325, picture: { left: 32, top: 97, right: 205, bottom: 317 }, lamp: { left: 217, top: 251, right: 262, bottom: 322 }, lamps: [] },
+    babaji: { wide: 360, high: 640, ledge: 305, picture: { left: 32, top: 77, right: 205, bottom: 297 }, lamp: { left: 217, top: 231, right: 262, bottom: 302 }, lamps: [] },
     "lahiri-mahasaya": { wide: 360, high: 640, ledge: 305, picture: { left: 32, top: 77, right: 205, bottom: 297 }, lamp: { left: 217, top: 192, right: 262, bottom: 256 }, lamps: [] },
-    "sri-yukteswar": { wide: 360, high: 640, ledge: 375, picture: { left: 32, top: 146, right: 205, bottom: 366 }, lamp: { left: 224, top: 205, right: 269, bottom: 275 }, lamps: [] },
+    "sri-yukteswar": { wide: 360, high: 640, ledge: 354, picture: { left: 32, top: 125, right: 205, bottom: 345 }, lamp: { left: 224, top: 184, right: 269, bottom: 254 }, lamps: [] },
     yogananda: { wide: 360, high: 640, ledge: 305, picture: { left: 32, top: 77, right: 205, bottom: 297 }, lamp: { left: 217, top: 231, right: 262, bottom: 302 }, lamps: [] },
-    within: { wide: 360, high: 640, ledge: 375, picture: { left: 88, top: 146, right: 260, bottom: 366 }, lamp: { left: 272, top: 301, right: 317, bottom: 371 }, lamps: [] },
+    within: { wide: 360, high: 640, ledge: 354, picture: { left: 88, top: 125, right: 260, bottom: 345 }, lamp: { left: 272, top: 280, right: 317, bottom: 350 }, lamps: [] },
   },
   "a tablet": {
     altar: { wide: 820, high: 1180, ledge: 790, picture: { left: 336, top: 199, right: 484, bottom: 387 }, lamp: { left: 369, top: 394, right: 451, bottom: 482 }, lamps: [234, 586] },
@@ -70,8 +70,53 @@ export const WINDOWS: Record<string, Record<string, Layout>> = {
     jesus: { wide: 1024, high: 768, ledge: 494, picture: { left: 92, top: 92, right: 394, bottom: 476 }, lamp: { left: 418, top: 379, right: 488, bottom: 487 }, lamps: [] },
     babaji: { wide: 1024, high: 768, ledge: 509, picture: { left: 92, top: 107, right: 394, bottom: 491 }, lamp: { left: 531, top: 394, right: 600, bottom: 502 }, lamps: [] },
     "lahiri-mahasaya": { wide: 1024, high: 768, ledge: 494, picture: { left: 92, top: 92, right: 394, bottom: 476 }, lamp: { left: 444, top: 313, right: 513, bottom: 413 }, lamps: [] },
-    "sri-yukteswar": { wide: 1024, high: 768, ledge: 509, picture: { left: 92, top: 107, right: 394, bottom: 491 }, lamp: { left: 756, top: 233, right: 825, bottom: 341 }, lamps: [] },
+    "sri-yukteswar": { wide: 1024, high: 768, ledge: 509, picture: { left: 92, top: 107, right: 394, bottom: 491 }, lamp: { left: 749, top: 233, right: 818, bottom: 341 }, lamps: [] },
     yogananda: { wide: 1024, high: 768, ledge: 509, picture: { left: 92, top: 107, right: 394, bottom: 491 }, lamp: { left: 490, top: 394, right: 559, bottom: 502 }, lamps: [] },
     within: { wide: 1024, high: 768, ledge: 494, picture: { left: 349, top: 92, right: 651, bottom: 476 }, lamp: { left: 675, top: 379, right: 744, bottom: 487 }, lamps: [] },
+  },
+  "half a screen": {
+    altar: { wide: 960, high: 950, ledge: 624, picture: { left: 410, top: 351, right: 550, bottom: 528 }, lamp: { left: 437, top: 533, right: 523, bottom: 624 }, lamps: [152, 310, 480, 650, 808] },
+    jesus: { wide: 960, high: 950, ledge: 630, picture: { left: 86, top: 133, right: 460, bottom: 608 }, lamp: { left: 483, top: 488, right: 568, bottom: 621 }, lamps: [] },
+    babaji: { wide: 960, high: 950, ledge: 668, picture: { left: 86, top: 171, right: 460, bottom: 646 }, lamp: { left: 588, top: 527, right: 674, bottom: 660 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 960, high: 950, ledge: 630, picture: { left: 86, top: 133, right: 460, bottom: 608 }, lamp: { left: 507, top: 407, right: 592, bottom: 530 }, lamps: [] },
+    "sri-yukteswar": { wide: 960, high: 950, ledge: 668, picture: { left: 86, top: 171, right: 460, bottom: 646 }, lamp: { left: 707, top: 327, right: 793, bottom: 460 }, lamps: [] },
+    yogananda: { wide: 960, high: 950, ledge: 668, picture: { left: 86, top: 171, right: 460, bottom: 646 }, lamp: { left: 550, top: 527, right: 635, bottom: 660 }, lamps: [] },
+    within: { wide: 960, high: 950, ledge: 642, picture: { left: 282, top: 145, right: 655, bottom: 620 }, lamp: { left: 678, top: 500, right: 764, bottom: 633 }, lamps: [] },
+  },
+  "a nearly square window": {
+    altar: { wide: 900, high: 1103, ledge: 770, picture: { left: 385, top: 493, right: 515, bottom: 659 }, lamp: { left: 400, top: 665, right: 500, bottom: 770 }, lamps: [142, 291, 450, 609, 758] },
+    jesus: { wide: 900, high: 1103, ledge: 767, picture: { left: 81, top: 190, right: 514, bottom: 741 }, lamp: { left: 536, top: 602, right: 635, bottom: 757 }, lamps: [] },
+    babaji: { wide: 900, high: 1103, ledge: 767, picture: { left: 81, top: 190, right: 514, bottom: 741 }, lamp: { left: 635, top: 602, right: 734, bottom: 757 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 900, high: 1103, ledge: 767, picture: { left: 81, top: 190, right: 514, bottom: 741 }, lamp: { left: 558, top: 507, right: 658, bottom: 651 }, lamps: [] },
+    "sri-yukteswar": { wide: 900, high: 1103, ledge: 794, picture: { left: 81, top: 217, right: 514, bottom: 769 }, lamp: { left: 668, top: 398, right: 767, bottom: 553 }, lamps: [] },
+    yogananda: { wide: 900, high: 1103, ledge: 767, picture: { left: 81, top: 190, right: 514, bottom: 741 }, lamp: { left: 599, top: 602, right: 698, bottom: 757 }, lamps: [] },
+    within: { wide: 900, high: 1103, ledge: 777, picture: { left: 223, top: 200, right: 656, bottom: 752 }, lamp: { left: 677, top: 613, right: 777, bottom: 767 }, lamps: [] },
+  },
+  "a tall window": {
+    altar: { wide: 820, high: 1003, ledge: 678, picture: { left: 351, top: 426, right: 469, bottom: 577 }, lamp: { left: 365, top: 583, right: 455, bottom: 678 }, lamps: [129, 265, 410, 555, 691] },
+    jesus: { wide: 820, high: 1003, ledge: 681, picture: { left: 74, top: 157, right: 468, bottom: 658 }, lamp: { left: 488, top: 532, right: 578, bottom: 672 }, lamps: [] },
+    babaji: { wide: 820, high: 1003, ledge: 681, picture: { left: 74, top: 157, right: 468, bottom: 658 }, lamp: { left: 578, top: 532, right: 668, bottom: 672 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 820, high: 1003, ledge: 681, picture: { left: 74, top: 157, right: 468, bottom: 658 }, lamp: { left: 508, top: 446, right: 598, bottom: 576 }, lamps: [] },
+    "sri-yukteswar": { wide: 820, high: 1003, ledge: 717, picture: { left: 74, top: 193, right: 468, bottom: 694 }, lamp: { left: 608, top: 357, right: 699, bottom: 497 }, lamps: [] },
+    yogananda: { wide: 820, high: 1003, ledge: 681, picture: { left: 74, top: 157, right: 468, bottom: 658 }, lamp: { left: 545, top: 532, right: 635, bottom: 672 }, lamps: [] },
+    within: { wide: 820, high: 1003, ledge: 690, picture: { left: 203, top: 166, right: 597, bottom: 667 }, lamp: { left: 617, top: 541, right: 707, bottom: 681 }, lamps: [] },
+  },
+  "a letterbox": {
+    altar: { wide: 1440, high: 360, ledge: 233, picture: { left: 680, top: 93, right: 761, bottom: 196 }, lamp: { left: 704, top: 198, right: 736, bottom: 233 }, lamps: [529, 621, 720, 819, 911] },
+    jesus: { wide: 1440, high: 360, ledge: 231, picture: { left: 130, top: 43, right: 271, bottom: 223 }, lamp: { left: 306, top: 178, right: 338, bottom: 228 }, lamps: [] },
+    babaji: { wide: 1440, high: 360, ledge: 231, picture: { left: 130, top: 43, right: 271, bottom: 223 }, lamp: { left: 464, top: 178, right: 496, bottom: 228 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 1440, high: 360, ledge: 231, picture: { left: 130, top: 43, right: 271, bottom: 223 }, lamp: { left: 342, top: 147, right: 374, bottom: 194 }, lamps: [] },
+    "sri-yukteswar": { wide: 1440, high: 360, ledge: 231, picture: { left: 130, top: 43, right: 271, bottom: 223 }, lamp: { left: 781, top: 102, right: 813, bottom: 153 }, lamps: [] },
+    yogananda: { wide: 1440, high: 360, ledge: 231, picture: { left: 130, top: 43, right: 271, bottom: 223 }, lamp: { left: 406, top: 178, right: 439, bottom: 228 }, lamps: [] },
+    within: { wide: 1440, high: 360, ledge: 231, picture: { left: 632, top: 43, right: 773, bottom: 223 }, lamp: { left: 808, top: 178, right: 840, bottom: 228 }, lamps: [] },
+  },
+  "a corner of the screen": {
+    altar: { wide: 480, high: 600, ledge: 428, picture: { left: 203, top: 101, right: 278, bottom: 197 }, lamp: { left: 219, top: 200, right: 261, bottom: 245 }, lamps: [151, 329] },
+    jesus: { wide: 480, high: 600, ledge: 286, picture: { left: 43, top: 72, right: 205, bottom: 278 }, lamp: { left: 217, top: 217, right: 259, bottom: 283 }, lamps: [] },
+    babaji: { wide: 480, high: 600, ledge: 314, picture: { left: 43, top: 100, right: 205, bottom: 306 }, lamp: { left: 217, top: 245, right: 259, bottom: 311 }, lamps: [] },
+    "lahiri-mahasaya": { wide: 480, high: 600, ledge: 286, picture: { left: 43, top: 72, right: 205, bottom: 278 }, lamp: { left: 217, top: 180, right: 259, bottom: 240 }, lamps: [] },
+    "sri-yukteswar": { wide: 480, high: 600, ledge: 314, picture: { left: 43, top: 100, right: 205, bottom: 306 }, lamp: { left: 227, top: 155, right: 269, bottom: 221 }, lamps: [] },
+    yogananda: { wide: 480, high: 600, ledge: 314, picture: { left: 43, top: 100, right: 205, bottom: 306 }, lamp: { left: 217, top: 245, right: 259, bottom: 311 }, lamps: [] },
+    within: { wide: 480, high: 600, ledge: 344, picture: { left: 153, top: 130, right: 315, bottom: 336 }, lamp: { left: 327, top: 274, right: 369, bottom: 340 }, lamps: [] },
   },
 };

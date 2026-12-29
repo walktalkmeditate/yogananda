@@ -16,7 +16,6 @@ const { masters, lines, sources, stories } = loadContent();
     {masters.map((master) => <a href={`#${master.id}`}><span>{master.name}</span></a>)}
     <a class="ring" href="#within"><span>And you</span></a>
   </nav>
-  <button class="sound" type="button" aria-pressed="false" data-sound>Sound</button>
 
   <main>
     <Temple masters={masters} lines={lines} sources={sources} />
@@ -120,34 +119,6 @@ const { masters, lines, sources, stories } = loadContent();
   nav a:is(:hover, :focus-visible) span {
     opacity: 1;
   }
-  .sound {
-    position: fixed;
-    z-index: 2;
-    inset: max(0.5rem, env(safe-area-inset-top)) auto auto max(0.75rem, env(safe-area-inset-left));
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    font: inherit;
-    font-size: 0.9375rem;
-    color: var(--stone-ink);
-    text-shadow: 0 0 6px #000;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-  .sound::before {
-    content: "";
-    display: inline-block;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-right: 0.5rem;
-    border: 1.5px solid currentcolor;
-    border-radius: 50%;
-  }
-  .sound[aria-pressed="true"]::before {
-    background: var(--flame);
-    border-color: var(--flame);
-  }
-
   dialog {
     width: min(34rem, calc(100vw - 2rem));
     max-height: calc(100svh - 2rem);

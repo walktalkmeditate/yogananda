@@ -1,9 +1,26 @@
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const LUNAR_MONTH = 29.530588853 * 86_400_000;
 
-/** Where the moon is in its month: 0 new, 0.25 first quarter, 0.5 full. */
+/**
+ * Where the moon is in its month: 0 new, 0.25 first quarter, 0.5 full.
+ * This is how far the moon has pulled ahead of the sun in the sky, from the largest terms of each one's motion
+ * (Meeus, Astronomical Algorithms, chapters 25 and 47). A month of even length would be wrong by up to 19 hours.
+ */
 export function moonPhase(date: Date): number {
-  const months = (date.getTime() - NEW_MOON) / LUNAR_MONTH;
+  const centuries = (date.getTime() / 86_400_000 + 2440587.5 - 2451545) / 36_525;
+  const at = (start: number, pace: number) => ((start + pace * centuries) % 360) * (Math.PI / 180);
+  const ahead = at(297.8501921, 445267.1114034);
+  const sun = at(357.5291092, 35999.0502909);
+  const moon = at(134.9633964, 477198.8675055);
+  const node = at(93.272095, 483202.0175233);
+  const { sin } = Math;
+  const degrees =
+    (ahead * 180) / Math.PI +
+    6.2888 * sin(moon) + 1.274 * sin(2 * ahead - moon) + 0.6583 * sin(2 * ahead) + 0.2136 * sin(2 * moon) -
+    0.1851 * sin(sun) - 0.1143 * sin(2 * node) + 0.0588 * sin(2 * ahead - 2 * moon) +
+    0.0571 * sin(2 * ahead - sun - moon) + 0.0533 * sin(2 * ahead + moon) + 0.0458 * sin(2 * ahead - sun) -
+    1.9146 * sin(sun) - 0.02 * sin(2 * sun);
+  const months = degrees / 360;
   return months - Math.floor(months);
 }
 

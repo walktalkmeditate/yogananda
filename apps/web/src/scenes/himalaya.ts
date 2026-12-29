@@ -118,6 +118,8 @@ function drawPalace(): HTMLCanvasElement {
 
 /** Where the rock wall ends and the open valley begins. */
 const CLIFF_EDGE = 1.82;
+/** With less room than this beside the picture, the palace appears over it. */
+const NARROWEST_PALACE = 0.2;
 /** How long after a lamp is let go the palace starts to show. */
 const PALACE_AFTER_S = 2.2;
 /** How long the palace takes to gather, when it starts to go, and when it is gone. */
@@ -128,12 +130,14 @@ const smooth = (value: number) => {
 };
 
 /** The palace: its place in the clouds between the picture and the cliff, how wide it is, and how far it is here. */
-export function palaceNow(age: number, { portrait, left, picture }: View): [x: number, y: number, width: number, here: number] {
+export function palaceNow(age: number, { left, picture }: View): [x: number, y: number, width: number, here: number] {
   const since = age - PALACE_AFTER_S;
   const here = smooth(since / GATHERED_S) * (1 - smooth((since - GOING_S) / (GONE_S - GOING_S)));
-  const from = portrait ? left : picture.right + (picture.right - picture.left) * 0.13;
-  const wide = Math.min(0.5, CLIFF_EDGE - from);
-  return [from + (CLIFF_EDGE - from) / 2, portrait ? picture.top - 0.05 : 0.1, wide, here];
+  const beside = picture.right + (picture.right - picture.left) * 0.13;
+  const above = CLIFF_EDGE - beside < NARROWEST_PALACE;
+  const from = above ? left : beside;
+  const wide = Math.max(NARROWEST_PALACE, Math.min(0.5, CLIFF_EDGE - from));
+  return [CLIFF_EDGE - Math.max(wide, CLIFF_EDGE - from) / 2, above ? picture.top - 0.05 : 0.1, wide, here];
 }
 
 /** The rock wall over the cave. */
@@ -144,6 +148,7 @@ export const himalaya: Scene = {
   vessel: "stone",
   width: 2.4,
   horizon: (portrait) => (portrait ? 0.34 : 0.4),
+  moon: [1.02, -0.36],
   scale: (aspect) => (aspect > 2.2 ? aspect / 2.2 : Math.min(1, Math.max(0.56, aspect / 1.35))),
   snow: true,
   blaze: { at: [2.15, 0.09], smokes: false },

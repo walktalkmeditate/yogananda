@@ -6,7 +6,6 @@ uniform float uToday;
 /* How far the carved eye over the altar has woken, 0 to 1. */
 uniform float uAwake;
 
-const vec2 MOON_AT = vec2(2.02, -0.86);
 const float SUN_X = 1.2;
 
 /* The screen's middle, half width and crown, and the width of its center picture. */
@@ -69,7 +68,7 @@ void main() {
     tone = mix(face_, top, isTop);
     fire = mix(EMBER, FLAME, 0.6) * glow * (isTop * 0.95 + (1.0 - isTop) * 0.2) * (0.15 + 1.2 * grain) * strength;
   } else {
-    tone = heavens(q, SUN_X, MOON_AT, 0.0);
+    tone = heavens(q, SUN_X, 0.0);
     float y = skyline(px.x, mid, half_, crown, across);
     float slope = skyline(px.x + 1.0, mid, half_, crown, across) - y;
     float steep = sqrt(1.0 + slope * slope);

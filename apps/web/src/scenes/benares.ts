@@ -15,6 +15,7 @@ export const benares: Scene = {
   sizes: { AFLOAT, BIRDS },
   width: CITY.width,
   horizon: (portrait) => (portrait ? 0.3 : 0.37),
+  moon: [1.5, -0.27],
   scale,
   textures() {
     const { stone, lights } = drawCity();

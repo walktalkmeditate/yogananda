@@ -14,6 +14,8 @@ const COMES_BACK_MS = 320;
 export interface LetGo {
   x: number;
   y: number;
+  /** How far that is from the lamp it was taken from, in pixels. */
+  away: number;
   /** How many times it was circled first. */
   rounds: number;
   /** It never left its lamp, but was held there a good while. */
@@ -64,7 +66,6 @@ export class Carrying {
     this.lamp = lamp;
     this.watching = watching;
     this.circling = new Circling();
-    document.documentElement.dataset["carrying"] = "";
     watching.take();
   }
 
@@ -78,7 +79,9 @@ export class Carrying {
   private letGo(heldInPlace = false): void {
     const { flame, watching } = this;
     if (!flame || !watching) return;
-    if (watching.letGo({ x: flame.x, y: flame.y, rounds: this.circling.rounds, heldInPlace })) this.putOut();
+    const home = this.wick(this.lamp!);
+    const away = Math.hypot(flame.x - home.x, flame.y - home.y);
+    if (watching.letGo({ x: flame.x, y: flame.y, away, rounds: this.circling.rounds, heldInPlace })) this.putOut();
     else this.goBack();
   }
 
@@ -111,12 +114,14 @@ export class Carrying {
   from(altar: string, lamp: HTMLElement, watching: Watching): void {
     let pointer: number | undefined;
     let touched = { x: 0, y: 0, at: 0 };
+    let furthest = 0;
     let waiting = 0;
     let taken = false;
     const lift = (event: PointerEvent) => {
       if (taken) return;
       taken = true;
       this.take(altar, lamp, watching);
+      document.documentElement.dataset["carrying"] = "";
       this.follow(event);
     };
     const end = () => {
@@ -126,26 +131,27 @@ export class Carrying {
     };
 
     lamp.addEventListener("pointerdown", (event) => {
-      if (this.flame || event.button !== 0) return;
+      if (this.flame || pointer !== undefined || event.button !== 0) return;
       pointer = event.pointerId;
       touched = { x: event.clientX, y: event.clientY, at: performance.now() };
+      furthest = 0;
       lamp.setPointerCapture(event.pointerId);
       waiting = window.setTimeout(() => lift(event), PICKED_UP_AFTER_MS);
     });
     lamp.addEventListener("pointermove", (event) => {
       if (event.pointerId !== pointer) return;
-      const far = Math.hypot(event.clientX - touched.x, event.clientY - touched.y);
-      if (!taken && event.pointerType !== "touch" && far > PICKED_UP_BY_PX) lift(event);
+      furthest = Math.max(furthest, Math.hypot(event.clientX - touched.x, event.clientY - touched.y));
+      if (!taken && event.pointerType !== "touch" && furthest > PICKED_UP_BY_PX) lift(event);
       if (taken) this.follow(event);
     });
     lamp.addEventListener("pointerup", (event) => {
       if (event.pointerId !== pointer) return;
-      const inPlace = Math.hypot(event.clientX - touched.x, event.clientY - touched.y) < PICKED_UP_BY_PX * 2;
-      if (taken) this.letGo(inPlace && performance.now() - touched.at > HELD_LONG_MS);
+      if (taken) this.letGo(furthest < PICKED_UP_BY_PX * 2 && performance.now() - touched.at > HELD_LONG_MS);
       else watching.tapped();
       end();
     });
-    lamp.addEventListener("pointercancel", () => {
+    lamp.addEventListener("pointercancel", (event) => {
+      if (event.pointerId !== pointer) return;
       if (taken) this.goBack();
       end();
     });
@@ -163,19 +169,31 @@ export class Carrying {
     this.move(clientX, clientY - (pointerType === "touch" ? ABOVE_FINGER : 0));
   }
 
-  /** Carries the flame by itself along a path, and lets it go at the end. `path` runs from 0 to 1. */
-  perform(altar: string, lamp: HTMLElement, watching: Watching, seconds: number, path: (along: number) => { x: number; y: number }): void {
+  /**
+   * Carries the flame by itself along a path, and lets it go at the end. `path` runs from 0 to 1, and gives nothing
+   * once its altar is out of sight.
+   */
+  perform(altar: string, lamp: HTMLElement, watching: Watching, seconds: number, path: (along: number) => { x: number; y: number } | undefined): void {
     if (this.flame) return;
     this.take(altar, lamp, watching);
     const { flame } = this;
     const began = performance.now();
+    let stopped = false;
+    const stop = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      stopped = true;
+      this.goBack();
+    };
+    addEventListener("keydown", stop);
     const step = (now: number) => {
-      if (this.flame !== flame) return;
+      if (this.flame !== flame || stopped) return removeEventListener("keydown", stop);
       const along = Math.min(1, Math.max(0, (now - began) / 1000 / seconds));
-      const { x, y } = path(along);
-      this.move(x, y);
-      if (along < 1) requestAnimationFrame(step);
-      else this.letGo();
+      const at = path(along);
+      if (at) this.move(at.x, at.y);
+      if (at && along < 1) return void requestAnimationFrame(step);
+      removeEventListener("keydown", stop);
+      if (at) this.letGo();
+      else this.putOut();
     };
     requestAnimationFrame(step);
   }
