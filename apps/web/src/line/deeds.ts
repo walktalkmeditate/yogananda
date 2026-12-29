@@ -27,27 +27,35 @@ async function share(line: Spoken): Promise<string> {
   }
 }
 
+/** Makes a button that reads a recording aloud, and stops it. Call what it returns whenever the recording changes. */
+export function hearing(button: HTMLButtonElement, recording: () => string | undefined, say: (words: string) => void): () => void {
+  const show = () => {
+    const address = recording();
+    button.hidden = !address;
+    button.textContent = address && voice.saying === address ? "Stop" : "Hear it";
+  };
+  button.addEventListener("click", async () => {
+    const address = recording()!;
+    if (voice.saying === address) return voice.hush();
+    say(WHOSE_VOICE);
+    if (!(await voice.say(address))) say("The recording didn’t load. Check your connection and try again.");
+  });
+  voice.onChange(show);
+  show();
+  return show;
+}
+
 /** Lets a visitor hear, save and share the line shown here. Call what it returns whenever the line changes. */
 export function attend(within: ParentNode, line: () => Spoken, say: (words: string) => void): () => void {
-  const [hearIt, saveIt, shareIt] = ["hear", "save", "share"].map((deed) => within.querySelector<HTMLButtonElement>(`[data-${deed}]`)!) as [
-    HTMLButtonElement,
-    HTMLButtonElement,
-    HTMLButtonElement,
-  ];
+  const button = (deed: string) => within.querySelector<HTMLButtonElement>(`[data-${deed}]`)!;
+  const [saveIt, shareIt] = [button("save"), button("share")];
+  const showHearing = hearing(button("hear"), () => line().voice, say);
   const show = () => {
-    const { voice: recording } = line();
-    hearIt.hidden = !recording;
-    hearIt.textContent = recording && voice.saying === recording ? "Stop" : "Hear it";
+    showHearing();
     const kept = isSaved(saves(), line());
     saveIt.textContent = kept ? "Saved" : "Save it";
     saveIt.setAttribute("aria-pressed", String(kept));
   };
-  hearIt.addEventListener("click", async () => {
-    const recording = line().voice!;
-    if (voice.saying === recording) return voice.hush();
-    say(WHOSE_VOICE);
-    if (!(await voice.say(recording))) say("The recording didn’t load. Check your connection and try again.");
-  });
   saveIt.addEventListener("click", () => {
     const kept = isSaved(saves(), line());
     const wanted = kept ? unsave(saves(), line()) : save(saves(), line(), line().from, Date.now());
@@ -57,7 +65,6 @@ export function attend(within: ParentNode, line: () => Spoken, say: (words: stri
     else say(kept ? "It’s no longer saved." : "Saved on this device. Only you can see it.");
   });
   shareIt.addEventListener("click", async () => say(await share(line())));
-  voice.onChange(show);
   addEventListener("storage", show);
   addEventListener("pageshow", show);
   show();

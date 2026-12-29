@@ -22,6 +22,9 @@
     "@astrojs/check": "^0.9.12",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@cloudflare/workers-types": "^5.20261223.1",
+    "@fontsource/eczar": "^6.0.0",
+    "satori": "^0.67.2",
+    "sharp": "^0.35.6",
     "wrangler": "^4.177.0",
     "yaml": "^2.9.1"
   }

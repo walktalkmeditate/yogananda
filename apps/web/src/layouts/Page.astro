@@ -4,8 +4,11 @@ import "@fontsource-variable/eczar";
 interface Props {
   title: string;
   description: string;
+  /** The picture shown when the page is shared, 1200 by 630. */
+  card?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, card } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -16,6 +19,22 @@ const { title, description } = Astro.props;
     <meta name="theme-color" content="#141413" />
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={here} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="yogananda.app" />
+    <meta property="og:url" content={here} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {
+      card && (
+        <>
+          <meta property="og:image" content={new URL(card, Astro.site)} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
     <title>{title}</title>
   </head>
   <body>
@@ -29,6 +48,8 @@ const { title, description } = Astro.props;
     --stone-ink: #e4e1da;
     --stone-ink-quiet: #a9a69f;
     --flame: #f2a24a;
+    /* Keeps words readable over a bright sky. */
+    --over-scene: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.65);
     color-scheme: dark;
     background: var(--black);
     color: var(--stone-ink);

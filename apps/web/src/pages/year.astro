@@ -1,0 +1,275 @@
+---
+import { loadContent } from "@yogananda/content";
+import { allDays, asSpoken, dayName, MONTHS } from "@yogananda/core";
+import Page from "../layouts/Page.astro";
+import Ways from "../layouts/Ways.astro";
+
+const { lines, masters } = loadContent();
+const nameOf = (id: string) => masters.find((master) => master.id === id)!.name;
+const byDay = new Map(lines.map((line) => [line.day, line]));
+const months = MONTHS.map((name, i) => ({
+  name,
+  days: allDays()
+    .filter((day) => Number(day.slice(0, 2)) === i + 1)
+    .map((day) => byDay.get(day))
+    .filter((line) => line !== undefined),
+}));
+---
+
+<Page title="The year" description="A line for every day of the year, from five masters, as lamps on the steps to the river." card="/card/altar.jpg">
+  <Ways here="year" altar />
+  <header>
+    <h1>The year</h1>
+    <p>A lamp for every day, lit as the year goes by. <a href="#" data-today hidden></a></p>
+  </header>
+
+  <main>
+    {
+      months.map(({ name, days }, i) => (
+        <section class="step" style={`--n: ${i}`} aria-label={name}>
+          <ol class="lamps" data-lamps>
+            {days.map(({ day }) => (
+              <li>
+                <a href={`/day/${day}/`} id={`day-${day}`} data-lamp={day} aria-label={dayName(day)}>
+                  {Number(day.slice(3))}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <details>
+            <summary>
+              <h2>{name}</h2>
+              <span>Read the lines</span>
+            </summary>
+            <ol class="lines">
+              {days.map((line) => (
+                <li>
+                  <a href={`/day/${line.day}/`} data-told={line.day}>
+                    <span class="day">{Number(line.day.slice(3))}</span>
+                    <span class="text">{asSpoken(line)}</span>
+                    <span class="who">{nameOf(line.master)}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </section>
+      ))
+    }
+    <div class="river" aria-hidden="true"></div>
+  </main>
+
+  <aside class="told" data-telling aria-hidden="true">
+    <p class="when"></p>
+    <p class="text"></p>
+  </aside>
+</Page>
+
+<script>
+  import "../year/lamps.ts";
+</script>
+
+<style>
+  :global(body) {
+    min-height: 100svh;
+    background: linear-gradient(#0f0f0f, #262524 24rem, #161514 60rem);
+  }
+  header {
+    padding: 5.5rem 1.25rem 2.5rem;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  header p {
+    margin-top: 0.4rem;
+    font-size: 1.125rem;
+    color: var(--stone-ink-quiet);
+  }
+  header a {
+    color: var(--stone-ink);
+    text-decoration-color: var(--flame);
+    text-underline-offset: 0.3em;
+    white-space: nowrap;
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each step comes out a little farther than the one above it, down to the water. */
+  .step {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
+    --in: calc((11 - var(--n)) * 1.15vw);
+    margin: 0 var(--in);
+  }
+  .lamps {
+    position: relative;
+    display: flex;
+    padding: 0 1.4vw;
+    background:
+      linear-gradient(rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.1) 60%, transparent),
+      var(--grain),
+      linear-gradient(90deg, #2a2725, #57504a 22%, #5f5750 50%, #57504a 78%, #2a2725);
+  }
+  .lamps :global(canvas) {
+    position: absolute;
+    inset: -2.5rem 0 0;
+    width: 100%;
+    height: calc(100% + 2.5rem);
+    pointer-events: none;
+  }
+  .lamps li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .lamps a {
+    position: relative;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    height: 6.25rem;
+    padding-bottom: 0.35rem;
+    scroll-margin: 45svh;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    color: #d8d3c9;
+    text-shadow: 0 1px 2px #000;
+    text-decoration: none;
+  }
+  .lamps a:is(:hover, :focus-visible),
+  .lamps a[aria-current] {
+    color: var(--flame);
+  }
+  .lamps a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3rem;
+    padding: 0.45rem 2vw 0.55rem;
+    background:
+      var(--grain),
+      linear-gradient(90deg, #14110f, #2f2823 20%, #332b25 50%, #2f2823 80%, #14110f);
+    box-shadow:
+      inset 0 2px 0 #8a7059,
+      inset 0 -0.7rem 0.8rem -0.5rem #000;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  h2 {
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-shadow:
+      0 -1px 0 #000,
+      0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  summary span {
+    font-size: 1rem;
+    color: var(--stone-ink-quiet);
+  }
+  summary:hover span {
+    text-decoration: underline var(--flame);
+    text-underline-offset: 0.3em;
+  }
+  .lines {
+    padding: 0.75rem 2vw 1.5rem;
+    background: #131211;
+  }
+  .lines a {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 44rem) 1fr;
+    gap: 0 0.75rem;
+    padding: 0.5rem 0;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: var(--stone-ink);
+    text-decoration: none;
+  }
+  .lines .day {
+    font-variant-numeric: tabular-nums;
+  }
+  .lines :is(.day, .who) {
+    color: var(--stone-ink-quiet);
+  }
+  .lines .who {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .lines a:hover .text {
+    text-decoration: underline var(--flame);
+    text-underline-offset: 0.25em;
+  }
+
+  .river {
+    height: 11rem;
+    background: linear-gradient(#060606, #232322 9%, #131313 60%, #0c0c0c);
+  }
+
+  .told {
+    position: fixed;
+    z-index: 3;
+    inset: auto 0 0;
+    padding: 1.1rem clamp(1.25rem, 6vw, 6rem) calc(1.2rem + env(safe-area-inset-bottom));
+    text-align: center;
+    background: linear-gradient(transparent, rgb(14 13 12 / 0.94) 1.6rem);
+    opacity: 0;
+    transition: opacity 0.25s 0.1s;
+    pointer-events: none;
+  }
+  .told[data-shown] {
+    opacity: 1;
+    transition: opacity 0.15s;
+  }
+  .told .when {
+    font-weight: 500;
+    color: var(--flame);
+  }
+  .told .text {
+    min-height: 2.6em;
+    font-size: 1.375rem;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  @media (hover: none) {
+    .told {
+      display: none;
+    }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .step {
+      --in: 0;
+    }
+    .lamps {
+      flex-wrap: wrap;
+      padding: 0 0.75rem;
+    }
+    .lamps li {
+      flex: 0 0 12.5%;
+    }
+    .lamps a {
+      height: 5.1rem;
+    }
+    summary,
+    .lines {
+      padding-inline: 1.25rem;
+    }
+    .lines a {
+      grid-template-columns: 2rem 1fr;
+    }
+    .lines .who {
+      grid-column: 2;
+    }
+  }
+</style>

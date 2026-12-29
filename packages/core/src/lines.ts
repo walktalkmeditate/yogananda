@@ -23,7 +23,7 @@ export function lineOfTheDay(lines: Line[], date: Date): Line | undefined {
 }
 
 /** The line as it's shown. Only a master's own words wear quotation marks. */
-export function asSpoken({ kind, text }: Line): string {
+export function asSpoken({ kind, text }: Pick<Line, "kind" | "text">): string {
   return kind === "quote" ? `“${text.replaceAll("“", "‘").replaceAll("”", "’")}”` : text;
 }
 

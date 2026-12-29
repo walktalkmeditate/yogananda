@@ -1,0 +1,136 @@
+---
+import { loadContent } from "@yogananda/content";
+import Page from "../layouts/Page.astro";
+import Ways from "../layouts/Ways.astro";
+import { isRecorded, json } from "../line/spoken.ts";
+
+const { lines, masters } = loadContent();
+const names = Object.fromEntries(masters.map(({ id, name }) => [id, name]));
+const recorded = lines.map(({ day }) => day).filter(isRecorded);
+---
+
+<Page title="Saved" description="The lines you saved, kept on this device.">
+  <Ways here="saved" altar />
+  <header>
+    <h1>Saved</h1>
+    <p data-kept hidden>Kept on this device. Only you can see them.</p>
+  </header>
+  <main>
+    <p class="none" data-none hidden>
+      Nothing is saved yet. When a line speaks to you, choose “Save it” and it will wait for you here. <a href="/">Go to the altar</a>
+    </p>
+    <ol data-saves></ol>
+    <p class="said" role="status" data-said></p>
+  </main>
+  <template data-one>
+    <li>
+      <h2></h2>
+      <blockquote><p></p></blockquote>
+      <p class="from"></p>
+      <div class="deeds">
+        <button type="button" data-hear hidden>Hear it</button>
+        <a data-open>Open its day</a>
+        <button type="button" data-remove>Remove it</button>
+      </div>
+    </li>
+  </template>
+  <script type="application/json" data-site set:html={json({ names, recorded })} />
+</Page>
+
+<script>
+  import "../line/saved.ts";
+</script>
+
+<style>
+  :global(body) {
+    min-height: 100svh;
+    background: linear-gradient(#0f0f0f, #242322 26rem, #161514 60rem);
+  }
+  header,
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 6vw, 2rem);
+  }
+  header {
+    padding-top: 6rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  header p,
+  .none {
+    margin-top: 0.4rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--stone-ink-quiet);
+  }
+  .none a {
+    color: var(--stone-ink);
+    text-decoration-color: var(--flame);
+    text-underline-offset: 0.3em;
+  }
+  main {
+    padding-bottom: 5rem;
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-top: 2.75rem;
+  }
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--flame);
+  }
+  blockquote p {
+    margin-top: 0.4rem;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+    line-height: 1.32;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+  .from {
+    margin-top: 0.6rem;
+    color: var(--stone-ink-quiet);
+  }
+  .deeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.2rem;
+  }
+  .deeds :is(a, button) {
+    display: grid;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    font: inherit;
+    color: var(--stone-ink);
+    text-decoration: underline #6f6c66;
+    text-underline-offset: 0.3em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .deeds :is(a, button)[hidden] {
+    display: none;
+  }
+  .deeds :is(a, button):hover {
+    text-decoration-color: var(--flame);
+  }
+  .said {
+    position: sticky;
+    bottom: 0;
+    padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom));
+    color: var(--stone-ink-quiet);
+    background: linear-gradient(transparent, #161514 1rem);
+  }
+  .said:empty {
+    display: none;
+  }
+</style>

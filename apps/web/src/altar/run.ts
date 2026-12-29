@@ -55,7 +55,8 @@ interface Told {
 }
 
 const query = new URLSearchParams(location.search);
-const askedDay = query.get("day");
+/** A day page shows its own day. On the altars, ?day= shows any other for a look. */
+const askedDay = document.querySelector<HTMLElement>("[data-day]")?.dataset["day"] ?? query.get("day");
 const today = (): Date => {
   const now = new Date();
   if (!askedDay) return now;
@@ -543,7 +544,7 @@ addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 
 /* The small lamps that show where you are. */
 const marks = new Map(
-  [...document.querySelectorAll<HTMLAnchorElement>("nav a")].map((link) => [link.hash.slice(1), link]),
+  [...document.querySelectorAll<HTMLAnchorElement>(".altars a")].map((link) => [link.hash.slice(1), link]),
 );
 const notice = () => {
   const middle = scrollY + innerHeight / 2;

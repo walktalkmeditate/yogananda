@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allDays, dayKey, dayNumber } from "../src/calendar.ts";
+import { allDays, dayBeside, dayKey, dayName, dayNumber } from "../src/calendar.ts";
 
 describe("allDays", () => {
   it("holds every date, leap day included", () => {
@@ -27,5 +27,23 @@ describe("dayNumber", () => {
   it("goes up by one across a clock change", () => {
     const before = dayNumber(new Date(2027, 2, 14, 12));
     expect(dayNumber(new Date(2027, 2, 15, 12))).toBe(before + 1);
+  });
+});
+
+describe("dayName", () => {
+  it("says the day as people write it", () => {
+    expect(dayName("03-09")).toBe("March 9");
+  });
+});
+
+describe("dayBeside", () => {
+  it("gives the next day", () => {
+    expect(dayBeside("02-28", 1)).toBe("02-29");
+  });
+  it("goes from the last day around to the first", () => {
+    expect(dayBeside("12-31", 1)).toBe("01-01");
+  });
+  it("goes from the first day back to the last", () => {
+    expect(dayBeside("01-01", -1)).toBe("12-31");
   });
 });
