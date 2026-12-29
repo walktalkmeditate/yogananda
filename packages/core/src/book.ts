@@ -12,6 +12,7 @@ export interface Block {
 }
 
 export interface Chapter {
+  id: string;
   number: number;
   title: string;
   blocks: Block[];
@@ -36,6 +37,27 @@ export function inked(text: string): Inked[] {
 }
 
 export const plainWords = (text: string): string => text.replaceAll("*", "");
+
+/** How many opening marks are missing before a text, and how many closing ones after it. */
+function missing(text: string, open: string, close: string): [before: number, after: number] {
+  let [before, after] = [0, 0];
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === open) after += 1;
+    if (text[i] !== close) continue;
+    /* The single closing mark is also the apostrophe. It closes something after a stop, or at the end of a quoted word. */
+    const closes = close === "”" || /[.,!?]/.test(text[i - 1] ?? "") || (after > 0 && !/\p{L}/u.test(text[i + 1] ?? ""));
+    if (closes && after) after -= 1;
+    else if (closes) before += 1;
+  }
+  return [before, after];
+}
+
+/** A sentence taken out of a longer speech, given the quotation marks its neighbors hold. */
+export function onItsOwn(text: string): string {
+  const [doubleBefore, doubleAfter] = missing(text, "“", "”");
+  const [before, after] = missing(text, "‘", "’");
+  return "“".repeat(doubleBefore) + "‘".repeat(before) + text + "’".repeat(after) + "”".repeat(doubleAfter);
+}
 
 /** The chapter that holds a sentence or a footnote, and its place in that chapter. */
 export function placeIn(id: string): { chapter: number; anchor: string } | undefined {

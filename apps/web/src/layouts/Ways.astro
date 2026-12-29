@@ -1,7 +1,7 @@
 ---
 interface Props {
   /** The page this is on. It isn't linked to itself. */
-  here?: "year" | "saved";
+  here?: "book" | "year" | "saved";
   /** Whether to link back to the altars. */
   altar?: boolean;
 }
@@ -10,6 +10,7 @@ const { here, altar = false } = Astro.props;
 
 <nav class="ways" aria-label="The site">
   {altar && <a href="/">The altar</a>}
+  {here !== "book" && <a href="/book/">The book</a>}
   {here !== "year" && <a href="/year/">The year</a>}
   {here !== "saved" && <a href="/saved/">Saved</a>}
 </nav>

@@ -184,13 +184,16 @@ class Altar {
   showToday(): void {
     const date = today();
     this.line = lineOfTheDay(this.lines, date) as Spoken;
-    const { master, text, from, who } = this.line;
+    const { master, text, from, who, page } = this.line;
     if (this.holdsAll) find(this.section, "[data-who]").textContent = `Today, ${who}`;
     for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) icon.toggleAttribute("data-today", icon.dataset["icon"] === master);
     const words = find(this.section, "[data-line]");
     words.textContent = asSpoken(this.line);
     words.dataset["size"] = sizeOf(text);
-    find(this.section, "[data-from]").textContent = from;
+    const place = find<HTMLAnchorElement>(this.section, "[data-from]");
+    place.textContent = from;
+    if (page) place.href = page;
+    else place.removeAttribute("href");
     this.showDeeds();
     const occasion = occasionOn(date);
     const note = find(this.section, "[data-occasion]");

@@ -31,7 +31,7 @@ const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
   <div class="words">
     <h2 id="within-name">And you</h2>
     <blockquote><p data-line>{asSpoken(line)}</p></blockquote>
-    <p class="from" data-from>{spoken[0]!.from}</p>
+    <p class="from"><a data-from href={spoken[0]!.page}>{spoken[0]!.from}</a></p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
       <LineDeeds />

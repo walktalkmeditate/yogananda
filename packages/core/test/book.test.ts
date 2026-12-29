@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inked, placeIn, plainWords, sentenceAt } from "../src/book.ts";
+import { inked, onItsOwn, placeIn, plainWords, sentenceAt } from "../src/book.ts";
 
 describe("inked", () => {
   it("leaves plain words whole", () => {
@@ -19,6 +19,22 @@ describe("inked", () => {
 
 it("takes the marks for italics out of a sentence", () => {
   expect(plainWords("A *guru* smiled.")).toBe("A guru smiled.");
+});
+
+describe("a sentence on its own", () => {
+  it.each([
+    ["“You have come.", "“You have come.”"],
+    ["Don’t kick the frogs.”", "“Don’t kick the frogs.”"],
+    ["Take the best of both,” Master said.", "“Take the best of both,” Master said."],
+    ["‘I shall come.’”", "“‘I shall come.’”"],
+    ["“‘Sir, I obey.", "“‘Sir, I obey.’”"],
+    ["He will pay you a visit.’", "‘He will pay you a visit.’"],
+  ])("gets the quotation mark that another sentence holds: %s", (printed, whole) => {
+    expect(onItsOwn(printed)).toBe(whole);
+  });
+  it.each(["My guru’s eyes shone.", "“No!” I cried.", "The disciples’ rooms were bare.", "He said, ‘Come,’ and “Go.”", "He has a ‘still’ and a ‘movie’ camera."])("is left as it is when nothing is missing: %s", (printed) => {
+    expect(onItsOwn(printed)).toBe(printed);
+  });
 });
 
 describe("placeIn", () => {

@@ -1,0 +1,316 @@
+import { onItsOwn, sentenceAt, sentenceToSave } from "@yogananda/core";
+import { keep, recall } from "../altar/keep.ts";
+import { LAMP, SmallLamp } from "../lamps/small.ts";
+import { DID_NOT_LOAD, onSaves, saves, share, showSaved, toggleSave, WHOSE_VOICE } from "../line/deeds.ts";
+import { voice } from "../line/voice.ts";
+import { room } from "../scenes/room.ts";
+import { keepPlace, keepSaints, place, saints } from "./kept.ts";
+
+const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const main = find("main");
+const text = find("[data-text]");
+const bar = find("[data-bar]");
+const flame = find<HTMLCanvasElement>("[data-flame]");
+const light = find("[data-light-around]");
+const sentences = [...text.querySelectorAll<HTMLElement>(".s")];
+const { from, id: chapterId, title, voice: recording } = main.dataset as { from: string; id: string; title: string; voice?: string };
+const idOf = (sentence: HTMLElement): string => `${chapterId}.${sentence.id}`;
+const wordsOf = (sentence: HTMLElement): string => sentence.textContent!;
+const pageOf = (sentence: HTMLElement): string => `${location.pathname}#${sentence.id}`;
+const say = (words: string): void => void (find("[data-said]").textContent = words);
+
+/** The sentence the lamp stands by. */
+let now = sentences[0]!;
+
+/* ---- The lamp in the margin ---- */
+
+/** How quickly it glides to another sentence, and how far, in window heights, before it is simply there. */
+const [GLIDE, FAR] = [5, 1.2];
+const margin = () => parseFloat(getComputedStyle(main).paddingLeft);
+const size = margin() > 48 ? 1.2 : 0.9;
+flame.style.width = `${LAMP.wide * size}px`;
+flame.style.height = `${LAMP.high * size}px`;
+const lamp = new SmallLamp(flame, size, true);
+let [stands, goesTo] = [0, 0];
+
+function footOf(sentence: HTMLElement): number {
+  const words = document.createRange();
+  words.selectNodeContents(sentence);
+  const line = words.getClientRects()[0]!;
+  return line.top + line.height * 0.8 - text.getBoundingClientRect().top;
+}
+
+function put(): void {
+  const across = -Math.min(34, margin() / 2);
+  flame.style.transform = `translate(${across - (LAMP.wide * size) / 2}px, ${stands - (LAMP.high - LAMP.foot) * size}px)`;
+  light.style.transform = `translate(${across}px, ${stands - 14}px) translate(-50%, -50%)`;
+}
+
+function moveLamp(): void {
+  goesTo = footOf(now);
+  if (still.matches || Math.abs(goesTo - stands) > innerHeight * FAR) {
+    stands = goesTo;
+    lamp.set(true);
+  }
+  put();
+}
+new ResizeObserver(() => {
+  stands = footOf(now);
+  moveLamp();
+}).observe(text);
+
+/* ---- The sentence the lamp stands by ---- */
+
+const isInView = (sentence: HTMLElement): boolean => {
+  const { top, bottom } = sentence.getBoundingClientRect();
+  return bottom > 60 && top < innerHeight - (bar.hidden ? 0 : bar.offsetHeight);
+};
+const goTo = (sentence: HTMLElement): void => {
+  const top = sentence.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+  scrollTo({ top, behavior: still.matches ? "auto" : "smooth" });
+};
+const remember = (sentence: HTMLElement): void => keepPlace({ at: idOf(sentence), on: Date.now() });
+
+function bring(sentence: HTMLElement, open = true): void {
+  now.removeAttribute("data-now");
+  now = sentence;
+  if (open) {
+    bar.hidden = false;
+    now.setAttribute("data-now", "");
+  }
+  moveLamp();
+  showBar();
+}
+
+function putDown(): void {
+  if (isSpeaking()) voice.hush();
+  now.removeAttribute("data-now");
+  bar.hidden = true;
+  say("");
+}
+
+const saveIt = find<HTMLButtonElement>("[data-save]");
+const shareIt = find("[data-share]");
+const hearIt = find("[data-hear]");
+const findIt = find("[data-find]");
+const nowToSave = () => sentenceToSave({ id: idOf(now), text: wordsOf(now) }, from);
+
+function showBar(): void {
+  if (bar.hidden) return;
+  const away = !isInView(now);
+  findIt.hidden = !away;
+  saveIt.hidden = shareIt.hidden = away;
+  hearIt.hidden = !recording;
+  hearIt.textContent = isSpeaking() ? "Stop" : "Hear it";
+  showSaved(saveIt, nowToSave());
+}
+
+function step(by: number): void {
+  const next = sentences[sentences.indexOf(now) + by];
+  if (!next) return;
+  bring(next);
+  remember(next);
+  if (!isInView(next)) goTo(next);
+  if (isSpeaking()) void speakFrom(next);
+  else find("[data-read-out]").textContent = wordsOf(next);
+}
+
+text.addEventListener("click", ({ target }) => {
+  const sentence = (target as Element).closest<HTMLElement>(".s");
+  if (!sentence || !getSelection()!.isCollapsed) return;
+  if (sentence === now && !bar.hidden && !isSpeaking()) return putDown();
+  say("");
+  bring(sentence);
+  remember(sentence);
+  if (isSpeaking()) void speakFrom(sentence);
+});
+saveIt.addEventListener("click", () => say(toggleSave(nowToSave())));
+shareIt.addEventListener("click", async () => say(await share(from, `${onItsOwn(wordsOf(now))} (${from})`, pageOf(now))));
+findIt.addEventListener("click", () => goTo(now));
+find("[data-back]").addEventListener("click", () => step(-1));
+find("[data-on]").addEventListener("click", () => step(1));
+find("[data-close]").addEventListener("click", putDown);
+find("[data-choose]").addEventListener("click", () => {
+  bring(now);
+  if (!isInView(now)) goTo(now);
+  find("[data-read-out]").textContent = wordsOf(now);
+  find("[data-on]").focus();
+});
+addEventListener("keydown", (event) => {
+  if (bar.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === "Escape") putDown();
+  if (event.key === "ArrowRight") step(1);
+  if (event.key === "ArrowLeft") step(-1);
+});
+
+const markSaved = () => {
+  const kept = new Set(saves().flatMap(({ at }) => at));
+  for (const sentence of sentences) sentence.toggleAttribute("data-kept", kept.has(idOf(sentence)));
+  showBar();
+};
+onSaves(markSaved);
+
+/* ---- The voice ---- */
+
+const whole = document.querySelector<HTMLElement>("[data-whole]");
+const starts = sentences.map((sentence) => Number(sentence.dataset["starts"]));
+
+function isSpeaking(): boolean {
+  return recording !== undefined && voice.saying === recording;
+}
+
+async function speak(seconds: number): Promise<void> {
+  if (!isSpeaking()) say(WHOSE_VOICE);
+  if (!(await voice.say(recording!, seconds))) return say(DID_NOT_LOAD);
+  if (!("mediaSession" in navigator)) return;
+  navigator.mediaSession.metadata = new MediaMetadata({ title, artist: from });
+  navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
+  navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
+}
+const speakFrom = (sentence: HTMLElement) => speak(starts[sentences.indexOf(sentence)]!);
+
+hearIt.addEventListener("click", () => {
+  if (isSpeaking()) return voice.hush();
+  if (!isInView(now)) goTo(now);
+  void speakFrom(now);
+});
+whole?.addEventListener("click", () => {
+  if (isSpeaking()) return voice.hush();
+  bring(sentences[0]!);
+  void speak(0);
+});
+voice.onChange(() => {
+  if (whole) whole.textContent = isSpeaking() ? "Stop" : "Hear the chapter";
+  if (!isSpeaking()) say("");
+  if (voice.finished && now === sentences.at(-1)) lightSaint();
+  showBar();
+});
+
+/** Moves the lamp on as the voice does. The page goes with it, unless the reader has looked away. */
+function follow(): void {
+  const spoken = sentences[sentenceAt(starts, voice.time)];
+  if (!spoken || spoken === now) return;
+  const watching = isInView(now);
+  bring(spoken);
+  remember(spoken);
+  const { top, bottom } = spoken.getBoundingClientRect();
+  if (watching && (top < 60 || bottom > innerHeight * 0.72)) goTo(spoken);
+}
+
+/* ---- The saint's lamp, at the end ---- */
+
+const saint = document.querySelector<HTMLElement>("[data-saint]");
+const chapter = Number(main.dataset["chapter"]);
+const saintLamp = saint && new SmallLamp(find("[data-saint-lamp]"), 3, saints().includes(chapter));
+
+function showSaint(): void {
+  if (!saint || !saints().includes(chapter)) return;
+  find("[data-saint-words]").textContent = `You lit a lamp for ${saint.dataset["saint"]}.`;
+  find("[data-light-saint]").hidden = true;
+  find("[data-see-lamps]").hidden = false;
+}
+function lightSaint(): void {
+  if (!saint || saints().includes(chapter)) return;
+  keepSaints([...saints(), chapter]);
+  saintLamp!.set(true);
+  showSaint();
+}
+document.querySelector("[data-light-saint]")?.addEventListener("click", () => {
+  lightSaint();
+  find("[data-see-lamps]").focus();
+});
+showSaint();
+
+/* ---- Text size and page color ---- */
+
+interface Look {
+  size: number;
+  light: boolean;
+}
+const [SMALLEST, LARGEST] = [-1, 3];
+let look = recall<Look>("reading", { size: 0, light: false });
+const lightPage = find("[data-light]");
+function setLook(next: Partial<Look>): void {
+  look = { ...look, ...next };
+  look.size = Math.max(SMALLEST, Math.min(LARGEST, look.size));
+  keep("reading", look);
+  showLook();
+}
+function showLook(): void {
+  document.documentElement.dataset["size"] = String(look.size);
+  document.documentElement.dataset["page"] = look.light ? "light" : "dark";
+  lightPage.setAttribute("aria-pressed", String(look.light));
+  find<HTMLButtonElement>("[data-smaller]").disabled = look.size === SMALLEST;
+  find<HTMLButtonElement>("[data-larger]").disabled = look.size === LARGEST;
+}
+find("[data-smaller]").addEventListener("click", () => setLook({ size: look.size - 1 }));
+find("[data-larger]").addEventListener("click", () => setLook({ size: look.size + 1 }));
+lightPage.addEventListener("click", () => setLook({ light: !look.light }));
+addEventListener("pointerdown", ({ target }) => {
+  const panel = find<HTMLDetailsElement>("[data-look]");
+  if (!panel.contains(target as Node)) panel.open = false;
+});
+showLook();
+
+/* ---- Coming to a sentence, and coming back ---- */
+
+/** Someone who only came to see a sentence keeps the place where they were reading. */
+const READING_AFTER_MS = 15_000;
+const cameAt = performance.now();
+let settled = 0;
+addEventListener(
+  "scroll",
+  () => {
+    showBar();
+    clearTimeout(settled);
+    settled = window.setTimeout(() => {
+      const withLamp = !bar.hidden && isInView(now);
+      if (withLamp || isSpeaking() || performance.now() - cameAt < READING_AFTER_MS) return;
+      const top = sentences.find((sentence) => sentence.getBoundingClientRect().top > innerHeight * 0.12);
+      if (top) remember(top);
+    }, 600);
+  },
+  { passive: true },
+);
+
+const waits = find<HTMLAnchorElement>("[data-lamp-waits]");
+function arrive(): void {
+  const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const left = place()?.at;
+  const lastRead = sentences.find((sentence) => idOf(sentence) === left);
+  const sentence = target?.closest<HTMLElement>(".s");
+  if (target instanceof HTMLDetailsElement) {
+    target.open = true;
+    bring(target.parentElement!.querySelector<HTMLElement>(".s")!, false);
+    target.scrollIntoView();
+  } else if (sentence) {
+    bring(sentence, sentence !== lastRead);
+    sentence.scrollIntoView({ block: "start" });
+  } else if (lastRead && lastRead !== sentences[0]) {
+    bring(lastRead, false);
+    waits.hash = lastRead.id;
+    waits.hidden = false;
+  }
+}
+text.setAttribute("data-led", "");
+addEventListener("hashchange", arrive);
+document.fonts.ready.then(arrive);
+markSaved();
+
+let drawnAt = performance.now();
+const burn = (at: number) => {
+  requestAnimationFrame(burn);
+  const seconds = Math.min(0.05, (at - drawnAt) / 1000);
+  drawnAt = at;
+  if (isSpeaking()) follow();
+  lamp.voiced = voice.level;
+  if (still.matches) return;
+  const before = stands;
+  stands += (goesTo - stands) * (1 - Math.exp(-seconds * GLIDE));
+  if (Math.abs(goesTo - stands) < 0.3) stands = goesTo;
+  if (seconds) lamp.draft = [0, (before - stands) / seconds / room.high];
+  if (stands !== before) put();
+  light.style.opacity = String(0.8 + 0.2 * lamp.voiced);
+};
+requestAnimationFrame(burn);

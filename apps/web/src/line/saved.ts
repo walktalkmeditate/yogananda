@@ -1,4 +1,5 @@
-import { asSpoken, unsave, type Saved } from "@yogananda/core";
+import { asSpoken, backup, merged, placeIn, readBackup, unsave, type Kept, type Saved } from "@yogananda/core";
+import { keepPlace, keepSaints, place, saints } from "../book/kept.ts";
 import { hearing, keepSaves, onSaves, saves } from "./deeds.ts";
 import { voice } from "./voice.ts";
 
@@ -10,7 +11,7 @@ const say = (words: string) => (find("[data-said]").textContent = words);
 
 function row(saved: Saved): Node {
   const one = find<HTMLTemplateElement>("[data-one]").content.cloneNode(true) as DocumentFragment;
-  find("h2", one).textContent = names[saved.master] ?? "";
+  find("h2", one).textContent = saved.master ? (names[saved.master] ?? "") : "From the book";
   find("blockquote p", one).textContent = asSpoken(saved);
   find(".from", one).textContent = saved.from;
   /* A day can be given another line after someone saved this one. Then the day no longer opens or says these words. */
@@ -18,6 +19,10 @@ function row(saved: Saved): Node {
   const open = find<HTMLAnchorElement>("[data-open]", one);
   open.hidden = !day;
   open.href = `/day/${saved.day}/`;
+  const at = placeIn(saved.at[0] ?? "");
+  const read = find<HTMLAnchorElement>("[data-read]", one);
+  read.hidden = !at;
+  if (at) read.href = `/book/${at.chapter}/#${at.anchor}`;
   hearing(find<HTMLButtonElement>("[data-hear]", one), () => day?.voice, say);
   find("[data-remove]", one).addEventListener("click", () => {
     if (day?.voice && voice.saying === day.voice) voice.hush();
@@ -35,3 +40,39 @@ function show(): void {
 }
 onSaves(show);
 show();
+
+/* ---- A copy to keep, and one to bring back ---- */
+
+const here = (): Kept => {
+  const at = place();
+  return { saves: saves(), saints: saints(), ...(at && { place: at }) };
+};
+const tell = (words: string) => (find("[data-told]").textContent = words);
+
+find("[data-keep-copy]").addEventListener("click", () => {
+  const file = document.createElement("a");
+  file.href = URL.createObjectURL(new Blob([backup(here(), Date.now())], { type: "application/json" }));
+  file.download = `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`;
+  file.click();
+  setTimeout(() => URL.revokeObjectURL(file.href), 10_000);
+  tell("The copy is with your downloads.");
+});
+
+const chooser = find<HTMLInputElement>("[data-bring-back]");
+chooser.addEventListener("change", async () => {
+  const file = chooser.files?.[0];
+  chooser.value = "";
+  if (!file) return;
+  const back = readBackup(await file.text());
+  if (!back) return void tell("That file isn’t a copy from this site. Choose the one you downloaded here.");
+  const before = here();
+  const all = merged(before, back);
+  keepSaves(all.saves);
+  keepSaints(all.saints);
+  if (all.place) keepPlace(all.place);
+  const [lines, lamps] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length];
+  if (saves().length !== all.saves.length) tell("This browser isn’t letting the site save anything. A private window does that.");
+  else if (lines || lamps) tell(`Added ${counted(lines, "saved line")} and ${counted(lamps, "lamp")}.`);
+  else tell("Everything in that copy was already here.");
+});
+const counted = (many: number, what: string) => `${many} ${what}${many === 1 ? "" : "s"}`;

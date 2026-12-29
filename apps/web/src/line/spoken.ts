@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findRoot, type Content } from "@yogananda/content";
 import { captionOf, type Line } from "@yogananda/core";
+import { pageOf } from "../book/chapter.ts";
 
-/** A line with all a page needs to show it. */
-export type Spoken = Line & { who: string; from: string; voice?: string };
+/** A line with all a page needs to show it. `page` is where the book can be read from this line on. */
+export type Spoken = Line & { who: string; from: string; voice?: string; page?: string };
 
 const recording = (file: string): string => join(findRoot(process.cwd()), "private", "voice", "lines", file);
 
@@ -22,6 +23,7 @@ export function spokenLines(lines: Line[], { masters, sources }: Pick<Content, "
     who: masters.find(({ id }) => id === line.master)!.name,
     from: captionOf(line, sources[line.source]!.title),
     ...(isRecorded(line) && { voice: `/voice/${line.day}.mp3` }),
+    page: pageOf(line.at[0]!),
   }));
 }
 

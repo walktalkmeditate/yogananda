@@ -1,7 +1,7 @@
 import { dayKey, dayName, Flame, type Saved } from "@yogananda/core";
 import { onSaves, saves } from "../line/deeds.ts";
 import { room } from "../scenes/room.ts";
-import { draw, type Lamp } from "./drawing.ts";
+import { draw, type Lamp } from "../lamps/drawing.ts";
 
 /** The lamps are lit one after another, from January down to today. */
 const LIGHTING_MS = 2600;

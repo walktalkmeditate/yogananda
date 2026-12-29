@@ -1,0 +1,121 @@
+---
+import { loadBook, loadContent } from "@yogananda/content";
+import { placeIn } from "@yogananda/core";
+import type { GetStaticPaths } from "astro";
+import { recordingOf, voiceOf } from "../../book/chapter.ts";
+import Notes from "../../book/Notes.astro";
+import "../../book/reading.css";
+import Words from "../../book/Words.astro";
+import Page from "../../layouts/Page.astro";
+import Ways from "../../layouts/Ways.astro";
+
+export const getStaticPaths = (() => {
+  const [book, { saints, sources }] = [loadBook(), loadContent()];
+  return book.map((chapter, i) => ({
+    params: { chapter: String(chapter.number) },
+    props: {
+      chapter,
+      title: sources["aoay-1946"]!.title,
+      saint: saints.find((saint) => saint.chapter === chapter.number),
+      before: book[i - 1],
+      after: book[i + 1],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { chapter, title, saint, before, after } = Astro.props;
+const recording = recordingOf(chapter);
+const starts = new Map(recording?.sentences);
+const minutes = recording && Math.round(recording.seconds / 60);
+const anchorOf = (id: string) => placeIn(id)!.anchor;
+---
+
+<Page title={`${chapter.title}, ${title}`} description={`Chapter ${chapter.number} of ${title}, as it was first printed in 1946.`} card="/card/altar.jpg">
+  <script is:inline>
+    /* Before the first paint, so that a light page doesn't open dark. */
+    try {
+      const look = JSON.parse(localStorage.getItem("altar.reading") || "{}");
+      if (look.light) document.documentElement.dataset.page = "light";
+      if (look.size) document.documentElement.dataset.size = look.size;
+    } catch {}
+  </script>
+  <Ways />
+  <details class="look" data-look>
+    <summary aria-label="Text size and page color">Aa</summary>
+    <div>
+      <button type="button" data-smaller>Smaller text</button>
+      <button type="button" data-larger>Larger text</button>
+      <button type="button" data-light aria-pressed="false">Light page</button>
+    </div>
+  </details>
+
+  <main data-chapter={chapter.number} data-id={chapter.id} data-title={chapter.title} data-from={`${title}, chapter ${chapter.number}`} data-voice={recording && voiceOf(chapter.number)}>
+    <header>
+      <p>Chapter {chapter.number}</p>
+      <h1>{chapter.title}</h1>
+      <p class="start">
+        {recording && <button type="button" data-whole>Hear the chapter</button>}
+        {recording && <span>{minutes} minutes</span>}
+        <a href="#" data-lamp-waits hidden>Go to where your lamp waits</a>
+        <button type="button" class="by-key" data-choose>Choose a sentence with the arrow keys</button>
+      </p>
+    </header>
+
+    <article data-text>
+      <div class="light" data-light-around aria-hidden="true"></div>
+      <canvas class="flame" data-flame aria-hidden="true"></canvas>
+      {
+        chapter.blocks.map((block) => (
+          <div class={block.type}>
+            <p>
+              {block.units.map(({ id, text }) => (
+                <Fragment>
+                  <span class="s" id={anchorOf(id)} data-starts={starts.get(id)}><Words text={text} /></span>{" "}
+                </Fragment>
+              ))}
+            </p>
+            {block.note && <Notes id={anchorOf(`${block.id}.note`)} note={block.note} />}
+          </div>
+        ))
+      }
+    </article>
+
+    <footer>
+      {
+        saint && (
+          <section class="saint" data-saint={saint.name}>
+            <canvas data-saint-lamp aria-hidden="true" />
+            <p data-saint-words>This chapter has a lamp for {saint.name}.</p>
+            <button type="button" data-light-saint>Light the lamp</button>
+            <a href={`/book/#chapter-${chapter.number}`} data-see-lamps hidden>See the lamps</a>
+          </section>
+        )
+      }
+      <nav class="turn" aria-label="Chapters">
+        {after && <a href={`/book/${after.number}/`} rel="next"><span>Chapter {after.number}</span>{after.title}</a>}
+        {before && <a href={`/book/${before.number}/`} rel="prev"><span>Chapter {before.number}</span>{before.title}</a>}
+        <a href="/book/"><span>All 48</span>The chapters</a>
+      </nav>
+    </footer>
+  </main>
+
+  <aside class="bar" data-bar aria-label="The sentence by your lamp" hidden>
+    <p class="said" role="status" data-said></p>
+    <p class="unseen" aria-live="polite" data-read-out></p>
+    <div>
+      <button type="button" data-hear hidden>Hear it</button>
+      <button type="button" data-save aria-pressed="false">Save it</button>
+      <button type="button" data-share>Share it</button>
+      <button type="button" class="find" data-find hidden>Find the lamp</button>
+      <span class="signs">
+        <button type="button" class="step" data-back aria-label="The sentence before"></button>
+        <button type="button" class="step" data-on aria-label="The next sentence"></button>
+        <button type="button" class="close" data-close aria-label="Close"></button>
+      </span>
+    </div>
+  </aside>
+</Page>
+
+<script>
+  import "../../book/read.ts";
+</script>

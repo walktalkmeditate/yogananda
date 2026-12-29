@@ -3,7 +3,8 @@ import { keep, recall } from "../altar/keep.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
 
-const WHOSE_VOICE = "This is an AI model of the site maker’s own voice.";
+export const WHOSE_VOICE = "This is an AI model of the site maker’s own voice.";
+export const DID_NOT_LOAD = "The recording didn’t load. Check your connection and try again.";
 
 export const saves = (): Saved[] => recall<Saved[]>("saves", []);
 
@@ -18,13 +19,12 @@ export function keepSaves(all: Saved[]): void {
 }
 for (const change of ["storage", "pageshow"]) addEventListener(change, () => watchers.forEach((watcher) => watcher()));
 
-const pageOf = (day: string): string => new URL(`/day/${day}/`, location.origin).href;
-
-async function share(line: Spoken): Promise<string> {
-  const url = pageOf(line.day);
+/** Offers words and the page they are on to whatever the visitor shares with. What to tell them afterward. */
+export async function share(title: string, text: string, page: string): Promise<string> {
+  const url = new URL(page, location.origin).href;
   if (navigator.share) {
     try {
-      await navigator.share({ title: line.who, text: `${asSpoken(line)} ${line.who}`, url });
+      await navigator.share({ title, text, url });
       return "";
     } catch (why) {
       if ((why as Error).name === "AbortError") return "";
@@ -49,11 +49,25 @@ export function hearing(button: HTMLButtonElement, recording: () => string | und
     const address = recording()!;
     if (voice.saying === address) return voice.hush();
     say(WHOSE_VOICE);
-    if (!(await voice.say(address))) say("The recording didn’t load. Check your connection and try again.");
+    if (!(await voice.say(address))) say(DID_NOT_LOAD);
   });
   voice.onChange(show);
   show();
   return show;
+}
+
+/** Saves words, or lets them go if they were saved. What to tell the visitor. */
+export function toggleSave(one: Omit<Saved, "on">): string {
+  const kept = isSaved(saves(), one);
+  keepSaves(kept ? unsave(saves(), one) : save(saves(), one, Date.now()));
+  if (isSaved(saves(), one) === kept) return "This browser isn’t letting the site save anything. A private window does that.";
+  return kept ? "It’s no longer saved." : "Saved on this device. Only you can see it.";
+}
+
+export function showSaved(button: HTMLButtonElement, one: Pick<Saved, "at" | "text">): void {
+  const kept = isSaved(saves(), one);
+  button.textContent = kept ? "Saved" : "Save it";
+  button.setAttribute("aria-pressed", String(kept));
 }
 
 /** Lets a visitor hear, save and share the line shown here. Call what it returns whenever the line changes. */
@@ -63,17 +77,13 @@ export function attend(within: ParentNode, line: () => Spoken, say: (words: stri
   const showHearing = hearing(button("hear"), () => line().voice, say);
   const show = () => {
     showHearing();
-    const kept = isSaved(saves(), line());
-    saveIt.textContent = kept ? "Saved" : "Save it";
-    saveIt.setAttribute("aria-pressed", String(kept));
+    showSaved(saveIt, line());
   };
-  saveIt.addEventListener("click", () => {
-    const kept = isSaved(saves(), line());
-    keepSaves(kept ? unsave(saves(), line()) : save(saves(), toSave(line(), line().from), Date.now()));
-    if (isSaved(saves(), line()) === kept) say("This browser isn’t letting the site save anything. A private window does that.");
-    else say(kept ? "It’s no longer saved." : "Saved on this device. Only you can see it.");
+  saveIt.addEventListener("click", () => say(toggleSave(toSave(line(), line().from))));
+  shareIt.addEventListener("click", async () => {
+    const one = line();
+    say(await share(one.who, `${asSpoken(one)} ${one.who}`, `/day/${one.day}/`));
   });
-  shareIt.addEventListener("click", async () => say(await share(line())));
   onSaves(show);
   show();
   return show;

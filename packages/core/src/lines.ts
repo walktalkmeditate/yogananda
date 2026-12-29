@@ -1,3 +1,4 @@
+import { onItsOwn } from "./book.ts";
 import { dayKey, dayNumber } from "./calendar.ts";
 import type { Saved } from "./saves.ts";
 
@@ -23,8 +24,9 @@ export function lineOfTheDay(lines: Line[], date: Date): Line | undefined {
   return lineForDay(lines, date) ?? lines[dayNumber(date) % lines.length];
 }
 
-/** Words as they're shown. Only a master's own wear quotation marks, and a sentence of the book keeps the ones it has. */
+/** Words as they're shown. Only a master's own wear quotation marks, and a sentence of the book has the ones it was printed with. */
 export function asSpoken({ kind, text }: Pick<Saved, "kind" | "text">): string {
+  if (kind === "sentence") return onItsOwn(text);
   return kind === "quote" ? `“${text.replaceAll("“", "‘").replaceAll("”", "’")}”` : text;
 }
 

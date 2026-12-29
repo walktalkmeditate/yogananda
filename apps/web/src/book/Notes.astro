@@ -1,0 +1,12 @@
+---
+import { notesOf } from "./chapter.ts";
+import Words from "./Words.astro";
+
+const { id, note } = Astro.props as { id: string; note: string };
+const notes = notesOf(note);
+---
+
+<details class="note" id={id}>
+  <summary>{notes.length === 1 ? "Note" : `${notes.length} notes`}</summary>
+  {notes.map((paragraphs) => <div>{paragraphs.map((text) => <p><Words text={text} /></p>)}</div>)}
+</details>

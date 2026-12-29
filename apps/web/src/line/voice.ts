@@ -1,7 +1,7 @@
 const LEVELS_A_SECOND = 20;
 const [RISES_S, FALLS_S] = [0.06, 0.3];
 
-/** The one voice on the page. It says a line only when asked, and one line at a time. */
+/** The one voice on the page. It speaks only when asked, and says one thing at a time. */
 class Voice {
   /** What is being said now, by its address. */
   saying: string | undefined;
@@ -16,19 +16,24 @@ class Voice {
 
   constructor() {
     for (const over of ["ended", "pause"]) this.audio.addEventListener(over, () => this.become(undefined));
+    /* A phone's lock screen can start it again by itself. */
+    this.audio.addEventListener("play", () => this.become(this.lately));
   }
 
   onChange(watcher: () => void): void {
     this.watchers.add(watcher);
   }
 
-  /** Whether the voice could start. */
-  async say(address: string): Promise<boolean> {
-    this.audio.src = address;
-    this.levels = [];
-    this.lately = address;
+  /** Says a recording, from a moment in it. Whether the voice could start. */
+  async say(address: string, from = 0): Promise<boolean> {
+    if (this.lately !== address || this.audio.error) {
+      this.audio.src = address;
+      this.levels = [];
+      this.lately = address;
+      void this.follow(address);
+    }
+    this.audio.currentTime = from;
     this.become(address);
-    void this.follow(address);
     try {
       await this.audio.play();
       return true;
@@ -41,6 +46,15 @@ class Voice {
 
   hush(): void {
     this.audio.pause();
+  }
+
+  /** How far into its recording it is, in seconds. */
+  get time(): number {
+    return this.audio.currentTime;
+  }
+
+  get finished(): boolean {
+    return this.audio.ended;
   }
 
   /** How strongly the voice sounds at this moment, 0 to 1, eased so that a flame can follow it. */
@@ -61,7 +75,7 @@ class Voice {
   /** The flame can wait for this: the voice is heard with or without it. */
   private async follow(address: string): Promise<void> {
     const track = await fetch(address.replace(/mp3$/, "json")).then((found) => found.json() as Promise<{ levels: number[] }>).catch(() => undefined);
-    if (track && this.saying === address) this.levels = track.levels;
+    if (track && this.lately === address) this.levels = track.levels;
   }
 }
 

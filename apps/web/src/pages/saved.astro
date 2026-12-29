@@ -17,10 +17,19 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
   </header>
   <main>
     <p class="none" data-none hidden>
-      Nothing is saved yet. When a line speaks to you, choose “Save it” and it will wait for you here. <a href="/">Go to the altar</a>
+      Nothing is saved yet. When a line or a sentence speaks to you, choose “Save it” and it will wait for you here. <a href="/">Go to the altar</a> or <a href="/book/">open the book</a>
     </p>
     <ol data-saves></ol>
     <p class="said" role="status" data-said></p>
+    <section class="copy">
+      <h2>Keep a copy</h2>
+      <p>What you save, the lamps you light and your place in the book live only in this browser. A copy can bring them to another one.</p>
+      <div class="deeds">
+        <button type="button" data-keep-copy>Download a copy</button>
+        <label>Bring back a copy<input type="file" accept="application/json,.json" data-bring-back /></label>
+      </div>
+      <p role="status" data-told></p>
+    </section>
   </main>
   <template data-one>
     <li>
@@ -30,6 +39,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
       <div class="deeds">
         <button type="button" data-hear hidden>Hear it</button>
         <a data-open>Open its day</a>
+        <a data-read>Read on in the book</a>
         <button type="button" data-remove>Remove it</button>
       </div>
     </li>
@@ -104,7 +114,30 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
     gap: 0 1.5rem;
     margin-top: 0.2rem;
   }
-  .deeds :is(a, button) {
+  .copy {
+    margin-top: 4rem;
+    padding-top: 1.6rem;
+    line-height: 1.5;
+    color: var(--stone-ink-quiet);
+    border-top: 1px solid #3a3733;
+  }
+  .copy h2 {
+    margin-bottom: 0.3rem;
+    font-size: 1.25rem;
+    color: var(--stone-ink);
+  }
+  .deeds label:focus-within {
+    outline: 2px solid var(--flame);
+    outline-offset: 4px;
+  }
+  .deeds input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deeds :is(a, button, label) {
     display: grid;
     align-items: center;
     min-height: 2.75rem;
@@ -117,10 +150,10 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
     border: 0;
     cursor: pointer;
   }
-  .deeds :is(a, button)[hidden] {
+  .deeds :is(a, button, label)[hidden] {
     display: none;
   }
-  .deeds :is(a, button):hover {
+  .deeds :is(a, button, label):hover {
     text-decoration-color: var(--flame);
   }
   .said {

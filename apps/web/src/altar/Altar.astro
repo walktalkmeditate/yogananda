@@ -59,7 +59,7 @@ const pictureStory = told.find((story) => story.at === "picture");
     <blockquote>
       <p data-line data-size={sizeOf(first.text)}>{asSpoken(first)}</p>
     </blockquote>
-    <p class="from" data-from>{first.from}</p>
+    <p class="from"><a data-from href={first.page}>{first.from}</a></p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
       <LineDeeds />

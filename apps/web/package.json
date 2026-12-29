@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/eczar": "^6.0.0",
+    "@fontsource-variable/vollkorn": "^6.0.1",
     "@yogananda/content": "*",
     "@yogananda/core": "*",
     "astro": "^7.5.3",
