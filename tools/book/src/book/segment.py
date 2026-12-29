@@ -42,9 +42,9 @@ _WHO_SAID_IT_RE = re.compile(
     r"(?:said|say|saying|replied|asked|inquired|exclaimed|ejaculated|interjected|thought|protested|retorted|whispered"
     r"|murmured|answered|cried|repeated|observed|pointed out)\b"
 )
-# pySBD keeps a whole quotation as one sentence. A full stop inside it ends one, and so does a question or an
-# exclamation, unless the quotation closes there, because the one who said it may follow: “Are you ill?” Dijen asked me.
-_SENTENCE_END_RE = re.compile(r"(?:\.[*’”)]*|[!?][*)]*)\s+(?=[“‘(*]*[A-Z])")
+# pySBD keeps a whole quotation as one sentence. A stop inside it ends one, unless the quotation closes there and the one
+# who said it follows: “Are you ill?” Dijen asked me.
+_SENTENCE_END_RE = re.compile(r"[.!?][*’”)]*\s+(?=[“‘(*]*[A-Z])")
 
 _segmenter: pysbd.Segmenter | None = None
 
@@ -113,7 +113,11 @@ def _merge_who_said_it(segments: list[str]) -> list[str]:
 
 
 def _open_quotations(segment: str) -> list[str]:
-    ends = [match.end() for match in _SENTENCE_END_RE.finditer(segment)]
+    ends = [
+        match.end()
+        for match in _SENTENCE_END_RE.finditer(segment)
+        if not (_ASKED_OR_CRIED_RE.search(match.group()) and _WHO_SAID_IT_RE.match(segment[match.end() :]))
+    ]
     return [segment[start:end] for start, end in zip([0, *ends], [*ends, len(segment)])]
 
 

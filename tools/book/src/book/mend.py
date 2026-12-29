@@ -39,7 +39,8 @@ def mend_work(work: Work, mending: Mending) -> Work:
 def _mend(text: str, mending: Mending, unused: set[str]) -> str:
     text = re.sub(r"(?<=[\w*”’)])[ ]+([,;:!?]|\.(?! *\.))(?=\s|$|[”’])", r"\1", text)
     text = re.sub(r"[ ]+([”’])(?=\s|$)", r"\1", text)
-    text = re.sub(r"(?:^|(?<=[\s(*—-]))”(?=[\w*])", "“", text)
+    text = re.sub(r"“’”(?=\w)", "“‘“", text)
+    text = re.sub(r"(?:^|(?<=[\s(*—-]))”(?=[‘\w*])", "“", text)
     text = re.sub(r"(?<=[\w.,!?;*’)])“(?=\s|$|[’)*.,;—-])", "”", text)
     text = re.sub(r"(?<=[\w*”])- (?=[\w*“])| -(?=[\w*])", "-", text)
     text = re.sub(r"(?<=[”’!?.,)])(\*?)-(?=[\w*“’])|(?<=\w)()-(?=“)", r"\1—", text)

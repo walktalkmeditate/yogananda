@@ -7,25 +7,39 @@ class Voice {
   saying: string | undefined;
   /** What was said last, whose light may still be settling. */
   lately: string | undefined;
+  /** Whether it fell silent because its recording could not be loaded. */
+  broken = false;
   private readonly audio = new Audio();
   /** How loud the recording is as it goes, 0 to 99. */
   private levels: number[] = [];
   private eased = 0;
   private askedAt = 0;
   private readonly watchers = new Set<() => void>();
+  private readonly listeners = new Set<() => void>();
 
   constructor() {
     for (const over of ["ended", "pause"]) this.audio.addEventListener(over, () => this.become(undefined));
     /* A phone's lock screen can start it again by itself. */
     this.audio.addEventListener("play", () => this.become(this.lately));
+    this.audio.addEventListener("error", () => {
+      this.broken = true;
+      this.become(undefined);
+    });
+    this.audio.addEventListener("timeupdate", () => this.listeners.forEach((listener) => listener()));
   }
 
   onChange(watcher: () => void): void {
     this.watchers.add(watcher);
   }
 
+  /** Calls back a few times a second while it speaks, even on a page that nobody sees. */
+  onMove(listener: () => void): void {
+    this.listeners.add(listener);
+  }
+
   /** Says a recording, from a moment in it. Whether the voice could start. */
   async say(address: string, from = 0): Promise<boolean> {
+    this.broken = false;
     if (this.lately !== address || this.audio.error) {
       this.audio.src = address;
       this.levels = [];
@@ -38,9 +52,9 @@ class Voice {
       await this.audio.play();
       return true;
     } catch {
-      const failed = this.saying === address;
-      if (failed) this.become(undefined);
-      return !failed;
+      if (this.lately !== address) return true;
+      this.become(undefined);
+      return false;
     }
   }
 

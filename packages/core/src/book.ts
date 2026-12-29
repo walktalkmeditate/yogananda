@@ -7,7 +7,8 @@ export interface Sentence {
 export interface Block {
   id: string;
   type: "paragraph" | "stanza";
-  units: Sentence[];
+  /** `hash` changes when the words do. */
+  units: (Sentence & { hash: string })[];
   note?: string;
 }
 

@@ -1,9 +1,11 @@
 import json
+import re
 
 import pytest
 
 from book import BookError
-from book.cli import run_build
+from book.cli import fingerprint, run_build
+from book.parse import Block, Chapter, Unit, Work
 from conftest import FIXTURE_CHAPTERS
 
 
@@ -45,8 +47,10 @@ def test_an_override_changes_only_its_block(fixture_paths):
 
 def test_a_build_with_the_frozen_sentences_passes(fixture_paths):
     build(fixture_paths)
-    version = json.loads((fixture_paths.private / "aoay-1946.json").read_text("utf-8"))["parseVersion"]
-    fixture_paths.frozen.write_text(f"{version}\n", "utf-8")
+    fixture_paths.frozen.write_text("0000000000000000\n", "utf-8")
+    with pytest.raises(BookError) as refused:
+        build(fixture_paths)
+    fixture_paths.frozen.write_text(re.search(r"write (\w{16})", str(refused.value)).group(1), "utf-8")
     build(fixture_paths)
 
 
@@ -58,3 +62,11 @@ def test_a_changed_sentence_stops_the_build_and_leaves_the_book_as_it_was(fixtur
     with pytest.raises(BookError, match="saved sentences"):
         build(fixture_paths)
     assert hashes(fixture_paths) == before
+
+
+def test_the_frozen_fingerprint_covers_where_each_sentence_is():
+    def work(*blocks):
+        units = [[Unit(ordinal=i, type="sentence", text=t, content_hash=t) for i, t in enumerate(block, 1)] for block in blocks]
+        return Work("w", "1", "W", [Chapter(1, "One", [Block(i, "paragraph", "", units=u) for i, u in enumerate(units, 1)])])
+
+    assert fingerprint(work(["a", "b"], ["c"])) != fingerprint(work(["a"], ["b", "c"]))

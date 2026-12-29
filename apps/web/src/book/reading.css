@@ -191,7 +191,7 @@ article {
   margin-top: 0.5em;
 }
 /* Where the page is wide enough, notes stand in the margin across from the lamp. */
-@media (min-width: 74rem) {
+@media (min-width: 78rem) {
   .note {
     position: absolute;
     top: 0;

@@ -1,5 +1,5 @@
 import { asSpoken, isSaved, save, toSave, unsave, type Saved } from "@yogananda/core";
-import { keep, recall } from "../altar/keep.ts";
+import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
 
@@ -17,7 +17,10 @@ export function keepSaves(all: Saved[]): void {
   keep("saves", all);
   watchers.forEach((watcher) => watcher());
 }
-for (const change of ["storage", "pageshow"]) addEventListener(change, () => watchers.forEach((watcher) => watcher()));
+addEventListener("pageshow", () => watchers.forEach((watcher) => watcher()));
+addEventListener("storage", ({ key }) => {
+  if (key === null || key === `${KEPT_UNDER}saves`) watchers.forEach((watcher) => watcher());
+});
 
 /** Offers words and the page they are on to whatever the visitor shares with. What to tell them afterward. */
 export async function share(title: string, text: string, page: string): Promise<string> {
@@ -44,6 +47,7 @@ export function hearing(button: HTMLButtonElement, recording: () => string | und
     const address = recording();
     button.hidden = !address;
     button.textContent = address && voice.saying === address ? "Stop" : "Hear it";
+    if (address && voice.broken && voice.lately === address) say(DID_NOT_LOAD);
   };
   button.addEventListener("click", async () => {
     const address = recording()!;

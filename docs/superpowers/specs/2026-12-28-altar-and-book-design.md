@@ -105,7 +105,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 ## The book
 
-- 48 chapters, about 137,600 words, split into 9,257 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
+- 48 chapters, about 137,600 words, split into 9,273 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
 - **A lamp stands in the margin by the sentence you are on.** Tap a sentence to bring it there, and to hear it, save it or share it. While the voice reads, the lamp moves down with it and the page follows, until you look away. It waits where you stopped.
 - **The chapters are the courses of a lamp pillar,** a *deepastambha*, as stands before a temple. A saint's chapter reaches out to hold a lamp. You light it yourself at the end of the chapter, or it lights when the voice has read you to the end.
 - A daily line from the book links to its sentence. Someone who only came to see it keeps their own place.

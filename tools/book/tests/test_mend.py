@@ -56,6 +56,8 @@ def test_a_listed_pair_can_reach_into_italics():
         ("(”Song Offerings“).", "(“Song Offerings”)."),
         ("it is finished.“’", "it is finished.”’"),
         ("glorified thereby.’“", "glorified thereby.’”"),
+        ("the eyebrows. ”‘Keep your mind there.’", "the eyebrows. “‘Keep your mind there.’"),
+        ("“’”Dear friend, come.”", "“‘“Dear friend, come.”"),
     ],
 )
 def test_quotation_marks_typed_the_wrong_way_round_are_turned(typed, meant):

@@ -22,6 +22,8 @@ const say = (words: string): void => void (find("[data-said]").textContent = wor
 
 /** The sentence the lamp stands by. */
 let now = sentences[0]!;
+/** Whether the reader has done something here yet, or the page may still arrive where its address says. */
+let acted = false;
 
 /* ---- The lamp in the margin ---- */
 
@@ -107,6 +109,8 @@ function showBar(): void {
 }
 
 function step(by: number): void {
+  acted = true;
+  if (isSpeaking()) follow();
   const next = sentences[sentences.indexOf(now) + by];
   if (!next) return;
   bring(next);
@@ -119,6 +123,7 @@ function step(by: number): void {
 text.addEventListener("click", ({ target }) => {
   const sentence = (target as Element).closest<HTMLElement>(".s");
   if (!sentence || !getSelection()!.isCollapsed) return;
+  acted = true;
   if (sentence === now && !bar.hidden && !isSpeaking()) return putDown();
   say("");
   bring(sentence);
@@ -161,6 +166,7 @@ function isSpeaking(): boolean {
 }
 
 async function speak(seconds: number): Promise<void> {
+  acted = true;
   if (!isSpeaking()) say(WHOSE_VOICE);
   if (!(await voice.say(recording!, seconds))) return say(DID_NOT_LOAD);
   if (!("mediaSession" in navigator)) return;
@@ -182,10 +188,15 @@ whole?.addEventListener("click", () => {
 });
 voice.onChange(() => {
   if (whole) whole.textContent = isSpeaking() ? "Stop" : "Hear the chapter";
-  if (!isSpeaking()) say("");
-  if (voice.finished && now === sentences.at(-1)) lightSaint();
+  if (!isSpeaking()) say(voice.broken ? DID_NOT_LOAD : "");
+  if (voice.finished) {
+    follow();
+    lightSaint();
+  }
   showBar();
 });
+/* A page behind a locked screen isn't drawn, but the voice goes on, and the lamp with it. */
+voice.onMove(() => isSpeaking() && follow());
 
 /** Moves the lamp on as the voice does. The page goes with it, unless the reader has looked away. */
 function follow(): void {
@@ -295,7 +306,7 @@ function arrive(): void {
 }
 text.setAttribute("data-led", "");
 addEventListener("hashchange", arrive);
-document.fonts.ready.then(arrive);
+document.fonts.ready.then(() => acted || arrive());
 markSaved();
 
 let drawnAt = performance.now();

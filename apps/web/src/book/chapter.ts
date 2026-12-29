@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { findRoot, loadBook } from "@yogananda/content";
 import { placeIn, type Chapter } from "@yogananda/core";
 
-/** When each sentence of a recorded chapter begins, in seconds, and how loud the voice is, 20 times a second. */
+/** When each sentence of a recorded chapter begins, in seconds, with the hash of its words, and how loud the voice is, 20 times a second. */
 interface Recording {
-  sentences: [id: string, starts: number][];
+  sentences: [id: string, starts: number, hash: string][];
   seconds: number;
   levels: number[];
 }
@@ -15,12 +15,16 @@ const file = (chapter: number, kind: "mp3" | "json"): string =>
 
 const read = (chapter: number): Recording => JSON.parse(readFileSync(file(chapter, "json"), "utf8")) as Recording;
 
-/** The chapter's recording, if it was made of the sentences the chapter has now. */
-export function recordingOf({ number, blocks }: Chapter): Recording | undefined {
-  if (!existsSync(file(number, "json"))) return undefined;
-  const recording = read(number);
-  const now = blocks.flatMap(({ units }) => units.map(({ id }) => id));
-  return now.join() === recording.sentences.map(([id]) => id).join() ? recording : undefined;
+/** Whether a recording was made of the sentences the chapter has now. */
+export function says({ sentences }: Pick<Recording, "sentences">, { blocks }: Pick<Chapter, "blocks">): boolean {
+  const now = blocks.flatMap(({ units }) => units.map(({ id, hash }) => `${id} ${hash}`));
+  return now.join() === sentences.map(([id, , hash]) => `${id} ${hash}`).join();
+}
+
+export function recordingOf(chapter: Chapter): Recording | undefined {
+  if (!existsSync(file(chapter.number, "json"))) return undefined;
+  const recording = read(chapter.number);
+  return says(recording, chapter) ? recording : undefined;
 }
 
 export const recordedChapters = (): number[] => loadBook().filter(recordingOf).map(({ number }) => number);

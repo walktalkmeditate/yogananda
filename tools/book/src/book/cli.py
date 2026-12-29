@@ -49,11 +49,16 @@ def run_build(paths: Paths, expected_chapters: int = EXPECTED_CHAPTERS) -> Count
     )
 
 
+def fingerprint(work: Work) -> str:
+    """Changes when a sentence does, or the place it is found at."""
+    return parse_version(f"{chapter.ordinal}.{block.ordinal}.{unit.ordinal} {unit.content_hash} " for chapter, block, unit in iter_units(work))
+
+
 def _check_frozen(work: Work, frozen: Path) -> None:
     """Saved sentences point at these ids, so a sentence that changes must be a decision."""
     if not frozen.exists():
         return
-    version = parse_version(unit.content_hash for _, _, unit in iter_units(work))
+    version = fingerprint(work)
     if version != frozen.read_text(encoding="utf-8").strip():
         raise BookError(f"the sentences changed, and saved sentences point at them. If you mean it, write {version} in {frozen.name}")
 

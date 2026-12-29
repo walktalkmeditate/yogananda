@@ -25,7 +25,7 @@ export const getStaticPaths = (() => {
 
 const { chapter, title, saint, before, after } = Astro.props;
 const recording = recordingOf(chapter);
-const starts = new Map(recording?.sentences);
+const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
 const minutes = recording && Math.round(recording.seconds / 60);
 const anchorOf = (id: string) => placeIn(id)!.anchor;
 ---

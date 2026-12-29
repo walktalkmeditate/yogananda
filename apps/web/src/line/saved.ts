@@ -70,9 +70,9 @@ chooser.addEventListener("change", async () => {
   keepSaves(all.saves);
   keepSaints(all.saints);
   if (all.place) keepPlace(all.place);
+  if (JSON.stringify(here()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");
   const [lines, lamps] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length];
-  if (saves().length !== all.saves.length) tell("This browser isn’t letting the site save anything. A private window does that.");
-  else if (lines || lamps) tell(`Added ${counted(lines, "saved line")} and ${counted(lamps, "lamp")}.`);
-  else tell("Everything in that copy was already here.");
+  const news = [lines && counted(lines, "saved line"), lamps && counted(lamps, "lamp"), all.place?.at !== before.place?.at && "a later place in the book"].filter(Boolean) as string[];
+  tell(news.length ? `Added ${new Intl.ListFormat("en").format(news)}.` : "Everything in that copy was already here.");
 });
 const counted = (many: number, what: string) => `${many} ${what}${many === 1 ? "" : "s"}`;

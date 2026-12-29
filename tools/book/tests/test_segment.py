@@ -203,6 +203,14 @@ class TestQuotations:
     def test_what_happens_next_is_its_own_sentence(self, next_one):
         assert segment_text(f"“Not yet!” {next_one}") == ["“Not yet!”", next_one]
 
+    def test_it_is_its_own_sentence_after_a_quotation_inside_another_too(self):
+        text = "“‘Kill the tiger!’ Shrieks arose from the audience."
+        assert segment_text(text) == ["“‘Kill the tiger!’", "Shrieks arose from the audience."]
+
+    def test_whoever_said_it_inside_another_quotation_is_kept(self):
+        text = "“He came near. ‘Are you ill?’ Dijen asked me. I was not.”"
+        assert segment_text(text) == ["“He came near.", "‘Are you ill?’ Dijen asked me.", "I was not.”"]
+
     def test_a_quotation_inside_a_quotation_opens_too(self):
         text = "“The saint said: ‘I give you a message. He will pay you a visit.’ Then he left.”"
         assert segment_text(text) == [

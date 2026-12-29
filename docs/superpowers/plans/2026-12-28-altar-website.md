@@ -14,7 +14,7 @@
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are recorded too, softly, 54 minutes in all. The other 47 chapters are recorded only after the author has heard chapter 10 and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file), or it goes to R2, where a part of a file can be sent without reading all of it.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are recorded too, softly, 54 minutes in all. The other 47 chapters are recorded only after the author has heard chapter 10 and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
