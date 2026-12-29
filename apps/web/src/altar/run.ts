@@ -8,6 +8,7 @@ import {
   occasionOn,
   ONE_ALTAR,
   setLamp,
+  Shy,
   SITTING_S,
   type Line,
   type Offering,
@@ -28,9 +29,7 @@ const KINDLING_ALL_S = 5.5;
 const LIT_IN_ORDER = ["jesus", "babaji", "lahiri-mahasaya", "sri-yukteswar", "yogananda"];
 const FLAME_LEAVES_MS = 500;
 /** On the last altar, how long to be still before the light starts to form, and how long it takes. */
-const STILL_S = 5;
-const FORMING_S = 11;
-const PARTING_S = 1.4;
+const LIGHT = { waits: 5, comes: 11, goes: 1.4 };
 /** The lamps wait to be lit until the first altars are ready, but no longer than this for the second. */
 const WAITS_MS = 1500;
 const BETWEEN_SCENES_MS = 500;
@@ -308,21 +307,28 @@ function carried(): { x: number; y: number; strength: number } | undefined {
   return undefined;
 }
 
+/** How long the visitor has been still, in seconds. */
+let movedAt = performance.now();
+for (const kind of ["pointermove", "pointerdown", "scroll", "keydown", "wheel", "touchmove"]) {
+  addEventListener(kind, () => (movedAt = performance.now()), { passive: true });
+}
+/** For looking without waiting: `?still` in the address. */
+const alwaysStill = query.has("still");
+const stillFor = () => {
+  if (alwaysStill) return Infinity;
+  return carrying.flame ? 0 : (performance.now() - movedAt) / 1000;
+};
+
 /** The light in the dark glass forms only while the visitor is still. */
 function lightInGlass(): () => number {
-  let movedAt = performance.now();
-  let drawnAt = movedAt;
-  let formed = 0;
-  const moved = () => (movedAt = performance.now());
-  for (const kind of ["pointermove", "pointerdown", "scroll", "keydown"]) addEventListener(kind, moved, { passive: true });
+  const light = new Shy(LIGHT);
+  let drawnAt = performance.now();
   return () => {
     if (still.matches) return 1;
     const now = performance.now();
-    const passed = Math.min(0.1, (now - drawnAt) / 1000);
+    light.step(stillFor(), Math.min(0.1, (now - drawnAt) / 1000));
     drawnAt = now;
-    formed += now - movedAt > STILL_S * 1000 ? passed / FORMING_S : -passed / PARTING_S;
-    formed = Math.min(1, Math.max(0, formed));
-    return smooth(formed);
+    return smooth(light.here);
   };
 }
 
@@ -353,6 +359,8 @@ for (const altar of altars) {
       lit: () => altar.lit,
       carried,
       beat: altar.guru ? 1 + altars.indexOf(altar) : 1,
+      month: () => today().getMonth() + 1,
+      still: stillFor,
       feast: () => occasionOn(today())?.masters.includes(altar.id) ?? false,
       offered: () => lampsAt(offerings, altar.id, Date.now()),
       held: () => (carrying.altar === altar.id ? carrying.flame : undefined),

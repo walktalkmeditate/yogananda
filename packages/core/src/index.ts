@@ -8,4 +8,5 @@ export * from "./lines.ts";
 export * from "./moon.ts";
 export * from "./occasions.ts";
 export * from "./offerings.ts";
+export * from "./shy.ts";
 export * from "./sitting.ts";

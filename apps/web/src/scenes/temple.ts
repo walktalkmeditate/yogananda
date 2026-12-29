@@ -1,4 +1,5 @@
 import { OFFERED_AT_MOST, ONE_ALTAR } from "@yogananda/core";
+import { aroundTheLamps } from "./life.ts";
 import type { Scene } from "./stage.ts";
 import finish from "./temple.glsl?raw";
 
@@ -22,5 +23,6 @@ export const temple: Scene = {
     const [left = 0, right = WIDTH] = lamps.slice(gap, gap + 2);
     return [left + ((right - left) * (Math.floor(slot / gaps) + 1)) / (inEach + 1), ledge - size * 0.55, size];
   },
+  life: aroundTheLamps,
   spots: () => ({}),
 };

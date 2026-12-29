@@ -2,7 +2,9 @@ import ledge from "./himalaya-ledge.glsl?raw";
 import { fade, gray, line, seeded, sheet } from "./drawing.ts";
 import terrain from "./himalaya-terrain.glsl?raw";
 import view from "./himalaya.glsl?raw";
+import { wanderers } from "./life.ts";
 import type { Scene } from "./stage.ts";
+import { CLIFF_EDGE, NARROWEST, valley } from "./valley.ts";
 import type { View } from "./view.ts";
 import { type Area, openPlaces, standing } from "./standing.ts";
 
@@ -116,10 +118,6 @@ function drawPalace(): HTMLCanvasElement {
   return canvas;
 }
 
-/** Where the rock wall ends and the open valley begins. */
-const CLIFF_EDGE = 1.82;
-/** With less room than this beside the picture, the palace appears over it. */
-const NARROWEST_PALACE = 0.2;
 /** How long after a lamp is let go the palace starts to show. */
 const PALACE_AFTER_S = 2.2;
 /** How long the palace takes to gather, when it starts to go, and when it is gone. */
@@ -130,14 +128,12 @@ const smooth = (value: number) => {
 };
 
 /** The palace: its place in the clouds between the picture and the cliff, how wide it is, and how far it is here. */
-export function palaceNow(age: number, { left, picture }: View): [x: number, y: number, width: number, here: number] {
+export function palaceNow(age: number, view: View): [x: number, y: number, width: number, here: number] {
   const since = age - PALACE_AFTER_S;
   const here = smooth(since / GATHERED_S) * (1 - smooth((since - GOING_S) / (GONE_S - GOING_S)));
-  const beside = picture.right + (picture.right - picture.left) * 0.13;
-  const above = CLIFF_EDGE - beside < NARROWEST_PALACE;
-  const from = above ? left : beside;
-  const wide = Math.max(NARROWEST_PALACE, Math.min(0.5, CLIFF_EDGE - from));
-  return [CLIFF_EDGE - Math.max(wide, CLIFF_EDGE - from) / 2, above ? picture.top - 0.05 : 0.1, wide, here];
+  const [from, foot] = valley(view, 0.1);
+  const wide = Math.max(NARROWEST, Math.min(0.5, CLIFF_EDGE - from));
+  return [CLIFF_EDGE - Math.max(wide, CLIFF_EDGE - from) / 2, foot, wide, here];
 }
 
 /** The rock wall over the cave. */
@@ -164,6 +160,7 @@ export const himalaya: Scene = {
   offered({ slot, where }, view) {
     return [...standing(where ?? openPlaces(view, CLIFF)[slot]!, view, CLIFF), view.portrait ? 0.034 : 0.026];
   },
+  life: wanderers,
   spots: () => ({
     fire: [2.15, 0.09],
     blanket: [2.265, 0.105],

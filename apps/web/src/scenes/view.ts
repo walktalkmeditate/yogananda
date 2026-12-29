@@ -25,6 +25,8 @@ export interface Layout {
   /** The front edge of the ledge, where the words begin. */
   ledge: number;
   picture: Box;
+  /** Every picture on the altar. */
+  pictures: Box[];
   /** The altar's own lamp, and on the altar of five, the middle one. */
   lamp: Box;
   /** On the altar of five, how far along the ledge each lamp on it stands, from left to right. */
@@ -50,7 +52,7 @@ export const LIP = 0.052;
 export const FRAME = 0.105;
 
 export function viewOf(scene: Framing, layout: Layout): View {
-  const { wide, high, ledge, picture, lamp, lamps } = layout;
+  const { wide, high, ledge, picture, pictures, lamp, lamps } = layout;
   const aspect = wide / high;
   const portrait = aspect < 0.8;
   const unit = high * scene.scale(aspect);
@@ -69,6 +71,7 @@ export function viewOf(scene: Framing, layout: Layout): View {
     top: down(0),
     ledge: down(ledge),
     picture: within(picture),
+    pictures: pictures.map(within),
     lamp: within(lamp),
     lamps: lamps.map(across),
   };

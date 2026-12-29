@@ -1,6 +1,7 @@
 import { CITY, drawBoat, drawCity, nearness } from "./benares-city.ts";
 import { AFLOAT, BIRDS, birdsAt, boatAt, lampsAt, scale, WATERLINE } from "./benares-motion.ts";
 import view from "./benares.glsl?raw";
+import { riverDolphin } from "./life.ts";
 import type { Scene } from "./stage.ts";
 import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
@@ -31,6 +32,7 @@ export const benares: Scene = {
     const at = standing(lamp.where ?? openPlaces(view, RIVER)[lamp.slot]!, view, RIVER);
     return [...bobbing(at, lamp), (view.portrait ? 0.022 : 0.016) + 0.085 * Math.min(0.25, at[1])];
   },
+  life: riverDolphin(RIVER),
   spots(time) {
     const [x = 0, y = 0, size = 0] = boatAt(time);
     const s = nearness(FLOWER_SELLER_X);

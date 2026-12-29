@@ -1,5 +1,6 @@
 import { fade, gray, line, palm, person, seeded, shape, sheet } from "./drawing.ts";
 import view from "./puri.glsl?raw";
+import { beachLife } from "./life.ts";
 import type { Scene } from "./stage.ts";
 import { type Area, openPlaces, standing } from "./standing.ts";
 
@@ -172,6 +173,7 @@ export const puri: Scene = {
   offered({ slot, where }, view) {
     return [...standing(where ?? openPlaces(view, SKY)[slot]!, view, SKY), view.portrait ? 0.02 : 0.013];
   },
+  life: beachLife,
   spots: () => ({
     door: [1.6, 0.06],
     sand: [1.7, 0.18],

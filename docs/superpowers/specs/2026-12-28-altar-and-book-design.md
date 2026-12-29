@@ -30,6 +30,19 @@ The page is a way inward: from the altar in front of you to the light the altar 
 | Yogananda | the Pacific cliffs at Encinitas |
 
 - **One air moves everything.** The window is filled with a thin sheet of simulated air. A hand stirs only what is near it, harder the faster it goes, and the swirls outlast it. Flames lean, shrink and spring back but never go out, and the stone dims with them. Incense stretches and tears. Light snow answers sooner than heavy. Garlands swing like ropes and drop petals. Water rings where it is touched. With no hand, a breeze still crosses the page and reaches one lamp before the next.
+- **Stillness is answered.** The scenes never get busy. When a visitor has been still for nine seconds, one shy thing comes, and it slips away when they move:
+
+| Altar | What comes |
+|---|---|
+| All five | fireflies after dark, gold dust by day |
+| Jesus | a fish leaps from the lake |
+| Babaji | a line of travelers crosses the mountain, by lantern at night ("sometimes he goes on foot from peak to peak", chapter 33) |
+| Lahiri Mahasaya | the Ganges dolphin rolls at the surface |
+| Sri Yukteswar | by night a turtle comes up the sand from November to May, or fishermen's lanterns at sea in the other months; by day sanderlings run from the waves |
+| Yogananda | a gray whale breathes and dives from December to April, or dolphins in the other months |
+| You | the light, as before |
+
+- **Depth.** The scene slides a little behind the altar as a hand moves. The stars turn slowly around their pole, and now and then one falls.
 - **Light follows the visitor's clock:** dawn, day, dusk, night. No location request. The moon's phase is the real one, to within an hour, as it looks from the northern half of the earth.
 - **The page is silent.** The author took the ambient sound and the bells out on 2026-12-28. Only the book will have a voice.
 - **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.

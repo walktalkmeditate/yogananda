@@ -9,11 +9,13 @@ import {
   OFFERED_AT_MOST,
   Petals,
   type Point,
+  Shy,
   Smoke,
 } from "@yogananda/core";
 import { keepDetail } from "./detail.ts";
 import { drawingsFor } from "./drawings.ts";
 import { link, linkQuietly } from "./gl.ts";
+import { type Life, meteor } from "./life.ts";
 import { looseDrawer, type LooseThings } from "./loose.ts";
 import { FINGER, placeGlints } from "./places.ts";
 import { room } from "./room.ts";
@@ -66,6 +68,8 @@ export interface Scene extends Framing {
   snow?: boolean;
   /** An open fire in the scene that throws sparks, and whether it smokes. */
   blaze?: { at: Point; smokes: boolean };
+  /** What comes here when the visitor has been still for a while. */
+  life?: Life;
   /** The places that have a story. */
   spots(time: number): Record<string, Spot>;
 }
@@ -91,6 +95,9 @@ export interface Telling {
   /** Two lamps with the same beat flicker together. */
   beat: number;
   feast(): boolean;
+  /** The month at the visitor's, 1 to 12, and how many seconds they have been still. */
+  month(): number;
+  still(): number;
   /** The lamps this visitor has set out here. */
   offered(): Afloat[];
   /** The flame in the visitor's hand, in the window's own pixels. */
@@ -111,6 +118,10 @@ const INCENSE_TIP = { x: 1.02 + 0.125, y: 0.12 - 1.25 };
 const STANDS = 0.2;
 /** How many times a browser may take the graphics card back before a scene that won't build is left alone. */
 const GIVES_UP_AFTER = 3;
+/** What comes when a visitor is still: how long they have to be, how long it takes to come, and to go. */
+const QUIET = { waits: 9, comes: 2.5, goes: 0.7 };
+/** How far the scene slides behind the altar as a hand moves, in scene units, and how slowly it follows. */
+const DEPTH = { across: 0.008, down: 0.005, follows: 0.7 };
 const TOUCHES = 6;
 const TOUCH_EVERY_S = 0.11;
 /** How long a still picture's smoke has been rising. */
@@ -247,7 +258,11 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   let detail = 1;
   const traveling = new Flame();
   const hanging = scene.vessel === "hanging" ? new Hanging() : undefined;
-  const things: LooseThings = { threads: [], petals: new Petals() };
+  const things: LooseThings = { creatures: [], glimmers: [], here: 0, threads: [], petals: new Petals() };
+  const life = new Shy(QUIET);
+  let lastSplash: number | undefined;
+  /** The scene is farther off than the altar, so it shifts a little less than the hand that looks past it. */
+  const lean = { x: -DEPTH.across, y: 0 };
   const touches: { x: number; y: number; at: number; hard: number }[] = [];
   let looseFor = 0;
   let frame = 0;
@@ -283,6 +298,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       high: Math.min(box.height, innerHeight),
       ledge: inside(altar.words).top,
       picture: inside(altar.picture),
+      pictures: (altar.icons ?? [altar]).map(({ picture }) => inside(picture)),
       lamp: inside(altar.lamp),
       lamps: beside
         .filter(({ bottom }) => lowest - bottom < 2)
@@ -332,6 +348,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const draw = (time: number, passed = 0) => {
     if (!loaded) return;
     drawn = true;
+    canvas.dataset["drawn"] = "";
     const { set } = loaded;
     loaded.use();
     const box = canvas.getBoundingClientRect();
@@ -359,9 +376,17 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     if (hanging) wick.x += Math.tan(hanging.swing) * wick.y;
     const [, wordsTop = 0] = inside(altar.words);
     const unit = around.unit * ratio;
-    const horizon = around.horizon * ratio;
-    const across = (px: number) => scene.width - (width - px) / unit;
+    if (passed) {
+      const [towardX, towardY] = room.hand ? [room.hand.x / innerWidth - 0.5, room.hand.y / innerHeight - 0.5] : [0, 0];
+      const follow = 1 - Math.exp(-passed / DEPTH.follows);
+      lean.x += (-DEPTH.across + DEPTH.across * 2 * towardX - lean.x) * follow;
+      lean.y += (DEPTH.down * 2 * towardY - lean.y) * follow;
+    }
+    const wide = scene.width + lean.x;
+    const horizon = around.horizon * ratio - lean.y * unit;
+    const across = (px: number) => wide - (width - px) / unit;
     const down = (px: number) => (px - horizon) / unit;
+    const onScreen = ([x, y]: Spot): Point => [width - (wide - x) * unit, horizon + y * unit];
     const light = lightAt(telling.hour());
     const carried = telling.carried();
 
@@ -440,7 +465,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uMoon", moonPhase(new Date()));
     if (scene.moon) set("uMoonAt", [...moonIn(scene.moon, around), (MOON_SIZE * around.high) / around.unit, 0]);
     set("uFeast", telling.feast() ? telling.lit() : 0);
-    set("uWidth", scene.width);
+    set("uWidth", wide);
     const offered = offeredNow(around, { x: across(wick.x), y: down(wick.y), size: wick.size / unit / 1.6, age: 0 });
     const lamps = new Float32Array(OFFERED_AT_MOST * 4);
     const ages = new Float32Array(OFFERED_AT_MOST * 4);
@@ -457,7 +482,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
 
     letLoose(width / high);
     const tip = place(stand.x + wick.size * INCENSE_TIP.x, stand.y + wick.size * INCENSE_TIP.y);
-    const blaze = scene.blaze && place(width - (scene.width - scene.blaze.at[0]) * unit, horizon + scene.blaze.at[1] * unit);
+    const blaze = scene.blaze && place(...onScreen(scene.blaze.at));
     const incense = altar.icons ? 0 : 2;
     const waft = (seconds: number) =>
       things.threads.forEach(({ smoke }, i) => smoke.step(air, i < incense ? [tip[0] + 0.0006 * i, tip[1]] : blaze!, seconds));
@@ -472,6 +497,29 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     } else if (!things.threads[0]?.smoke.points.length) {
       for (let i = 0; i < SMOKE_ALREADY_S * 60; i += 1) waft(1 / 60);
     }
+    life.step(still.matches ? 0 : telling.still(), passed);
+    things.here = life.here;
+    things.creatures = [];
+    things.glimmers = [];
+    if (life.here > 0) {
+      const now = { view: around, since: life.since, here: life.here, time, day: light.day, stars: light.stars, month: telling.month() };
+      const { creatures = [], lights = [], splash } = scene.life?.(now) ?? {};
+      const falling = scene.moon && scene.life && !altar.icons ? meteor(now, moonIn(scene.moon, around)) : [];
+      const toHeights = unit / high;
+      things.creatures = creatures.map(({ x, y, long, surface, ...rest }) => {
+        const [atX, atY] = place(...onScreen([x, y]));
+        return { ...rest, x: atX, y: atY, long: long * toHeights, surface: surface === undefined ? Infinity : place(...onScreen([x, surface]))[1] };
+      });
+      things.glimmers = [...lights, ...falling].map(({ x, y, size, ...rest }) => {
+        const [atX, atY] = place(...onScreen([x, y]));
+        return { ...rest, x: atX, y: atY, size: size * toHeights };
+      });
+      if (splash && splash.number !== lastSplash) {
+        lastSplash = splash.number;
+        touches.push({ x: splash.at[0], y: splash.at[1], at: time, hard: splash.hard });
+        if (touches.length > TOUCHES) touches.shift();
+      }
+    } else lastSplash = undefined;
     const [lampX, lampY] = place(wick.x, wick.y - wick.size * 0.5);
     loaded.drawLoose(
       things,
@@ -498,10 +546,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     const newest = offered.at(-1);
     const told = { ...scene.spots(time), ...(newest && newest.age > TELLS_AFTER_S ? { [LAMP_STORY]: [newest.x, newest.y - newest.size * 2.4] as Spot } : {}) };
     const places = Object.entries(told).filter(([name]) => altar.spots.has(name));
-    const glints = places.map(([, [x, y]]) => ({
-      x: (width - (scene.width - x) * unit) / ratio,
-      y: (horizon + y * unit) / ratio,
-    }));
+    const glints = places.map(([, at]) => {
+      const [x, y] = onScreen(at);
+      return { x: x / ratio, y: y / ratio };
+    });
     for (const [name, button] of altar.spots) button.hidden = !(name in told);
     placeGlints(glints, [picture, lampBox], box.width).forEach((at, i) => {
       const button = altar.spots.get(places[i]![0])!;
@@ -541,6 +589,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   canvas.addEventListener("webglcontextrestored", () => {
     loaded = loading = undefined;
     drawn = false;
+    delete canvas.dataset["drawn"];
     /* A card that is taken back while a shader is being built looks just like a shader that can't be built. */
     restored += 1;
     broken &&= restored > GIVES_UP_AFTER;

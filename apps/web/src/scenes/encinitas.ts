@@ -1,5 +1,6 @@
 import { boulder, fade, gray, line, palm, seeded, shape, sheet } from "./drawing.ts";
 import view from "./encinitas.glsl?raw";
+import { pacificLife } from "./life.ts";
 import type { Scene } from "./stage.ts";
 import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
@@ -134,6 +135,7 @@ export const encinitas: Scene = {
     const at = standing(lamp.where ?? openPlaces(view, SEA)[lamp.slot]!, view, SEA);
     return [...bobbing(at, lamp), (view.portrait ? 0.021 : 0.015) + 0.085 * Math.min(0.25, at[1])];
   },
+  life: pacificLife(SEA),
   spots(time) {
     const [x, y, size] = sailAt(time);
     return {

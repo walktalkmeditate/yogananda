@@ -131,14 +131,20 @@ float cloudySky(vec2 q, float sunX, float cover) {
   return clearSky(q, sunX) + bank * mix(0.018, 0.26, uDay) - (1.0 - bank) * 0.05 * uDay * up;
 }
 
+/* The sky turns around its pole, a good deal faster than the real one, and still too slowly to catch at it. */
 float stars(vec2 q) {
+  vec2 pole = vec2(1.1, -1.5);
+  float turned = uTime * 0.0011;
+  vec2 r = q - pole;
+  float level = q.y;
+  q = pole + vec2(cos(turned) * r.x - sin(turned) * r.y, sin(turned) * r.x + cos(turned) * r.y);
   vec2 cell = floor(q * 95.0);
   float seed = hash(cell + 3.0);
   if (seed < 0.965) return 0.0;
   vec2 at = (cell + 0.5 + 0.6 * (vec2(hash(cell + 7.0), hash(cell + 13.0)) - 0.5)) / 95.0;
   float d = length(q - at) * 95.0;
   float twinkle = 0.72 + 0.28 * sin(uTime * (0.7 + seed * 2.0) + seed * 300.0);
-  return smoothstep(0.2, 0.0, d) * twinkle * smoothstep(-0.03, -0.4, q.y) * (0.35 + 9.0 * (seed - 0.965));
+  return smoothstep(0.2, 0.0, d) * twinkle * smoothstep(-0.03, -0.4, level) * (0.35 + 9.0 * (seed - 0.965));
 }
 
 /* The dark seas of the near side, as they lie seen from the northern half of the earth. */

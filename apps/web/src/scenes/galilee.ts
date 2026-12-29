@@ -1,5 +1,6 @@
 import { fade, gray, line, person, seeded, shape, sheet } from "./drawing.ts";
 import view from "./galilee.glsl?raw";
+import { fishLeaps } from "./life.ts";
 import type { Scene } from "./stage.ts";
 import { type Area, bobbing, openPlaces, standing } from "./standing.ts";
 
@@ -109,6 +110,7 @@ export const galilee: Scene = {
     const at = standing(lamp.where ?? openPlaces(view, WATER)[lamp.slot]!, view, WATER);
     return [...bobbing(at, lamp), (view.portrait ? 0.021 : 0.013) + 0.1 * at[1]];
   },
+  life: fishLeaps(WATER),
   spots(time) {
     const [x, y, size] = boatAt(time);
     return {
