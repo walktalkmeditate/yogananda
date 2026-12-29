@@ -19,11 +19,8 @@ NUMBERS = "Zero One Two Three Four Five Six Seven Eight Nine Ten".split()
 
 
 def spoken(text: str) -> str:
-    """The words as a reader needs them: no italics, straight quotes, whole words, and dashes as dashes."""
-    text = text.replace("*", "").translate(str.maketrans("“”‘’", "\"\"''"))
-    text = re.sub(r"(\w)- (\w)", r"\1-\2", text)
-    text = text.replace("one-passing", "one—passing").replace("finding you-that", "finding you—that")
-    return re.sub(r"\bSADHU", "sadhu", re.sub(r"'S\b", "'s", text)).strip()
+    """The words as a reader needs them: no italics, and straight quotes."""
+    return text.replace("*", "").translate(str.maketrans("“”‘’", "\"\"''")).strip()
 
 
 def said(line: str, names: dict[str, str]) -> str:

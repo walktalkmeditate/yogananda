@@ -35,11 +35,12 @@ class TestSegmentText:
             "Sri Yukteswar smiled at the gate.",
             "I met Mr. Wright and Mrs. Wright today.",
             "Dr. Lewis and Prof. Novicki arrived.",
+            "It was found by Drs. Davisson and Germer.",
             "Rev. Becker read the text aloud.",
             "It was faith vs. reason all along.",
             "We reached Mt. Washington at dusk.",
         ],
-        ids=["st", "sri", "mr-mrs", "dr-prof", "rev", "vs", "mt"],
+        ids=["st", "sri", "mr-mrs", "dr-prof", "drs", "rev", "vs", "mt"],
     )
     def test_honorific_abbreviations_do_not_split(self, text):
         assert segment_text(text) == [text]
@@ -91,7 +92,8 @@ class TestSegmentText:
         text = "He says: *‘Dera danda uthao.’* (‘Let us lift our camp.’) He carries a staff."
         assert segment_text(text) == [
             "He says: *‘Dera danda uthao.’*",
-            "(‘Let us lift our camp.’) He carries a staff.",
+            "(‘Let us lift our camp.’)",
+            "He carries a staff.",
         ]
 
     def test_initials_do_not_split(self):
@@ -171,3 +173,61 @@ class TestSegmentWork:
     def test_fixture_unit_total(self, fixture_work):
         units = [u for c in fixture_work.chapters for b in c.blocks for u in b.units]
         assert len(units) == 15
+
+
+class TestQuotations:
+    def test_a_quotation_opens_at_each_full_stop(self):
+        text = "“Conserve your powers. Be like the ocean, absorbing all rivers. Roam in the world as a lion.”"
+        assert segment_text(text) == [
+            "“Conserve your powers.",
+            "Be like the ocean, absorbing all rivers.",
+            "Roam in the world as a lion.”",
+        ]
+
+    def test_who_said_it_stays_with_the_words_before(self):
+        text = "“Forget you were born a Hindu. Take the best of them both,” Master said in his calm way."
+        assert segment_text(text) == [
+            "“Forget you were born a Hindu.",
+            "Take the best of them both,” Master said in his calm way.",
+        ]
+
+    def test_a_question_and_who_asked_it_stay_together(self):
+        text = "“You are late. Are you ill?” Dijen asked me."
+        assert segment_text(text) == ["“You are late.", "Are you ill?” Dijen asked me."]
+
+    @pytest.mark.parametrize("who", ["I protested.", "Mother had said.", "Satish suddenly exclaimed, as though she were there.", "The saint replied."])
+    def test_whoever_said_it_is_kept_with_an_exclamation(self, who):
+        assert segment_text(f"“Not yet!” {who}") == [f"“Not yet!” {who}"]
+
+    @pytest.mark.parametrize("next_one", ["My thought was impatient.", "The saint chuckled.", "His voice was resonant."])
+    def test_what_happens_next_is_its_own_sentence(self, next_one):
+        assert segment_text(f"“Not yet!” {next_one}") == ["“Not yet!”", next_one]
+
+    def test_a_quotation_inside_a_quotation_opens_too(self):
+        text = "“The saint said: ‘I give you a message. He will pay you a visit.’ Then he left.”"
+        assert segment_text(text) == [
+            "“The saint said: ‘I give you a message.",
+            "He will pay you a visit.’",
+            "Then he left.”",
+        ]
+
+    def test_an_abbreviation_inside_a_quotation_does_not_split(self):
+        text = "“I met Dr. Bose and J. C. Roy at St. Paul. They bowed.”"
+        assert segment_text(text) == ["“I met Dr. Bose and J. C. Roy at St. Paul.", "They bowed.”"]
+
+    def test_a_dotted_pause_stays_with_the_sentence_it_ends(self):
+        text = "“Knowledge alone destroys ignorance. . . . Knowledge springs from inquiry.”"
+        assert segment_text(text) == ["“Knowledge alone destroys ignorance. . . .", "Knowledge springs from inquiry.”"]
+
+    def test_a_dotted_pause_is_not_a_sentence(self):
+        text = "I believe in God and His oneness, in rebirth and salvation. . . . I can no more describe it."
+        assert segment_text(text) == [
+            "I believe in God and His oneness, in rebirth and salvation. . . .",
+            "I can no more describe it.",
+        ]
+
+    def test_italics_that_run_over_a_split_are_closed_and_opened_again(self):
+        assert segment_text("The two daily rites are *Nri. Pitri Yajna* is an offering.") == [
+            "The two daily rites are *Nri.*",
+            "*Pitri Yajna* is an offering.",
+        ]

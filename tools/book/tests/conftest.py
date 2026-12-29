@@ -42,9 +42,11 @@ def make_paths(tmp_path: Path, html_text: str):
     html.write_text(html_text, encoding="utf-8")
     pin = tmp_path / "pg7452.sha256"
     pin.write_text(f"{hashlib.sha256(html.read_bytes()).hexdigest()}  pg7452.html\n", "utf-8")
+    mended = tmp_path / "mended.yaml"
+    mended.write_text("dashes: []\ncapitals: []\n", "utf-8")
     overrides = tmp_path / "overrides"
     overrides.mkdir()
-    return Paths(private=private, pin=pin, overrides=overrides)
+    return Paths(private=private, pin=pin, mended=mended, overrides=overrides, frozen=tmp_path / "frozen")
 
 
 @pytest.fixture

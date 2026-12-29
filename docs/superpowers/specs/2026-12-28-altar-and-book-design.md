@@ -105,7 +105,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 ## The book
 
-- 48 chapters, about 137,600 words, split into 8,036 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
+- 48 chapters, about 137,600 words, split into 9,257 sentences with permanent IDs such as `aoay.1946.ch12.b14.u2`.
 - Tap a sentence to hear it, save it or share it. While the voice plays, the current sentence is lit.
 - Audio is one file per chapter plus a timing file that gives each sentence its start and end.
 - The site says plainly that the narration is an AI model of the author's voice, made by the author.

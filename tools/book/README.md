@@ -23,6 +23,8 @@ Where the machine misread a word, look at the page and add the correction under 
 
 Each download must match its `.sha256` file. Gutenberg edits its files in place, so keep a backup of `private/`.
 
+Gutenberg's typing lost some of the page: it writes a dash as a hyphen, breaks words, turns a few quotation marks around and drops some capitals. `src/book/mend.py` repairs that. Only a reader can tell a dash from a hyphen, so the dashes are listed in `mended.yaml`, and one that is no longer in the book stops the build.
+
 To fix a badly split sentence, add a YAML file to `overrides/`, naming the sentence by the hash shown in the review files:
 
 ```yaml
@@ -33,4 +35,6 @@ To fix a badly split sentence, add a YAML file to `overrides/`, naming the sente
   units: [aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb]
 ```
 
-An override that no longer matches a sentence stops the build. It also renumbers the later sentences in its block, so finish these before launch. After launch, saved sentences point at the ids, and a change needs a map from old ids to new ones.
+An override that no longer matches a sentence stops the build. It also renumbers the later sentences in its block.
+
+The sentences are frozen: `aoay-1946.frozen` holds their fingerprint, and a build whose sentences differ stops. Saved sentences and the daily lines point at the ids. Before launch, a change needs a new fingerprint and the lines moved with it. After launch, it also needs a map from old ids to new ones.

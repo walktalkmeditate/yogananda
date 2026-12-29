@@ -6,8 +6,10 @@ from typing import NamedTuple
 from book import BookError
 from book.emit import to_json
 from book.gospels import parse_gospels
+from book.hashing import parse_version
+from book.mend import load_mending, mend_work
 from book.overrides import apply_overrides, load_overrides
-from book.parse import EXPECTED_CHAPTERS, iter_units, parse_work
+from book.parse import EXPECTED_CHAPTERS, Work, iter_units, parse_work
 from book.review import write_review
 from book.scans import build_scans
 from book.segment import segment_work
@@ -19,7 +21,9 @@ TOOL = Path(__file__).resolve().parents[2]
 class Paths(NamedTuple):
     private: Path = TOOL.parents[1] / "private" / "book"
     pin: Path = TOOL / "pg7452.sha256"
+    mended: Path = TOOL / "mended.yaml"
     overrides: Path = TOOL / "overrides"
+    frozen: Path = TOOL / "aoay-1946.frozen"
 
 
 class Counts(NamedTuple):
@@ -32,8 +36,10 @@ def run_build(paths: Paths, expected_chapters: int = EXPECTED_CHAPTERS) -> Count
     html = paths.private / "pg7452.html"
     fetch_if_missing(html, paths.pin, downloader(BOOK_URL))
     body = cut_boilerplate(read_pinned(html, paths.pin))
-    work = segment_work(parse_work(body, expected_chapters))
+    work = mend_work(parse_work(body, expected_chapters), load_mending(paths.mended))
+    work = segment_work(work)
     work = apply_overrides(work, load_overrides(paths.overrides))
+    _check_frozen(work, paths.frozen)
     (paths.private / "aoay-1946.json").write_text(to_json(work), encoding="utf-8")
     write_review(work, paths.private / "review")
     return Counts(
@@ -41,6 +47,15 @@ def run_build(paths: Paths, expected_chapters: int = EXPECTED_CHAPTERS) -> Count
         blocks=sum(len(c.blocks) for c in work.chapters),
         sentences=sum(1 for _ in iter_units(work)),
     )
+
+
+def _check_frozen(work: Work, frozen: Path) -> None:
+    """Saved sentences point at these ids, so a sentence that changes must be a decision."""
+    if not frozen.exists():
+        return
+    version = parse_version(unit.content_hash for _, _, unit in iter_units(work))
+    if version != frozen.read_text(encoding="utf-8").strip():
+        raise BookError(f"the sentences changed, and saved sentences point at them. If you mean it, write {version} in {frozen.name}")
 
 
 def run_gospels(private: Path, pin: Path) -> int:

@@ -1,5 +1,8 @@
 import json
 
+import pytest
+
+from book import BookError
 from book.cli import run_build
 from conftest import FIXTURE_CHAPTERS
 
@@ -38,3 +41,20 @@ def test_an_override_changes_only_its_block(fixture_paths):
     after = hashes(fixture_paths)
     changed = {k for k in before if after.get(k) != before[k]}
     assert changed == {"aoay.1946.ch01.b2.u1", "aoay.1946.ch01.b2.u2"}
+
+
+def test_a_build_with_the_frozen_sentences_passes(fixture_paths):
+    build(fixture_paths)
+    version = json.loads((fixture_paths.private / "aoay-1946.json").read_text("utf-8"))["parseVersion"]
+    fixture_paths.frozen.write_text(f"{version}\n", "utf-8")
+    build(fixture_paths)
+
+
+def test_a_changed_sentence_stops_the_build_and_leaves_the_book_as_it_was(fixture_paths):
+    build(fixture_paths)
+    before = hashes(fixture_paths)
+    fixture_paths.frozen.write_text("0000000000000000\n", "utf-8")
+    fixture_paths.mended.write_text("dashes: []\ncapitals: [Hermitage]\n", "utf-8")
+    with pytest.raises(BookError, match="saved sentences"):
+        build(fixture_paths)
+    assert hashes(fixture_paths) == before

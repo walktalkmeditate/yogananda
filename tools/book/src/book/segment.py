@@ -16,6 +16,7 @@ SEGMENTATION_TRAPS: tuple[str, ...] = (
     "Mr.",
     "Mrs.",
     "Dr.",
+    "Drs.",
     "St.",
     "Sri",
     "Swami",
@@ -35,6 +36,15 @@ _ORPHAN_CLOSER_RE = re.compile(r"^([’”\"'“‘*]+)(?=\s|$)")
 # A dash glued to a word (-India, -had) is a mid-sentence aside, never a sentence start.
 _DASH_GLUE_RE = re.compile(r"^\s*[-–—]+\w")
 _WORD_CHAR_RE = re.compile(r"\w")
+_ASKED_OR_CRIED_RE = re.compile(r"[!?][’”][*’”)]*\s*$")
+_WHO_SAID_IT_RE = re.compile(
+    r"^\s*(?:(?:The|My) \w+|(?!The\b|My\b)[A-Z]\w*(?: [A-Z]\w+)*)(?: \w+ly)?(?: had| was| would)? "
+    r"(?:said|say|saying|replied|asked|inquired|exclaimed|ejaculated|interjected|thought|protested|retorted|whispered"
+    r"|murmured|answered|cried|repeated|observed|pointed out)\b"
+)
+# pySBD keeps a whole quotation as one sentence. A full stop inside it ends one, and so does a question or an
+# exclamation, unless the quotation closes there, because the one who said it may follow: “Are you ill?” Dijen asked me.
+_SENTENCE_END_RE = re.compile(r"(?:\.[*’”)]*|[!?][*)]*)\s+(?=[“‘(*]*[A-Z])")
 
 _segmenter: pysbd.Segmenter | None = None
 
@@ -42,15 +52,16 @@ _segmenter: pysbd.Segmenter | None = None
 def segment_text(text: str) -> list[str]:
     if _PLACEHOLDER in text:
         raise BookError("segmentation placeholder character present in source text")
-    protected = _protect(text)
-    segments = [_restore(s) for s in _get_segmenter().segment(protected)]
+    segments = _get_segmenter().segment(_protect(text))
     segments = _reattach_orphan_closers(segments)
     segments = _merge_wordless_segments(segments)
     segments = _merge_lowercase_continuations(segments)
-    units = [s.strip() for s in segments if s.strip()]
+    segments = _merge_who_said_it(segments)
+    segments = _merge_wordless_segments([part for segment in segments for part in _open_quotations(segment)])
+    units = [_restore(s).strip() for s in segments if s.strip()]
     if " ".join(units) != " ".join(text.split()):
         raise BookError(f"segmentation lost text in: {text[:80]!r}")
-    return units
+    return _close_italics(units)
 
 
 def split_stanza_lines(text: str) -> list[str]:
@@ -89,6 +100,32 @@ def _protect(text: str) -> str:
 
 def _restore(text: str) -> str:
     return text.replace(_PLACEHOLDER, ".")
+
+
+def _merge_who_said_it(segments: list[str]) -> list[str]:
+    merged: list[str] = []
+    for segment in segments:
+        if merged and _ASKED_OR_CRIED_RE.search(merged[-1]) and _WHO_SAID_IT_RE.match(segment):
+            merged[-1] += segment
+        else:
+            merged.append(segment)
+    return merged
+
+
+def _open_quotations(segment: str) -> list[str]:
+    ends = [match.end() for match in _SENTENCE_END_RE.finditer(segment)]
+    return [segment[start:end] for start, end in zip([0, *ends], [*ends, len(segment)])]
+
+
+def _close_italics(units: list[str]) -> list[str]:
+    """Italics that run over the end of a sentence are closed there, and opened again in the next."""
+    closed: list[str] = []
+    running = False
+    for unit in units:
+        unit = f"*{unit}" if running else unit
+        running = unit.count("*") % 2 == 1
+        closed.append(f"{unit}*" if running else unit)
+    return closed
 
 
 def _reattach_orphan_closers(segments: list[str]) -> list[str]:
