@@ -1,5 +1,6 @@
 import { plainWords, type Sentence } from "./book.ts";
 import type { Line } from "./lines.ts";
+import type { Note } from "./notes.ts";
 
 /** Words a visitor saved on their own device. */
 export interface Saved {
@@ -16,12 +17,14 @@ export interface Saved {
   day?: string;
   /** When they were saved, in milliseconds. */
   on: number;
+  /** What the reader wrote about them. */
+  note?: Note;
 }
 
 type Words = Pick<Saved, "at" | "text">;
 
 /** Two lines can be cut from one sentence, so the words count as well as the place. */
-const same = (a: Words, b: Words): boolean => a.text === b.text && a.at.join() === b.at.join();
+export const same = (a: Words, b: Words): boolean => a.text === b.text && a.at.join() === b.at.join();
 
 export function isSaved(saves: Saved[], words: Words): boolean {
   return saves.some((one) => same(one, words));

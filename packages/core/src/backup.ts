@@ -1,5 +1,6 @@
 import type { Place } from "./book.ts";
-import { isSaved, type Saved } from "./saves.ts";
+import { type Note, tidy } from "./notes.ts";
+import { isSaved, same, type Saved } from "./saves.ts";
 
 /** What a reader would miss if this device were lost. */
 export interface Kept {
@@ -35,6 +36,19 @@ function isSave(one: unknown): one is Saved {
   );
 }
 
+function noteIn(one: unknown): Note | undefined {
+  if (!isRecord(one)) return undefined;
+  const { words, sign, on } = one;
+  if (typeof words !== "string" || typeof on !== "number" || !(sign === undefined || typeof sign === "string") || !tidy(words)) return undefined;
+  return { words: tidy(words), ...(sign && { sign }), on };
+}
+
+/** A note that is damaged is left out, and the words it was on are kept. */
+function withItsNote({ note, ...one }: Saved): Saved {
+  const read = noteIn(note);
+  return read ? { ...one, note: read } : one;
+}
+
 const isPlace = (one: unknown): one is Place => isRecord(one) && typeof one["at"] === "string" && typeof one["on"] === "number";
 
 /** What a file holds, or undefined when it isn't one of ours. Anyone can edit a file, so each piece is checked. */
@@ -48,7 +62,7 @@ export function readBackup(file: string): Kept | undefined {
   if (!isRecord(found) || found["from"] !== "yogananda.app" || found["version"] !== VERSION) return undefined;
   const { saves, saints, place } = found;
   return {
-    saves: Array.isArray(saves) ? saves.filter(isSave) : [],
+    saves: Array.isArray(saves) ? saves.filter(isSave).map(withItsNote) : [],
     saints: Array.isArray(saints) ? saints.filter((one): one is number => Number.isInteger(one)) : [],
     ...(isPlace(place) && { place }),
   };
@@ -56,7 +70,11 @@ export function readBackup(file: string): Kept | undefined {
 
 /** Adds what a backup holds to what is already here. Nothing here is lost. */
 export function merged(here: Kept, back: Kept): Kept {
-  const saves = [...here.saves, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
+  const kept = here.saves.map((one): Saved => {
+    const note = back.saves.find((other) => same(other, one))?.note;
+    return note && note.on > (one.note?.on ?? 0) ? { ...one, note } : one;
+  });
+  const saves = [...kept, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];
   return { saves, saints: [...new Set([...here.saints, ...back.saints])], ...(place && { place }) };
 }
