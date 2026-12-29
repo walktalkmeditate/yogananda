@@ -171,7 +171,16 @@ blockquote p {
   font-size: clamp(1.35rem, 1rem + 1.45vw, 2.3rem);
   line-height: 1.28;
   text-wrap: balance;
+  white-space: pre-line;
   hanging-punctuation: first;
+}
+blockquote p[data-size="medium"] {
+  max-width: 40em;
+  font-size: clamp(1.2rem, 0.95rem + 0.95vw, 1.65rem);
+}
+blockquote p[data-size="small"] {
+  max-width: 46em;
+  font-size: clamp(1.1rem, 0.9rem + 0.7vw, 1.35rem);
 }
 .words h2 {
   margin-bottom: 0.55rem;

@@ -20,7 +20,7 @@ npm run pick           # choose the year's lines, at localhost:8790
 
 Add `?look` to the address to drag through the day, `?hour=19` to see one hour, `?day=09-26` to see a special night, or `?still` to see what comes to a scene when its visitor is still, without waiting.
 
-The build needs two things that aren't in this repo, both in a local `private/` folder: the book's text, which `npm run book` makes (see [`tools/book`](tools/book/README.md)), and the photographs in `private/photos/`. Picking also needs the candidate lines, in `private/lines/`.
+The build needs two things that aren't in this repo, both in a local `private/` folder: the book's text, which `npm run book` makes (see [`tools/book`](tools/book/README.md)), and the photographs in `private/photos/`. Lines from a source still under review also wait there, in `private/lines/`, so a copy of this repo alone has 162 of the 366.
 
 Not affiliated with or endorsed by Self-Realization Fellowship.
 

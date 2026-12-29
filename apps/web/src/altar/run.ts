@@ -1,4 +1,5 @@
 import {
+  asSpoken,
   carriedFlame,
   dayNumber,
   lampsAt,
@@ -22,6 +23,7 @@ import { Garland } from "./garland.ts";
 import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
+import { sizeOf } from "./setting.ts";
 
 const KINDLING_S = 1.7;
 /** On the altar of five, the lamps are lit one after another, Jesus's first and then down the line. */
@@ -177,7 +179,9 @@ class Altar {
       for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) {
         icon.toggleAttribute("data-today", icon.dataset["icon"] === line.master);
       }
-      find(this.section, "[data-line]").textContent = line.kind === "quote" ? `“${line.text}”` : line.text;
+      const words = find(this.section, "[data-line]");
+      words.textContent = asSpoken(line);
+      words.dataset["size"] = sizeOf(line.text);
       find(this.section, "[data-from]").textContent = line.from;
     }
     const occasion = occasionOn(date);

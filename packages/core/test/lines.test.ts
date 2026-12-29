@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captionOf, lineForDay, lineForMaster, lineOfTheDay, type Line } from "../src/lines.ts";
+import { asSpoken, captionOf, lineForDay, lineForMaster, lineOfTheDay, type Line } from "../src/lines.ts";
 
 const line = (day: string, master: string): Line => ({
   day, master, kind: "quote", text: `${master} on ${day}`, source: "book", at: ["s1"],
@@ -47,6 +47,19 @@ describe("captionOf", () => {
     expect(captionOf({ ...line("03-09", "a"), kind: "reflection", at }, "The Book")).toBe(
       "Our reflection on The Book, chapter 35",
     );
+  });
+});
+
+describe("asSpoken", () => {
+  const says = (text: string, kind: Line["kind"] = "quote") => asSpoken({ ...line("03-09", "a"), kind, text });
+  it("puts a master's words in quotation marks", () => {
+    expect(says("Come and dine.")).toBe("“Come and dine.”");
+  });
+  it("gives the words quoted inside them single marks", () => {
+    expect(says("And whispered to me: “Hello, playmate!”")).toBe("“And whispered to me: ‘Hello, playmate!’”");
+  });
+  it("leaves our own words without any", () => {
+    expect(says("He stayed for tea.", "reflection")).toBe("He stayed for tea.");
   });
 });
 

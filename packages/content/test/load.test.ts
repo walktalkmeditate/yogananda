@@ -24,6 +24,10 @@ describe("load", () => {
   it("names each line's master after its file", () => {
     expect(load(folder(files)).lines[0]?.master).toBe("a");
   });
+  it("adds the lines kept private while their source is under review", () => {
+    const waiting = { ...files, "private/lines/a.yaml": '- day: "01-02"\n  kind: quote\n  text: Hi.\n  source: book-1900\n  at: [s1]\n', "private/lines/picks.json": "{}" };
+    expect(load(folder(waiting)).lines.map((line) => line.day)).toEqual(["01-01", "01-02"]);
+  });
   it("finds a source's sentences by their ids", () => {
     expect(load(folder(files)).sentences["book-1900"]).toEqual({ s1: "Hi." });
   });

@@ -1,6 +1,6 @@
 ---
 import { SURENESS, type Source, type Story } from "@yogananda/content";
-import { captionOf, type Line } from "@yogananda/core";
+import { asSpoken, captionOf, type Line } from "@yogananda/core";
 import "./altar.css";
 
 interface Props {
@@ -29,7 +29,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
 
   <div class="words">
     <h2 id="within-name">And you</h2>
-    <blockquote><p data-line>“{line.text}”</p></blockquote>
+    <blockquote><p data-line>{asSpoken(line)}</p></blockquote>
     <p class="from" data-from>{spoken[0]!.from}</p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">

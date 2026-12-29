@@ -27,6 +27,11 @@ export function lineForMaster(lines: Line[], master: string, date: Date): Line |
   return lineForDay(theirs, date) ?? theirs[dayNumber(date) % theirs.length];
 }
 
+/** The line as it's shown. Only a master's own words wear quotation marks. */
+export function asSpoken({ kind, text }: Line): string {
+  return kind === "quote" ? `“${text.replaceAll("“", "‘").replaceAll("”", "’")}”` : text;
+}
+
 /** Where a line comes from, in words. A reflection always says that it is ours. */
 export function captionOf(line: Line, title: string): string {
   const place = placeOf(line.at[0] ?? "", title);

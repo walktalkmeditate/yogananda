@@ -30,22 +30,23 @@ function sentencesOf(root: string, source: string): Record<string, string> {
   ]);
 }
 
+/** The lines in a folder, one file for each master. */
+function linesIn(folder: string): Line[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((file) => file.endsWith(".yaml"))
+    .flatMap((file) => readYaml<Omit<Line, "master">[]>(join(folder, file)).map((line) => ({ ...line, master: basename(file, ".yaml") })));
+}
+
+/** Everything the site says. Lines from a source still under review wait in private/lines, out of the public repo. */
 export function load(root: string): Content {
   const content = join(root, "content");
   const sources = readYaml<Content["sources"]>(join(content, "sources.yaml"));
-  const lines = readdirSync(join(content, "lines"))
-    .filter((file) => file.endsWith(".yaml"))
-    .flatMap((file) =>
-      readYaml<Omit<Line, "master">[]>(join(content, "lines", file)).map((line) => ({
-        ...line,
-        master: basename(file, ".yaml"),
-      })),
-    );
   return {
     masters: readYaml(join(content, "masters.yaml")),
     sources,
     sentences: Object.fromEntries(Object.keys(sources).map((id) => [id, sentencesOf(root, id)])),
-    lines,
+    lines: [...linesIn(join(content, "lines")), ...linesIn(join(root, "private", "lines"))],
     stories: readYaml(join(content, "stories.yaml")),
   };
 }
