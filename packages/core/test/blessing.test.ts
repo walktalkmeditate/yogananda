@@ -40,3 +40,11 @@ it("ends by itself if no hands come", () => {
   pass(blessing, false, 3);
   expect(blessing.over).toBe(true);
 });
+it("isn't kept waiting by touches that receive nothing", () => {
+  const blessing = new Blessing();
+  for (let i = 0; i < 9; i += 1) {
+    pass(blessing, true, 0.1);
+    pass(blessing, false, 2);
+  }
+  expect(blessing.over).toBe(true);
+});

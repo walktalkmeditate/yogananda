@@ -212,7 +212,8 @@ class Altar {
       this.lampsLitAt.clear();
       this.section.style.removeProperty("--lit");
       this.nameOffering();
-      this.say(WAITING);
+      if (this.waits) this.say(WAITING);
+      else this.kindle();
       notice();
       if (still.matches) refreshAll();
     }, still.matches ? 0 : BURN_OUT_MS);
@@ -255,6 +256,7 @@ class Altar {
   }
 
   private get flameHere(): number {
+    if (still.matches) return this.flameGone.away ? 0 : 1;
     const moved = Math.min(1, (performance.now() - this.flameGone.since) / FLAME_LEAVES_MS);
     return this.flameGone.away ? 1 - moved : moved;
   }
@@ -364,15 +366,21 @@ class Altar {
       const lowest = Math.max(...[...this.section.querySelectorAll(".lamp")].map((one) => one.getBoundingClientRect().bottom));
       return { x: (Math.min(...boxes.map(({ left }) => left)) + Math.max(...boxes.map(({ right }) => right))) / 2, y: lowest, size: this.lamp.offsetHeight * 1.05 };
     };
-    return holdHandsTo(at, (words) => this.say(words), () => {
+    const stay = holdHandsTo(at, (words) => this.say(words), () => {
       this.offer();
       this.say(BURNS);
     });
+    return { ...stay, step: (flame, seconds) => stay.step(flame, seconds) || !this.isInView };
+  }
+
+  private get isInView(): boolean {
+    const { top, bottom } = this.section.getBoundingClientRect();
+    return bottom > innerHeight * 0.4 && top < innerHeight * 0.6;
   }
 
   get watching(): Parameters<Carrying["from"]>[2] {
     return {
-      isLit: () => this.isLit && !this.lighting,
+      isLit: () => (this.isLit || (still.matches && !this.waits)) && !this.lighting,
       take: () => {
         this.kindle();
         this.say(this.holdsAll ? "Circle the light before them, three times around, and let go." : "Think of someone. Carry the flame where you want it, and let go.");
@@ -410,10 +418,9 @@ class Altar {
       const rising = smooth(passed / TO_THE_ALTAR_S);
       const turn = (Math.max(0, passed - TO_THE_ALTAR_S * 0.6) / ONE_ROUND_S) * 2 * Math.PI;
       const circle = { x: middle.x - reach.x * Math.sin(turn), y: middle.y + reach.y * Math.cos(turn) };
-      const { top, bottom } = this.section.getBoundingClientRect();
-      const inView = bottom > innerHeight * 0.4 && top < innerHeight * 0.6;
-      arrived ||= inView;
-      if (arrived && !inView) {
+      const { top } = this.section.getBoundingClientRect();
+      arrived ||= this.isInView;
+      if (arrived && !this.isInView) {
         this.say("");
         return undefined;
       }
@@ -429,6 +436,8 @@ const five = altars.find(({ holdsAll }) => holdsAll);
 /** How far the room has dimmed around a flame lifted before the five, 0 to 1. It dims less while the flame rests before them. */
 let arati = 0;
 const RESTING = 0.42;
+/** A still page has no frames for the light to come back in, so its room doesn't dim. */
+const dimming = () => (still.matches ? 0 : smooth(arati));
 
 /** The flame being carried from a guru's lamp to a disciple's that isn't lit yet. */
 function carried(): { x: number; y: number; strength: number } | undefined {
@@ -521,7 +530,7 @@ for (const altar of altars) {
       awake: () => altar.awake,
       ...(altar.holdsAll ? { open: () => (still.matches ? 0 : star()) } : {}),
       each: () => altar.each,
-      arati: () => smooth(arati),
+      arati: dimming,
       waiting: () => (altar.waits ? 1 : 0),
       today: () => ONE_ALTAR.indexOf(altar.line.master),
       ...(altar.id === "within" ? { glass: inStillness(LIGHT) } : {}),
@@ -564,7 +573,7 @@ const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].m
     const { flame } = carrying;
     const box = flame && canvas.getBoundingClientRect();
     const byHand = box ? Math.exp(-Math.hypot(flame.x - box.left - box.width / 2, flame.y - box.top - box.height / 2) / (0.22 * innerHeight)) : 0;
-    return { day: place ? day * (1 - 0.55 * smooth(arati)) : day, lamp: Math.min(1.5, lit * (0.25 + 0.75 * lamps) * Math.min(1.3, altar.playing?.flame(nth).height ?? 1) + byHand * 0.7) };
+    return { day: place ? day * (1 - 0.55 * dimming()) : day, lamp: Math.min(1.5, lit * (0.25 + 0.75 * lamps) * Math.min(1.3, altar.playing?.flame(nth).height ?? 1) + byHand * 0.7) };
   };
   const garland = new Garland(canvas, canvas.dataset["flower"]!, dayNumber(today()) * 31 + i, light, (...petal) => altar.playing?.shed(...petal));
   const one = { garland, seen: false };
@@ -580,13 +589,6 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   const nameOf = (id: string) => find(altar.section, `[data-icon="${id}"] a span`).textContent;
   const day = () => dayNumber(new Date(altarDay(new Date())));
   const before = () => giftNow(gift, new Date())?.before;
-  const describe = () => {
-    const laid = before();
-    const next = laid ? ONE_ALTAR[(ONE_ALTAR.indexOf(laid) + 1) % ONE_ALTAR.length]! : altar.line.master;
-    const kind = KINDS[day() % KINDS.length]!.name;
-    button.setAttribute("aria-label", laid ? `Today’s flower, a ${kind}, lies before ${nameOf(laid)}. Move it to ${nameOf(next)}` : `Today’s flower, a ${kind}. Lay it before ${nameOf(next)}`);
-  };
-  describe();
   return new DayFlower(button, altar.section, {
     day,
     before,
@@ -594,15 +596,20 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
       gift = { day: altarDay(new Date()), before: to };
       keep("gift", gift);
       navigator.vibrate?.(8);
-      describe();
       altar.say(`Laid before ${nameOf(to)}. It stays until morning.`);
     },
     first: () => altar.line.master,
+    name() {
+      const laid = before();
+      const next = laid ? ONE_ALTAR[(ONE_ALTAR.indexOf(laid) + 1) % ONE_ALTAR.length]! : altar.line.master;
+      const kind = KINDS[day() % KINDS.length]!.name;
+      return laid ? `Today’s flower, a ${kind}, lies before ${nameOf(laid)}. Move it to ${nameOf(next)}` : `Today’s flower, a ${kind}. Lay it before ${nameOf(next)}`;
+    },
     fallen: () => fallen(hourOfTheClock()),
     light(laid) {
       const { day: bright, lamps } = lightAt(hour());
       const lit = laid ? altar.each[ONE_ALTAR.indexOf(laid)]! : altar.lit * 0.8;
-      return { day: bright * (1 - 0.55 * smooth(arati)), lamp: lit * (0.25 + 0.75 * lamps) };
+      return { day: bright * (1 - 0.55 * dimming()), lamp: lit * (0.25 + 0.75 * lamps) };
     },
     shed: (x, y) => altar.playing?.shed(x, y, [0, 0.03]),
   });
@@ -636,13 +643,21 @@ const refreshAll = () => {
 let altarsDay = altarDay(new Date());
 const showToday = () => {
   altars.forEach((altar) => altar.showToday());
-  if (altarsDay !== altarDay(new Date())) {
-    altarsDay = altarDay(new Date());
-    const burned = tended;
-    tended = isTended();
-    if (burned && !tended) five?.burnOut();
-    flower?.settle();
+  const isNewDay = altarsDay !== altarDay(new Date());
+  altarsDay = altarDay(new Date());
+  if (tended && isNewDay && !isTended()) {
+    tended = false;
+    five?.burnOut();
+  } else if (!tended && isTended()) {
+    /* They were lit on another page. */
+    tended = true;
+    five?.kindle();
+    five?.nameOffering();
+    five?.say("");
+    notice();
   }
+  gift = recall("gift", gift);
+  flower?.settle();
   if (still.matches) hangStill();
 };
 setInterval(showToday, 60_000);
@@ -674,6 +689,7 @@ dialog.addEventListener("click", (event) => event.target === dialog && dialog.cl
 for (const altar of altars) {
   find(altar.section, "[data-offer]").addEventListener("click", () => {
     if (altar.waits) return altar.lightTheLamps();
+    if (altar.lighting) return;
     if (altar.holdsAll) return altar.offerTheLight();
     altar.offer();
     altar.say(`${BURNS} You can also carry the flame there yourself.`);
@@ -700,7 +716,7 @@ const lightPictures = (now: number) => {
   arati = arati < dimmed ? Math.min(dimmed, arati + seconds / DIMS_S) : Math.max(dimmed, arati - seconds / COMES_BACK_S);
   const bright = lightAt(hour()).day;
   five?.lamps.forEach((lit, i) => {
-    const dim = Math.max(IN_ARATI * smooth(arati), UNLIT * (1 - lit) * (1 - 0.6 * bright)).toFixed(2);
+    const dim = Math.max(IN_ARATI * dimming(), UNLIT * (1 - lit) * (1 - 0.6 * bright)).toFixed(2);
     const picture = ofTheFive[i];
     if (picture && picture.style.getPropertyValue("--dim") !== dim) picture.style.setProperty("--dim", dim);
   });
@@ -735,6 +751,7 @@ for (const altar of altars) {
     if (rising !== undefined) return;
     altar.tend();
     altar.kindle();
+    if (still.matches) refreshAll();
     altar.section.scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
     document.documentElement.dataset["sitting"] = "";
     const { x, y: down } = altar.flameFoot;

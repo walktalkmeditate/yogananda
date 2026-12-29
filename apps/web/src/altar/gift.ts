@@ -1,4 +1,5 @@
 import { drawBlossom, KINDS, SHEET } from "./blossom.ts";
+import { rename } from "../icons/names.ts";
 import type { FlowerLight } from "./garland.ts";
 
 const MOVED_PX = 6;
@@ -12,6 +13,8 @@ interface Given {
   /** Who it lies before, if it has been brought. */
   before(): string | undefined;
   bring(before: string): void;
+  /** What the button says it does now. */
+  name(): string;
   /** How much of it has fallen, 0 to 1. */
   fallen(): number;
   light(before: string | undefined): FlowerLight;
@@ -42,6 +45,7 @@ export class DayFlower {
     for (const part of [section, section.querySelector(".words")!]) sizes.observe(part);
     button.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
+      button.removeAttribute("data-dropped");
       this.held = { id: event.pointerId, x: event.clientX, y: event.clientY, far: 0 };
       button.setPointerCapture(event.pointerId);
     });
@@ -98,6 +102,7 @@ export class DayFlower {
 
   /** Puts it where it belongs just now: before someone, or waiting on the ledge. */
   settle(): void {
+    rename(this.button, this.given.name());
     const box = this.section.getBoundingClientRect();
     const pictures = this.icons.map((icon) => icon.querySelector(".picture")!.getBoundingClientRect());
     const lamps = this.icons.map((icon) => icon.querySelector(".lamp")!.getBoundingClientRect());

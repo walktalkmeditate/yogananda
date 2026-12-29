@@ -446,11 +446,13 @@ blockquote p[data-size="small"] {
   z-index: 3;
   cursor: grabbing;
 }
-/* Hands are held to the flame, and nothing else on the page is under them. */
+/* Hands are held to the flame, and nothing on the altar itself is under them. The buttons still are, for whoever wants to leave. */
 [data-blessing] {
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-[data-blessing] body * {
+[data-blessing] :is(.five *, .gift) {
   pointer-events: none !important;
 }
 .icon a {
