@@ -42,6 +42,8 @@ export function noise(x: number, y: number): number {
 export class Air {
   readonly rows = ROWS;
   readonly columns: number;
+  /** How far its own breeze has died down, 0 to 1. */
+  calm = 0;
   private readonly breeze: number;
   private time = 0;
   private across: Float32Array;
@@ -154,13 +156,14 @@ export class Air {
       }
     }
     const settle = 1 - Math.exp(-SETTLING * dt);
-    const turn = (this.breeze * BREEZE * ROWS) / EDDY;
+    const breeze = this.breeze * (1 - 0.95 * this.calm);
+    const turn = (breeze * BREEZE * ROWS) / EDDY;
     for (let j = 0; j < ROWS; j += 1) {
       for (let i = 0; i < this.columns; i += 1) {
         const cell = j * this.columns + i;
         const corner = j * wide + i;
         const [a, b, c, d] = [this.eddies[corner]!, this.eddies[corner + 1]!, this.eddies[corner + wide]!, this.eddies[corner + wide + 1]!];
-        const x = turn * ((c + d - a - b) / 2) + this.breeze * BREEZE * 0.25;
+        const x = turn * ((c + d - a - b) / 2) + breeze * BREEZE * 0.25;
         const y = -turn * ((b + d - a - c) / 2);
         this.across[cell]! += (x - this.across[cell]!) * settle;
         this.down[cell]! += (y - this.down[cell]!) * settle;

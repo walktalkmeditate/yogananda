@@ -292,4 +292,8 @@ void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, vec2 body, i
   f.a *= smoothstep(0.0, 0.15, lit);
   fire = mix(fire, f.rgb * 1.2, f.a);
   tone = mix(tone, 0.0, f.a);
+  /* The glow in the air around it. Look long enough, in still air, and there is a ring in it. */
+  float out_ = length((p - vec2(0.0, 0.46 * grown.y)) * vec2(1.0, 0.86));
+  float edge = smoothstep(1.55, 0.85, out_);
+  fire += mix(EMBER, FLAME, 0.62) * (0.34 * exp(-out_ * 2.7) * flick + 0.075 * uCalm * exp(-sq((out_ - 1.12) / 0.085))) * edge * lit * mix(0.55, 1.0, uLamps);
 }

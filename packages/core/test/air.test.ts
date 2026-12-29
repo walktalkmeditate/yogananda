@@ -90,4 +90,13 @@ describe("the air", () => {
     }
     for (const x of [0.1, 0.8, 1.5]) expect(speed(air.at(x, 0.5))).toBeLessThan(4);
   });
+  it("loses its own breeze as it is calmed, but still answers a hand", () => {
+    const [free, hushed] = [new Air(1.6), new Air(1.6)];
+    hushed.calm = 1;
+    for (let i = 0; i < 600; i += 1) [free, hushed].forEach((air) => air.step(STEP));
+    const windiest = (air: Air) => Math.max(...[0.2, 0.5, 0.8, 1.1, 1.4].map((x) => speed(air.at(x, 0.5))));
+    expect(windiest(hushed)).toBeLessThan(windiest(free) * 0.12);
+    sweep(hushed, 0.2);
+    expect(windiest(hushed)).toBeGreaterThan(windiest(free));
+  });
 });

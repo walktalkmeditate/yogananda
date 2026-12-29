@@ -29,6 +29,10 @@ The altar of five and its lamps, garlands, incense and air; offering the light b
 - An iPhone keeps Safari's bar in view unless the site is opened from the Home Screen. The altar can say how, once.
 - Only an app can make each bead felt in the thumb.
 
+## Also agreed on 2026-12-29
+
+The wall behind the five opens onto one landscape of all their places, the sun keeps real hours, the flame is remade, and the star opens in stillness. All built the same day, before step 3, because lighting and arati are drawn in the same scene.
+
 ## Steps
 
 | # | Step | Done when |

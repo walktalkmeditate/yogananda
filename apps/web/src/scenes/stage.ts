@@ -106,6 +106,8 @@ export interface Telling {
   held(): { x: number; y: number; size: number } | undefined;
   /** How far the carved eye over the altar of five has woken, 0 to 1. */
   awake?(): number;
+  /** How far the star over the altar of five has opened for someone sitting still, 0 to 1. */
+  open?(): number;
   /** How far the light has formed in the last altar's dark glass, 0 to 1. Other altars have none. */
   glass?(): number;
   /** On the altar that holds several, how far each lamp has been lit. */
@@ -406,6 +408,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     set("uStand", [stand.x, stand.y]);
     if (hanging) set("uSwing", hanging.swing);
     set("uAwake", telling.awake?.() ?? 0);
+    set("uOpen", telling.open?.() ?? 0);
+    set("uCalm", still.matches ? 1 : room.calm);
     if (altar.icons) {
       const lit = telling.each?.() ?? [];
       set("uPictures", altar.icons.flatMap(({ picture }) => inside(picture)));

@@ -25,6 +25,8 @@ class Room {
   hand: Hand | undefined;
   /** The least time between two pictures, in milliseconds. An altar that stands for hours draws less often. */
   rest = 0;
+  /** How still it has become around someone who sits still, 0 to 1. The breeze dies, and flames stand upright. */
+  calm = 0;
   private wide = innerWidth;
   private air = new Air(innerWidth / innerHeight);
   private moves: Move[] = [];
@@ -73,6 +75,7 @@ class Room {
     const scrolled = (scrollY - this.scrolledTo) / this.high;
     this.scrolledTo = scrollY;
     if (scrolled) this.air.push(0, Math.max(-0.05, Math.min(0.05, -scrolled * SCROLL_DRAFT)));
+    this.air.calm = this.calm;
     const steps = Math.max(1, Math.min(3, Math.round(seconds * 60)));
     for (let i = 0; i < steps; i += 1) this.air.step(seconds / steps);
   }

@@ -9,7 +9,7 @@ const BIRDS = 9;
 const FIRE = { x: 2.13, y: 0.235 };
 
 /** A fishing boat of the first century: a deep shell, one mast, its sail furled on a long yard. */
-function drawBoat(): HTMLCanvasElement {
+export function drawBoat(): HTMLCanvasElement {
   const { canvas, ink } = sheet(0, 0, 1, 1, 512);
   shape(ink, [[0.05, 0.78], [0.14, 0.88], [0.32, 0.92], [0.66, 0.92], [0.85, 0.87], [0.95, 0.74], [0.8, 0.81], [0.5, 0.835], [0.2, 0.815]], fade(ink, [0, 0.76], [0, 0.92], [0.4, 0.2, 0.06]));
   line(ink, [[0.05, 0.78], [0.2, 0.822], [0.5, 0.842], [0.8, 0.815], [0.95, 0.74]], gray(0.55), 0.008);

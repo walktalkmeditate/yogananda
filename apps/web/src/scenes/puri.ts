@@ -13,7 +13,7 @@ const GROUND = 0.165;
  * shutters, plaster falling from the brick, a balustrade of turned posts with its small pediment, and a low
  * wooden story behind. The writing on the pediment is left blank.
  */
-function drawBeach(): { house: HTMLCanvasElement; lights: HTMLCanvasElement } {
+export function drawBeach(): { house: HTMLCanvasElement; lights: HTMLCanvasElement } {
   const { canvas, ink } = sheet(HOUSE.x, HOUSE.y, HOUSE.width, HOUSE.height, 1100);
   const glow = sheet(HOUSE.x, HOUSE.y, HOUSE.width, HOUSE.height, 1100, "black");
   glow.ink.shadowColor = "rgba(255,255,255,0.8)";

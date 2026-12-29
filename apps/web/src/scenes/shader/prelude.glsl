@@ -20,6 +20,9 @@ uniform vec4 uTouches[TOUCHES];
 uniform vec2 uStand;
 uniform float uSwing;
 
+/* How still the air has become around someone who sits still, 0 to 1. */
+uniform float uCalm;
+
 /* The lamp's own flame: how far it leans, and how tall it stands. */
 uniform vec2 uBody;
 uniform vec2 uCarriedBody;
@@ -196,20 +199,40 @@ float bird(vec2 d, float lift) {
   return max(wings, body);
 }
 
-/* A flame at the origin, one unit tall, pointing up. */
+/*
+ * A flame at the origin, one unit tall, pointing up, as a lamp of ghee burns: clear at its foot, a dim hollow around the
+ * wick where nothing burns yet, then the bright body, and an edge of deeper orange that ends in nothing.
+ * Waves climb it, and pinch it as they go. In still air it hardly moves, and stands taller.
+ */
 vec4 flame(vec2 p, float seed, float lean) {
-  float rise = clamp(p.y, 0.0, 1.4);
-  float sway = (noise(vec2(uTime * 1.7 + seed, rise * 1.6 - uTime * 1.1)) - 0.5) * 0.42;
-  p.x -= (sway + lean) * rise * rise;
-  float tip = 1.0 + 0.16 * (noise(vec2(uTime * 2.6 + seed * 3.0, 5.0)) - 0.5);
+  float restless = 1.0 - 0.93 * uCalm;
+  float rise = clamp(p.y, 0.0, 1.5);
+  float sway = (noise(vec2(uTime * 1.1 + seed, rise * 1.2 - uTime * 1.2)) - 0.5) * 0.44 * restless;
+  float lick = (noise(vec2(seed * 5.0 + 3.0, rise * 3.4 - uTime * 3.6)) - 0.5) * 0.11 * restless;
+  p.x -= (sway + lean) * rise * rise + lick * rise;
+  float tip = 1.0 + 0.2 * (noise(vec2(uTime * 2.3 + seed * 3.0, 5.0)) - 0.5) * restless + uCalm * (0.1 + 0.012 * sin(uTime * 0.5712));
   float y = p.y / tip;
-  float width = 0.21 * pow(max(0.0, y), 0.42) * pow(max(0.0, 1.0 - y), 0.78) * 1.75;
-  float d = abs(p.x) - width;
-  float body = smoothstep(0.035, -0.05, d) * step(0.0, y) * step(y, 1.0);
-  float inner = smoothstep(0.02, -0.12, abs(p.x) - width * 0.62) * smoothstep(0.95, 0.35, y) * smoothstep(-0.02, 0.2, y);
-  vec3 color = mix(FLAME * vec3(1.0, 0.92, 0.8), CORE * 1.12, inner);
-  color = mix(color, FLAME * 0.55, smoothstep(0.16, 0.0, y));
-  return vec4(color, body * mix(0.5, 1.0, smoothstep(0.0, 0.22, y)));
+  if (y < -0.12 || y > 1.02) return vec4(0.0);
+  float up = clamp(y, 0.0, 1.0);
+  float pinch = 1.0 + 0.3 * (noise(vec2(seed * 2.0, up * 3.2 - uTime * 3.4)) - 0.5) * restless * up;
+  float width = 0.37 * pow(up, 0.46) * pow(1.0 - up, 0.92) * (1.0 + 0.16 * up) * pinch;
+  float deep = width - abs(p.x);
+  float inside = clamp(deep / max(width, 0.02), 0.0, 1.0);
+
+  float bright = smoothstep(0.0, 0.62, inside) * smoothstep(0.06, 0.36, up) * smoothstep(1.04, 0.62, up);
+  vec3 color = mix(mix(EMBER, FLAME, smoothstep(0.0, 0.3, inside)), CORE * 1.1, bright);
+  color += vec3(0.16, 0.2, 0.24) * exp(-sq((up - 0.44) / 0.2)) * sq(inside);
+  float hollow = exp(-sq((up - 0.12) / 0.11) - sq(p.x / 0.055));
+  color = mix(color, EMBER * 0.5, 0.72 * hollow);
+  float body = smoothstep(-0.014, 0.05, deep) * step(0.0, y);
+  float solid = mix(0.3, 1.0, smoothstep(0.0, 0.3, up)) * mix(0.55, 1.0, smoothstep(1.0, 0.72, up)) * (1.0 - 0.3 * hollow);
+  vec4 burning = vec4(color, body * solid);
+
+  /* The wick, bent by its own weight, with an ember at its end. */
+  float bent = 0.35 * max(0.0, y + 0.02) * step(0.0, y + 0.1);
+  float wick = smoothstep(0.02, 0.008, abs(p.x - bent * 0.1)) * smoothstep(-0.12, -0.1, y) * smoothstep(0.125, 0.1, y);
+  vec3 char_ = mix(vec3(0.012), EMBER * 1.25, smoothstep(0.045, 0.11, y));
+  return mix(burning, vec4(char_, 1.0), wick * 0.85);
 }
 
 /* The moving surface of water seen low across it: two crossing ripples, each 0 to 1. */

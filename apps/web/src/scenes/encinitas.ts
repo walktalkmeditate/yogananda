@@ -11,7 +11,7 @@ const SAILING_S = 420;
  * The hermitage on its point, after the 1946 book's aerial photograph: low white wings with pitched roofs,
  * stepped along the bluff, tall windows to the sea, and a dark grove behind.
  */
-function drawBluff(): { bluff: HTMLCanvasElement; lights: HTMLCanvasElement } {
+export function drawBluff(): { bluff: HTMLCanvasElement; lights: HTMLCanvasElement } {
   const { canvas, ink } = sheet(BLUFF.x, BLUFF.y, BLUFF.width, BLUFF.height, 1050);
   const glow = sheet(BLUFF.x, BLUFF.y, BLUFF.width, BLUFF.height, 1050, "black");
   glow.ink.shadowColor = "rgba(255,255,255,0.85)";

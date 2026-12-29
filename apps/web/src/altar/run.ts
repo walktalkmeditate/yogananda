@@ -1,18 +1,4 @@
-import {
-  asSpoken,
-  carriedFlame,
-  dayNumber,
-  lampsAt,
-  lightAt,
-  lineOfTheDay,
-  occasionOn,
-  ONE_ALTAR,
-  setLamp,
-  Shy,
-  SITTING_S,
-  type Offering,
-  type Point,
-} from "@yogananda/core";
+import { asSpoken, carriedFlame, dayNumber, lampsAt, lightAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, placeOfZone, type Point, setLamp, Shy, SITTING_S, skyHour } from "@yogananda/core";
 import { attend } from "../line/deeds.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
@@ -36,6 +22,10 @@ const FLAME_LEAVES_MS = 500;
 const BRIGHTER = 0.45;
 /** On the last altar, how long to be still before the light starts to form, and how long it takes. */
 const LIGHT = { waits: 5, comes: 11, goes: 1.4 };
+/** The air settles around someone who sits still, and stirs again when they do. */
+const HUSH = { waits: 4, comes: 14, goes: 1.5 };
+/** After a longer stillness, the star over the altar of five opens. */
+const STAR = { waits: 45, comes: 20, goes: 2.5 };
 /** The lamps wait to be lit until the first altars are ready, but no longer than this for the second. */
 const WAITS_MS = 1500;
 const BETWEEN_SCENES_MS = 500;
@@ -64,9 +54,11 @@ const today = (): Date => {
   const [month = 1, day = 1] = askedDay.split("-").map(Number);
   return new Date(now.getFullYear(), month - 1, day, now.getHours(), now.getMinutes());
 };
+/** The sun rises here about when it does outside, going by the city the device's clock is set to. */
+const outside = placeOfZone(new Intl.DateTimeFormat().resolvedOptions().timeZone);
 const clock = () => {
   const now = new Date();
-  return now.getHours() + now.getMinutes() / 60;
+  return outside ? skyHour(now, outside) : now.getHours() + now.getMinutes() / 60;
 };
 const askedHour = query.get("hour");
 let hour = askedHour === null ? clock : () => Number(askedHour);
@@ -342,9 +334,9 @@ const stillFor = () => {
   return carrying.flame ? 0 : (performance.now() - movedAt) / 1000;
 };
 
-/** The light in the dark glass forms only while the visitor is still. */
-function lightInGlass(): () => number {
-  const light = new Shy(LIGHT);
+/** Something that forms only while the visitor is still, such as the light in the dark glass. */
+function inStillness(how: ConstructorParameters<typeof Shy>[0]): () => number {
+  const light = new Shy(how);
   let drawnAt = performance.now();
   return () => {
     if (still.matches) return 1;
@@ -355,6 +347,7 @@ function lightInGlass(): () => number {
   };
 }
 
+const star = inStillness(STAR);
 for (const altar of altars) {
   altar.showToday();
   const scene = SCENES[altar.id];
@@ -388,9 +381,10 @@ for (const altar of altars) {
       offered: () => lampsAt(offerings, altar.id, Date.now()),
       held: () => (carrying.altar === altar.id ? carrying.flame : undefined),
       awake: () => altar.awake,
+      ...(altar.holdsAll ? { open: () => (still.matches ? 0 : star()) } : {}),
       each: () => altar.each,
       today: () => ONE_ALTAR.indexOf(altar.line.master),
-      ...(altar.id === "within" ? { glass: lightInGlass() } : {}),
+      ...(altar.id === "within" ? { glass: inStillness(LIGHT) } : {}),
     },
   );
 }
@@ -437,6 +431,7 @@ const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].m
   new ResizeObserver(() => garland.hang(room.high)).observe(canvas);
   return one;
 });
+const hush = inStillness(HUSH);
 let swungAt = performance.now();
 const swing = (now: number) => {
   requestAnimationFrame(swing);
@@ -444,6 +439,7 @@ const swing = (now: number) => {
   const seconds = Math.min(0.05, (now - swungAt) / 1000);
   swungAt = now;
   if (still.matches) return;
+  room.calm = hush();
   room.breathe(now);
   for (const { garland, seen } of garlands) if (seen) garland.swing(room.high, (left, top) => room.from(left, top), seconds);
 };
