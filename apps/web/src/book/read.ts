@@ -1,7 +1,7 @@
 import { onItsOwn, sentenceAt, sentenceToSave } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { LAMP, SmallLamp } from "../lamps/small.ts";
-import { DID_NOT_LOAD, onSaves, saves, share, showSaved, showSpeaking, toggleSave, WHOSE_VOICE } from "../line/deeds.ts";
+import { DID_NOT_LOAD, onSaves, saves, share, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
 import { keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
@@ -170,7 +170,7 @@ function isSpeaking(): boolean {
 
 async function speak(seconds: number): Promise<void> {
   acted = true;
-  if (!isSpeaking()) say(WHOSE_VOICE);
+  if (!isSpeaking()) say("");
   if (!(await voice.say(recording!, seconds))) return say(DID_NOT_LOAD);
   if (!("mediaSession" in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title, artist: from });

@@ -118,7 +118,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 - Set in Vollkorn, which has the italics that Eczar lacks.
 - A sentence cut from a longer speech gets its missing quotation mark when it stands alone.
 - Audio is one file per chapter plus a timing file that gives each sentence its start and end.
-- The site says plainly that the narration is an AI model of the author's voice, made by the author.
+- The site says nothing about how the narration is made (the author, 2026-12-29).
 
 ### The voice
 

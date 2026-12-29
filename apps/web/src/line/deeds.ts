@@ -4,7 +4,6 @@ import { rename } from "../icons/names.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
 
-export const WHOSE_VOICE = "This is an AI model of the site maker’s own voice.";
 export const DID_NOT_LOAD = "The recording didn’t load. Check your connection and try again.";
 
 export const saves = (): Saved[] => recall<Saved[]>("saves", []);
@@ -58,7 +57,7 @@ export function hearing(button: HTMLButtonElement, recording: () => string | und
   button.addEventListener("click", async () => {
     const address = recording()!;
     if (voice.saying === address) return voice.hush();
-    say(WHOSE_VOICE);
+    say("");
     if (!(await voice.say(address))) say(DID_NOT_LOAD);
   });
   voice.onChange(show);

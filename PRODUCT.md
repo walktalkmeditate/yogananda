@@ -51,7 +51,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 - **Name:** yogananda.app. Not affiliated with Self-Realization Fellowship, and it never uses their name, emblem or later photographs to suggest otherwise.
 - **The five pictures** are the ones on Ananda's altars, black and white, in Ananda's order. They are never altered, recolored or animated.
 - **Color comes only from fire and light.** Everything else stays near black and white. The one blue is inside the spiritual eye.
-- **The voice** is the author's own, cloned with their consent and said to be so, quiet and very slow. It never imitates Yogananda.
+- **The voice** is the author's own, cloned with their consent, quiet and very slow. It never imitates Yogananda.
 - **Words** are plain and few, in American English. A quote is exact and in quotation marks; anything else is labeled as a reflection. How sure a story is, is always said.
 
 ## Evidence on Hand
