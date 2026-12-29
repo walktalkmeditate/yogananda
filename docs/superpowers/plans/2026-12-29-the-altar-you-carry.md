@@ -62,4 +62,4 @@ The wall behind the five opens onto one landscape of all their places, the sun k
 
 - **Heat and battery.** Drawing for hours is heavy. When it has settled it draws far fewer pictures a second. Measured in step 1, before anything is added.
 - **It could become a toy.** Each thing on it has to be something people do at a real altar.
-- **The pictures.** A saved copy on a visitor's phone is still a copy, so step 2 waits for Ananda's written permission before it goes online, like the pictures themselves.
+- **The pictures.** A saved copy on a visitor's phone is still a copy, so it needed Ananda's permission like the pictures themselves. The author, who is part of Ananda, confirmed it on 2026-12-29.

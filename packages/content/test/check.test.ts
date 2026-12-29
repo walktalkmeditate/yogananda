@@ -130,6 +130,11 @@ describe("check the book", () => {
     expect(check(content({}, { lines, sources }))).toEqual([]);
     expect(check(content({}, { lines, sources }), { release: true })).toEqual(["Source long is still under review"]);
   });
+  it("releases one that has been cleared", () => {
+    const lines = allDays().map((day) => ({ ...good, day }));
+    const sources = { ...content({}).sources, long: { title: "Long", author: "B", edition: "first", year: 1946, basis: "cleared" as const, why: "answered", whole: true } };
+    expect(check(content({}, { lines, sources }), { release: true })).toEqual([]);
+  });
 });
 
 describe("check saints", () => {

@@ -1,7 +1,8 @@
 import { allDays, placeIn, type Line } from "@yogananda/core";
 
 /** Why we may use something. */
-export type Basis = "public-domain" | "permission" | "under-review";
+/** `cleared` is for what was looked into and may be used, where the grounds are kept outside this repo. */
+export type Basis = "public-domain" | "permission" | "cleared" | "under-review";
 
 export interface Master {
   id: string;
@@ -76,7 +77,7 @@ export interface Content {
 /** The altar after the five, which holds no one's picture. */
 const LAST_ALTAR = "within";
 
-const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Basis[];
+const BASES: string[] = ["public-domain", "permission", "cleared", "under-review"] satisfies Basis[];
 
 /** One spelling for what printings vary: italics, spacing and dashes. */
 const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—–]\s*|(?<=\S)-\s+/g, "-").replace(/\s+/g, " ").trim();

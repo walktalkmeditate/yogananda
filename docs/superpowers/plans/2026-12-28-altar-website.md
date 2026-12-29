@@ -12,9 +12,9 @@
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. The author picks at `npm run pick`. | The author has picked 366. |
 | 6 | **The altar site.** Today's line, read or heard, day pages with share cards, the year, saving. | Every date has a page and a voice, and saves survive a reload. |
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
-| 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
+| 8 | **Launch.** | The author has said go, and the live short links are tested. The book and the four altar portraits were cleared by the author on 2026-12-29. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, 30.6 minutes, with the names matched to how the author says them in their own episodes, and waits for the author's ear. The other 47 chapters are recorded only after the author has heard it and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book, about 22 hours, is about 640 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, 30.6 minutes, with the names matched to how the author says them in their own episodes, and waits for the author's ear. The author has heard it and cleared the book on 2026-12-29, so the other 47 chapters are being recorded the same way: about 21 hours, two and a half days of the Mac mini's time. Then decide where the sound lives: at 64 kbps the whole book, about 22 hours, is about 640 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
 
 **Also before launch: notes and offerings,** with [their own plan](2026-12-29-notes-and-offerings.md). A reader writes what a sentence means to them, and may offer it to others.
 
@@ -22,21 +22,19 @@
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
-## Before step 2 picks page names
+## The live short links
 
-List the short links in the live database, so no page takes a name that's already in use. The current Cloudflare connection can't read that database (HTTP 403), so this needs the author's `wrangler` login.
+Read from the live database on 2026-12-29: `100`, `austin`, `autobiography`, `ay`, `chants`, `daily`, `dallas`, `meditation`, `pilgrim`, `pranaba` and `radio`. No page may take one of these names, and none does.
 
 ## Needed from the author
 
 - A recording of the names that the author's own episodes don't have, once every chapter's names are listed. (Voice)
 - *The Holy Science* as printed in 1920. Every scan found online is a later, edited edition. Crystal Clarity, Ananda's publisher, reissued the 1920 text in December 2026. Sri Yukteswar has enough lines without it. (Later)
 - Premananda's *Sayings of Shyamacharan Lahiri*, $8–10, to read its copyright page. (Step 5)
-- A lawyer to review the sources. Worth starting now: it's the one step we can't speed up. (Step 8)
-- Ananda's written permission to use its altar portraits of Babaji, Lahiri Mahasaya, Sri Yukteswar and Yogananda. Jesus's is a detail of an 1889 painting and is clear. (Step 8)
 - A backup of the `private/` folder. It exists only on this Mac.
 
 ## Risks
 
-- **Babaji, Lahiri Mahasaya and Sri Yukteswar depend on the 1946 book.** There turned out to be enough lines, 26, 45 and 88 of them, but every one is from it, and so are 45 of Yogananda's. Those 204 lines wait in `private/lines/`, out of the public repo, until the lawyer has answered.
+- **Babaji, Lahiri Mahasaya and Sri Yukteswar depend on the 1946 book.** There turned out to be enough lines, 26, 45 and 88 of them, but every one is from it, and so are 45 of Yogananda's. Those 204 lines stay in `private/lines/` with the book's text. The author cleared the book on 2026-12-29.
 - **Heavy backgrounds on old phones.** So far measured only on the Mac, at phone and desktop sizes. The iPhone SE comes next.
 - **The scenes may need redrawing for the apps.** The light and timing values are shared; the drawing code may not be.

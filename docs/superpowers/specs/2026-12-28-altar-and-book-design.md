@@ -106,7 +106,7 @@ Citing a book doesn't give us the right to use it. The rule: **public domain, or
 | Sri Yukteswar | *The Holy Science*, 1920 printing; the 1946 *Autobiography*\* |
 | Yogananda | *Songs of the Soul* (1923), *The Science of Religion* (1924–25), *Scientific Healing Affirmations* (1924–25), *Whispers from Eternity* (1929), *East-West* through 1930; the 1946 *Autobiography*\* |
 
-\* Under review; see *Rights* below.
+\* Cleared by the author; see *Rights* below.
 
 Always use the old printing, never a modern reprint: SRF and others have revised these books, and the revisions are copyrighted. On January 1, 2027, works published in 1931 join the US public domain.
 
@@ -170,7 +170,7 @@ The repo started over on 2026-12-28 with a new git history. Two parts were carri
 ## Rights
 
 - Every source and every picture records where it came from and why we may use it. A release refuses any still under review.
-- A lawyer reviews the 1946 *Autobiography*, its photographs and the quotes from it before any public launch.
+- The author cleared the 1946 *Autobiography*, its quotes and Ananda's four altar portraits on 2026-12-29.
 - The book's full text, the photographs and the author's voice recordings stay out of this repo, in a local `private/` folder.
 - Never used: SRF's name, emblem or later photographs, or any imitation of Yogananda's own voice.
 

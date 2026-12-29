@@ -42,7 +42,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 - The page is silent. Nothing sounds until someone asks, and there is no ambient sound or bell.
 - No streaks, no counts, no badges, no reminders on the web.
 - The address also serves short links, so a page name must not collide with one.
-- Only pages, files and sounds the author may use go online. Four portraits wait for Ananda's written permission, and the 1946 book for a lawyer.
+- Only pages, files and sounds the author may use go online. The author cleared the 1946 book and Ananda's four altar portraits on 2026-12-29.
 
 **Undecided:** where the sound files live; the apps' toolkit.
 

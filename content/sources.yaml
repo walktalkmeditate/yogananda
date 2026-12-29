@@ -1,15 +1,14 @@
 # Every book a line may come from, and why we may use it.
 # whole: true means the site gives all of it to read.
-# basis: public-domain, permission, or under-review. A release refuses anything under review.
+# basis: public-domain, permission, cleared (looked into, the grounds kept elsewhere) or under-review. A release refuses anything under review.
 aoay-1946:
   title: Autobiography of a Yogi
   author: Paramhansa Yogananda
   edition: First edition, Philosophical Library, New York
   year: 1946
   whole: true
-  basis: under-review
-  why: >-
-    Under review before launch.
+  basis: cleared
+  why: Cleared for this site by its author on 2026-12-29.
 kjv:
   title: King James Bible
   author: The translators of 1611
