@@ -16,6 +16,8 @@
 
 **Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, with the names matched to how the author says them in their own episodes. The other 47 chapters are recorded only after the author has heard it and the lawyer has answered. Then decide where the sound lives: at 64 kbps the whole book is about 440 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
 
+**Also before launch: notes and offerings,** with [their own plan](2026-12-29-notes-and-offerings.md). A reader writes what a sentence means to them, and may offer it to others.
+
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
 ## Before step 2 picks page names
