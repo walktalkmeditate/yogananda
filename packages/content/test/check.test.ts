@@ -70,6 +70,11 @@ describe("check", () => {
   it.each(["", " ", ".", undefined])("rejects a line whose words are %j", (text) => {
     expect(check(content({ text }))[0]).toMatch(/no words/);
   });
+  it("rejects a quote stitched together from two footnotes", () => {
+    const notes = { "b1.note": "1: The end of one", "b2.note": "2: Another begins." };
+    const stitched = content({ text: "The end of one 2: Another", at: ["b1.note", "b2.note"] }, { sentences: { book: notes } });
+    expect(check(stitched)[0]).toMatch(/footnote/);
+  });
   it("rejects a reflection without words", () => {
     expect(check(content({ kind: "reflection", text: "" }))[0]).toMatch(/no words/);
   });

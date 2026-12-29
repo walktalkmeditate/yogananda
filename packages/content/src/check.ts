@@ -110,6 +110,7 @@ function checkLine(line: Line, content: Content): string[] {
     return /[“”"]/.test(line.text) ? [`${name}: a reflection can't wear quotation marks`] : [];
   }
   if (line.kind !== "quote") return [`${name}: a line is a quote or a reflection`];
+  if (line.at.length > 1 && line.at.some((id) => id.endsWith(".note"))) return [`${name}: a footnote stands on its own`];
   if (!inOrder(line.at, sentences)) return [`${name}: ${line.at.join(", ")} don't follow each other in the book`];
   const source = plain(line.at.map((id) => sentences[id]).join(" "));
   const quote = withoutLastStop(plain(line.text));

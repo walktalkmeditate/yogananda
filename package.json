@@ -14,7 +14,7 @@
     "build": "npm run content && npm run build -w @yogananda/web",
     "book": "cd tools/book && .venv/bin/book",
     "content": "node packages/content/src/cli.ts",
-    "pick": "node packages/content/src/pick/server.ts",
+    "pick": "node packages/content/src/pick/cli.ts",
     "content:release": "node packages/content/src/cli.ts --release",
     "test": "npm test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
