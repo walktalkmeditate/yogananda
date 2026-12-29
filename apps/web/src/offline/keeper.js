@@ -42,16 +42,35 @@ export function keepTheAltar(here, { version, needs }) {
     return Promise.race([answered, waited]);
   };
 
+  /** Lets go of the versions before this one, except for the files that a page opened under them still needs. */
+  const tidy = async () => {
+    const read = await caches.open(READ);
+    for (const name of await caches.keys()) {
+      if (name === ours || name === READ) continue;
+      const old = await caches.open(name);
+      for (const { url } of await old.keys()) {
+        const { pathname } = new URL(url);
+        const answer = await old.match(pathname);
+        if (answer && pathname.startsWith("/_astro/")) await read.put(pathname, answer);
+      }
+      await caches.delete(name);
+    }
+    const paths = (await read.keys()).map(({ url }) => new URL(url).pathname);
+    /** @param {string} path */
+    const textOf = async (path) => (/\.(?!css$|js$)\w+$/.test(path) ? "" : ((await (await read.match(path))?.text()) ?? ""));
+    const texts = await Promise.all(paths.map(async (path) => ({ path, text: await textOf(path) })));
+    for (const path of paths) {
+      const file = path.split("/_astro/")[1];
+      if (file && !texts.some((other) => other.path !== path && other.text.includes(file))) await read.delete(path);
+    }
+  };
+
   here.addEventListener("install", (event) => {
     event.waitUntil(caches.open(ours).then((shelf) => shelf.addAll(needs)));
   });
 
   here.addEventListener("activate", (event) => {
-    const clear = async () => {
-      for (const name of await caches.keys()) if (name !== ours) await caches.delete(name);
-      await here.clients.claim();
-    };
-    event.waitUntil(clear());
+    event.waitUntil(tidy().then(() => here.clients.claim()));
   });
 
   here.addEventListener("fetch", (event) => {

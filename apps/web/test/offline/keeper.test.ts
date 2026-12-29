@@ -16,6 +16,9 @@ class Shelves {
         for (const path of paths) shelf.set(at(path), await this.get(at(path)));
       },
       put: async (path: string, answer: Response) => void shelf.set(at(path), answer),
+      match: async (path: string) => shelf.get(at(path))?.clone(),
+      keys: async () => [...shelf.keys()].map((url) => ({ url })),
+      delete: async (path: string) => shelf.delete(at(path)),
     };
   }
   async match(path: string) {
@@ -152,5 +155,32 @@ test.each([
 test("a new version takes the place of the old", async () => {
   await browser("1", ["/"]).start();
   await browser("2", ["/"]).start();
-  expect(await shelves.keys()).toEqual(["altar-2"]);
+  expect((await shelves.keys()).filter((name) => name.startsWith("altar-"))).toEqual(["altar-2"]);
+});
+
+/** A chapter is read under one version of the site, and then the site changes. */
+async function readThenUpdate() {
+  site["/book/7/"] = 'chapter seven <link href="/_astro/book.1.css"><script src="/_astro/keep.1.js">';
+  site["/_astro/keep.1.js"] = "how it remembers";
+  const before = browser("1", ["/", "/_astro/run.1.js", "/_astro/keep.1.js"]);
+  await before.start();
+  await before.get("/book/7/");
+  await before.get("/_astro/book.1.css", "no-cors");
+  site = { "/": "the altar, mended", "/_astro/run.2.js": "better flames" };
+  const after = browser("2", ["/", "/_astro/run.2.js"]);
+  await after.start();
+  network = "down";
+  return after;
+}
+
+test("a chapter opened before the site changed still opens, with the files it was made with", async () => {
+  const phone = await readThenUpdate();
+  expect(await phone.get("/book/7/")).toContain("chapter seven");
+  expect(await phone.get("/_astro/book.1.css", "no-cors")).toBe("its look");
+  expect(await phone.get("/_astro/keep.1.js", "cors")).toBe("how it remembers");
+});
+
+test("files that no kept page needs any more are let go", async () => {
+  await readThenUpdate();
+  expect(await shelves.match("/_astro/run.1.js")).toBeUndefined();
 });

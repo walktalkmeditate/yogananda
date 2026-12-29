@@ -115,7 +115,10 @@ export function letItStand(page: Page): void {
   fill.addEventListener("click", fillTheScreen);
   find("[data-leave]").addEventListener("click", leave);
   ON_ITS_SIDE.addEventListener("change", () => (ON_ITS_SIDE.matches ? stand() : leave()));
-  document.addEventListener("fullscreenchange", () => !document.fullscreenElement && !ON_ITS_SIDE.matches && leave());
+  document.addEventListener("fullscreenchange", () => {
+    fill.hidden = !canFill();
+    if (!document.fullscreenElement && !ON_ITS_SIDE.matches) leave();
+  });
   addEventListener("keydown", (event) => (event.key === "Escape" ? leave() : showWayOut()));
   addEventListener("pointerup", showWayOut);
   addEventListener("pointermove", (event) => event.pointerType === "mouse" && showWayOut());

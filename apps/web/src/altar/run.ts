@@ -551,15 +551,23 @@ addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 const marks = new Map(
   [...document.querySelectorAll<HTMLAnchorElement>(".altars a")].map((link) => [link.hash.slice(1), link]),
 );
-/** The altar last scrolled to. Turning a phone moves the page under the visitor, and that isn't their doing. */
+/** The altar last scrolled to. Turning a phone moves the page under the visitor for a moment, and that isn't their doing. */
 let inFront = altars[0]!;
-let scrolledIn = innerWidth;
-const notice = (event?: Event) => {
+let width = innerWidth;
+let turning: number | undefined;
+const TURNING_MS = 600;
+const notice = () => {
   const middle = scrollY + innerHeight / 2;
   const here = altars.findLast((altar) => altar.section.offsetTop <= middle) ?? altars[0];
-  if (event?.type === "resize") scrolledIn = 0;
-  else if (scrolledIn === innerWidth || !event) inFront = here!;
-  else scrolledIn = innerWidth;
+  if (innerWidth !== width) {
+    width = innerWidth;
+    clearTimeout(turning);
+    turning = window.setTimeout(() => {
+      turning = undefined;
+      notice();
+    }, TURNING_MS);
+  }
+  if (turning === undefined) inFront = here!;
   altars.slice(0, altars.indexOf(here!)).forEach((altar) => altar.kindle());
   if (scrollY + 2 >= Math.min(here!.section.offsetTop, furthest())) here!.kindle();
   for (const altar of altars) {
