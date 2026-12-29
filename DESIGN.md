@@ -148,6 +148,10 @@ Underlined quietly, 0.3em below the words, and the underline turns to flame when
 
 The centerpiece, the same everywhere: clear at its foot, a dim hollow around the wick, an ember at the wick's end, a bright body and an edge of deeper orange. It leans from a hand and from the air, and stands taller in stillness. Every lamp has its own vessel.
 
+### The mala
+
+Beads of dark, close wood, lit from below by one lamp, with their shadows on the wall behind. A sign is carved, never printed. When its bead comes under the thumb the carving fills with light, like a coal in a groove, and empties over a few seconds as it goes. Words appear only beside a bead that someone stays with, and the menu falls back into the dark while beads are told.
+
 ## Do's and Don'ts
 
 ### Do:

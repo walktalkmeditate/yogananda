@@ -3,7 +3,7 @@ import Icon from "../icons/Icon.astro";
 
 interface Props {
   /** The page this is on. It isn't linked to itself. */
-  here?: "book" | "year" | "saved";
+  here?: "book" | "year" | "saved" | "mala";
   /** Whether to link back to the altars. */
   altar?: boolean;
 }
@@ -15,6 +15,7 @@ const { here, altar = false } = Astro.props;
   {here !== "book" && <a class="glyph below from-left" href="/book/" aria-label="The book"><Icon name="book" /></a>}
   {here !== "year" && <a class="glyph below from-left" href="/year/" aria-label="The year"><Icon name="year" /></a>}
   {here !== "saved" && <a class="glyph below from-left" href="/saved/" aria-label="Saved"><Icon name="save" /></a>}
+  {here !== "mala" && <a class="glyph below from-left" href="/mala/" aria-label="The mala"><Icon name="mala" /></a>}
 </nav>
 
 <script>

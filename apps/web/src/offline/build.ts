@@ -4,7 +4,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { whatTheyNeed } from "./needs.ts";
 
 /** What opens with no signal after one visit to the altar. */
-const PAGES = ["/", "/book/", "/saved/", "/year/", "/no-signal/"];
+const PAGES = ["/", "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
 const IS_TEXT = /\.(?:css|js)$/;
 
 /** Writes the service worker once the site is built, when the names of its files are known. */
