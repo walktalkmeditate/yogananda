@@ -22,6 +22,8 @@ const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name
     <h1>The mala</h1>
     <canvas aria-hidden="true"></canvas>
     <button type="button" data-told aria-expanded="false"><span data-hint></span></button>
+    <button type="button" class="by-key" data-next>The next bead</button>
+    <button type="button" class="by-key" data-before>The bead before</button>
     <div class="words">
       <p class="name" aria-live="polite" data-name></p>
       <div class="story" data-story hidden>
@@ -136,7 +138,30 @@ const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name
     opacity: 0.35;
   }
   [hidden] {
-    display: none;
+    display: none !important;
+  }
+  /* The string is pulled. These are for whoever can't, or can't see it. */
+  .by-key {
+    position: absolute;
+    z-index: 1;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font: inherit;
+    color: var(--stone-ink);
+    background: #1d1c1a;
+    border: 0;
+    border-radius: 0.4rem;
+    translate: -50% 0;
+  }
+  .by-key:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   @media (prefers-reduced-motion: reduce) {
     canvas,

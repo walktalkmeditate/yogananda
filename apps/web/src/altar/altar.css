@@ -223,8 +223,9 @@ blockquote p[data-size="small"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.75rem;
-  margin: 0.8rem 0 0 -0.55rem;
+  /* All six stand in one row, on the smallest phone too. */
+  gap: 0.35rem clamp(0rem, (100vw - 20rem) * 0.1, 0.75rem);
+  margin: 0.8rem -0.55rem 0;
 }
 
 /* A story waits behind a small glint. */
@@ -450,14 +451,36 @@ blockquote p[data-size="small"] {
 .incense {
   position: absolute;
   z-index: 2;
-  width: 44px;
   border-radius: 0.5rem;
   cursor: ns-resize;
   touch-action: pan-y;
-  transform: translate(-50%, -100%);
+  transform: translateY(-100%);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+/* A stick is slid to its length. These are for whoever can't, or can't see it. */
+.by-key {
+  position: absolute;
+  z-index: 3;
+  bottom: 1rem;
+  left: 50%;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--stone-ink);
+  background: #1d1c1a;
+  border: 0;
+  border-radius: 0.4rem;
+  transform: translateX(-50%);
+}
+.by-key:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 /* Hands are held to the flame, and nothing on the altar itself is under them. The buttons still are, for whoever wants to leave. */
 [data-blessing] {
@@ -512,7 +535,6 @@ blockquote p[data-size="small"] {
 .temple .deeds,
 .within .deeds {
   justify-content: center;
-  margin-left: 0;
 }
 .within .said {
   flex-basis: 100%;

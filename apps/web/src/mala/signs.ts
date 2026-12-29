@@ -1,6 +1,8 @@
 /** Signs are drawn on a sheet of four by four, and each bead in view has a place on it. */
 const ACROSS = 4;
-export const PLACES = ACROSS * ACROSS;
+const PLACES = ACROSS * ACROSS;
+/** Further from the thumb than this, a bead has turned its sign away. */
+export const FACING = PLACES / 2 - 1;
 const EDGE = 256;
 /** The space left around a sign, so that a softened one doesn't run into the next. */
 const MARGIN = 14;

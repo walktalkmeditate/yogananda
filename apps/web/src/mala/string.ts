@@ -1,7 +1,7 @@
 import { beadAt, GURU } from "@yogananda/core";
 
 /** The most beads that are ever in view at once. */
-export const SEEN = 14;
+export const SEEN = 22;
 /** The guru bead is this much larger than the others. */
 const LARGER = 1.24;
 /** How much string shows between two beads, in the radius of one. */
@@ -33,7 +33,7 @@ const largeness = (pull: number): number => (beadAt(pull) === GURU ? LARGER : 1)
 
 /** Where the beads hang after so many pulls, in the window's own pixels. Halfway through a pull is between two numbers. */
 export function hang(pulls: number, wide: number, high: number): Hung {
-  const radius = Math.min(wide * 0.165, high * 0.088, 88);
+  const radius = Math.min(wide * 0.165, high * 0.088, Math.max(88, high * 0.05));
   const thumb = { x: Math.min(wide * 0.36, wide / 2 - radius * 0.4), y: high * 0.44 };
   const loop = { x: thumb.x + high * 0.66, y: thumb.y, radius: high * 0.66 };
   /* The straight way from one middle to the next has to be both of their radii, and a little string. */

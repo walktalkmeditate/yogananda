@@ -97,6 +97,8 @@ export interface Incense {
   y: number;
   whole: number;
   height: number;
+  /** How far it leans to the right, as a share of its height. */
+  leans: number;
   burns: boolean;
   out: boolean;
 }
@@ -138,8 +140,8 @@ export interface Telling {
 
 /** Where the tip of the incense is from the place its lamp stands, in the lamp's own size. The shader draws the stick there. */
 const INCENSE_TIP = { x: 1.02 + 0.125, y: 0.12 - 1.25 };
-/** How far the stick on the altar of five leans, as a share of its height, and how high in its cup it stands. */
-const STICK = { leans: 0.05, stands: 0.045 };
+/** How high in its cup the stick on the altar of five stands, as a share of a whole one. */
+const STANDS_IN_CUP = 0.045;
 /** How far above the picture's foot an ordinary lamp's flame begins, in the lamp's own size. */
 const STANDS = 0.2;
 /** How many times a browser may take the graphics card back before a scene that won't build is left alone. */
@@ -480,12 +482,12 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     const stick = telling.incense?.();
     if (stick) {
       set("uStick", [(stick.x - box.left) * ratio, (stick.y - box.top) * ratio, stick.whole * ratio, stick.height]);
-      set("uStickBurns", [stick.burns ? 1 : 0, stick.out ? 1 : 0]);
+      set("uStickBurns", [stick.burns ? 1 : 0, stick.out ? 1 : 0, stick.leans, 0]);
     }
     const tipOf = (one: Incense | undefined): Point | undefined => {
       if (!one?.burns) return undefined;
-      const up = one.whole * (STICK.stands + one.height);
-      return [(one.x - box.left + up * STICK.leans) / room.high, (one.y - box.top - up) / room.high];
+      const up = one.whole * (STANDS_IN_CUP + one.height);
+      return [(one.x - box.left + up * one.leans) / room.high, (one.y - box.top - up) / room.high];
     };
     set("uGlass", telling.glass ? Math.max(0.001, telling.glass()) : 0);
 

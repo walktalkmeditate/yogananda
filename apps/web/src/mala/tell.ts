@@ -57,7 +57,10 @@ canvas.addEventListener("webglcontextlost", (event) => {
   event.preventDefault();
   drawn = undefined;
 });
-canvas.addEventListener("webglcontextrestored", () => (drawn = draw()));
+canvas.addEventListener("webglcontextrestored", () => {
+  drawn = draw();
+  changed = true;
+});
 
 const lay = () => {
   const { thumb, radius } = hang(0, canvas.clientWidth, canvas.clientHeight);
@@ -156,14 +159,15 @@ addEventListener("keydown", (event) => {
   tell(by);
 });
 
+for (const [button, by] of [["[data-next]", 1], ["[data-before]", -1]] as const) find(button).addEventListener("click", () => tell(by));
+
 let [turned, turnedAt] = [false, 0];
 stage.addEventListener(
   "wheel",
   (event) => {
     event.preventDefault();
-    const now = performance.now();
-    if (now - turnedAt > WHEEL_QUIET_MS) turned = false;
-    turnedAt = now;
+    if (event.timeStamp - turnedAt > WHEEL_QUIET_MS) turned = false;
+    turnedAt = event.timeStamp;
     if (turned || !event.deltaY) return;
     turned = true;
     tell(event.deltaY > 0 ? 1 : -1);

@@ -9,9 +9,9 @@ uniform float uAwake;
 /* How far the room has dimmed around the flame lifted in arati, and whether the lamps wait for the morning's flame. */
 uniform float uArati;
 uniform float uWaiting;
-/* The incense: its foot, how tall a whole stick is, and how much of one stands there. Then whether it burns, and whether it has burned out. */
+/* The incense: its foot, how tall a whole stick is, and how much of one stands there. Then whether it burns, whether it has burned out, and how far it leans. */
 uniform vec4 uStick;
-uniform vec2 uStickBurns;
+uniform vec4 uStickBurns;
 /* The light that rises when it is out. */
 uniform float uRisen;
 
@@ -214,7 +214,7 @@ void stickOfIncense(vec2 px, float glow, inout float tone, inout vec3 fire) {
   float by = (0.5 + 0.6 * clamp(glow, 0.0, 1.4)) * uLit;
   float stands = whole * 0.045;
   float tall = stands + whole * uStick.w;
-  float middle = 0.05 * p.y;
+  float middle = uStickBurns.z * p.y;
   float half_ = max(1.0, whole * 0.0115);
   float on = smoothstep(half_ + 0.6, half_ - 0.6, abs(p.x - middle)) * smoothstep(tall + 0.6, tall - 0.6, p.y) * step(stands, p.y);
   float round_ = 0.4 + 0.6 * sqrt(max(0.0, 1.0 - sq((p.x - middle) / (half_ + 0.6))));
@@ -239,7 +239,7 @@ void stickOfIncense(vec2 px, float glow, inout float tone, inout vec3 fire) {
   fire = mix(fire, mix(EMBER, FLAME, 0.55) * 0.8 * by * shine, bowl);
 
   if (uStickBurns.x > 0.0) {
-    vec2 tip = vec2(0.05 * tall, tall);
+    vec2 tip = vec2(uStickBurns.z * tall, tall);
     float away = length(p - tip);
     float breath = 0.75 + 0.35 * noise(vec2(uTime * 0.9, 4.0));
     float r = max(1.8, whole * 0.016);

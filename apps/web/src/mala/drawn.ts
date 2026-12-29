@@ -4,7 +4,7 @@ import eye from "../scenes/shader/eye.glsl?raw";
 import prelude from "../scenes/shader/prelude.glsl?raw";
 import shrine from "../scenes/shader/shrine.glsl?raw";
 import view from "./mala.glsl?raw";
-import { Sheet } from "./signs.ts";
+import { FACING, Sheet } from "./signs.ts";
 import { hang, SEEN } from "./string.ts";
 
 export interface Now {
@@ -61,9 +61,10 @@ export function drawMala(canvas: HTMLCanvasElement, drawing: (bead: number) => s
       const [middles, turned] = [new Float32Array(SEEN * 4), new Float32Array(SEEN * 4)];
       beads.slice(0, SEEN).forEach((bead, i) => {
         const sign = beadAt(bead.pull);
-        sheet.bring(bead.pull, sign);
+        const faces = Math.abs(bead.pull - pulls) <= FACING;
+        if (faces) sheet.bring(bead.pull, sign);
         middles.set([bead.x * ratio, bead.y * ratio, bead.radius * ratio, glow(bead.pull)], i * 4);
-        turned.set([bead.around, sheet.placeOf(bead.pull), sign === GURU ? 1 : 0, sign], i * 4);
+        turned.set([bead.around, faces ? sheet.placeOf(bead.pull) : -1, sign === GURU ? 1 : 0, sign], i * 4);
       });
       gl.uniform2f(places.size, width, height);
       gl.uniform1f(places.time, seconds);

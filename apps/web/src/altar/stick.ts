@@ -9,6 +9,8 @@ const TAKEN_BY_PX = 5;
 const ASHES_MS = 30 * 60_000;
 /** A whole stick, in widths of a picture. */
 const WHOLE = 1.9;
+/** How far it leans, as a share of its height, and how wide a finger is. */
+const [LEANS, TOUCH] = [0.05, 44];
 const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
 
 /** How the stick is drawn just now: its height, 0 to 1 of a whole one, and whether it burns or has burned out. */
@@ -27,11 +29,13 @@ interface Given {
 
 /** The incense on the altar of five. Broken to a length and lit, it burns as long as the visitor means to sit. */
 export class Incense {
-  private stick = recall<Stick | undefined>("incense", undefined);
+  private stick = recall<Stick | null>("incense", null) ?? undefined;
   private minutes = recall("incense-length", STICK.first);
   private held: { id: number; y: number; from: number; far: number } | undefined;
   private taken = false;
   private waiting = 0;
+  private foot = 0;
+  private leans = 0;
   private whole = 1;
 
   constructor(
@@ -62,14 +66,21 @@ export class Incense {
     element.addEventListener("contextmenu", (event) => event.preventDefault());
     element.addEventListener("click", (event) => event.stopPropagation());
     element.addEventListener("keydown", (event) => {
-      const now = Math.max(STICK.least, Math.round(this.left || this.minutes) - (Math.round(this.left || this.minutes) % STICK.every));
-      const to = { ArrowUp: now + STICK.every, ArrowRight: now + STICK.every, ArrowDown: now - STICK.every, ArrowLeft: now - STICK.every, Home: STICK.least, End: STICK.whole }[event.key];
       if (event.key === "Enter" || event.key === " ") this.touch();
-      else if (to === undefined) return;
-      else this.breakTo(breakAt(to / STICK.whole));
+      else if (event.key === "ArrowUp" || event.key === "ArrowRight") this.lengthen(1);
+      else if (event.key === "ArrowDown" || event.key === "ArrowLeft") this.lengthen(-1);
+      else if (event.key === "Home") this.breakTo(STICK.least);
+      else if (event.key === "End") this.breakTo(STICK.whole);
+      else return;
       event.preventDefault();
     });
     this.describe();
+  }
+
+  /** To the next five minutes, up or down. */
+  lengthen(way: 1 | -1): void {
+    const fives = (this.standing().burns ? this.left : this.minutes) / STICK.every;
+    this.breakTo((way > 0 ? Math.floor(fives) + 1 : Math.ceil(fives) - 1) * STICK.every);
   }
 
   private get left(): number {
@@ -99,7 +110,7 @@ export class Incense {
   }
 
   /** Lights it, or puts a new one where the last one burned down. */
-  private touch(): void {
+  touch(): void {
     const { burns, out } = this.standing();
     if (burns) return this.given.say("It burns while you sit. Hold it and slide down to put it out.");
     if (out) {
@@ -118,7 +129,7 @@ export class Incense {
       this.letGo();
       return this.given.say("It’s out.");
     }
-    const kept = Math.max(STICK.least, minutes);
+    const kept = Math.min(STICK.whole, Math.max(STICK.least, minutes));
     if (burns) {
       /* A stick can only be broken shorter. */
       if (kept >= this.left) return;
@@ -152,15 +163,20 @@ export class Incense {
     const ledge = measureLedge(this.section);
     if (!ledge) return;
     const { box, pictures, lamps, size, foot, between } = ledge;
-    const free = Math.min(...lamps.map(({ left }) => left)) - box.left;
-    const x = between ? between[0].right + (between[1].left - between[0].right) * 0.19 : box.left + Math.max(free * 0.42, Math.min(...pictures.map(({ left }) => left)) - box.left - size * 0.26);
     this.whole = size * WHOLE;
-    Object.assign(this.element.style, { left: `${x - box.left}px`, top: `${foot - size * 0.045 - box.top}px`, height: `${this.whole + size * 0.12}px` });
+    /* In a row it leans away from the first picture, which it would go behind. */
+    this.leans = between ? LEANS : -LEANS;
+    const first = Math.min(...pictures.map(({ left }) => left));
+    const free = Math.min(...lamps.map(({ left }) => left)) - box.left;
+    const x = between ? between[0].right + (between[1].left - between[0].right) * 0.19 : Math.min(box.left + Math.max(free * 0.42, first - box.left - size * 0.26), first - Math.max(6, this.whole * 0.035));
+    const [from, to] = between ? [x - TOUCH / 2, x + TOUCH / 2] : [Math.max(box.left, x - TOUCH / 2), Math.min(x + TOUCH / 2, first + 6)];
+    this.foot = x - from;
+    Object.assign(this.element.style, { left: `${from - box.left}px`, width: `${to - from}px`, top: `${foot - size * 0.045 - box.top}px`, height: `${this.whole + size * 0.12}px` });
   }
 
   /** Where it stands and how tall a whole one is, in the window's own pixels. */
-  get place(): { x: number; y: number; whole: number } {
-    const { left, right, bottom } = this.element.getBoundingClientRect();
-    return { x: (left + right) / 2, y: bottom, whole: this.whole };
+  get place(): { x: number; y: number; whole: number; leans: number } {
+    const { left, bottom } = this.element.getBoundingClientRect();
+    return { x: left + this.foot, y: bottom, whole: this.whole, leans: this.leans };
   }
 }

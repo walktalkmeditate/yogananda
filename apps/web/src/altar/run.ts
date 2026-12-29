@@ -6,6 +6,7 @@ import { voice } from "../line/voice.ts";
 import { SCENES } from "../scenes/index.ts";
 import { room } from "../scenes/room.ts";
 import { type Playing, play } from "../scenes/stage.ts";
+import { StaysAwake } from "./awake.ts";
 import { KINDS } from "./blossom.ts";
 import { Carrying, type LetGo, type Stay } from "./carry.ts";
 import { Garland } from "./garland.ts";
@@ -533,7 +534,7 @@ for (const altar of altars) {
       each: () => altar.each,
       ...(altar.holdsAll && {
         incense: () => incense && { ...incense.place, ...incense.standing() },
-        risen: () => (still.matches ? 0 : lightAfter(incense?.outFor ?? -1)),
+        risen,
       }),
       arati: dimming,
       waiting: () => (altar.waits ? 1 : 0),
@@ -567,6 +568,14 @@ async function openTheAltars(): Promise<void> {
   carrying.warm();
 }
 
+/** The light that rises when the incense is out. A still page has no frames for it to rise in, so there it is up, and then down. */
+function risen(): number {
+  const light = lightAfter(incense?.outFor ?? -1);
+  return still.matches ? Math.ceil(light) : light;
+}
+/** Nobody would see the light rise on a screen that has gone dark. */
+const untilItIsOut = new StaysAwake(document, navigator.wakeLock, (on) => on || five?.say("This browser may let the screen go dark, and then the light can’t be seen. A phone that is charging stays on longer."));
+
 /* The incense keeps the time of a sitting. */
 const incense = five && new Incense(find(five.section, "[data-incense]"), five.section, {
   fire: () => {
@@ -577,16 +586,28 @@ const incense = five && new Incense(find(five.section, "[data-incense]"), five.s
   changed: () => still.matches && refreshAll(),
 });
 /** When it goes out, the altar comes up out of the dim it settled into, as it does at a touch. */
-let burning = incense?.standing().burns;
-setInterval(() => {
-  const burns = incense?.standing().burns;
-  if (burning && !burns) {
-    movedAt = performance.now();
-    incense?.describe();
-    if (still.matches) refreshAll();
-  }
-  burning = burns;
-}, 1000);
+let [burning, awake, drawnAs] = [false, false, ""];
+if (incense) {
+  setInterval(() => {
+    const { burns, height } = incense.standing();
+    if (burning && !burns) {
+      movedAt = performance.now();
+      incense.describe();
+    }
+    burning = burns;
+    const needed = burns || risen() > 0;
+    if (needed !== awake) void (needed ? untilItIsOut.keep() : untilItIsOut.letGo());
+    awake = needed;
+    /* A still page is drawn again as the stick grows shorter. */
+    const as = `${Math.ceil(height * 60)} ${burns} ${risen()}`;
+    if (still.matches && as !== drawnAs) refreshAll();
+    drawnAs = as;
+  }, 1000);
+  const { section } = five;
+  find(section, "[data-light-stick]").addEventListener("click", () => incense.touch());
+  find(section, "[data-longer]").addEventListener("click", () => incense.lengthen(1));
+  find(section, "[data-shorter]").addEventListener("click", () => incense.lengthen(-1));
+}
 
 /* The flowers are fresh each day. They dim with the light, warm by their lamp, and swing in the air. */
 const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].map((canvas, i) => {

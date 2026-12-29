@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hang, SEEN } from "../../src/mala/string.ts";
 
-const WINDOWS: [string, number, number][] = [["a small phone", 320, 568], ["a phone", 393, 852], ["a phone on its side", 852, 393], ["a tablet", 820, 1180], ["a desk", 1440, 900]];
+const WINDOWS: [string, number, number][] = [["a small phone", 320, 568], ["a phone", 393, 852], ["a phone on its side", 852, 393], ["a tablet", 820, 1180], ["a desk", 1440, 900], ["a tall screen", 1440, 2560], ["a narrow half of one", 320, 1366]];
 
 describe.each(WINDOWS)("the string in %s", (_, wide, high) => {
   const { beads, thumb, lamp, radius } = hang(7, wide, high);

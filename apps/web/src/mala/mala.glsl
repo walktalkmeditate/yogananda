@@ -5,7 +5,7 @@
 uniform sampler2D uSigns;
 /* Each bead's middle, its radius, and how much light is in its carving. */
 uniform vec4 uBeads[SEEN];
-/* How far around the loop it is, which place on the sheet its sign has, whether it is the guru bead, and a number of its own. */
+/* How far around the loop it is, which place on the sheet its sign has (none if it is turned away), whether it is the guru bead, and a number of its own. */
 uniform vec4 uTurned[SEEN];
 /* The middle of the loop, its radius, and half the thickness of the string. */
 uniform vec4 uLoop;
@@ -16,6 +16,7 @@ uniform float uRound;
 
 /* How deep the carving is at `uv`, 0 to 1 across the sign. A larger `blur` is softer. */
 float carved(vec2 uv, float place, float blur) {
+  if (place < 0.0) return 0.0;
   float within = smoothstep(0.5, 0.47, max(abs(uv.x - 0.5), abs(uv.y - 0.5)));
   return within * texture2D(uSigns, (vec2(mod(place, 4.0), floor(place / 4.0)) + clamp(uv, 0.02, 0.98)) / 4.0, blur).a;
 }
