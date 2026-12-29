@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import type { Content } from "./check.ts";
 
 interface Book {
-  chapters: { blocks: { units: { id: string; text: string }[] }[] }[];
+  chapters: { blocks: { id: string; note?: string | null; units: { id: string; text: string }[] }[] }[];
 }
 
 /** The repo's root, from any folder inside it. */
@@ -23,8 +23,11 @@ function sentencesOf(root: string, source: string): Record<string, string> {
     throw new Error(`${path} is missing, so quotes can't be checked. Run "npm run book" first.`);
   }
   const book = JSON.parse(readFileSync(path, "utf8")) as Book;
-  const units = book.chapters.flatMap((chapter) => chapter.blocks.flatMap((block) => block.units));
-  return Object.fromEntries(units.map((unit) => [unit.id, unit.text]));
+  const blocks = book.chapters.flatMap((chapter) => chapter.blocks);
+  return Object.fromEntries([
+    ...blocks.flatMap((block) => block.units.map((unit) => [unit.id, unit.text])),
+    ...blocks.filter((block) => block.note).map((block) => [`${block.id}.note`, block.note]),
+  ]);
 }
 
 export function load(root: string): Content {

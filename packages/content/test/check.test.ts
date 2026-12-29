@@ -8,6 +8,7 @@ const sentences = {
   s3: "“The third sentence.”",
   s5: "“Divine union,” he said, “is possible through self-effort. Never mind,” she said, “He has promised.”",
   s6: "“Come,” he said, “Let us go.” “No,” I said, “not yet.”",
+  s7: "The wise man defeats his planets- which is to say, his past-by transferring his allegiance.",
   s4: "for, behold, the kingdom of God is near-very near.",
 };
 const good: Line = {
@@ -36,6 +37,9 @@ describe("check", () => {
   });
   it("lets a dash be printed as a dash", () => {
     expect(check(content({ text: "The kingdom of God is near—very near.", at: ["s4"] }))).toEqual([]);
+  });
+  it("lets a dash be printed as a dash where the source has a hyphen and a space", () => {
+    expect(check(content({ text: "The wise man defeats his planets—which is to say, his past.", at: ["s7"] }))).toEqual([]);
   });
   it("lets a sentence run on past a “he said”", () => {
     expect(check(content({ text: "Divine union is possible through self-effort.", at: ["s5"] }))).toEqual([]);

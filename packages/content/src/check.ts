@@ -58,7 +58,7 @@ const LAST_ALTAR = "within";
 const BASES: string[] = ["public-domain", "permission", "under-review"] satisfies Basis[];
 
 /** One spelling for what printings vary: italics, spacing and dashes. */
-const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—–]\s*/g, "-").replace(/\s+/g, " ").trim();
+const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—–]\s*|(?<=\S)-\s+/g, "-").replace(/\s+/g, " ").trim();
 
 /** The end of a quote may close with a period where the source runs on. */
 const withoutLastStop = (text: string): string => text.replace(/[.,;]$/, "");

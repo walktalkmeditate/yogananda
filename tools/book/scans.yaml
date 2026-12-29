@@ -1,6 +1,7 @@
 # Old printings read from page scans. Each page keeps the number printed on it.
 # pages: runs of [first page of the scan, last page of the scan, number printed on the first].
-# fixes: where the reading machine misread the scan. Each was looked up on the page itself.
+# fixes: where the reading machine misread the scan, looked up on the page itself. In Whispers from Eternity
+# each prayer's title stands in the margin, and the machine read it into the first lines.
 songs-1923:
   title: Songs of the Soul
   folder: songs-of-the-soul-1923
@@ -12,8 +13,133 @@ religion-1925:
   title: The Science of Religion
   folder: science-of-religion-1925
   pages: [[25, 131, 1]]
+  fixes:
+    - page: 35
+      was: "Jit is"
+      now: "It is"
 whispers-1929:
   title: Whispers from Eternity
   folder: whispers-from-eternity-1929
   # The scan has page 71 twice, once out of order.
   pages: [[11, 63, 17], [65, 214, 70], [216, 224, 220]]
+  fixes:
+    - page: 36
+      was: "Demand for the O Father, when I was blind opening of the _I found not a door which led to spiritual temple Thee, but now that Thou hast doors every: opened my eyes, I find doors where. everywhere:"
+      now: "Demand for the opening of the spiritual temple doors everywhere. O Father, when I was blind I found not a door which led to Thee, but now that Thou hast opened my eyes, I find doors everywhere:"
+    - page: 38
+      was: "pray’ ers shall"
+      now: "prayers shall"
+    - page: 41
+      was: "Prayer-de- t Heavenly Father, receive this mand before food. Make it holy. Let no imtaking food. purity of greed"
+      now: "Prayer-demand before taking food.† Heavenly Father, receive this food. Make it holy. Let no impurity of greed"
+    - page: 42
+      was: "two div ings, teach"
+      now: "two divings, teach"
+    - page: 50
+      was: "give un’ derstanding"
+      now: "give understanding"
+    - page: 63
+      was: "mantortured"
+      now: "man-tortured"
+    - page: 68
+      was: "I demand to Impediments, beware! Flee return home. my path!"
+      now: "I demand to return home. Impediments, beware! Flee my path!"
+    - page: 77
+      was: "Make me a O Silent Laughter—smile Smile- Thou through my soul. Let millionaire. my soul"
+      now: "Make me a Smile-millionaire. O Silent Laughter—smile Thou through my soul. Let my soul"
+    - page: 78
+      was: "by me! | grasped"
+      now: "by me! I grasped"
+    - page: 85
+      was: "snowflakes"
+      now: "snow-flakes"
+    - page: 86
+      was: "Teach me to Teach me to behave like the give sweet orange which, though crushed forgiveness, and bitten, fails not to though crushed impart its sweetness. Crushed by criticism. by unkindness"
+      now: "Teach me to give sweet forgiveness, though crushed by criticism. Teach me to behave like the orange which, though crushed and bitten, fails not to impart its sweetness. Crushed by unkindness"
+    - page: 89
+      was: "The caravan of The caravan of my prayers is my prayers is moving toward Thee. In the moving toward _ kind eyes of all men, I notice the Thee. sparks"
+      now: "The caravan of my prayers is moving toward Thee. The caravan of my prayers is moving toward Thee. In the kind eyes of all men, I notice the sparks"
+    - page: 101
+      was: "Demand for O Spirit, teach me to love fervor in divine Thee as whole-heartedly as the love. miser"
+      now: "Demand for fervor in divine love. O Spirit, teach me to love Thee as whole-heartedly as the miser"
+    - page: 102
+      was: "Special univer- O Father, Mother, Friend, sal daily Beloved God, I will reason, I demand for dir —_ will will, I will act: but lead vine guidance, | Thou my reason, will, and ac avoiding ex- tivity, to the right thing that I tremes of passive should do. ity and egotism."
+      now: "Special universal daily demand for divine guidance, avoiding extremes of passivity and egotism. O Father, Mother, Friend, Beloved God, I will reason, I will will, I will act: but lead Thou my reason, will, and activity, to the right thing that I should do."
+    - page: 102
+      was: "Asking God to O Divine Father, be Thou be the Captain _ the Captain of the boat of my of my boat of daily efforts and bring it to the daily activity. shores"
+      now: "Asking God to be the Captain of my boat of daily activity. O Divine Father, be Thou the Captain of the boat of my daily efforts and bring it to the shores"
+    - page: 103
+      was: "Demand for Father, teach me to be calmly calmness in active and actively calm. Let activity. me become"
+      now: "Demand for calmness in activity. Father, teach me to be calmly active and actively calm. Let me become"
+    - page: 104
+      was: "Demand that O, Divine Friend, if the darkGod’s light drive ness of my ignorance be as old dark ignorance as the world, still, make me away. realize"
+      now: "Demand that God’s light drive dark ignorance away. O, Divine Friend, if the darkness of my ignorance be as old as the world, still, make me realize"
+    - page: 106
+      was: "Demand that O Father, I am the wave of my bubble of consciousness on the bosom of life become the Thy Cosmic-consciousness. I Sea of Life. am the bubble"
+      now: "Demand that my bubble of life become the Sea of Life. O Father, I am the wave of consciousness on the bosom of Thy Cosmic-consciousness. I am the bubble"
+    - page: 114
+      was: "Demand for the O Divine Father, Thou art realization of just behind my prayer—but God’s presence. why dost"
+      now: "Demand for the realization of God’s presence. O Divine Father, Thou art just behind my prayer—but why dost"
+    - page: 115
+      was: "Prayer-demand O Father, let me hold my for devotion. heart"
+      now: "Prayer-demand for devotion. O Father, let me hold my heart"
+    - page: 117
+      was: "Hidden in the Father Divine, banish me not ashes of burnt in silence. I stand lonely with sadness, I found out Thee. Let me not become Thy Golden imprisoned in my work, so as to Presence. forget Thee."
+      now: "Hidden in the ashes of burnt sadness, I found Thy Golden Presence. Father Divine, banish me not in silence. I stand lonely without Thee. Let me not become imprisoned in my work, so as to forget Thee."
+    - page: 117
+      was: "sadness, IJ shall"
+      now: "sadness, I shall"
+    - page: 121
+      was: "I beheld Thee I looked at a flower and hiding behind _ prayed: and suddenly, O Fath- the flowers. er, I beheld"
+      now: "I beheld Thee hiding behind the flowers. I looked at a flower and prayed: and suddenly, O Father, I beheld"
+    - page: 129
+      was: "I loved all I may lose everything and he things, that I roaming in darkness, but O Dimight learn to vine Mother, see that the tiny crave Thee taper of my remembrance for only. Thee be not"
+      now: "I loved all things, that I might learn to crave Thee only. I may lose everything and be roaming in darkness, but O Divine Mother, see that the tiny taper of my remembrance for Thee be not"
+    - page: 138
+      was: "that I] may"
+      now: "that I may"
+    - page: 138
+      was: "Demand to be Infinite Spirit, teach me to able to conquer comprehend the utter useless fear. ness of"
+      now: "Demand to be able to conquer fear. Infinite Spirit, teach me to comprehend the utter uselessness of"
+    - page: 139
+      was: "wheth’ er I am"
+      now: "whether I am"
+    - page: 139
+      was: "Thy allprotecting"
+      now: "Thy all-protecting"
+    - page: 143
+      was: "businessman"
+      now: "business-man"
+    - page: 155
+      was: "Make us trans The sunbeams of Thy Love parent, that Thy shine with equal ardor on all Light may shine the members of Thy Cosmic through. Family"
+      now: "Make us transparent, that Thy Light may shine through. The sunbeams of Thy Love shine with equal ardor on all the members of Thy Cosmic Family"
+    - page: 158
+      was: "Demanding Teach me to behold myself forgiveness. in others."
+      now: "Demanding forgiveness. Teach me to behold myself in others."
+    - page: 158
+      was: "cor’ rect"
+      now: "correct"
+    - page: 158
+      was: "for’ give"
+      now: "forgive"
+    - page: 182
+      was: "Teach me to Father Divine, teach me to give smiles to give smiles to all at all times. all. Teach me"
+      now: "Teach me to give smiles to all. Father Divine, teach me to give smiles to all at all times. Teach me"
+    - page: 182
+      was: "When | love"
+      now: "When I love"
+    - page: 183
+      was: "Thou art so When I dance with the plainly present waves, dear Father, I am danceverywhere, I ing with Thee. Every day I see bow to Thee. Thee painting"
+      now: "Thou art so plainly present everywhere, I bow to Thee. When I dance with the waves, dear Father, I am dancing with Thee. Every day I see Thee painting"
+    - page: 188
+      was: "The door of The door of my heart, my heart is Open I keep for Thee: open for Wilt Thou come, wilt Thou come? Thee. If but"
+      now: "The door of my heart is open for Thee.\nThe door of my heart,\nOpen I keep for Thee:\nWilt Thou come, wilt Thou come?\nIf but"
+    - page: 220
+      was: "How a sleeping _—-Yet, the fact remains that a son of God may soul, however wrong outward- become an ly, is potentially a sleeping son awakened sonof of God. The greatest of all God. sinners"
+      now: "How a sleeping son of God may become an awakened son of God. Yet, the fact remains that a soul, however wrong outwardly, is potentially a sleeping son of God. The greatest of all sinners"
+    - page: 223
+      was: "undone by our’"
+      now: "undone by ourselves."
+    - page: 224
+      was: "selves. We must adopt"
+      now: "We must adopt"

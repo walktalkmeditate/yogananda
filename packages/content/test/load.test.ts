@@ -27,6 +27,11 @@ describe("load", () => {
   it("finds a source's sentences by their ids", () => {
     expect(load(folder(files)).sentences["book-1900"]).toEqual({ s1: "Hi." });
   });
+  it("finds a footnote by its paragraph's id, after the book's own sentences", () => {
+    const blocks = [{ id: "b1", note: "1: A note.", units: [{ id: "s1", text: "Hi." }] }, { id: "b2", units: [{ id: "s2", text: "Ho." }] }];
+    const noted = { ...files, "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks }] }) };
+    expect(Object.entries(load(folder(noted)).sentences["book-1900"]!)).toEqual([["s1", "Hi."], ["s2", "Ho."], ["b1.note", "1: A note."]]);
+  });
   it("says how to build the book when it's missing", () => {
     const { "private/book/book-1900.json": _, ...rest } = files;
     expect(() => load(folder(rest))).toThrow(/npm run book/);
