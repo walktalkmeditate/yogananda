@@ -63,6 +63,9 @@ const plain = (text: string): string => text.replace(/\*/g, "").replace(/\s*[—
 /** The end of a quote may close with a period where the source runs on. */
 const withoutLastStop = (text: string): string => text.replace(/[.,;]$/, "");
 
+/** The same sentence with its “he said” taken out. A small letter after it shows that the speaker's sentence runs on. */
+const withoutHeSaid = (source: string, joint: string): string => source.replace(/,” [^“”]{1,80}, “(?=\p{Ll})/gu, joint);
+
 function contains(source: string, quote: string): boolean {
   const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const [first = "", ...rest] = quote;
@@ -109,7 +112,8 @@ function checkLine(line: Line, content: Content): string[] {
   if (line.kind !== "quote") return [`${name}: a line is a quote or a reflection`];
   if (!inOrder(line.at, sentences)) return [`${name}: ${line.at.join(", ")} don't follow each other in the book`];
   const source = plain(line.at.map((id) => sentences[id]).join(" "));
-  return contains(source, withoutLastStop(plain(line.text)))
+  const quote = withoutLastStop(plain(line.text));
+  return [source, withoutHeSaid(source, " "), withoutHeSaid(source, ", ")].some((text) => contains(text, quote))
     ? []
     : [`${name}: these words are not in ${line.at.join(", ")}: ${line.text}`];
 }

@@ -6,6 +6,8 @@ const sentences = {
   s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
   s2: "“The second sentence.”",
   s3: "“The third sentence.”",
+  s5: "“Divine union,” he said, “is possible through self-effort. Never mind,” she said, “He has promised.”",
+  s6: "“Come,” he said, “Let us go.” “No,” I said, “not yet.”",
   s4: "for, behold, the kingdom of God is near-very near.",
 };
 const good: Line = {
@@ -34,6 +36,15 @@ describe("check", () => {
   });
   it("lets a dash be printed as a dash", () => {
     expect(check(content({ text: "The kingdom of God is near—very near.", at: ["s4"] }))).toEqual([]);
+  });
+  it("lets a sentence run on past a “he said”", () => {
+    expect(check(content({ text: "Divine union is possible through self-effort.", at: ["s5"] }))).toEqual([]);
+  });
+  it("lets it keep the comma that stood before the “he said”", () => {
+    expect(check(content({ text: "No, not yet.", at: ["s6"] }))).toEqual([]);
+  });
+  it("won't join two sentences over a “he said”, since a new speaker may have begun", () => {
+    expect(check(content({ text: "Come, Let us go.", at: ["s6"] }))[0]).toMatch(/not in/);
   });
   it("rejects a quote with a changed word", () => {
     expect(check(content({ text: "Always remember that you belong to nobody." }))[0]).toMatch(/not in/);

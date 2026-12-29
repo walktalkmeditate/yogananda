@@ -1,0 +1,19 @@
+# Old printings read from page scans. Each page keeps the number printed on it.
+# pages: runs of [first page of the scan, last page of the scan, number printed on the first].
+# fixes: where the reading machine misread the scan. Each was looked up on the page itself.
+songs-1923:
+  title: Songs of the Soul
+  folder: songs-of-the-soul-1923
+  pages: [[13, 112, 7]]
+  fixes:
+    - { page: 8, was: "at night, ~", now: "at night," }
+    - { page: 22, was: "‘Hello, playmate, I am here!”’", now: "“Hello, playmate, I am here!”" }
+religion-1925:
+  title: The Science of Religion
+  folder: science-of-religion-1925
+  pages: [[25, 131, 1]]
+whispers-1929:
+  title: Whispers from Eternity
+  folder: whispers-from-eternity-1929
+  # The scan has page 71 twice, once out of order.
+  pages: [[11, 63, 17], [65, 214, 70], [216, 224, 220]]

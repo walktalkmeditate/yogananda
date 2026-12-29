@@ -9,6 +9,7 @@ from book.gospels import parse_gospels
 from book.overrides import apply_overrides, load_overrides
 from book.parse import EXPECTED_CHAPTERS, iter_units, parse_work
 from book.review import write_review
+from book.scans import build_scans
 from book.segment import segment_work
 from book.source import BIBLE_URL, BOOK_URL, cut_boilerplate, downloader, fetch_if_missing, read_pinned
 
@@ -56,11 +57,14 @@ def main() -> int:
     try:
         counts = run_build(Paths())
         verses = run_gospels(Paths().private, TOOL / "pg10.sha256")
+        scans = build_scans(TOOL / "scans.yaml", Paths().private.parent)
     except BookError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"{counts.chapters} chapters, {counts.blocks} blocks, {counts.sentences} sentences")
     print(f"{verses} verses of the Gospels")
+    for id, pages in scans.items():
+        print(f"{pages} pages of {id}")
     return 0
 
 

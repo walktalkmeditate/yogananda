@@ -40,6 +40,9 @@ describe("captionOf", () => {
   it("gives a verse its Gospel, chapter and verse", () => {
     expect(captionOf({ ...line("03-09", "a"), at: ["kjv.john.21.12"] }, "King James Bible")).toBe("John 21:12, King James Bible");
   });
+  it("gives a page of an old printing its number", () => {
+    expect(captionOf({ ...line("03-09", "a"), at: ["songs.1923.p51"] }, "Songs of the Soul")).toBe("Songs of the Soul, page 51");
+  });
   it("never passes a reflection off as the book's", () => {
     expect(captionOf({ ...line("03-09", "a"), kind: "reflection", at }, "The Book")).toBe(
       "Our reflection on The Book, chapter 35",

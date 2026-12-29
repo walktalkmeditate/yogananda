@@ -13,6 +13,14 @@ It reads `private/book/pg7452.html`, downloading it the first time, and writes `
 
 It does the same for the four Gospels of the King James Bible (Project Gutenberg 10), as `private/book/kjv.json`, with ids such as `kjv.john.21.12`.
 
+It also reads three old printings from their page scans (*Songs of the Soul* 1923, *The Science of Religion* 1925, *Whispers from Eternity* 1929), listed in `scans.yaml`. A page is one passage, named by the number printed on it, such as `songs.1923.p51`. The scans are from the Internet Archive (`songsofsoul00swam`, `scienceofreligioyoga`, `whispersfrometernityyogananda`), and each page's text sits in `private/sources/<folder>/ocr/<page>.txt`, made once with:
+
+```sh
+pdftoppm -r 300 -gray -png -singlefile -f 14 -l 14 book.pdf ocr/014 && tesseract ocr/014.png ocr/014 --psm 4
+```
+
+Where the machine misread a word, look at the page and add the correction under `fixes`. A fix that no longer finds its words stops the build.
+
 Each download must match its `.sha256` file. Gutenberg edits its files in place, so keep a backup of `private/`.
 
 To fix a badly split sentence, add a YAML file to `overrides/`, naming the sentence by the hash shown in the review files:

@@ -36,6 +36,8 @@ export function captionOf(line: Line, title: string): string {
 function placeOf(sentence: string, title: string): string {
   const chapter = /\.ch(\d+)\./.exec(sentence)?.[1];
   if (chapter) return `${title}, chapter ${Number(chapter)}`;
+  const page = /\.p(\d+)$/.exec(sentence)?.[1];
+  if (page) return `${title}, page ${page}`;
   const [, gospel, verse] = /^kjv\.([a-z]+)\.(\d+\.\d+)$/.exec(sentence) ?? [];
   if (!gospel || !verse) return title;
   return `${gospel[0]!.toUpperCase()}${gospel.slice(1)} ${verse.replace(".", ":")}, ${title}`;
