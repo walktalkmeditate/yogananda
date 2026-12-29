@@ -10,6 +10,7 @@ import { trackEvent } from "./analytics";
 import { renderOgCard } from "./og-card";
 import { listDevoteeSlugs, resolveDevotee } from "./devotee-resolver";
 import { isReconPath } from "./recon";
+import { ranged } from "./ranged";
 
 const REF_VALUE = "yogananda.app";
 
@@ -36,6 +37,10 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
 
   if (url.pathname === "/favicon.ico") {
     return new Response(null, { status: 204 });
+  }
+
+  if (url.pathname.startsWith("/voice/")) {
+    return ranged(request, await env.ASSETS.fetch(request));
   }
 
   // Note: /robots.txt is intercepted at the Cloudflare edge before reaching

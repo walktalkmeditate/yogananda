@@ -4,7 +4,8 @@
 
 Reads private/voice/lines.reading.json and the takes and heard.json in private/voice/render-lines/. A take named in
 private/voice/lines.choices.json, such as {"01-01": "t2"}, wins over the one chosen here. Writes
-private/voice/lines/MM-DD.mp3, lines.json and private/voice/lines.html.
+private/voice/lines/MM-DD.mp3, with MM-DD.json beside it (how loud the voice is, 20 times a second, 0 to 99, for the
+altar's flame to follow), private/voice/lines.json and private/voice/lines.html.
 """
 import calendar
 import html
@@ -25,6 +26,7 @@ from takes import best, misheard
 SPEECH_DB, PEAK = -16, 0.84
 """How loud the voice is while it speaks, the same for every line. A two-word line is too short for LUFS to measure."""
 BEFORE_S, AFTER_S = 0.15, 0.6
+LEVELS_A_SECOND, QUIET_DB, FULL_DB = 20, -46, -10
 TAKES, OUT = VOICE / "render-lines", VOICE / "lines"
 MASTERS = {"jesus": "Jesus", "babaji": "Babaji", "lahiri-mahasaya": "Lahiri Mahasaya", "sri-yukteswar": "Sri Yukteswar", "yogananda": "Yogananda"}
 
@@ -36,6 +38,12 @@ def leveled(audio: np.ndarray, rate: int) -> np.ndarray:
     return audio * min(10 ** (SPEECH_DB / 20) / speech, PEAK / np.abs(audio).max())
 
 
+def levels(audio: np.ndarray, rate: int) -> list[int]:
+    frame = rate // LEVELS_A_SECOND
+    loud = 20 * np.log10(np.sqrt((audio[: len(audio) // frame * frame].reshape(-1, frame) ** 2).mean(1)) + 1e-9)
+    return [int(level) for level in np.clip((loud - QUIET_DB) / (FULL_DB - QUIET_DB), 0, 1) * 99]
+
+
 def finish(day: str, take: str) -> float:
     audio, rate = sf.read(TAKES / f"{day}.{take}.wav", dtype="float32")
     voice = leveled(trimmed(audio, rate), rate)
@@ -43,6 +51,7 @@ def finish(day: str, take: str) -> float:
     with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
         sf.write(wav.name, whole, rate)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav.name, "-ac", "1", "-b:a", "96k", OUT / f"{day}.mp3"], check=True)
+    (OUT / f"{day}.json").write_text(json.dumps({"levels": levels(whole, rate)}, separators=(",", ":")), "utf-8")
     return round(len(whole) / rate, 2)
 
 
@@ -68,7 +77,7 @@ def main() -> None:
     with ThreadPool(6) as pool:
         seconds = dict(zip(picked, pool.starmap(finish, picked.items())))
     done = {day: {"take": take, "seconds": seconds[day], "wrong": takes[day][take]["wrong"]} for day, take in picked.items()}
-    (OUT / "lines.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
+    (VOICE / "lines.json").write_text(json.dumps(done, ensure_ascii=False, indent=1), "utf-8")
     moods = {line["day"]: line["note"].removeprefix("very slow, very soft, ") for line in reading}
     (VOICE / "lines.html").write_text(page(lines(), moods, done, names), "utf-8")
     missing = [line["day"] for line in reading if line["day"] not in done]

@@ -17,14 +17,9 @@ export function lineForDay(lines: Line[], date: Date): Line | undefined {
   return lines.find((line) => line.day === today);
 }
 
-/** The one line for the date, for every altar together. Until the year is full, the others take turns. */
+/** The line for the date, out of these. When none of them belongs to it, they take turns. */
 export function lineOfTheDay(lines: Line[], date: Date): Line | undefined {
   return lineForDay(lines, date) ?? lines[dayNumber(date) % lines.length];
-}
-
-export function lineForMaster(lines: Line[], master: string, date: Date): Line | undefined {
-  const theirs = lines.filter((line) => line.master === master);
-  return lineForDay(theirs, date) ?? theirs[dayNumber(date) % theirs.length];
 }
 
 /** The line as it's shown. Only a master's own words wear quotation marks. */

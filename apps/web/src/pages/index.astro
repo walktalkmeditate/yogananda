@@ -6,7 +6,8 @@ import Temple from "../altar/Temple.astro";
 import Within from "../altar/Within.astro";
 import Page from "../layouts/Page.astro";
 
-const { masters, lines, sources, stories } = loadContent();
+const content = loadContent();
+const { masters, lines, stories } = content;
 ---
 
 <Page title="The altar" description="A line for every day of the year, from five masters.">
@@ -18,18 +19,18 @@ const { masters, lines, sources, stories } = loadContent();
   </nav>
 
   <main>
-    <Temple masters={masters} lines={lines} sources={sources} />
+    <Temple lines={lines} content={content} />
     {
       masters.map((master) => (
         <Altar
           master={master}
           lines={lines.filter((line) => line.master === master.id)}
-          sources={sources}
+          content={content}
           stories={stories.filter((story) => story.master === master.id)}
         />
       ))
     }
-    <Within lines={lines} sources={sources} stories={stories.filter((story) => story.master === "within")} />
+    <Within lines={lines} content={content} stories={stories.filter((story) => story.master === "within")} />
   </main>
 
   <dialog aria-labelledby="story-title" data-dialog>

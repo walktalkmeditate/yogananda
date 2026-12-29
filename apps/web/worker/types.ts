@@ -1,5 +1,6 @@
 export interface Env {
   DB: D1Database;
+  ASSETS: Fetcher;
   UMAMI_HOST?: string;
   UMAMI_WEBSITE_ID?: string;
   // Test-only flag set via vitest miniflare bindings (never in prod secrets).

@@ -4,17 +4,18 @@ import {
   dayNumber,
   lampsAt,
   lightAt,
-  lineForMaster,
   lineOfTheDay,
   occasionOn,
   ONE_ALTAR,
   setLamp,
   Shy,
   SITTING_S,
-  type Line,
   type Offering,
   type Point,
 } from "@yogananda/core";
+import { attend } from "../line/deeds.ts";
+import type { Spoken } from "../line/spoken.ts";
+import { voice } from "../line/voice.ts";
 import { SCENES } from "../scenes/index.ts";
 import { room } from "../scenes/room.ts";
 import { type Playing, play } from "../scenes/stage.ts";
@@ -30,6 +31,8 @@ const KINDLING_S = 1.7;
 const KINDLING_ALL_S = 5.5;
 const LIT_IN_ORDER = ["jesus", "babaji", "lahiri-mahasaya", "sri-yukteswar", "yogananda"];
 const FLAME_LEAVES_MS = 500;
+/** How much a lamp gains when the voice is at its strongest. */
+const BRIGHTER = 0.45;
 /** On the last altar, how long to be still before the light starts to form, and how long it takes. */
 const LIGHT = { waits: 5, comes: 11, goes: 1.4 };
 /** The lamps wait to be lit until the first altars are ready, but no longer than this for the second. */
@@ -43,7 +46,6 @@ const [TO_THE_ALTAR_S, ONE_ROUND_S] = [1.3, 2.3];
 const PETALS_A_ROUND = 11;
 const BURNS = "Lit for twelve hours. Only you can see it.";
 
-type Spoken = Line & { from: string; who?: string };
 interface Told {
   at: string;
   title: string;
@@ -92,8 +94,9 @@ class Altar {
   /** Whether its flame has gone up into the dark for a sitting, and since when. */
   private flameGone = { away: false, since: -Infinity };
   private wokenAt = -Infinity;
-  /** The master whose line it is today. */
-  speaker = "";
+  /** The line it shows today. */
+  line: Spoken;
+  private readonly showDeeds: () => void;
   playing: Playing | undefined;
 
   constructor(readonly section: HTMLElement) {
@@ -101,7 +104,9 @@ class Altar {
     this.guru = section.dataset["guru"];
     this.lamp = section.querySelector<HTMLElement>(".icon.jesus [data-lamp]") ?? find(section, "[data-lamp]");
     this.lines = JSON.parse(find(section, "[data-lines]").textContent) as Spoken[];
+    this.line = this.lines[0]!;
     this.stories = JSON.parse(find(section, "[data-stories]").textContent) as Told[];
+    this.showDeeds = attend(find(section, ".deeds"), () => this.line, (words) => this.say(words));
     if (this.id === "lahiri-mahasaya" && !recall("developed", false)) this.layPlate();
   }
 
@@ -133,7 +138,12 @@ class Altar {
   get lit(): number {
     if (still.matches) return 1;
     if (this.litAt === undefined) return 0;
-    return smooth((performance.now() - this.litAt) / 1000 / (this.holdsAll ? KINDLING_ALL_S : KINDLING_S)) * this.flameHere;
+    return smooth((performance.now() - this.litAt) / 1000 / (this.holdsAll ? KINDLING_ALL_S : KINDLING_S)) * this.flameHere * (this.holdsAll ? 1 : this.voiced);
+  }
+
+  /** The lamp burns brighter with each word while its line is read aloud. */
+  private get voiced(): number {
+    return this.line.voice && voice.lately === this.line.voice ? 1 + BRIGHTER * voice.level : 1;
   }
 
   get holdsAll(): boolean {
@@ -145,7 +155,7 @@ class Altar {
     const passed = still.matches ? 1 : this.litAt === undefined ? 0 : (performance.now() - this.litAt) / 1000 / KINDLING_ALL_S;
     return ONE_ALTAR.map((id) => {
       const lit = smooth((passed - LIT_IN_ORDER.indexOf(id) * 0.17) / 0.28);
-      return id === "jesus" ? lit * this.flameHere : lit;
+      return lit * (id === "jesus" ? this.flameHere : 1) * (id === this.line.master ? this.voiced : 1);
     });
   }
 
@@ -172,18 +182,15 @@ class Altar {
 
   showToday(): void {
     const date = today();
-    const line = (this.holdsAll ? lineOfTheDay(this.lines, date) : lineForMaster(this.lines, this.id, date)) as Spoken | undefined;
-    if (line) {
-      this.speaker = line.master;
-      if (line.who) find(this.section, "[data-who]").textContent = `Today, ${line.who}`;
-      for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) {
-        icon.toggleAttribute("data-today", icon.dataset["icon"] === line.master);
-      }
-      const words = find(this.section, "[data-line]");
-      words.textContent = asSpoken(line);
-      words.dataset["size"] = sizeOf(line.text);
-      find(this.section, "[data-from]").textContent = line.from;
-    }
+    this.line = lineOfTheDay(this.lines, date) as Spoken;
+    const { master, text, from, who } = this.line;
+    if (this.holdsAll) find(this.section, "[data-who]").textContent = `Today, ${who}`;
+    for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) icon.toggleAttribute("data-today", icon.dataset["icon"] === master);
+    const words = find(this.section, "[data-line]");
+    words.textContent = asSpoken(this.line);
+    words.dataset["size"] = sizeOf(text);
+    find(this.section, "[data-from]").textContent = from;
+    this.showDeeds();
     const occasion = occasionOn(date);
     const note = find(this.section, "[data-occasion]");
     note.hidden = !(this.holdsAll ? occasion : occasion?.masters.includes(this.id));
@@ -377,7 +384,7 @@ for (const altar of altars) {
       held: () => (carrying.altar === altar.id ? carrying.flame : undefined),
       awake: () => altar.awake,
       each: () => altar.each,
-      today: () => ONE_ALTAR.indexOf(altar.speaker),
+      today: () => ONE_ALTAR.indexOf(altar.line.master),
       ...(altar.id === "within" ? { glass: lightInGlass() } : {}),
     },
   );

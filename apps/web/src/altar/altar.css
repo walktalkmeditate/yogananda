@@ -342,6 +342,9 @@ blockquote p[data-size="small"] {
   .words {
     min-height: 34svh;
   }
+  .deeds {
+    row-gap: 0;
+  }
   /* What is said here takes two lines on a phone, and must not push the altar up when it appears. */
   .said {
     min-height: 2.8em;

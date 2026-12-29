@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asSpoken, captionOf, lineForDay, lineForMaster, lineOfTheDay, type Line } from "../src/lines.ts";
+import { asSpoken, captionOf, lineForDay, lineOfTheDay, type Line } from "../src/lines.ts";
 
 const line = (day: string, master: string): Line => ({
   day, master, kind: "quote", text: `${master} on ${day}`, source: "book", at: ["s1"],
@@ -16,19 +16,19 @@ describe("lineForDay", () => {
   });
 });
 
-describe("lineForMaster", () => {
-  it("gives a master their own line on its date", () => {
-    expect(lineForMaster(lines, "a", on(9, 26))?.day).toBe("09-26");
+describe("lineOfTheDay", () => {
+  it("gives the date its own line", () => {
+    expect(lineOfTheDay(lines, on(9, 26))?.day).toBe("09-26");
   });
   it("gives a different line on each of the days between", () => {
-    const days = [1, 2, 3].map((d) => lineForMaster(lines, "a", on(7, d))?.day);
-    expect(new Set(days).size).toBe(3);
+    const days = [1, 2, 3, 4].map((d) => lineOfTheDay(lines, on(7, d))?.day);
+    expect(new Set(days).size).toBe(4);
   });
-  it("starts again when a master's lines run out", () => {
-    expect(lineForMaster(lines, "a", on(7, 4))).toEqual(lineForMaster(lines, "a", on(7, 1)));
+  it("starts again when the lines run out", () => {
+    expect(lineOfTheDay(lines, on(7, 5))).toEqual(lineOfTheDay(lines, on(7, 1)));
   });
-  it("gives nothing for a master without lines", () => {
-    expect(lineForMaster(lines, "c", on(7, 1))).toBeUndefined();
+  it("gives nothing when there are no lines", () => {
+    expect(lineOfTheDay([], on(7, 1))).toBeUndefined();
   });
 });
 
@@ -60,15 +60,5 @@ describe("asSpoken", () => {
   });
   it("leaves our own words without any", () => {
     expect(says("He stayed for tea.", "reflection")).toBe("He stayed for tea.");
-  });
-});
-
-describe("lineOfTheDay", () => {
-  it("gives the line written for the date", () => {
-    expect(lineOfTheDay(lines, on(3, 10))?.text).toBe("b on 03-10");
-  });
-  it("still has a line on a date without one", () => {
-    expect(lineOfTheDay(lines, on(7, 1))).toBeDefined();
-    expect(lineOfTheDay(lines, on(7, 1))).not.toEqual(lineOfTheDay(lines, on(7, 2)));
   });
 });

@@ -1,28 +1,23 @@
 ---
-import type { Master, Source } from "@yogananda/content";
-import { captionOf, ONE_ALTAR, type Line } from "@yogananda/core";
+import type { Content } from "@yogananda/content";
+import { ONE_ALTAR, type Line } from "@yogananda/core";
+import LineDeeds from "../line/LineDeeds.astro";
+import { json, spokenLines } from "../line/spoken.ts";
 import "./altar.css";
 import { pictureNamed } from "./picture.ts";
 
 interface Props {
-  masters: Master[];
   lines: Line[];
-  sources: Record<string, Source>;
+  content: Pick<Content, "masters" | "sources">;
 }
-const { masters, lines, sources } = Astro.props;
+const { lines, content } = Astro.props;
 
 const five = ONE_ALTAR.map((id) => {
-  const master = masters.find((one) => one.id === id);
+  const master = content.masters.find((one) => one.id === id);
   if (!master) throw new Error(`No master called ${id}`);
   return { ...master, image: pictureNamed(master.picture.file) };
 });
-const nameOf = (id: string) => masters.find((one) => one.id === id)!.name;
-const spoken = lines.map((line) => ({
-  ...line,
-  who: nameOf(line.master),
-  from: captionOf(line, sources[line.source]!.title),
-}));
-const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
+const spoken = spokenLines(lines, content);
 ---
 
 <section class="altar temple" id="altar" data-altar aria-label="All five on one altar">
@@ -51,6 +46,7 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
     <p class="from" data-from></p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
+      <LineDeeds />
       <button type="button" data-offer>Offer the light</button>
       <button type="button" data-minute>Sit for one minute</button>
       <p class="said" role="status" data-said></p>

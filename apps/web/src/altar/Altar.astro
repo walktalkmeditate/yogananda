@@ -1,6 +1,8 @@
 ---
-import { SURENESS, type Master, type Source, type Story } from "@yogananda/content";
-import { asSpoken, captionOf, type Line } from "@yogananda/core";
+import { SURENESS, type Content, type Master, type Story } from "@yogananda/content";
+import { asSpoken, type Line } from "@yogananda/core";
+import LineDeeds from "../line/LineDeeds.astro";
+import { json, spokenLines } from "../line/spoken.ts";
 import "./altar.css";
 import { pictureNamed } from "./picture.ts";
 import { sizeOf } from "./setting.ts";
@@ -8,18 +10,18 @@ import { sizeOf } from "./setting.ts";
 interface Props {
   master: Master;
   lines: Line[];
-  sources: Record<string, Source>;
+  content: Pick<Content, "masters" | "sources">;
   stories: Story[];
 }
-const { master, lines, sources, stories } = Astro.props;
+const { master, lines, content, stories } = Astro.props;
 
 const picture = pictureNamed(master.picture.file);
 
-const spoken = lines.map((line) => ({ ...line, from: captionOf(line, sources[line.source]!.title) }));
+const spoken = spokenLines(lines, content);
 const first = spoken[0];
+if (!first) throw new Error(`${master.name} has no lines`);
 const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
 const pictureStory = told.find((story) => story.at === "picture");
-const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
 ---
 
 <section class="altar" id={master.id} data-altar data-guru={master.guru} aria-labelledby={`${master.id}-name`}>
@@ -55,11 +57,12 @@ const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c"
   <div class="words">
     <h2 id={`${master.id}-name`}>{master.name}</h2>
     <blockquote>
-      <p data-line data-size={first && sizeOf(first.text)}>{first && asSpoken(first)}</p>
+      <p data-line data-size={sizeOf(first.text)}>{asSpoken(first)}</p>
     </blockquote>
-    <p class="from" data-from>{first?.from}</p>
+    <p class="from" data-from>{first.from}</p>
     <p class="occasion" data-occasion hidden></p>
     <div class="deeds">
+      <LineDeeds />
       <button type="button" data-offer>Set a lamp {master.offering}</button>
       <button type="button" data-minute>Sit for one minute</button>
       <p class="said" role="status" data-said></p>

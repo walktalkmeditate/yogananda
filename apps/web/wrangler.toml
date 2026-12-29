@@ -8,9 +8,12 @@ routes = [
 
 # Pages are served as files. Any other path falls through to the worker, which looks it up as a
 # short link, so this must stay "none": "404-page" would answer before the worker could.
+# Recordings go through the worker, which can send a part of a file, as Safari asks.
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "none"
+run_worker_first = ["/voice/*"]
 
 [observability]
 enabled = true
