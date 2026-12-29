@@ -1,7 +1,7 @@
 /** A signal too weak to answer within this counts as none, if the page is kept. */
 const PATIENCE_MS = 3000;
-/** The site's own pages. Any other address may be a short link, and is never touched. */
-const OUR_PAGES = /^\/(?:(?:book|year|saved|day)\/.*)?$/;
+/** Pages that are kept once they have been opened. Any address that is neither one of these nor kept with the altar may be a short link, and is never touched. */
+const ONCE_OPENED = /^\/(?:book|day)\//;
 const READ = "read";
 const NO_SIGNAL = "/no-signal/";
 
@@ -78,6 +78,6 @@ export function keepTheAltar(here, { version, needs }) {
     const { origin, pathname } = new URL(url);
     if (method !== "GET" || origin !== here.location.origin) return;
     if (pathname.startsWith("/_astro/")) event.respondWith(file(event, pathname));
-    else if (mode === "navigate" && OUR_PAGES.test(pathname)) event.respondWith(page(event, pathname));
+    else if (mode === "navigate" && (needs.includes(pathname) || ONCE_OPENED.test(pathname))) event.respondWith(page(event, pathname));
   });
 }

@@ -84,6 +84,14 @@ test("the altar opens with no signal", async () => {
   expect(await phone.get("/_astro/run.1.js", "cors")).toBe("the flames");
 });
 
+test("every page that is kept with the altar opens with no signal", async () => {
+  site["/anything/"] = "a page of its own";
+  const phone = browser("1", ["/", "/anything/"]);
+  await phone.start();
+  network = "down";
+  expect(await phone.get("/anything/")).toBe("a page of its own");
+});
+
 test("an address with something after the question mark is the same page", async () => {
   const phone = browser("1", ["/"]);
   await phone.start();
