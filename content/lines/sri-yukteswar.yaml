@@ -1,6 +1,2 @@
-# Placeholders until the year is chosen, except March 9, the day he died.
-- { day: "03-09", kind: quote, source: aoay-1946, at: [aoay.1946.ch12.b29.u6], text: "Look fear in the face and it will cease to trouble you." }
-- { day: "01-08", kind: quote, source: aoay-1946, at: [aoay.1946.ch12.b56.u3], text: "Is the whole world going to change for you? Change yourself." }
-- { day: "01-09", kind: quote, source: aoay-1946, at: [aoay.1946.ch12.b209.u2], text: "Wisdom is not assimilated with the eyes, but with the atoms." }
-- { day: "01-10", kind: quote, source: aoay-1946, at: [aoay.1946.ch12.b128.u1], text: "Good manners without sincerity are like a beautiful dead lady." }
-- { day: "01-11", kind: quote, source: aoay-1946, at: [aoay.1946.ch14.b40.u1], text: "Ever-new joy is evidence of His existence, convincing to our very atoms." }
+# Every line of theirs waits for its source to be cleared.
+[]

@@ -83,9 +83,9 @@ Rules, enforced by the build:
 - A reflection must link to a story.
 - Every date has exactly one line. February 29 has its own.
 
-Lines sit on real dates where one exists, such as March 7 (Yogananda's passing), March 9 (Sri Yukteswar's) and September 26 (Lahiri Mahasaya's).
+Lines sit on real dates where one exists: March 7 (Yogananda's passing), March 9 (Sri Yukteswar's), June 19 (his return to Yogananda), August 15 (the end of the war), September 26 (Lahiri Mahasaya's last words) and more, each noted beside its line. The rest are spread so that no master or subject bunches up.
 
-The split between masters follows what each one left us, not an even 73. The suggested year: Yogananda 108, Sri Yukteswar 90, Jesus 82, Lahiri Mahasaya 48, Babaji 38.
+The split between masters follows what each one left us, not an even 73. The author's year: Yogananda 128, Sri Yukteswar 88, Jesus 79, Lahiri Mahasaya 45, Babaji 26.
 
 ### Where quotes may come from
 
