@@ -3,6 +3,8 @@
  * The bank curves away to the left, so everything shrinks toward the horizon by `nearness`.
  */
 
+import { blank } from "./drawing.ts";
+
 export const CITY = { width: 2.4, above: 0.62, below: 0.2 };
 
 const SCALE = 1000;
@@ -31,12 +33,7 @@ export interface City {
 }
 
 export function drawCity(): City {
-  const make = () => {
-    const canvas = document.createElement("canvas");
-    canvas.width = CITY.width * SCALE;
-    canvas.height = (CITY.above + CITY.below) * SCALE;
-    return canvas;
-  };
+  const make = () => blank(CITY.width * SCALE, (CITY.above + CITY.below) * SCALE);
   const stone = make();
   const lights = make();
   const ink = stone.getContext("2d")!;
@@ -417,9 +414,7 @@ export function drawCity(): City {
 
 /** A country boat with a boatman at the stern pole, and a lantern in the bow. */
 export function drawBoat(): HTMLCanvasElement {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
+  const canvas = blank(512, 256);
   const ink = canvas.getContext("2d")!;
   const hull = ink.createLinearGradient(0, 176, 0, 226);
   hull.addColorStop(0, gray(0.34));

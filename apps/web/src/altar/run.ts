@@ -31,7 +31,9 @@ const FLAME_LEAVES_MS = 500;
 const STILL_S = 5;
 const FORMING_S = 11;
 const PARTING_S = 1.4;
-const BETWEEN_SCENES_MS = 250;
+/** The lamps wait to be lit until the first altars are ready, but no longer than this for the second. */
+const WAITS_MS = 1500;
+const BETWEEN_SCENES_MS = 500;
 /** The light is offered three times around, and then the eye over the altar opens for a while. */
 const ROUNDS = 3;
 const [WAKES_S, AWAKE_S, SLEEPS_S] = [1.4, 7, 3.5];
@@ -72,6 +74,8 @@ const smooth = (value: number) => {
 const furthest = () => document.documentElement.scrollHeight - innerHeight;
 const find = <T extends HTMLElement>(within: ParentNode, selector: string) => within.querySelector<T>(selector)!;
 
+/** Whether the first altars have been built and the lamps may be lit. */
+let opened = false;
 let offerings = recall<Offering[]>("lamps", []);
 const carrying = new Carrying(() => still.matches);
 
@@ -97,7 +101,6 @@ class Altar {
     this.lamp = section.querySelector<HTMLElement>(".icon.jesus [data-lamp]") ?? find(section, "[data-lamp]");
     this.lines = JSON.parse(find(section, "[data-lines]").textContent) as Spoken[];
     this.stories = JSON.parse(find(section, "[data-stories]").textContent) as Told[];
-    if (!this.guru) this.kindle();
     if (this.id === "lahiri-mahasaya" && !recall("developed", false)) this.layPlate();
   }
 
@@ -120,7 +123,7 @@ class Altar {
   }
 
   kindle(): void {
-    if (this.litAt !== undefined) return;
+    if (this.litAt !== undefined || !opened) return;
     this.litAt = performance.now();
     this.section.style.setProperty("--lit", "1");
     this.develop();
@@ -360,8 +363,29 @@ for (const altar of altars) {
     },
   );
 }
-altars.forEach((altar, i) => setTimeout(() => altar.playing?.warm(), (i + 1) * BETWEEN_SCENES_MS));
-setTimeout(() => carrying.warm(), (altars.length + 2) * BETWEEN_SCENES_MS);
+
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/**
+ * Building an altar holds the graphics card for a moment, and any flame already burning would stop with it. So the
+ * altar in view and the one after it are built in the dark, then the lamps are lit, and the others are built one at
+ * a time when all five are burning.
+ */
+async function openTheAltars(): Promise<void> {
+  const inView = Math.max(0, altars.findIndex(({ section }) => section.getBoundingClientRect().bottom > innerHeight / 2));
+  const [first, second, ...others] = [...altars.slice(inView), ...altars.slice(0, inView).reverse()];
+  await first?.playing?.warm();
+  await Promise.race([second?.playing?.warm(), pause(WAITS_MS)]);
+  opened = true;
+  altars.filter(({ guru }) => !guru).forEach((altar) => altar.kindle());
+  notice();
+  await pause(still.matches ? 0 : KINDLING_ALL_S * 1000);
+  for (const altar of others) {
+    await altar.playing?.warm();
+    await pause(BETWEEN_SCENES_MS);
+  }
+  carrying.warm();
+}
 
 /* The flowers are fresh each day. They dim with the light, warm by their lamp, and swing in the air. */
 const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].map((canvas, i) => {
@@ -510,3 +534,4 @@ const notice = () => {
 addEventListener("scroll", notice, { passive: true });
 addEventListener("resize", notice);
 notice();
+void openTheAltars();

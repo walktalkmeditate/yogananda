@@ -12,7 +12,8 @@ import {
   Smoke,
 } from "@yogananda/core";
 import { keepDetail } from "./detail.ts";
-import { link } from "./gl.ts";
+import { drawingsFor } from "./drawings.ts";
+import { link, linkQuietly } from "./gl.ts";
 import { looseDrawer, type LooseThings } from "./loose.ts";
 import { FINGER, placeGlints } from "./places.ts";
 import { room } from "./room.ts";
@@ -157,32 +158,34 @@ interface Loaded {
 }
 
 /** Loads the scene onto the graphics card. Runs again if the browser takes the card back. */
-function prepare(gl: WebGLRenderingContext, scene: Scene): Loaded {
+async function prepare(gl: WebGLRenderingContext, scene: Scene, id: string): Promise<Loaded> {
+  const sizes = { OFFERED: OFFERED_AT_MOST, TOUCHES, VESSEL: VESSELS[scene.vessel ?? "clay"], ...scene.sizes };
+  const source = Object.entries(sizes).reduce(
+    (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
+    [prelude, eye, shrine, offeredLamps, scene.view, scene.finish ?? finish].join("\n"),
+  );
+  const drawing = drawingsFor(id, scene);
+  const program = await linkQuietly(gl, source);
+  const drawings = Object.entries(await drawing);
+
   const corners = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, corners);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  const drawings = Object.entries(scene.textures?.() ?? {});
   const bakes = scene.bakes ?? [];
   bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
-
-  const sizes = { OFFERED: OFFERED_AT_MOST, TOUCHES, VESSEL: VESSELS[scene.vessel ?? "clay"], ...scene.sizes };
-  const source = Object.entries(sizes).reduce(
-    (text, [name, size]) => text.replaceAll(new RegExp(`\\b${name}\\b`, "g"), String(size)),
-    [prelude, eye, shrine, offeredLamps, scene.view, scene.finish ?? finish].join("\n"),
-  );
-  const program = link(gl, source);
+  gl.useProgram(program);
   const places = new Map<string, WebGLUniformLocation | null>();
   const place = (name: string) => {
     if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
     return places.get(name) ?? null;
   };
 
-  drawings.forEach(([name, image], unit) => {
+  drawings.forEach(([name, { width, height, data }], unit) => {
     smoothTexture(gl, unit);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
     gl.uniform1i(place(name), unit);
   });
   bakes.forEach((bake, i) => gl.uniform1i(place(bake.name), drawings.length + i));
@@ -216,7 +219,7 @@ export interface Playing {
   /** Draws again now, for a visitor who asked for no motion. */
   refresh(): void;
   /** Builds the scene before it is first seen, so scrolling to it doesn't stutter. */
-  warm(): void;
+  warm(): Promise<void>;
   /** A petal comes loose at this place in the window, in pixels, moving at this pace in window heights a second. */
   shed(x: number, y: number, pace: Point): void;
   /** How the lamp's own flame stands just now, or one of the five on the altar that holds them. */
@@ -232,8 +235,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false, powerPreference: "low-power" });
   const flames = (altar.icons ?? [altar.lamp]).map(() => new Flame());
   const flameAt = (i = 0) => flames[i] ?? flames[0]!;
-  if (!gl) return { refresh() {}, warm() {}, shed() {}, flame: flameAt, flare() {}, under: () => undefined };
+  if (!gl) return { refresh() {}, warm: async () => {}, shed() {}, flame: flameAt, flare() {}, under: () => undefined };
   let loaded: Loaded | undefined;
+  let loading: Promise<void> | undefined;
+  let drawn = false;
   let broken = false;
   let restored = 0;
 
@@ -307,15 +312,26 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       };
     });
 
+  /** Loads the scene once, however many ask for it. */
+  const build = (): Promise<void> => {
+    const card = restored;
+    loading ??= prepare(gl, scene, altar.section.id).then(
+      (made) => {
+        if (card === restored && !gl.isContextLost()) loaded = made;
+      },
+      (error: unknown) => {
+        if (card !== restored) return;
+        broken = true;
+        canvas.hidden = true;
+        console.error(error);
+      },
+    );
+    return loading;
+  };
+
   const draw = (time: number, passed = 0) => {
-    try {
-      loaded ??= prepare(gl, scene);
-    } catch (error) {
-      broken = true;
-      canvas.hidden = true;
-      console.error(error);
-      return;
-    }
+    if (!loaded) return;
+    drawn = true;
     const { set } = loaded;
     loaded.use();
     const box = canvas.getBoundingClientRect();
@@ -506,6 +522,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const refresh = () => {
     cancelAnimationFrame(frame);
     if (broken || gl.isContextLost() || !seen) return;
+    if (!loaded) return void build().then(() => loaded && refresh());
     if (still.matches) draw(OPENING_TIME);
     else if (!document.hidden) frame = requestAnimationFrame(step);
   };
@@ -522,7 +539,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     cancelAnimationFrame(frame);
   });
   canvas.addEventListener("webglcontextrestored", () => {
-    loaded = undefined;
+    loaded = loading = undefined;
+    drawn = false;
     /* A card that is taken back while a shader is being built looks just like a shader that can't be built. */
     restored += 1;
     broken &&= restored > GIVES_UP_AFTER;
@@ -535,8 +553,10 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
 
   return {
     refresh,
-    warm() {
-      if (!loaded && !broken && !gl.isContextLost()) draw(OPENING_TIME);
+    async warm() {
+      if (broken || gl.isContextLost()) return;
+      await build();
+      if (!drawn) draw(OPENING_TIME);
     },
     shed(x, y, pace) {
       const box = canvas.getBoundingClientRect();

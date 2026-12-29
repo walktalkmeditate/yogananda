@@ -13,6 +13,20 @@ export function seeded(seed: number): () => number {
   };
 }
 
+/** A blank canvas, on the page or in a worker. */
+export function blank(width: number, height: number): HTMLCanvasElement {
+  if (typeof document === "undefined") {
+    const canvas = new OffscreenCanvas(width, height);
+    /* Drawn by the processor, since the graphics card is busy with the page. */
+    canvas.getContext("2d", { willReadFrequently: true });
+    return canvas as unknown as HTMLCanvasElement;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
 export interface Sheet {
   canvas: HTMLCanvasElement;
   ink: CanvasRenderingContext2D;
@@ -20,9 +34,7 @@ export interface Sheet {
 
 /** A sheet of paper for part of a scene, measured in the scene's own units. */
 export function sheet(x: number, y: number, width: number, height: number, scale: number, ground?: string): Sheet {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const canvas = blank(Math.round(width * scale), Math.round(height * scale));
   const ink = canvas.getContext("2d")!;
   if (ground) {
     ink.fillStyle = ground;
