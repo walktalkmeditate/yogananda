@@ -198,18 +198,25 @@ def _harvest_footnotes(bookfn: Tag, chapter_ordinal, footnotes, footnote_home) -
 
 
 def _attach_notes(chapters, footnotes, footnote_home, block_refs) -> None:
+    home_of_block = {id(block): chapter.ordinal for chapter in chapters for block in chapter.blocks}
+    linked = {footnote_id for _, refs in block_refs for footnote_id in refs}
+
+    def meant(footnote_id: str, chapter: int) -> str:
+        """The book links 27-6 to 26-6 by mistake, which leaves its own 27-6 without a marker."""
+        own = f"FN{chapter}-{footnote_id.rpartition('-')[2]}"
+        return own if own in footnotes and own not in linked else footnote_id
+
     referenced: set[str] = set()
     for block, refs in block_refs:
         notes = []
-        for footnote_id in refs:
+        for footnote_id in (meant(ref, home_of_block[id(block)]) for ref in refs):
             if footnote_id not in footnotes:
                 raise BookError(f"footnote {footnote_id} referenced but never defined")
             notes.append(footnotes[footnote_id])
             referenced.add(footnote_id)
         if notes:
             block.note = "\n\n".join(notes)
-    # Unreferenced footnotes (the book has one: FN27-6) still belong to their chapter;
-    # park them on its last block rather than dropping text.
+    # A footnote without a marker still belongs to its chapter: it goes on the last block rather than being dropped.
     for footnote_id, text in footnotes.items():
         if footnote_id in referenced:
             continue

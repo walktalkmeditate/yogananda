@@ -89,6 +89,26 @@ class TestFootnotes:
         assert "The note continues" not in all_text
 
 
+def two_chapters(marker: str, second_note: str):
+    chapter = """<div class="chapter"><div class="chapnumber"><h2>CHAPTER: {n}</h2></div>
+        <div class="chaptitle"><h3>Title</h3></div>{body}</div>"""
+    note = '<div class="bookfn"><p><a id="{id}">note</a> {text}</p></div>'
+    first = '<p>One <a href="#FN1-1" class="pginternal"><sup>1-1</sup></a></p>' + note.format(id="FN1-1", text="first")
+    second = f'<p>Two <a href="#{marker}" class="pginternal"><sup>1-1</sup></a></p><p>Last</p>' + note.format(id=second_note, text="second")
+    html = chapter.format(n=1, body=first) + chapter.format(n=2, body=second)
+    return parse_work(html, expected_chapters=2).chapters[1].blocks
+
+
+class TestFootnotesAcrossChapters:
+    def test_a_marker_that_names_another_chapter_by_mistake_finds_its_own_note(self):
+        blocks = two_chapters(marker="FN1-1", second_note="FN2-1")
+        assert [block.note for block in blocks] == ["note second", None]
+
+    def test_a_marker_may_send_the_reader_to_another_chapters_note(self):
+        blocks = two_chapters(marker="FN1-1", second_note="FN2-9")
+        assert blocks[0].note == "note first"
+
+
 class TestBoilerplateExclusion:
     def test_preface_prose_is_excluded(self, work):
         all_text = " ".join(b.text for c in work.chapters for b in c.blocks)
