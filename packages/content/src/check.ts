@@ -1,4 +1,4 @@
-import { allDays, type Line } from "@yogananda/core";
+import { allDays, placeIn, type Line } from "@yogananda/core";
 
 /** Why we may use something. */
 export type Basis = "public-domain" | "permission" | "under-review";
@@ -23,6 +23,14 @@ export interface Source {
   year: number;
   basis: Basis;
   why: string;
+  /** Whether the site gives all of it to read, and not only lines from it. */
+  whole?: boolean;
+}
+
+/** Someone the book tells of. Their lamp can be lit when their chapter is read. */
+export interface Saint {
+  chapter: number;
+  name: string;
 }
 
 export const SURENESS = {
@@ -50,6 +58,7 @@ export interface Content {
   sentences: Record<string, Record<string, string>>;
   lines: Line[];
   stories: Story[];
+  saints: Saint[];
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -132,10 +141,19 @@ function checkStories({ stories, masters }: Content): string[] {
   });
 }
 
+function checkSaints({ saints, sentences }: Content): string[] {
+  const chapters = new Set(Object.values(sentences).flatMap((source) => Object.keys(source).map((id) => placeIn(id)?.chapter)));
+  return saints.flatMap(({ chapter, name }, i) => {
+    if (!chapters.has(chapter)) return [`${name}: the book has no chapter ${chapter}`];
+    return saints.findIndex((other) => other.chapter === chapter) === i ? [] : [`Chapter ${chapter} has two saints`];
+  });
+}
+
 function checkRelease(content: Content): string[] {
   const taken = new Set(content.lines.map((line) => line.day));
   const missing = allDays().filter((day) => !taken.has(day));
-  const used = new Set(content.lines.map((line) => line.source));
+  const whole = Object.keys(content.sources).filter((id) => content.sources[id]!.whole);
+  const used = new Set([...content.lines.map((line) => line.source), ...whole]);
   const waiting = [...used].filter((id) => content.sources[id]?.basis === "under-review");
   return [
     ...(missing.length ? [`${missing.length} dates have no line: ${missing.slice(0, 5).join(", ")}`] : []),
@@ -155,6 +173,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...content.lines.flatMap((line) => checkLine(line, content)),
     ...doubled.map((day) => `${day} has two lines`),
     ...checkStories(content),
+    ...checkSaints(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }

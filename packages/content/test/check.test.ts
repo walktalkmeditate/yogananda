@@ -21,6 +21,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   sentences: { book: sentences },
   lines: [{ ...good, ...line }],
   stories: [],
+  saints: [],
   ...more,
 });
 
@@ -118,6 +119,30 @@ describe("check for release", () => {
     const waiting = year();
     waiting.sources["book"]!.basis = "under-review";
     expect(check(waiting, { release: true })[0]).toMatch(/under review/);
+  });
+});
+
+describe("check the book", () => {
+  it("refuses to release a whole book that waits on the lawyer, whether or not a line comes from it", () => {
+    const lines = allDays().map((day) => ({ ...good, day }));
+    const sources = { ...content({}).sources, long: { title: "Long", author: "B", edition: "first", year: 1946, basis: "under-review" as const, why: "waiting", whole: true } };
+    expect(check(content({}, { lines, sources }))).toEqual([]);
+    expect(check(content({}, { lines, sources }), { release: true })).toEqual(["Source long is still under review"]);
+  });
+});
+
+describe("check saints", () => {
+  const book = { "aoay.1946.ch03.b1.u1": "Hi.", "aoay.1946.ch04.b1.u1": "Ho." };
+  const withSaints = (...saints: { chapter: number; name: string }[]) => check(content({}, { saints, sentences: { book: { ...sentences, ...book } } }));
+
+  it("accepts one saint to a chapter", () => {
+    expect(withSaints({ chapter: 3, name: "A" }, { chapter: 4, name: "B" })).toEqual([]);
+  });
+  it("rejects a chapter that isn't in the book", () => {
+    expect(withSaints({ chapter: 5, name: "A" })).toEqual(["A: the book has no chapter 5"]);
+  });
+  it("rejects two saints in one chapter, whose lamps would stand in one place", () => {
+    expect(withSaints({ chapter: 3, name: "A" }, { chapter: 3, name: "B" })).toEqual(["Chapter 3 has two saints"]);
   });
 });
 

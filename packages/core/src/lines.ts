@@ -1,4 +1,5 @@
 import { dayKey, dayNumber } from "./calendar.ts";
+import type { Saved } from "./saves.ts";
 
 export interface Line {
   /** The date it belongs to, as MM-DD. */
@@ -22,8 +23,8 @@ export function lineOfTheDay(lines: Line[], date: Date): Line | undefined {
   return lineForDay(lines, date) ?? lines[dayNumber(date) % lines.length];
 }
 
-/** The line as it's shown. Only a master's own words wear quotation marks. */
-export function asSpoken({ kind, text }: Pick<Line, "kind" | "text">): string {
+/** Words as they're shown. Only a master's own wear quotation marks, and a sentence of the book keeps the ones it has. */
+export function asSpoken({ kind, text }: Pick<Saved, "kind" | "text">): string {
   return kind === "quote" ? `“${text.replaceAll("“", "‘").replaceAll("”", "’")}”` : text;
 }
 

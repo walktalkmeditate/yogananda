@@ -1,12 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { Line } from "@yogananda/core";
+import type { Chapter, Line } from "@yogananda/core";
 import { parse } from "yaml";
 import type { Content } from "./check.ts";
-
-interface Book {
-  chapters: { blocks: { id: string; note?: string | null; units: { id: string; text: string }[] }[] }[];
-}
 
 /** The repo's root, from any folder inside it. */
 export function findRoot(from: string): string {
@@ -17,16 +13,19 @@ export function findRoot(from: string): string {
 
 const readYaml = <T>(path: string): T => parse(readFileSync(path, "utf8")) as T;
 
-function sentencesOf(root: string, source: string): Record<string, string> {
+export function chaptersOf(root: string, source: string): Chapter[] {
   const path = join(root, "private", "book", `${source}.json`);
   if (!existsSync(path)) {
     throw new Error(`${path} is missing, so quotes can't be checked. Run "npm run book" first.`);
   }
-  const book = JSON.parse(readFileSync(path, "utf8")) as Book;
-  const blocks = book.chapters.flatMap((chapter) => chapter.blocks);
+  return (JSON.parse(readFileSync(path, "utf8")) as { chapters: Chapter[] }).chapters;
+}
+
+function sentencesOf(root: string, source: string): Record<string, string> {
+  const blocks = chaptersOf(root, source).flatMap((chapter) => chapter.blocks);
   return Object.fromEntries([
     ...blocks.flatMap((block) => block.units.map((unit) => [unit.id, unit.text])),
-    ...blocks.filter((block) => block.note).map((block) => [`${block.id}.note`, block.note]),
+    ...blocks.flatMap((block) => (block.note ? [[`${block.id}.note`, block.note]] : [])),
   ]);
 }
 
@@ -48,5 +47,6 @@ export function load(root: string): Content {
     sentences: Object.fromEntries(Object.keys(sources).map((id) => [id, sentencesOf(root, id)])),
     lines: [...linesIn(join(content, "lines")), ...linesIn(join(root, "private", "lines"))],
     stories: readYaml(join(content, "stories.yaml")),
+    saints: readYaml(join(content, "saints.yaml")),
   };
 }

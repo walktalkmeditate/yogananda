@@ -1,4 +1,6 @@
 export * from "./air.ts";
+export * from "./backup.ts";
+export * from "./book.ts";
 export * from "./calendar.ts";
 export * from "./circling.ts";
 export * from "./in-the-air.ts";

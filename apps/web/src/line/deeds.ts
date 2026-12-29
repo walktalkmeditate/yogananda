@@ -1,4 +1,4 @@
-import { asSpoken, isSaved, save, unsave, type Saved } from "@yogananda/core";
+import { asSpoken, isSaved, save, toSave, unsave, type Saved } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
@@ -69,7 +69,7 @@ export function attend(within: ParentNode, line: () => Spoken, say: (words: stri
   };
   saveIt.addEventListener("click", () => {
     const kept = isSaved(saves(), line());
-    keepSaves(kept ? unsave(saves(), line()) : save(saves(), line(), line().from, Date.now()));
+    keepSaves(kept ? unsave(saves(), line()) : save(saves(), toSave(line(), line().from), Date.now()));
     if (isSaved(saves(), line()) === kept) say("This browser isn’t letting the site save anything. A private window does that.");
     else say(kept ? "It’s no longer saved." : "Saved on this device. Only you can see it.");
   });
