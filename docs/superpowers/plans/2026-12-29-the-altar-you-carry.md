@@ -1,6 +1,6 @@
 # The altar you carry: plan
 
-**Status:** the author's idea, 2026-12-29, from a meditation. Approved 2026-12-29: built before the notes, and both before launch. Steps 1 and 2 are built. Step 1 waits for an hour on a real phone, step 2 for a real airplane mode.
+**Status:** the author's idea, 2026-12-29, from a meditation. Approved 2026-12-29: built before the notes, and both before launch. Steps 1, 2 and 3 are built. Step 1 waits for an hour on a real phone, step 2 for a real airplane mode, and step 3 for the author to do arati on a phone.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). The bedside altar that was to come with the apps becomes part of this.
 
 Someone who travels can't bring the pictures of the masters. So they stand their phone on its side, and it is the altar: all five, lamps lit, alive, and never going dark. This is the site's gateway. The lines and the book are reached through it.
@@ -47,6 +47,9 @@ The wall behind the five opens onto one landscape of all their places, the sun k
 - An altar that only touched the edge of the screen counted as in view, so a middle altar drew three scenes at once. Now only the one in view is drawn, on the upright page as well.
 - Left alone, it goes from 60 pictures a second to 30, and to 20 once it has settled.
 - One visit to the altar keeps 26 files, about 2 MB: the altar, the year, the saved lines and the list of chapters. A chapter is kept once it has been opened. Recordings aren't kept.
+- The altar's day begins at four in the morning by the visitor's own clock, so a late sitting still belongs to the evening before it. The lines change at midnight.
+- Only the altar of five waits to be lit. Each master's own altar burns as it did, so nobody who follows a link finds one dark.
+- A hand that circles quickly often lets go just short of the third round. Most of the way around counts as closing it.
 - Any address that isn't one of the site's own pages may be a short link, so the service worker never touches it.
 - Safari clears a site that hasn't been touched for seven days, but not one on the Home Screen. A traveler's altar belongs on the Home Screen.
 - Turning the phone opens the altar without a tap, but a browser only gives up its own bars after one. So the first touch offers "Hide the browser", and an iPhone, which can't, isn't offered it.

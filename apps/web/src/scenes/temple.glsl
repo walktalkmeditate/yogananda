@@ -6,6 +6,10 @@ uniform float uToday;
 /* How far the carved eye over the altar has woken, 0 to 1. */
 uniform float uAwake;
 
+/* How far the room has dimmed around the flame lifted in arati, and whether the lamps wait for the morning's flame. */
+uniform float uArati;
+uniform float uWaiting;
+
 /* The sun rises and sets behind the middle of the altar. */
 const float SUN_X = 1.2;
 /* How far below the scene's horizon the water ends, how tall the snows stand, and how far the land has come into view. */
@@ -241,6 +245,7 @@ void main() {
     }
     if (heat > 0.01) r += heat * 0.011 * (vec2(noise(vec2(px.x / uFlameSize * 5.0, px.y / uFlameSize * 3.0 + uTime * 7.0)), noise(vec2(px.x / uFlameSize * 4.0 + 9.0, px.y / uFlameSize * 3.0 + uTime * 6.0))) - 0.5);
     landscape(r, q, vec2(mid, uSize.x - mid) / half_, (pixelOf(uMoonAt.xy).x - mid) / half_, tone, fire);
+    fire *= 1.0 - 0.6 * uArati;
     /* The star opens, and the altar stands inside the spiritual eye. */
     if (uOpen > 0.0) {
       vec2 e = vec2(px.x - mid, uPictures[CENTER].y - across * 0.43 - px.y);
@@ -336,6 +341,12 @@ void main() {
       fire = mix(fire, mix(EMBER, FLAME, 0.5) * (0.5 - 0.9 * d.y) * wick.w * strength, body);
     }
     oilLamp(px, wick.xy, wick.z, float(i) * 3.0 + 1.0, wick.w, body, tone, fire);
+    /* While they wait, one wick has kept an ember. */
+    if (i == CENTER && uWaiting > 0.0) {
+      float away = length(px - wick.xy + vec2(-0.004, 0.105) * wick.z) / wick.z;
+      float breath = 0.62 + 0.38 * sin(uTime * 1.35);
+      fire += uWaiting * breath * (mix(EMBER, FLAME, 0.55) * (2.4 * exp(-sq(away / 0.05)) + 0.75 * exp(-away * 5.5)) + EMBER * 0.34 * exp(-away * 1.15));
+    }
   }
   for (int i = 0; i < OFFERED; i++) {
     vec4 lamp = uOffered[i];
@@ -346,6 +357,7 @@ void main() {
     oilLamp(px, at, lamp.z * uUnit * 1.2, float(i) * 5.0 + 2.0, 1.0, vec2(clamp(blown.x * 2.4, -1.4, 1.4), 1.0), tone, fire);
   }
 
+  tone *= 1.0 - 0.62 * uArati;
   vec2 edge = (px / uSize - 0.5) * vec2(0.9, 0.8);
   tone *= 1.0 - 0.93 * dot(edge, edge);
   float gone = smoothstep(0.0, 0.75, abs(uAway));

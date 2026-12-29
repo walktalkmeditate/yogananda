@@ -41,6 +41,8 @@ const spoken = spokenLines(lines, content);
     }
   </div>
 
+  <button type="button" class="gift" data-gift></button>
+
   <div class="words">
     <h2 data-who></h2>
     <blockquote><p data-line></p></blockquote>
@@ -50,8 +52,8 @@ const spoken = spokenLines(lines, content);
       <LineDeeds />
       <button type="button" class="glyph" data-offer aria-label="Offer the light"><Icon name="offer" /></button>
       <button type="button" class="glyph" data-minute aria-label="Sit for one minute"><Icon name="sit" /></button>
-      <p class="said" role="status" data-said></p>
     </div>
+    <p class="said" role="status" data-said></p>
   </div>
 
   <script type="application/json" data-lines set:html={json(spoken)} />

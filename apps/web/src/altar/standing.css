@@ -35,6 +35,25 @@
 :root[data-standing] .icon a span {
   visibility: hidden;
 }
+/* What the altar of five has to say is cut into that ledge, and wears off. */
+:root[data-standing] .temple .words {
+  position: relative;
+}
+:root[data-standing] .temple .said {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  opacity: 0;
+}
+:root[data-standing]:not([data-sitting]) .temple .said[data-fresh] {
+  visibility: visible;
+  opacity: 1;
+}
 
 @media (min-aspect-ratio: 4/5) {
   :root[data-standing] .temple .five {

@@ -5,12 +5,21 @@ import prelude from "../scenes/shader/prelude.glsl?raw";
 import view from "./held.glsl?raw";
 
 const TRAIL = 32;
+const HANDS = 4;
 /** How long the eye keeps the line of a moving flame. */
 const KEPT_S = 1.5;
 /** How far the light reaches around the flame, in flames. */
 const REACH = 5;
 /** How strongly a flame is swept back by its own movement. */
 const SWEPT = 0.42;
+
+/** A hand held to the flame, in the window, and how much light has gathered under it, 0 to 1. */
+export interface Lit {
+  x: number;
+  y: number;
+  reach: number;
+  light: number;
+}
 
 interface Passed {
   x: number;
@@ -22,7 +31,8 @@ interface Passed {
 export class HeldFlame {
   x: number;
   y: number;
-  readonly size: number;
+  size: number;
+  hands: Lit[] = [];
   private readonly body = new Flame();
   private readonly canvas = document.createElement("canvas");
   private readonly draw: (now: number) => void;
@@ -70,7 +80,7 @@ export class HeldFlame {
     if (!gl) return () => {};
     let program: WebGLProgram;
     try {
-      program = link(gl, [prelude.replaceAll(/OFFERED|TOUCHES/g, "1"), view.replaceAll("TRAIL", String(TRAIL))].join("\n"));
+      program = link(gl, [prelude.replaceAll(/OFFERED|TOUCHES/g, "1"), view.replaceAll("TRAIL", String(TRAIL)).replaceAll("HANDS", String(HANDS))].join("\n"));
     } catch (error) {
       console.error(error);
       return () => {};
@@ -80,8 +90,9 @@ export class HeldFlame {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const at = (name: string) => gl.getUniformLocation(program, name);
-    const places = { size: at("uSize"), time: at("uTime"), flame: at("uFlame"), high: at("uFlameSize"), body: at("uBody"), beat: at("uBeat"), trail: at("uTrail") };
+    const places = { size: at("uSize"), time: at("uTime"), flame: at("uFlame"), high: at("uFlameSize"), body: at("uBody"), beat: at("uBeat"), trail: at("uTrail"), hands: at("uHands") };
     const passed = new Float32Array(TRAIL * 4);
+    const lit = new Float32Array(HANDS * 4);
 
     return (now) => {
       const ratio = Math.min(devicePixelRatio, 2);
@@ -99,8 +110,10 @@ export class HeldFlame {
         const one = trail[Math.round((i / (TRAIL - 1)) * (trail.length - 1))] ?? { x, y, at: -Infinity };
         passed.set([one.x * ratio, one.y * ratio, Math.min(1, (now - one.at) / 1000 / KEPT_S)], i * 4);
       }
-      const all = [...trail, { x, y }];
-      const reach = size * REACH;
+      lit.fill(0);
+      this.hands.slice(0, HANDS).forEach((hand, i) => lit.set([hand.x * ratio, hand.y * ratio, hand.reach * ratio, hand.light], i * 4));
+      const all = [...trail, { x, y }, ...this.hands];
+      const reach = Math.max(size * REACH, ...this.hands.map((hand) => hand.reach * 3));
       const left = Math.min(...all.map((one) => one.x)) - reach;
       const right = Math.max(...all.map((one) => one.x)) + reach;
       const top = Math.min(...all.map((one) => one.y)) - reach;
@@ -115,6 +128,7 @@ export class HeldFlame {
       gl.uniform2f(places.body, this.body.lean, this.body.height);
       gl.uniform1f(places.beat, 3);
       gl.uniform4fv(places.trail, passed);
+      gl.uniform4fv(places.hands, lit);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
   }

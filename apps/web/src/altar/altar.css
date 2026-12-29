@@ -366,7 +366,7 @@ blockquote p[data-size="small"] {
 }
 
 /* One minute: everything steps back but the picture, the flame and the line. */
-[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, nav, header, .look) {
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, nav, header, .look) {
   opacity: 0;
   visibility: hidden;
 }
@@ -377,7 +377,7 @@ blockquote p[data-size="small"] {
 [data-sitting] body * {
   pointer-events: none !important;
 }
-:is(.deeds, .from, .occasion, .said, .spots, .behind, nav, header, .look) {
+:is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, nav, header, .look) {
   transition:
     opacity 1.6s,
     visibility 1.6s;
@@ -408,6 +408,50 @@ blockquote p[data-size="small"] {
   position: relative;
   display: grid;
   justify-items: center;
+}
+/* The light a picture has lost: to a lamp not lit yet, or to the dark that a lifted flame shines in. */
+.temple .picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--arch);
+  background: radial-gradient(
+    circle calc(var(--center) * 1.15) at var(--hand-x, 0) var(--hand-y, 0),
+    rgb(0 0 0 / calc(1 - var(--hand, 0))),
+    rgb(0 0 0 / calc(1 - 0.72 * var(--hand, 0))) 38%,
+    #000
+  );
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+/* The flower of the day. */
+.gift {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.gift canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gift[data-held] {
+  z-index: 3;
+  cursor: grabbing;
+}
+/* Hands are held to the flame, and nothing else on the page is under them. */
+[data-blessing] {
+  touch-action: none;
+}
+[data-blessing] body * {
+  pointer-events: none !important;
 }
 .icon a {
   color: var(--stone-ink-quiet);
@@ -455,8 +499,21 @@ blockquote p[data-size="small"] {
   justify-content: center;
   margin-left: 0;
 }
-:is(.temple, .within) .said {
+.within .said {
   flex-basis: 100%;
+}
+/* What is said here is for now, so it stays in view, even where a long line reaches past the window. */
+.temple .said {
+  justify-self: stretch;
+  margin: -1.4rem calc(-1 * var(--side)) 0;
+  padding: 1.75rem var(--side) calc(0.6rem + env(safe-area-inset-bottom));
+  text-wrap: balance;
+  pointer-events: none;
+}
+:root:not([data-standing]) .temple .said[data-low] {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, #0b0907 1.6rem);
 }
 .within .shelf {
   justify-content: center;

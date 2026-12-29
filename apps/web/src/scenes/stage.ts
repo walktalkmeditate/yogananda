@@ -116,6 +116,9 @@ export interface Telling {
   glass?(): number;
   /** On the altar that holds several, how far each lamp has been lit. */
   each?(): number[];
+  /** How far the room has dimmed around a flame lifted before the five, and whether their lamps wait to be lit, 0 to 1. */
+  arati?(): number;
+  waiting?(): number;
   /** Which of those pictures today's line belongs to. */
   today?(): number;
 }
@@ -452,6 +455,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
         return [x, y, size, lit[i] ?? 1];
       }));
       set("uToday", telling.today?.() ?? -1);
+      set("uArati", telling.arati?.() ?? 0);
+      set("uWaiting", telling.waiting?.() ?? 0);
     }
     set("uGlass", telling.glass ? Math.max(0.001, telling.glass()) : 0);
 

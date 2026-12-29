@@ -5,6 +5,8 @@ const STRIDE = 0.025;
 /** A sharper turn than this is a hand going back the way it came, not going around. */
 const SHARPEST = 2;
 const FULL = 2 * Math.PI;
+/** Someone who has been circling and lets go this far around meant to close the circle. */
+const NEARLY = 0.72 * FULL;
 
 /** Follows a hand that circles a flame before an altar, and counts the circles, whichever way they go. */
 export class Circling {
@@ -30,8 +32,19 @@ export class Circling {
     this.least = Math.min(this.least, this.turned);
     this.most = Math.max(this.most, this.turned);
     if (this.most - this.least < FULL) return false;
+    this.count();
+    return true;
+  }
+
+  /** The hand lets go. True if that closes one more circle. */
+  close(): boolean {
+    if (!this.rounds || this.most - this.least < NEARLY) return false;
+    this.count();
+    return true;
+  }
+
+  private count(): void {
     this.least = this.most = this.turned;
     this.rounds += 1;
-    return true;
   }
 }

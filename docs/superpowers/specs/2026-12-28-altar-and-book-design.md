@@ -64,7 +64,9 @@ The page is a way inward: from the altar in front of you to the light the altar 
 | Yogananda | a rose on the sea, and the waves break gold | after the ocean, a broom |
 | You | a flame inside the dark glass, in a ring around where the light forms | |
 
-- **Offering the light.** On the altar of five, circle the flame before the pictures, or press "Offer the light" and it circles by itself. Each time around, the lamps leap and petals fall. After the third, the carved eye over the altar opens for a few seconds.
+- **Lighting the lamps.** Each morning, from four o'clock, the lamps on the altar of five are out, and one wick keeps an ember. A touch lights Jesus's lamp, and its flame goes on to Babaji, Lahiri Mahasaya, Sri Yukteswar and Yogananda. They burn until the next morning. Sitting for a minute lights them too.
+- **The flower.** One a day, a different kind each day, waits on the ledge. Drag it to one of the five, or press it, and it lies there until morning. Its petals fall through the night.
+- **Offering the light.** On the altar of five, circle the flame before the pictures, or press "Offer the light" and it circles by itself. The room dims, and each face is lit as the flame passes it. Each time around, the lamps leap and petals fall. After the third, the carved eye over the altar opens for a few seconds, and the flame comes to rest before the five. Hold your hands to it (fingers on the glass, a pointer brought near, or the space bar), and light gathers under them to be carried to the eyes. If nobody does, it is set down after fifteen seconds.
 - **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
 - **The photograph that wouldn't take.** The first time, Lahiri Mahasaya's picture comes up out of blank silver. The photograph itself is never altered.
 - **Nights that are different.** Lamps fill the scene on December 25, March 7, March 9 and September 26 at that master's altar, and at all five on Guru Purnima, July's last full moon.

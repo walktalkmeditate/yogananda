@@ -1,5 +1,6 @@
 export * from "./air.ts";
 export * from "./backup.ts";
+export * from "./blessing.ts";
 export * from "./book.ts";
 export * from "./calendar.ts";
 export * from "./circling.ts";
@@ -15,4 +16,5 @@ export * from "./shy.ts";
 export * from "./sitting.ts";
 export * from "./star.ts";
 export * from "./sun.ts";
+export * from "./tending.ts";
 export * from "./zones.ts";
