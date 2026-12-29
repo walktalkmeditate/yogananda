@@ -15,6 +15,7 @@ ALIKE = [
     {"rite", "right"},
     {"mote", "moat"},
     {"hie", "high"},
+    {"mien", "mean"},
     {"duty's", "duties"},
     {"considerest", "considerst"},
     {"good by", "goodbye"},
