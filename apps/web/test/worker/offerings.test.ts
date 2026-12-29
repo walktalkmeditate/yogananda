@@ -89,9 +89,19 @@ describe("an offering", () => {
     await press(button("welcome"));
     expect([(await shown("day=03-09")).length, (await shown("chapter=12")).length]).toEqual([1, 0]);
   });
+  it("on a daily line says which words it was about, because a day can be given another line", async () => {
+    await offer({ at: ["aoay.1946.ch12.b9.u1"], day: "03-09" });
+    await press(button("welcome"));
+    expect((await shown("day=03-09"))[0]).toMatchObject({ about: "Look fear in the face." });
+  });
   it("sent twice by a phone with a bad signal is one offering", async () => {
     const [first, second] = [await idOf(await offer()), await idOf(await offer())];
     expect([first === second, sent.length]).toEqual([true, 1]);
+  });
+  it("sent again after the author answered says what the answer was", async () => {
+    await offer();
+    await press(button("decline"));
+    expect(await (await offer()).json()).toMatchObject({ state: "declined" });
   });
   it("sent again with other words, before anyone answered, is the newer one", async () => {
     await offer();
@@ -221,7 +231,12 @@ describe("the author's answer", () => {
 
 describe("whoever wrote it", () => {
   const own = { Authorization: `Bearer ${good.key}` };
-  const state = async () => ((await (await ask("POST", "/api/offerings/mine", { keys: [good.key, "b".repeat(43)] })).json()) as { states: (string | null)[] }).states;
+  const found = async () => ((await (await ask("POST", "/api/offerings/mine", { keys: [good.key, "b".repeat(43)] })).json()) as { offerings: ({ id: string; state: string } | null)[] }).offerings;
+  const state = async () => (await found()).map((one) => one?.state ?? null);
+  it("can find it again if the answer never came", async () => {
+    const id = await idOf(await offer());
+    expect((await found())[0]).toEqual({ id, state: "waiting" });
+  });
   it("can see whether it was read", async () => {
     await offer();
     const before = await state();

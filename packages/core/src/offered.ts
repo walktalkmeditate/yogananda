@@ -9,6 +9,8 @@ export interface Left {
   name: string;
   /** One of the mala's signs, or nothing for a plain flame. */
   sign: string;
+  /** On a daily line, the words it is about. A day can be given another line later. */
+  about?: string;
 }
 
 /** Marks the note on these words as offered, or as taken back. */
@@ -19,6 +21,9 @@ export function offeredAs(saves: Saved[], words: Pick<Saved, "at" | "text">, off
     return { ...one, note: { ...note, ...(offered && { offered }) } };
   });
 }
+
+/** The words whose note was offered with this key. */
+export const holding = (saves: Saved[], key: string): Saved | undefined => saves.find(({ note }) => note?.offered?.key === key);
 
 /** Whether a note reads otherwise now than when it was offered. */
 export const isChanged = ({ on, offered }: Note): boolean => offered !== undefined && offered.on !== on;

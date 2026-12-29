@@ -98,7 +98,7 @@ async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const id = await idFrom(key);
   const before = await rowOf(env, id);
   const isTheSame = before && before.at === JSON.stringify(at) && before.day === (day ?? null) && before.words === words && before.name === name && before.sign === sign;
-  if (isTheSame) return json({ id }, 201);
+  if (isTheSame) return json({ id, state: before.state }, 201);
 
   const place = await placeOf(env, at, day);
   if (!place) return refuse("place");
@@ -112,14 +112,14 @@ async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<
     .bind(id, place.chapter ?? null, place.day ?? null, JSON.stringify(at), place.about, words, name, sign, Date.now())
     .first<OfferingRow>();
   ctx.waitUntil(ringFor(env, row!));
-  return json({ id }, 201);
+  return json({ id, state: row!.state }, 201);
 }
 
 async function show(url: URL, env: Env): Promise<Response> {
   const [chapter, day] = [url.searchParams.get("chapter"), url.searchParams.get("day")];
   if (!chapter === !day) return refuse("place");
-  const asked = chapter ? env.DB.prepare("SELECT id, at, words, name, sign FROM offerings WHERE chapter = ? AND state = 'welcome' ORDER BY offered_at").bind(Number(chapter)) : env.DB.prepare("SELECT id, at, words, name, sign FROM offerings WHERE day = ? AND state = 'welcome' ORDER BY offered_at").bind(day);
-  const { results } = await asked.all<Pick<OfferingRow, "id" | "at" | "words" | "name" | "sign">>();
+  const asked = chapter ? env.DB.prepare("SELECT id, at, words, name, sign FROM offerings WHERE chapter = ? AND state = 'welcome' ORDER BY offered_at").bind(Number(chapter)) : env.DB.prepare("SELECT id, at, about, words, name, sign FROM offerings WHERE day = ? AND state = 'welcome' ORDER BY offered_at").bind(day);
+  const { results } = await asked.all<Pick<OfferingRow, "id" | "at" | "words" | "name" | "sign"> & { about?: string }>();
   return json({ offerings: results.map((one) => ({ ...one, at: JSON.parse(one.at) as string[] })) }, 200, { "Cache-Control": `public, max-age=${FRESH_S}` });
 }
 
@@ -129,8 +129,7 @@ async function mine(request: Request, env: Env): Promise<Response> {
   if (!Array.isArray(keys) || keys.length > 100 || !keys.every((key): key is string => typeof key === "string")) return refuse("shape");
   const ids = await Promise.all(keys.map(idFrom));
   const { results } = await env.DB.prepare("SELECT id, state FROM offerings WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).all<Pick<OfferingRow, "id" | "state">>();
-  const states = new Map(results.map(({ id, state }) => [id, state]));
-  return json({ states: ids.map((id) => states.get(id) ?? null) });
+  return json({ offerings: ids.map((id) => results.find((one) => one.id === id) ?? null) });
 }
 
 async function takeBack(request: Request, env: Env): Promise<Response> {

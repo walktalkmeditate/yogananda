@@ -119,7 +119,8 @@ class Altar {
   /** The line it shows today. */
   line: Spoken;
   private readonly showDeeds: () => void;
-  private readonly showOthers: (day: string, about: string) => void;
+  private readonly showOthers: ReturnType<typeof lineFlame>;
+  private isShown = false;
   playing: Playing | undefined;
 
   constructor(readonly section: HTMLElement) {
@@ -284,19 +285,23 @@ class Altar {
 
   showToday(): void {
     const date = today();
+    const before = this.isShown ? this.line : undefined;
     this.line = lineOfTheDay(this.lines, date) as Spoken;
+    this.isShown = true;
     const { master, text, from, who, page } = this.line;
     if (this.holdsAll) find(this.section, "[data-who]").textContent = `Today, ${who}`;
     for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) icon.toggleAttribute("data-today", icon.dataset["icon"] === master);
-    const words = find(this.section, "[data-line]");
-    words.textContent = asSpoken(this.line);
-    words.dataset["size"] = sizeOf(text);
+    if (this.line !== before) {
+      const words = find(this.section, "[data-line]");
+      words.textContent = asSpoken(this.line);
+      words.dataset["size"] = sizeOf(text);
+      this.showOthers(this.line, asSpoken(this.line));
+    }
     const place = find<HTMLAnchorElement>(this.section, "[data-from]");
     place.textContent = from;
     if (page) place.href = page;
     else place.removeAttribute("href");
     this.showDeeds();
-    this.showOthers(this.line.day, asSpoken(this.line));
     const occasion = occasionOn(date);
     const note = find(this.section, "[data-occasion]");
     note.hidden = !(this.holdsAll ? occasion : occasion?.masters.includes(this.id));

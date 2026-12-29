@@ -1,10 +1,10 @@
-import { asSpoken, noteOn, type Offered, offeredAs, type Saved } from "@yogananda/core";
+import { asSpoken, type Saved } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
-import { keepSaves, REFUSED, saves } from "../line/deeds.ts";
 import { leftBy } from "./left.ts";
+import { offerNote } from "./offering.ts";
 import { closesFromOutside } from "./outside.ts";
 import { PersonCheck } from "./person.ts";
-import { door, give, newKey, READS_FIRST } from "./post.ts";
+import { READS_FIRST } from "./post.ts";
 
 const LONGEST_NAME = 40;
 
@@ -33,27 +33,8 @@ const nameNow = (): string => name.value.replaceAll(/\s+/g, " ").trim();
 
 let one: Saved;
 let check: PersonCheck | undefined;
-let closed: (isOffered: boolean) => void = () => undefined;
 let isOffered = false;
-
-/** Offers a note, and says what is in the way if anything is. Its key is kept before it is sent: without that, it could never be taken back. */
-async function offerIt(saved: Saved, its: PersonCheck): Promise<string> {
-  const mark = (offered: Offered | undefined) => keepSaves(offeredAs(saves(), saved, offered));
-  const before = saved.note!.offered;
-  const offered: Offered = { ...before, key: before?.key ?? newKey(), name: nameNow(), on: saved.note!.on };
-  keep("name", offered.name);
-  mark(offered);
-  if (noteOn(saves(), saved)?.offered?.key !== offered.key) return REFUSED;
-  const pass = await its.take();
-  const answer = pass ? await give(saved, offered, pass) : { sorry: "The check that you’re a person didn’t load. Check your connection and try again.", isLost: false };
-  its.again();
-  if ("sorry" in answer) {
-    if (before || !answer.isLost) mark(before);
-    return answer.sorry;
-  }
-  mark({ ...offered, id: answer.id });
-  return "";
-}
+let done: (isOffered: boolean, sorry: string) => void = () => undefined;
 
 name.addEventListener("input", () => (likeThis.querySelector("[data-name]")!.textContent = nameNow()));
 sheet.querySelector("form")!.addEventListener("submit", async (event) => {
@@ -61,28 +42,31 @@ sheet.querySelector("form")!.addEventListener("submit", async (event) => {
   if (giveIt.disabled) return;
   giveIt.disabled = true;
   told.textContent = "One moment. If a box appears, tick it.";
-  const [its, then] = [check!, closed];
-  const sorry = await offerIt(one, its);
-  /* The sheet can be closed while it is on its way. */
-  if (check !== its) return then(!sorry);
+  keep("name", nameNow());
+  const [its, saved, tell] = [check!, one, done];
+  const pass = await its.take();
+  /* Closed before anything was sent. */
+  if (check !== its) return;
+  const sorry = pass ? await offerNote(saved, nameNow(), pass) : "The check that you’re a person didn’t load. Check your connection and try again.";
+  /* Closed while it was on its way. */
+  if (check !== its) return tell(!sorry, sorry);
   giveIt.disabled = false;
   told.textContent = sorry;
   isOffered = !sorry;
-  if (isOffered) sheet.close();
+  if (isOffered) return sheet.close();
+  if (pass) its.again();
 });
 find("[data-not-now]").addEventListener("click", () => sheet.close());
 sheet.addEventListener("close", () => {
   check?.end();
   check = undefined;
   giveIt.disabled = false;
-  closed(isOffered);
+  done(isOffered, "");
 });
 
-/** Shows a note as others will read it, and offers it if the reader says so. What is in the way comes back, if anything is. */
-export async function openOffer(saved: Saved, then: (isOffered: boolean) => void): Promise<string> {
-  const answer = await door();
-  if ("sorry" in answer) return answer.sorry;
-  [one, closed, isOffered] = [saved, then, false];
+/** Shows a note as others will read it, and offers it if the reader says so. `then` hears whether it was, and what was in the way. */
+export function openOffer(saved: Saved, sitekey: string, then: typeof done): void {
+  [one, done, isOffered] = [saved, then, false];
   const { words, sign = "", offered } = saved.note!;
   name.value = offered?.name ?? recall("name", "");
   about.textContent = asSpoken(saved);
@@ -90,6 +74,5 @@ export async function openOffer(saved: Saved, then: (isOffered: boolean) => void
   told.textContent = "";
   sheet.showModal();
   title.focus();
-  check = new PersonCheck(find("[data-check]"), answer.sitekey);
-  return "";
+  check = new PersonCheck(find("[data-check]"), sitekey);
 }

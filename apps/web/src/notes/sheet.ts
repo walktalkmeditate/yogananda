@@ -1,8 +1,9 @@
-import { asSpoken, isChanged, NOTE, noteOn, offeredAs, reach, type Saved, tidy, write } from "@yogananda/core";
+import { asSpoken, NOTE, noteOn, reach, type Saved, tidy, write } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
-import { keepSaves, REFUSED, saves } from "../line/deeds.ts";
+import { keepSaves, onSaves, REFUSED, saves } from "../line/deeds.ts";
+import { askAfter, became, canBeOffered, takeBack } from "./offering.ts";
 import { closesFromOutside } from "./outside.ts";
-import { became, NO_SIGNAL, type State, statesOf, takeBack } from "./post.ts";
+import { door, NO_SIGNAL } from "./post.ts";
 import "./sheet.css";
 import type { Signed } from "./signed.ts";
 import { signs } from "./signs.ts";
@@ -47,8 +48,8 @@ let taken = 1;
 let sign = "";
 let waiting = 0;
 let closed: (words: string) => void = () => undefined;
-/** What became of the offering, once the site has said. */
-let state: State | undefined;
+/** Goes up each time a note is opened, so that what is asked for one isn't answered on another. */
+let visit = 0;
 
 /** Words that are already saved stay as they were saved, even if the page has mended them since. */
 const now = (): Words => (many === taken ? was : reach(onward.slice(0, many)));
@@ -74,25 +75,15 @@ function keepNote(): string {
 /** A note that others may have is taken back before it can be removed. */
 function showOffered(): void {
   const note = noteOn(saves(), was);
-  const given = note?.offered;
-  const words = note ? became(note, state) : "";
+  const words = note ? became(note) : "";
   if (offered.textContent !== words) offered.textContent = words;
-  offerIt.textContent = given ? "Offer it again" : "Offer it to others";
-  offerIt.hidden = !note || (given !== undefined && !isChanged(note) && (given.id !== undefined || state !== undefined));
-  takeItBack.hidden = !given;
-  away.hidden = !note || given !== undefined;
+  offerIt.textContent = note?.offered ? "Offer it again" : "Offer it to others";
+  offerIt.hidden = !note || !canBeOffered(note);
+  takeItBack.hidden = !note?.offered;
+  away.hidden = !note || note.offered !== undefined;
 }
-
-/** Asks what became of the offering. One that the site doesn't have was taken back on another device, or never arrived. */
-async function askAfter(): Promise<void> {
-  const key = noteOn(saves(), was)?.offered?.key;
-  if (!key) return;
-  const states = await statesOf([key]);
-  if (!states || noteOn(saves(), was)?.offered?.key !== key) return;
-  state = states[0] ?? undefined;
-  if (!state) keepSaves(offeredAs(saves(), was, undefined));
-  showOffered();
-}
+/* What became of an offering can come while the sheet is open, whichever note it is about. */
+onSaves(() => sheet.open && showOffered());
 
 function showWords(): void {
   about.textContent = asSpoken(now());
@@ -151,33 +142,40 @@ for (const [button, by] of [[more, 1], [fewer, -1]] as const) {
     keepNote();
   });
 }
+/** Asks the site something for the note that is open, and hears nothing more of it once another is, or none. */
+async function whileOpen(button: HTMLButtonElement, ask: () => Promise<string>): Promise<boolean> {
+  const mine = visit;
+  told.textContent = "";
+  button.disabled = true;
+  const sorry = await ask().catch(() => NO_SIGNAL);
+  button.disabled = false;
+  if (mine !== visit || !sheet.open) return false;
+  told.textContent = sorry;
+  return !sorry;
+}
 offerIt.addEventListener("click", async () => {
   if (keepNote()) return;
-  const saved = saves().find((one) => one.note && noteOn([one], was));
-  if (!saved) return;
-  told.textContent = "";
-  offerIt.disabled = true;
-  try {
-    const { openOffer } = await import("./offer.ts");
-    told.textContent = await openOffer(saved, (isOffered) => {
-      if (isOffered) state = "waiting";
-      showOffered();
-      (isOffered ? takeItBack : offerIt).focus();
-    });
-  } catch {
-    told.textContent = NO_SIGNAL;
-  }
-  offerIt.disabled = false;
+  const saved = saves().find((one) => noteOn([one], was));
+  let open: (() => void) | undefined;
+  const isOpen = await whileOpen(offerIt, async () => {
+    const [{ openOffer }, answer] = await Promise.all([import("./offer.ts"), door()]);
+    if ("sorry" in answer) return answer.sorry;
+    const mine = visit;
+    open = () =>
+      openOffer(saved!, answer.sitekey, (isOffered, sorry) => {
+        if (mine !== visit || !sheet.open) return;
+        showOffered();
+        told.textContent = sorry;
+        (isOffered ? takeItBack : offerIt).focus();
+      });
+    return "";
+  });
+  if (isOpen) open!();
 });
 takeItBack.addEventListener("click", async () => {
   const { key } = noteOn(saves(), was)!.offered!;
-  takeItBack.disabled = true;
-  const isBack = await takeBack(key);
-  takeItBack.disabled = false;
-  if (!isBack) return void (told.textContent = NO_SIGNAL);
-  state = undefined;
-  keepSaves(offeredAs(saves(), was, undefined));
-  showOffered();
+  const isBack = await whileOpen(takeItBack, async () => ((await takeBack(key)) ? "" : NO_SIGNAL));
+  if (!isBack) return;
   told.textContent = "It’s taken back, and nobody else can see it. Your note is still here.";
   offerIt.focus();
 });
@@ -207,7 +205,7 @@ export function openNote(words: Words, say: (words: string) => void, onwards: Wo
   typed.value = note?.words ?? "";
   sign = note ? (note.sign ?? "") : recall("sign", "");
   told.textContent = "";
-  state = undefined;
+  visit += 1;
   sheet.returnValue = "";
   showWords();
   showOffered();
@@ -215,5 +213,5 @@ export function openNote(words: Words, say: (words: string) => void, onwards: Wo
   /* A note is opened to be read first. A new one is opened to be written. */
   (note ? about : typed).focus();
   void string();
-  void askAfter();
+  void askAfter(saves().filter((one) => noteOn([one], was)));
 }

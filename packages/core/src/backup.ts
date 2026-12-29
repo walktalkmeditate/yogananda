@@ -79,8 +79,12 @@ export function readBackup(file: string): Kept | undefined {
 /** Adds what a backup holds to what is already here. Nothing here is lost. */
 export function merged(here: Kept, back: Kept): Kept {
   const kept = here.saves.map((one): Saved => {
-    const note = back.saves.find((other) => same(other, one))?.note;
-    return note && note.on > (one.note?.on ?? 0) ? { ...one, note: { ...(one.note?.offered && { offered: one.note.offered }), ...note } } : one;
+    const theirs = back.saves.find((other) => same(other, one))?.note;
+    if (!theirs) return one;
+    const [note, older] = theirs.on > (one.note?.on ?? 0) ? [theirs, one.note] : [one.note!, theirs];
+    /* Whichever of them was offered, only its key can take it back. */
+    const offered = note.offered ?? older?.offered;
+    return { ...one, note: { ...note, ...(offered && { offered }) } };
   });
   const saves = [...kept, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];

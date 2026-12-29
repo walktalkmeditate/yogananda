@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { backup, merged, readBackup } from "../src/backup.ts";
 import { noteOn, reach, write } from "../src/notes.ts";
-import { gathered, isChanged, type Left, offeredAs } from "../src/offered.ts";
+import { gathered, holding, isChanged, type Left, offeredAs } from "../src/offered.ts";
 import type { Saved } from "../src/saves.ts";
 
 const sentence = (n: number): Omit<Saved, "on"> => ({ at: [`aoay.1946.ch12.b1.u${n}`], text: `Sentence ${n}.`, kind: "sentence", from: "Chapter 12" });
@@ -24,6 +24,11 @@ describe("a note that was offered", () => {
     const both = reach([one, sentence(2)]);
     expect(noteOn(write(saves, both, { words: "And hope." }, 9, one), both)?.offered).toEqual(offered);
   });
+  it("is found by its key, whatever it is about by now", () => {
+    const both = reach([one, sentence(2)]);
+    const moved = write(saves, both, { words: "And hope." }, 9, one);
+    expect([holding(moved, offered.key)?.at, holding(moved, "another")]).toEqual([both.at, undefined]);
+  });
   it("isn't removed, because only this device can take it back", () => {
     expect(write(saves, one, { words: "" }, 9)).toEqual(saves);
   });
@@ -34,6 +39,10 @@ describe("a note that was offered", () => {
   it("is still offered when a newer copy of it comes from another device", () => {
     const newer = write([], one, { words: "Written on the phone." }, 9);
     expect(noteOn(merged({ saves, saints: [] }, { saves: newer, saints: [] }).saves, one)).toEqual({ words: "Written on the phone.", on: 9, offered });
+  });
+  it("can be taken back from any device that a copy of it is brought to", () => {
+    const here = write([], one, { words: "It taught me patience.", sign: "kites" }, 5);
+    expect(noteOn(merged({ saves: here, saints: [] }, { saves, saints: [] }).saves, one)?.offered).toEqual(offered);
   });
   it.each([[{ key: 4 }], ["yes"], [{ key: "k", name: "Asha" }]])("isn't believed from a damaged copy: %j", (damaged) => {
     const file = backup({ saves, saints: [] }, 0).replace(/"offered": \{[^}]*\}/, `"offered": ${JSON.stringify(damaged)}`);

@@ -231,7 +231,7 @@ async function markOthers(): Promise<void> {
     const last = about.at(-1);
     if (last) ends.set(last, [...(ends.get(last) ?? []), { about: onItsOwn(about.map(wordsOf).join(" ")), left }]);
   }
-  for (const [sentence, places] of ends) sentence.append(flameOf(places));
+  for (const [sentence, places] of ends) sentence.append((await flameOf(places)) ?? "");
 }
 
 /* ---- The voice ---- */

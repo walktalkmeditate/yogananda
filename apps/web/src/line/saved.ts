@@ -1,6 +1,6 @@
 import { asSpoken, backup, merged, placeIn, readBackup, unsave, type Kept, type Saved } from "@yogananda/core";
 import { keepPlace, keepSaints, place, saints } from "../book/kept.ts";
-import { became, type State, statesOf } from "../notes/post.ts";
+import { askAfter, became } from "../notes/offering.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
 import { firstSay, hearing, keepSaves, onSaves, openNote, saves, showNoted } from "./deeds.ts";
 import { voice } from "./voice.ts";
@@ -54,17 +54,13 @@ function row(first: Saved): Row {
     showNoted(write, now);
     shown.hidden = !note;
     find("p", shown).textContent = note?.words ?? "";
-    find("[data-became]", item).textContent = note ? became(note, states.get(note.offered?.key ?? "")) : "";
+    find("[data-became]", item).textContent = note ? became(note) : "";
     if (note) void drawingOf(note.sign).then((drawing) => (find("[data-sign]", shown).innerHTML = drawing ?? PLAIN.drawing));
   };
   show(first);
   return { item, show, gone };
 }
 
-/** As many as the site answers for in one go. */
-const ASKED_AT_ONCE = 100;
-/** What became of each offering, by its key. */
-const states = new Map<string, State>();
 const keyOf = ({ at, text }: Saved): string => `${at.join()} ${text}`;
 const rows = new Map<string, Row>();
 
@@ -91,14 +87,7 @@ function show(): void {
 onSaves(show);
 show();
 
-/** Asks once what became of what the reader offered. */
-async function askAfter(): Promise<void> {
-  const keys = saves().flatMap(({ note }) => note?.offered?.key ?? []).slice(0, ASKED_AT_ONCE);
-  const answers = keys.length ? await statesOf(keys) : undefined;
-  answers?.forEach((state, i) => state && states.set(keys[i]!, state));
-  if (answers) show();
-}
-void askAfter();
+void askAfter(saves());
 
 /* ---- A copy to keep, and one to bring back ---- */
 
