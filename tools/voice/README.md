@@ -11,6 +11,8 @@ Prepares the book's chapters and the year's lines for the author's cloned voice.
 5. Copy the manifest and clips back to `private/voice/render-ch10/`, listen to every phrase against its text, and record the wrong ones again. Name each better take in `private/voice/ch10.choices.json`.
 6. `finish.py 10` joins the chosen takes and makes `private/voice/ch10.html`, where the author can hear each name and any passage.
 
+7. `sentences.py 10` finds when each sentence begins and writes `private/voice/chapters/ch10.mp3` and `ch10.json`, which the site plays. A chapter without them has no "Hear it".
+
 What to listen for, from chapter 10: a phrase of two or three words is the least steady. "Hushed" and "whisper" make the voice truly whisper, and "bright" or "eager" lift it until it sounds like someone else. "Quiet", "slow" and "earnest" are safe.
 
 ## The daily lines
