@@ -1,4 +1,4 @@
-import { asSpoken, carriedFlame, dayNumber, lampsAt, lightAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, placeOfZone, type Point, setLamp, Shy, SITTING_S, skyHour } from "@yogananda/core";
+import { asSpoken, carriedFlame, dayNumber, lampsAt, lightAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, placeOfZone, type Point, setLamp, Shy, SITTING_S, skyHour, starInStillness } from "@yogananda/core";
 import { attend } from "../line/deeds.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
@@ -24,8 +24,8 @@ const BRIGHTER = 0.45;
 const LIGHT = { waits: 5, comes: 11, goes: 1.4 };
 /** The air settles around someone who sits still, and stirs again when they do. */
 const HUSH = { waits: 4, comes: 14, goes: 1.5 };
-/** After a longer stillness, the star over the altar of five opens. */
-const STAR = { waits: 45, comes: 20, goes: 2.5 };
+/** A movement closes the star over the altar of five in this many seconds, whatever its own slow rhythm. */
+const STAR_CLOSES_S = 2.5;
 /** The lamps wait to be lit until the first altars are ready, but no longer than this for the second. */
 const WAITS_MS = 1500;
 const BETWEEN_SCENES_MS = 500;
@@ -347,7 +347,14 @@ function inStillness(how: ConstructorParameters<typeof Shy>[0]): () => number {
   };
 }
 
-const star = inStillness(STAR);
+let starOpen = 0;
+let starSeenAt = performance.now();
+const star = () => {
+  const now = performance.now();
+  starOpen = Math.max(starInStillness(stillFor()), starOpen - (now - starSeenAt) / 1000 / STAR_CLOSES_S);
+  starSeenAt = now;
+  return smooth(starOpen);
+};
 for (const altar of altars) {
   altar.showToday();
   const scene = SCENES[altar.id];

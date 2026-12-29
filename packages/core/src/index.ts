@@ -13,5 +13,6 @@ export * from "./offerings.ts";
 export * from "./saves.ts";
 export * from "./shy.ts";
 export * from "./sitting.ts";
+export * from "./star.ts";
 export * from "./sun.ts";
 export * from "./zones.ts";

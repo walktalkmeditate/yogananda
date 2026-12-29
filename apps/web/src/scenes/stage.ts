@@ -62,6 +62,10 @@ export interface Scene extends Framing {
   textures?(): Record<string, HTMLCanvasElement>;
   /** Costly pictures the graphics card draws once, at the start. */
   bakes?: Bake[];
+  /** The names of its pictures, if it can be shown before they are drawn. They and the bakes come into view after. */
+  later?: string[];
+  /** Where its water is measured from, and how large, if that isn't the scene's own horizon and unit. */
+  water?(view: View): { x: number; y: number; size: number };
   uniforms?(time: number, offered: Offered[], view: View): Record<string, Values>;
   /** The place in the sky this scene has for the moon. */
   moon?: Spot;
@@ -126,6 +130,8 @@ const GIVES_UP_AFTER = 3;
 const QUIET = { waits: 9, comes: 2.5, goes: 0.7 };
 /** How far the scene slides behind the altar as a hand moves, in scene units, and how slowly it follows. */
 const DEPTH = { across: 0.008, down: 0.005, follows: 0.7 };
+/** How long the land behind an altar takes to come into view, once it is drawn. */
+const ARRIVES_MS = 1400;
 const TOUCHES = 6;
 const TOUCH_EVERY_S = 0.11;
 /** How long a still picture's smoke has been rising. */
@@ -167,6 +173,8 @@ function bakeTexture(gl: WebGLRenderingContext, bake: Bake, unit: number): void 
 }
 
 interface Loaded {
+  /** When every picture is there. */
+  whole: Promise<void>;
   set: Setter;
   /** Makes the scene's own program current again, after others have drawn. */
   use(): void;
@@ -183,7 +191,7 @@ async function prepare(gl: WebGLRenderingContext, scene: Scene, id: string): Pro
   );
   const drawing = drawingsFor(id, scene);
   const program = await linkQuietly(gl, source);
-  const drawings = Object.entries(await drawing);
+  const drawings = scene.later?.map((name) => [name, undefined] as const) ?? Object.entries(await drawing);
 
   const corners = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, corners);
@@ -192,7 +200,8 @@ async function prepare(gl: WebGLRenderingContext, scene: Scene, id: string): Pro
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
   const bakes = scene.bakes ?? [];
-  bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
+  const bakeAll = () => bakes.forEach((bake, i) => bakeTexture(gl, bake, drawings.length + i));
+  if (!scene.later) bakeAll();
   gl.useProgram(program);
   const places = new Map<string, WebGLUniformLocation | null>();
   const place = (name: string) => {
@@ -200,25 +209,42 @@ async function prepare(gl: WebGLRenderingContext, scene: Scene, id: string): Pro
     return places.get(name) ?? null;
   };
 
-  drawings.forEach(([name, image], unit) => {
+  const hang = (image: TexImageSource | undefined, unit: number) => {
     smoothTexture(gl, unit);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     if (image instanceof ImageBitmap) image.close();
+  };
+  drawings.forEach(([name, image], unit) => {
+    hang(image, unit);
     gl.uniform1i(place(name), unit);
   });
-  bakes.forEach((bake, i) => gl.uniform1i(place(bake.name), drawings.length + i));
+  bakes.forEach((bake, i) => {
+    if (scene.later) hang(undefined, drawings.length + i);
+    gl.uniform1i(place(bake.name), drawings.length + i);
+  });
   const airUnit = drawings.length + bakes.length;
   const air = smoothTexture(gl, airUnit);
   gl.uniform1i(place("uAir"), airUnit);
   const drawLoose = looseDrawer(gl);
 
+  const use = () => {
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  };
+  const hangTheRest = async () => {
+    const drawn = await drawing;
+    if (gl.isContextLost()) return;
+    use();
+    scene.later!.forEach((name, unit) => hang(drawn[name], unit));
+    bakeAll();
+  };
+
   return {
     drawLoose,
-    use() {
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, corners);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    },
+    whole: scene.later ? hangTheRest() : Promise.resolve(),
+    use,
     sendAir() {
       const { columns, rows, picture } = room.grid;
       gl.activeTexture(gl.TEXTURE0 + airUnit);
@@ -259,6 +285,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   let drawn = false;
   let broken = false;
   let restored = 0;
+  let wholeAt = Infinity;
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let next = keepDetail();
@@ -340,7 +367,13 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     const card = restored;
     loading ??= prepare(gl, scene, altar.section.id).then(
       (made) => {
-        if (card === restored && !gl.isContextLost()) loaded = made;
+        if (card !== restored || gl.isContextLost()) return;
+        loaded = made;
+        wholeAt = Infinity;
+        made.whole.then(() => {
+          wholeAt = scene.later ? performance.now() : -Infinity;
+          if (still.matches) refresh();
+        }, console.error);
       },
       (error: unknown) => {
         if (card !== restored) return;
@@ -409,6 +442,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     if (hanging) set("uSwing", hanging.swing);
     set("uAwake", telling.awake?.() ?? 0);
     set("uOpen", telling.open?.() ?? 0);
+    set("uArrived", still.matches && wholeAt < Infinity ? 1 : Math.min(1, Math.max(0, (performance.now() - wholeAt) / ARRIVES_MS)));
     set("uCalm", still.matches ? 1 : room.calm);
     if (altar.icons) {
       const lit = telling.each?.() ?? [];
@@ -447,7 +481,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
 
     const hand = room.hand;
     if (hand && passed && hand.pace > 0.06 && performance.now() - hand.at < 60) {
-      const [hx, hy] = [across((hand.x - box.left) * ratio), down((hand.y - box.top) * ratio)];
+      const sea = scene.water?.(around) ?? { x: 0, y: 0, size: 1 };
+      const [hx, hy] = [(across((hand.x - box.left) * ratio) - sea.x) / sea.size, (down((hand.y - box.top) * ratio) - sea.y) / sea.size];
       const wet = hy > 0.004 && (hand.y - box.top) * ratio < wordsTop;
       if (wet && time - (touches.at(-1)?.at ?? -1) > TOUCH_EVERY_S) {
         touches.push({ x: hx, y: hy, at: time, hard: Math.min(0.5, 0.1 + hand.pace * 0.22) });

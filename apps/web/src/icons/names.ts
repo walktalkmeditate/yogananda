@@ -5,7 +5,7 @@ const STAYS_MS = 1400;
 
 /** What an icon does now, for whoever hears the page and whoever asks what it is. */
 export function rename(glyph: HTMLElement, name: string): void {
-  if (glyph.ariaLabel !== name) glyph.ariaLabel = name;
+  if (glyph.getAttribute("aria-label") !== name) glyph.setAttribute("aria-label", name);
 }
 
 /* A finger can't point without pressing. So one that rests on an icon is told its name, and nothing else happens. */

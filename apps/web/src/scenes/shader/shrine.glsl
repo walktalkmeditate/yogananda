@@ -288,10 +288,14 @@ void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, vec2 body, i
   float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, beat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, beat + 7.0)) - 0.5);
   vessel(p, flick * lit, tone, fire);
   vec2 grown = 1.02 * mix(0.35, 1.0, lit) * vec2(mix(1.3, 1.0, body.y), body.y / sqrt(1.0 + 0.3 * body.x * body.x));
-  vec4 f = flame(vec2(p.x, p.y + 0.01) / grown, beat, body.x * mix(0.4, 1.0, clamp(body.y, 0.0, 1.0)));
+  vec2 at = vec2(p.x, p.y + 0.01) / grown;
+  vec4 f = flame(at, beat, body.x * mix(0.4, 1.0, clamp(body.y, 0.0, 1.0)));
   f.a *= smoothstep(0.0, 0.15, lit);
   fire = mix(fire, f.rgb * 1.2, f.a);
   tone = mix(tone, 0.0, f.a);
+  vec4 w = wick(at);
+  fire = mix(fire, w.rgb * mix(0.12, 1.0, lit), w.a);
+  tone = mix(tone, 0.0, w.a);
   /* The glow in the air around it. Look long enough, in still air, and there is a ring in it. */
   float out_ = length((p - vec2(0.0, 0.46 * grown.y)) * vec2(1.0, 0.86));
   float edge = smoothstep(1.55, 0.85, out_);

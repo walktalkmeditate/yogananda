@@ -8,9 +8,10 @@ uniform float uAwake;
 
 /* The sun rises and sets behind the middle of the altar. */
 const float SUN_X = 1.2;
-/* How far over the ledge the water ends, and how tall the snows stand. */
+/* How far below the scene's horizon the water ends, how tall the snows stand, and how far the land has come into view. */
 uniform float uSea;
 uniform float uTall;
+uniform float uArrived;
 /* How far the star over the altar has opened for someone who sits still, 0 to 1. */
 uniform float uOpen;
 
@@ -53,8 +54,11 @@ float daylight() { return mix(0.05, 1.02, pow(uDay, 1.15)) * (1.0 - 0.28 * lowSu
 float lampLit() { return uLamps * (1.0 - smoothstep(0.35, 0.75, uDay)) * 1.25; }
 float inside(vec2 uv) { return step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); }
 
-/* All five places as one country: tone in x, firelight in y, cover in z, and sunlight on the snows in w. */
-vec4 country(vec2 r, float air) {
+/*
+ * All five places as one country: tone in x, firelight in y, cover in z, and sunlight on the snows in w.
+ * `sides` is how far the window reaches to the left and the right of the middle, and the land with it.
+ */
+vec4 country(vec2 r, vec2 sides, float air) {
   vec4 seen = vec4(0.0);
 
   /* The snows, highest behind Babaji. */
@@ -73,7 +77,8 @@ vec4 country(vec2 r, float air) {
     seen = vec4(tone, 0.0, t.a, (0.25 + 0.75 * peaks) * (0.25 * t.y + t.x) * lowSun() * (1.0 - mist) * t.a);
   }
   /* Benares, from the near ghats on the left, away to nothing. */
-  vec2 c = vec2(2.4 - (r.x + 1.16) / 0.64, r.y / 0.95);
+  float wide = max(1.0, sides.x / 1.14);
+  vec2 c = vec2(2.4 - (r.x + 1.16 * wide) / (0.64 * wide), r.y / (0.95 * sqrt(wide)));
   uv = vec2(c.x / 2.4, (c.y + 0.62) / 0.82);
   float s = pow(clamp(c.x / 2.4, 0.0, 1.0), 1.55);
   if (inside(uv) > 0.0 && c.y < 0.17 * s + 0.002) {
@@ -91,7 +96,8 @@ vec4 country(vec2 r, float air) {
     seen = mix(seen, vec4(mix(t.r * daylight(), air, 0.32), 0.0, 1.0, 0.0), t.a);
   }
   /* The bluff at Encinitas, coming in from the right. */
-  vec2 b = vec2(1.72 - (r.x - 0.46) / 0.8, (r.y + 0.2) / 0.8);
+  wide = max(0.8, (sides.y - 0.44) / 1.1);
+  vec2 b = vec2(1.72 - (r.x - 0.46) / wide, (r.y + 0.25 * wide) / wide);
   uv = (b - vec2(0.6, -0.34)) / vec2(1.3, 0.8);
   if (inside(uv) > 0.0) {
     vec4 t = texture2D(uBluff, uv);
@@ -99,6 +105,7 @@ vec4 country(vec2 r, float air) {
     seen = mix(seen, vec4(mix(lit, air, 0.12), 0.0, 1.0, 0.0), t.a);
     seen.y += texture2D(uBluffLights, uv).r * lampLit();
   }
+  seen.yzw *= uArrived;
   return seen;
 }
 
@@ -140,7 +147,7 @@ vec3 openedEye(vec2 p, vec2 s) {
   return mix(light, vec3(1.0, 0.995, 0.98), smoothstep(0.05, -0.05, edge));
 }
 
-void landscape(vec2 r, vec2 q, float moonAcross, inout float tone, inout vec3 fire) {
+void landscape(vec2 r, vec2 q, vec2 sides, float moonAcross, inout float tone, inout vec3 fire) {
   float air = clearSky(vec2(r.x + 1.2, 0.0), 1.2);
   if (r.y < 0.0) {
     tone = skyOver(r, q);
@@ -150,7 +157,7 @@ void landscape(vec2 r, vec2 q, float moonAcross, inout float tone, inout vec3 fi
     float wave = (ab.x - 0.5) * 0.75 + (ab.y - 0.5) * 0.4;
     vec2 back = vec2(r.x + wave * r.y * 0.16, -r.y * 0.92 + wave * r.y * 0.8);
     back.y = min(back.y, -0.001);
-    vec4 land = country(back, air);
+    vec4 land = country(back, sides, air);
     float dark = mix(0.9, 0.5, smoothstep(0.0, 0.4, r.y));
     tone = mix(clearSky(vec2(back.x + 1.2, back.y), 1.2), land.x, land.z) * dark * (1.0 + wave * 0.45);
     float path = exp(-sq(r.x / (0.05 + r.y * 0.5))) * smoothstep(0.45, 0.8, ab.y) * (0.3 + 0.7 * ab.x);
@@ -161,8 +168,9 @@ void landscape(vec2 r, vec2 q, float moonAcross, inout float tone, inout vec3 fi
     for (int i = 0; i < 9; i++) {
       vec2 apart;
       vec4 lamp = feastLamp(vec2(r.x + 1.2, r.y), vec2(mod(float(i), 3.0) - 1.0, floor(float(i) / 3.0) - 1.0), apart);
-      float seed = hash(floor(lamp.xy * 913.0));
-      lamp.w = step(0.02, lamp.y) * step(0.45, hash(vec2(floor(log(lamp.y + 0.02) * -5.2 * 40.0), 3.0)));
+      float away = 1.0 / (max(r.y, 0.004) + 0.02);
+      float seed = hash(floor(vec2((r.x + 1.2) * away * 1.15 + uTime * 0.012, log(away) * 5.2)) + vec2(mod(float(i), 3.0) - 1.0, floor(float(i) / 3.0) - 1.0) + 77.0);
+      lamp.w = step(0.02, lamp.y) * step(0.45, seed);
       if (lamp.w <= 0.0) continue;
       float near = smoothstep(1.12, 0.5, abs(apart.x)) * smoothstep(1.12, 0.5, abs(apart.y));
       vec2 d = vec2(r.x + 1.2, r.y) - lamp.xy;
@@ -171,7 +179,7 @@ void landscape(vec2 r, vec2 q, float moonAcross, inout float tone, inout vec3 fi
       fire = mix(fire, f.rgb * 1.15, f.a * near);
     }
   }
-  vec4 land = country(r, air);
+  vec4 land = country(r, sides, air);
   float over = land.z;
   tone = mix(tone, land.x, over);
   fire *= 1.0 - 0.88 * over;
@@ -223,10 +231,7 @@ void main() {
     tone = mix(face_, top, isTop);
     fire = mix(EMBER, FLAME, 0.6) * glow * (isTop * 0.95 + (1.0 - isTop) * 0.2) * (0.15 + 1.2 * grain) * strength;
   } else {
-    float lowest = -1e5;
-    for (int i = 0; i < ICONS; i++) lowest = max(lowest, uPictures[i].w);
-    float hz = lowest - across * uSea;
-    vec2 r = (px - vec2(mid, hz)) / half_;
+    vec2 r = (px - vec2(mid, uHorizon + uSea * uUnit)) / half_;
     
     /* The air over each flame trembles, and what is behind it with it. */
     float heat = 0.0;
@@ -235,7 +240,7 @@ void main() {
       heat += exp(-sq(d.x / 0.3)) * smoothstep(-0.8, -1.3, d.y) * smoothstep(-4.2, -1.6, d.y) * uWicks[i].w;
     }
     if (heat > 0.01) r += heat * 0.011 * (vec2(noise(vec2(px.x / uFlameSize * 5.0, px.y / uFlameSize * 3.0 + uTime * 7.0)), noise(vec2(px.x / uFlameSize * 4.0 + 9.0, px.y / uFlameSize * 3.0 + uTime * 6.0))) - 0.5);
-    landscape(r, q, (pixelOf(uMoonAt.xy).x - mid) / half_, tone, fire);
+    landscape(r, q, vec2(mid, uSize.x - mid) / half_, (pixelOf(uMoonAt.xy).x - mid) / half_, tone, fire);
     /* The star opens, and the altar stands inside the spiritual eye. */
     if (uOpen > 0.0) {
       vec2 e = vec2(px.x - mid, uPictures[CENTER].y - across * 0.43 - px.y);

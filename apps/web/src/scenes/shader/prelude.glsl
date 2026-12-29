@@ -212,7 +212,7 @@ vec4 flame(vec2 p, float seed, float lean) {
   p.x -= (sway + lean) * rise * rise + lick * rise;
   float tip = 1.0 + 0.2 * (noise(vec2(uTime * 2.3 + seed * 3.0, 5.0)) - 0.5) * restless + uCalm * (0.1 + 0.012 * sin(uTime * 0.5712));
   float y = p.y / tip;
-  if (y < -0.12 || y > 1.02) return vec4(0.0);
+  if (y < 0.0 || y > 1.02) return vec4(0.0);
   float up = clamp(y, 0.0, 1.0);
   float pinch = 1.0 + 0.3 * (noise(vec2(seed * 2.0, up * 3.2 - uTime * 3.4)) - 0.5) * restless * up;
   float width = 0.37 * pow(up, 0.46) * pow(1.0 - up, 0.92) * (1.0 + 0.16 * up) * pinch;
@@ -224,15 +224,16 @@ vec4 flame(vec2 p, float seed, float lean) {
   color += vec3(0.16, 0.2, 0.24) * exp(-sq((up - 0.44) / 0.2)) * sq(inside);
   float hollow = exp(-sq((up - 0.12) / 0.11) - sq(p.x / 0.055));
   color = mix(color, EMBER * 0.5, 0.72 * hollow);
-  float body = smoothstep(-0.014, 0.05, deep) * step(0.0, y);
+  float body = smoothstep(-0.014, 0.05, deep);
   float solid = mix(0.3, 1.0, smoothstep(0.0, 0.3, up)) * mix(0.55, 1.0, smoothstep(1.0, 0.72, up)) * (1.0 - 0.3 * hollow);
-  vec4 burning = vec4(color, body * solid);
+  return vec4(color, body * solid);
+}
 
-  /* The wick, bent by its own weight, with an ember at its end. */
-  float bent = 0.35 * max(0.0, y + 0.02) * step(0.0, y + 0.1);
-  float wick = smoothstep(0.02, 0.008, abs(p.x - bent * 0.1)) * smoothstep(-0.12, -0.1, y) * smoothstep(0.125, 0.1, y);
-  vec3 char_ = mix(vec3(0.012), EMBER * 1.25, smoothstep(0.045, 0.11, y));
-  return mix(burning, vec4(char_, 1.0), wick * 0.85);
+/* The wick a lamp's flame stands on, bent by its own weight, with an ember at its end. The same place as its flame. */
+vec4 wick(vec2 p) {
+  float bent = 0.035 * max(0.0, p.y + 0.02);
+  float here = smoothstep(0.02, 0.008, abs(p.x - bent)) * smoothstep(-0.12, -0.1, p.y) * smoothstep(0.125, 0.1, p.y);
+  return vec4(mix(vec3(0.012), EMBER * 1.25, smoothstep(0.045, 0.11, p.y)), here * 0.85);
 }
 
 /* The moving surface of water seen low across it: two crossing ripples, each 0 to 1. */
