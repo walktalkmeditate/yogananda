@@ -1,6 +1,6 @@
 # Notes and offerings: plan
 
-**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Step 2, the notes, is built. Steps 3 to 5 aren't yet.
+**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Steps 2 and 3, the notes and the Worker, are built. Steps 4 and 5 aren't yet.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
@@ -18,7 +18,7 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 ## How it works
 
 - **A note is part of a save.** `Saved` gets an optional note, so the Saved page and the backup file carry it. When two devices are joined, the newer note stays. Removing a save that has a note asks first.
-- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address lately. The address is used for that and not kept.
+- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address in the last minute. Cloudflare counts that, and the site never keeps the address.
 - **It waits in the site's database** (D1), in a table of its own.
 - **Telegram is the doorbell.** A bot sends the author the sentence, the words, the name and the sign, with two buttons: “Welcome it” and “Not this one”. The answer goes back to the Worker, which trusts it only with the bot's secret and from the author's own account. An answer can be undone. If a message can't be sent, a daily check sends it again.
 - **A welcomed offering is on the site within a minute,** with no new release. The apps read the same address.
@@ -41,6 +41,17 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 - A Telegram bot, made with Telegram's BotFather. Its secret goes straight into Cloudflare and never into this repo. (Step 5)
 - A Turnstile widget for yogananda.app, in the author's Cloudflare account. (Step 5)
 - A yes before anything is put online. (Step 5)
+
+## Turning it on (step 5)
+
+The site takes no offerings until these four secrets are set, and says “Offerings are resting”.
+
+1. In Cloudflare, make a Turnstile widget for yogananda.app. Its secret key is `TURNSTILE_SECRET`.
+2. In Telegram, make a bot with BotFather. Its token is `TELEGRAM_TOKEN`.
+3. Make up a long random `TELEGRAM_SECRET`, and give it to Telegram as `secret_token` with `setWebhook`, for `https://yogananda.app/api/telegram`.
+4. Send the bot `/start`. It answers with your number, which is `TELEGRAM_AUTHOR`.
+
+Each is set with `npx wrangler secret put`, typed in by the author. The table is made with `npx wrangler d1 migrations apply yogananda-db --remote`.
 
 ## Risks
 

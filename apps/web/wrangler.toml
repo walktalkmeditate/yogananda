@@ -26,3 +26,17 @@ binding = "DB"
 database_name = "yogananda-db"
 database_id = "a43fb961-e495-42cb-a276-26d7e01e74fd"
 migrations_dir = "migrations"
+
+# What readers offer about a sentence. The site takes none until these secrets are set:
+# TURNSTILE_SECRET, TELEGRAM_TOKEN, TELEGRAM_SECRET and TELEGRAM_AUTHOR.
+[[ratelimits]]
+name = "OFFERINGS"
+namespace_id = "8108"
+
+  [ratelimits.simple]
+  limit = 4
+  period = 60
+
+# Once a day the author is told of any offering that Telegram couldn't be reached for.
+[triggers]
+crons = ["0 13 * * *"]

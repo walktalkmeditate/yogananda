@@ -7,6 +7,31 @@ export interface Env {
   // When "1", resolveUmami honors x-test-umami-* request headers so each
   // test can inject its own Umami target without an end-to-end mock.
   ALLOW_TEST_HEADERS?: string;
+  /** How often one place may offer something. */
+  OFFERINGS?: Pick<RateLimit, "limit">;
+  /* Secrets, set only in Cloudflare. Without them the site takes no offerings. */
+  TURNSTILE_SECRET?: string;
+  TELEGRAM_TOKEN?: string;
+  /** What Telegram proves itself with. */
+  TELEGRAM_SECRET?: string;
+  /** The author's own account number, the only one that can answer. */
+  TELEGRAM_AUTHOR?: string;
+}
+
+/** Something a reader offered, as it is kept. `at` is a list, as JSON. */
+export interface OfferingRow {
+  id: string;
+  chapter: number | null;
+  day: string | null;
+  at: string;
+  about: string;
+  words: string;
+  name: string;
+  sign: string;
+  state: "waiting" | "welcome" | "declined";
+  offered_at: number;
+  told_at: number | null;
+  reported_at: number | null;
 }
 
 export interface SlugRow {
