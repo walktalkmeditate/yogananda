@@ -1,53 +1,52 @@
 import type { Scene } from "./stage.ts";
 
-/** A drawing as plain pixels, the way the graphics card takes it. */
-export interface Pixels {
-  width: number;
-  height: number;
-  data: Uint8Array<ArrayBuffer>;
-}
-export type Drawings = Record<string, Pixels>;
+/** A scene's pictures, by the name the shader knows each by. */
+export type Drawings = Record<string, TexImageSource>;
 
-export interface Finished {
+export interface Asked {
+  number: number;
   id: string;
+}
+export interface Finished {
+  number: number;
   /** Missing if the worker couldn't draw. */
-  drawings?: Drawings;
+  drawings?: Record<string, ImageBitmap>;
 }
 
-export function drawAll(scene: Scene): Drawings {
-  return Object.fromEntries(
-    Object.entries(scene.textures?.() ?? {}).map(([name, canvas]) => {
-      const { width, height } = canvas;
-      const { data } = canvas.getContext("2d")!.getImageData(0, 0, width, height);
-      return [name, { width, height, data: new Uint8Array(data.buffer as ArrayBuffer) }];
-    }),
-  );
-}
+const onThePage = (scene: Scene): Drawings => scene.textures?.() ?? {};
 
 let worker: Worker | undefined;
-const waiting = new Map<string, (finished: Finished) => void>();
+let broken = false;
+let asked = 0;
+const waiting = new Map<number, (finished: Finished) => void>();
+
+function hire(): Worker {
+  const hired = new Worker(new URL("./drawings.worker.ts", import.meta.url), { type: "module" });
+  hired.addEventListener("message", ({ data }: MessageEvent<Finished>) => {
+    waiting.get(data.number)?.(data);
+    waiting.delete(data.number);
+  });
+  hired.addEventListener("error", () => {
+    broken = true;
+    waiting.forEach((finish, number) => finish({ number }));
+    waiting.clear();
+  });
+  return hired;
+}
 
 /**
  * Draws a scene's pictures away from the page. The city of Benares alone is thirty thousand strokes, and drawing it
- * here would stop everything for more than a second. A browser that can't draw in a worker draws on the page.
+ * here would stop everything for more than a second. Where that isn't possible, they are drawn on the page.
  */
 export async function drawingsFor(id: string, scene: Scene): Promise<Drawings> {
   if (!scene.textures) return {};
-  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return drawAll(scene);
-  if (!worker) {
-    worker = new Worker(new URL("./drawings.worker.ts", import.meta.url), { type: "module" });
-    worker.addEventListener("message", ({ data }: MessageEvent<Finished>) => {
-      waiting.get(data.id)?.(data);
-      waiting.delete(data.id);
-    });
-    worker.addEventListener("error", () => {
-      waiting.forEach((finish, one) => finish({ id: one }));
-      waiting.clear();
-    });
-  }
+  if (broken || typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return onThePage(scene);
+  worker ??= hire();
+  asked += 1;
+  const number = asked;
   const { drawings } = await new Promise<Finished>((finish) => {
-    waiting.set(id, finish);
-    worker!.postMessage(id);
+    waiting.set(number, finish);
+    worker!.postMessage({ number, id } satisfies Asked);
   });
-  return drawings ?? drawAll(scene);
+  return drawings ?? onThePage(scene);
 }

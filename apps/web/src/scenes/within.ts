@@ -7,6 +7,7 @@ const AROUND = [0, 4, 2, 6, 1, 5, 3, 7];
 /** The last altar. Its frame holds dark glass, so the one looking back is the visitor. */
 export const within: Scene = {
   view,
+  onTheAltar: true,
   width: 2.4,
   horizon: () => 0.4,
   scale: (aspect) => (aspect > 2.2 ? aspect / 2.2 : Math.min(1, Math.max(0.52, aspect / 1.35))),

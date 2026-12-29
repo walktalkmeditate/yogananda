@@ -41,7 +41,8 @@ export function link(gl: WebGLRenderingContext, fragment: string, vertex = WHOLE
 export async function linkQuietly(gl: WebGLRenderingContext, fragment: string): Promise<WebGLProgram> {
   const quietly = gl.getExtension("KHR_parallel_shader_compile");
   const building = start(gl, fragment, WHOLE_VIEW, ["at"]);
-  while (quietly && !gl.isContextLost() && !gl.getProgramParameter(building.program, quietly.COMPLETION_STATUS_KHR)) {
+  /* It says `null` if the graphics card was taken away meanwhile, and will never say anything else. */
+  while (quietly && gl.getProgramParameter(building.program, quietly.COMPLETION_STATUS_KHR) === false) {
     await new Promise((again) => setTimeout(again, LOOK_AGAIN_MS));
   }
   return finish(gl, building);

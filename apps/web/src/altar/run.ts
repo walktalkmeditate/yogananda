@@ -140,7 +140,7 @@ class Altar {
 
   /** How far each of the five lamps has been lit, in the order they stand. */
   get each(): number[] {
-    const passed = still.matches || this.litAt === undefined ? 1 : (performance.now() - this.litAt) / 1000 / KINDLING_ALL_S;
+    const passed = still.matches ? 1 : this.litAt === undefined ? 0 : (performance.now() - this.litAt) / 1000 / KINDLING_ALL_S;
     return ONE_ALTAR.map((id) => {
       const lit = smooth((passed - LIT_IN_ORDER.indexOf(id) * 0.17) / 0.28);
       return id === "jesus" ? lit * this.flameHere : lit;
@@ -270,13 +270,20 @@ class Altar {
     const from = this.lamp.getBoundingClientRect();
     const home = { x: from.left + from.width / 2, y: from.bottom - from.height * 0.24 };
     const seconds = TO_THE_ALTAR_S + ONE_ROUND_S * (ROUNDS + 0.06);
+    let arrived = false;
+    this.section.scrollIntoView({ behavior: "smooth" });
     carrying.perform(this.id, this.lamp, this.watching, seconds, (along) => {
       const passed = along * seconds;
       const rising = smooth(passed / TO_THE_ALTAR_S);
       const turn = (Math.max(0, passed - TO_THE_ALTAR_S * 0.6) / ONE_ROUND_S) * 2 * Math.PI;
       const circle = { x: middle.x - reach.x * Math.sin(turn), y: middle.y + reach.y * Math.cos(turn) };
       const { top, bottom } = this.section.getBoundingClientRect();
-      if (bottom < innerHeight * 0.4 || top > innerHeight * 0.6) return undefined;
+      const inView = bottom > innerHeight * 0.4 && top < innerHeight * 0.6;
+      arrived ||= inView;
+      if (arrived && !inView) {
+        this.say("");
+        return undefined;
+      }
       return { x: home.x + (circle.x - home.x) * rising, y: home.y + (circle.y - home.y) * rising + top - before };
     });
   }

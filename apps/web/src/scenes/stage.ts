@@ -51,6 +51,8 @@ const VESSELS = { clay: 0, spouted: 1, stone: 2, standing: 3, hanging: 4, lotus:
 export interface Scene extends Framing {
   /** GLSL that draws everything above the ledge, as `void view(vec2 q, inout float tone, inout vec3 fire)`. */
   view: string;
+  /** A visitor's lamps stand on the altar itself, so nothing here slides behind it. */
+  onTheAltar?: boolean;
   /** GLSL with its own `main`, for a scene that isn't one picture on a ledge. */
   finish?: string;
   /** Array sizes the GLSL names in capitals. */
@@ -194,9 +196,10 @@ async function prepare(gl: WebGLRenderingContext, scene: Scene, id: string): Pro
     return places.get(name) ?? null;
   };
 
-  drawings.forEach(([name, { width, height, data }], unit) => {
+  drawings.forEach(([name, image], unit) => {
     smoothTexture(gl, unit);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    if (image instanceof ImageBitmap) image.close();
     gl.uniform1i(place(name), unit);
   });
   bakes.forEach((bake, i) => gl.uniform1i(place(bake.name), drawings.length + i));
@@ -262,7 +265,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const life = new Shy(QUIET);
   let lastSplash: number | undefined;
   /** The scene is farther off than the altar, so it shifts a little less than the hand that looks past it. */
-  const lean = { x: -DEPTH.across, y: 0 };
+  const lean = { x: scene.onTheAltar ? 0 : -DEPTH.across, y: 0 };
   const touches: { x: number; y: number; at: number; hard: number }[] = [];
   let looseFor = 0;
   let frame = 0;
@@ -376,7 +379,7 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     if (hanging) wick.x += Math.tan(hanging.swing) * wick.y;
     const [, wordsTop = 0] = inside(altar.words);
     const unit = around.unit * ratio;
-    if (passed) {
+    if (passed && !scene.onTheAltar) {
       const [towardX, towardY] = room.hand ? [room.hand.x / innerWidth - 0.5, room.hand.y / innerHeight - 0.5] : [0, 0];
       const follow = 1 - Math.exp(-passed / DEPTH.follows);
       lean.x += (-DEPTH.across + DEPTH.across * 2 * towardX - lean.x) * follow;
@@ -619,8 +622,8 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
       const around = lookAround();
       const box = canvas.getBoundingClientRect();
       const [left, top] = [x - box.left, y - box.top];
-      const at: Spot = [scene.width - (around.wide - left) / around.unit, (top - around.horizon) / around.unit];
-      return at[1] < around.ledge - LIP ? at : undefined;
+      if (top > around.ledge * around.unit + around.horizon - LIP * around.unit) return undefined;
+      return [scene.width + lean.x - (around.wide - left) / around.unit, (top - around.horizon) / around.unit + lean.y];
     },
   };
 }
