@@ -3,6 +3,7 @@ import { rename } from "../icons/names.ts";
 import { attend } from "../line/deeds.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
+import { lineFlame } from "../notes/others.ts";
 import { SCENES } from "../scenes/index.ts";
 import { room } from "../scenes/room.ts";
 import { type Playing, play } from "../scenes/stage.ts";
@@ -118,6 +119,7 @@ class Altar {
   /** The line it shows today. */
   line: Spoken;
   private readonly showDeeds: () => void;
+  private readonly showOthers: (day: string, about: string) => void;
   playing: Playing | undefined;
 
   constructor(readonly section: HTMLElement) {
@@ -128,6 +130,7 @@ class Altar {
     this.line = this.lines[0]!;
     this.stories = JSON.parse(find(section, "[data-stories]").textContent) as Told[];
     this.showDeeds = attend(find(section, ".deeds"), () => this.line, (words) => this.say(words));
+    this.showOthers = lineFlame(find(section, "[data-line]"));
     if (this.id === "lahiri-mahasaya" && !recall("developed", false)) this.layPlate();
   }
 
@@ -293,6 +296,7 @@ class Altar {
     if (page) place.href = page;
     else place.removeAttribute("href");
     this.showDeeds();
+    this.showOthers(this.line.day, asSpoken(this.line));
     const occasion = occasionOn(date);
     const note = find(this.section, "[data-occasion]");
     note.hidden = !(this.holdsAll ? occasion : occasion?.masters.includes(this.id));

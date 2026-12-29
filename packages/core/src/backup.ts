@@ -1,5 +1,5 @@
 import type { Place } from "./book.ts";
-import { type Note, tidy } from "./notes.ts";
+import { type Note, type Offered, tidy } from "./notes.ts";
 import { isSaved, same, type Saved } from "./saves.ts";
 
 /** What a reader would miss if this device were lost. */
@@ -36,11 +36,19 @@ function isSave(one: unknown): one is Saved {
   );
 }
 
+function offeredIn(one: unknown): Offered | undefined {
+  if (!isRecord(one)) return undefined;
+  const { key, name, on, id } = one;
+  if (typeof key !== "string" || typeof name !== "string" || typeof on !== "number" || !isTextOrNone(id)) return undefined;
+  return { key, name, on, ...(id !== undefined && { id: id as string }) };
+}
+
 function noteIn(one: unknown): Note | undefined {
   if (!isRecord(one)) return undefined;
   const { words, sign, on } = one;
+  const offered = offeredIn(one["offered"]);
   if (typeof words !== "string" || typeof on !== "number" || !(sign === undefined || typeof sign === "string") || !tidy(words)) return undefined;
-  return { words: tidy(words), ...(sign && { sign }), on };
+  return { words: tidy(words), ...(sign && { sign }), on, ...(offered && { offered }) };
 }
 
 /** A note that is damaged is left out, and the words it was on are kept. */
@@ -72,7 +80,7 @@ export function readBackup(file: string): Kept | undefined {
 export function merged(here: Kept, back: Kept): Kept {
   const kept = here.saves.map((one): Saved => {
     const note = back.saves.find((other) => same(other, one))?.note;
-    return note && note.on > (one.note?.on ?? 0) ? { ...one, note } : one;
+    return note && note.on > (one.note?.on ?? 0) ? { ...one, note: { ...(one.note?.offered && { offered: one.note.offered }), ...note } } : one;
   });
   const saves = [...kept, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];

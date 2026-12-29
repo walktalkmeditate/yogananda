@@ -1,0 +1,53 @@
+/* After what they are about: a reader's own sign, and a small pair of flames where others have left something. */
+.mark {
+  position: relative;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.1em;
+  padding: 0;
+  vertical-align: -0.22em;
+  color: var(--flame);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* A line of a poem keeps its place, and the sign hangs past the end of it. */
+.stanza .mark {
+  margin-right: -1.25em;
+}
+.stanza .mark + .mark {
+  margin: 0 -2.5em 0 1.35em;
+}
+/* Room for a finger, without moving the words. */
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -0.55rem;
+}
+/* A phone has no room for two beside a long line of a poem, so one stands over the other. */
+@media (max-width: 36rem) {
+  .stanza .mark + .mark {
+    margin: 0 -1.25em 0 0.1em;
+    translate: 0 -1.15em;
+  }
+  .stanza .mark:has(+ .mark)::after {
+    top: 0;
+  }
+  .stanza .mark + .mark::after {
+    bottom: 0;
+  }
+}
+.mark[data-others] svg {
+  fill: currentColor;
+  filter: drop-shadow(0 0 0.28em color-mix(in srgb, currentColor 70%, transparent));
+}
+.mark:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: 2px;
+  border-radius: 0.2em;
+}

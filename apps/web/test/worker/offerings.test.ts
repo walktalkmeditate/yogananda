@@ -34,6 +34,7 @@ const button = (answer: string, message = sent.filter(({ body }) => JSON.stringi
   return rows.flat().find(({ callback_data: data }) => data.startsWith(`${answer}:`))!.callback_data;
 };
 const press = (data: string, from = 42, secret = "bell") => ask("POST", "/api/telegram", { update_id: 1, callback_query: { id: "q", from: { id: from }, data, message: { message_id: 5, chat: { id: 42 } } } }, { "X-Telegram-Bot-Api-Secret-Token": secret });
+const fillUp = () => env.DB.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) INSERT INTO offerings (id, at, about, words, name, sign, offered_at) SELECT 'x' || i, '[]', '', '', '', '', 0 FROM n").run();
 const idOf = async (answer: Response) => ((await answer.json()) as { id: string }).id;
 
 beforeEach(async () => {
@@ -44,6 +45,7 @@ beforeEach(async () => {
     ...bound,
     ASSETS: { fetch: async (asked: Request | string) => { const page = PAGES[new URL(typeof asked === "string" ? asked : asked.url).pathname]; return new Response(page ?? "", { status: page ? 200 : 404 }); } } as unknown as Fetcher,
     OFFERINGS: { limit: async () => ({ success: !isLimited }) },
+    TURNSTILE_SITEKEY: "sitekey",
     TURNSTILE_SECRET: "secret",
     TELEGRAM_TOKEN: "TOKEN",
     TELEGRAM_SECRET: "bell",
@@ -145,7 +147,7 @@ describe("what is turned away", () => {
     isLimited = true;
     expect((await offer()).status).toBe(429);
   });
-  it.each(["TURNSTILE_SECRET", "TELEGRAM_TOKEN", "TELEGRAM_SECRET", "TELEGRAM_AUTHOR"] as const)("everything, while %s isn't set", async (secret) => {
+  it.each(["TURNSTILE_SITEKEY", "TURNSTILE_SECRET", "TELEGRAM_TOKEN", "TELEGRAM_SECRET", "TELEGRAM_AUTHOR"] as const)("everything, while %s isn't set", async (secret) => {
     delete env[secret];
     expect((await offer()).status).toBe(503);
   });
@@ -155,8 +157,23 @@ describe("what is turned away", () => {
     expect([answer.status, await answer.json()]).toEqual([503, { why: "resting" }]);
   });
   it("everything, while more wait than one person can read", async () => {
-    await env.DB.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) INSERT INTO offerings (id, at, about, words, name, sign, offered_at) SELECT 'x' || i, '[]', '', '', '', '', 0 FROM n").run();
+    await fillUp();
     expect((await offer()).status).toBe(503);
+  });
+});
+
+describe("the door", () => {
+  const door = async () => { const answer = await ask("GET", "/api/offerings/door"); return [answer.status, await answer.json()]; };
+  it("is open, and has what the bot check needs", async () => {
+    expect(await door()).toEqual([200, { sitekey: "sitekey" }]);
+  });
+  it("is closed until everything is set", async () => {
+    delete env.TELEGRAM_TOKEN;
+    expect(await door()).toEqual([503, { why: "resting" }]);
+  });
+  it("is closed while more wait than one person can read", async () => {
+    await fillUp();
+    expect(await door()).toEqual([503, { why: "resting" }]);
   });
 });
 

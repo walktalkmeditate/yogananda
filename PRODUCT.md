@@ -34,7 +34,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 
 **Built:** the altar of five, each master's altar, and an altar within; 366 dated lines, each checked against its source; the book with sentence links, a remembered place, saved sentences and saints' lamps; the lines and one chapter read aloud, at speeds up to twice as fast; the altar sideways, awake, and with no signal.
 
-**Agreed, not built:** tending the altar; notes a reader writes on a line, private first, offered to others only if they choose and only after the author approves; 108 signs to choose from. Both come before launch.
+**Built, not yet online:** tending the altar; notes a reader writes on a line, private first, offered to others only if they choose and only after the author approves; 108 signs to choose from. Offerings stay closed until the author opens them.
 
 **Constraints:**
 

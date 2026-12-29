@@ -219,6 +219,12 @@ blockquote p[data-size="small"] {
   min-height: 1.4em;
   margin: 0;
 }
+[data-line] .mark {
+  font-size: max(0.8125rem, 0.5em);
+}
+[data-line] .mark::after {
+  inset: -0.9rem;
+}
 .deeds {
   display: flex;
   flex-wrap: wrap;
@@ -367,7 +373,7 @@ blockquote p[data-size="small"] {
 }
 
 /* One minute: everything steps back but the picture, the flame and the line. */
-[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, nav, header, .look) {
+[data-sitting] :is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, .mark, nav, header, .look) {
   opacity: 0;
   visibility: hidden;
 }
@@ -378,7 +384,7 @@ blockquote p[data-size="small"] {
 [data-sitting] body * {
   pointer-events: none !important;
 }
-:is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, nav, header, .look) {
+:is(.deeds, .from, .occasion, .said, .spots, .behind, .gift, .incense, .mark, nav, header, .look) {
   transition:
     opacity 1.6s,
     visibility 1.6s;

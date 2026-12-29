@@ -71,19 +71,20 @@ export function hearing(button: HTMLButtonElement, recording: () => string | und
 const SURE_WITHIN_MS = 6000;
 let askedAbout = { text: "", at: -Infinity };
 
-/** Whether to let go of words along with their note, or to say first what would go. */
-export function isSure({ note, text }: Pick<Saved, "note" | "text">): boolean {
+/** What to say before letting go of words along with their note, or nothing if they can go. */
+export function firstSay({ note, text }: Pick<Saved, "note" | "text">): string {
   const now = performance.now();
-  if (!note || (askedAbout.text === text && now - askedAbout.at < SURE_WITHIN_MS)) return true;
+  if (note?.offered) return "You offered your note on this to others. Open the note and take it back first.";
+  if (!note || (askedAbout.text === text && now - askedAbout.at < SURE_WITHIN_MS)) return "";
   askedAbout = { text, at: now };
-  return false;
+  return "Your note would go with it. Press again to let go of both.";
 }
-export const WITH_ITS_NOTE = "Your note would go with it. Press again to let go of both.";
 
 /** Saves words, or lets them go if they were saved. What to tell the visitor. */
 export function toggleSave(one: Omit<Saved, "on">): string {
   const kept = isSaved(saves(), one);
-  if (kept && !isSure({ ...one, note: noteOn(saves(), one) })) return WITH_ITS_NOTE;
+  const first = kept && firstSay({ ...one, note: noteOn(saves(), one) });
+  if (first) return first;
   keepSaves(kept ? unsave(saves(), one) : save(saves(), one, Date.now()));
   if (isSaved(saves(), one) === kept) return REFUSED;
   return kept ? "It’s no longer saved." : "Saved on this device. You can write what it means to you.";

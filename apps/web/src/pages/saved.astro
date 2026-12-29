@@ -14,7 +14,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
   <Ways here="saved" altar />
   <header>
     <h1>Saved</h1>
-    <p data-kept hidden>Kept on this device. Only you can see them.</p>
+    <p data-kept hidden>Kept on this device. Only you can see them, and others only what you offer.</p>
   </header>
   <main>
     <p class="none" data-none hidden>
@@ -37,7 +37,7 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
       <h2></h2>
       <blockquote><p></p></blockquote>
       <p class="from"></p>
-      <div class="note" data-note hidden><span data-sign aria-hidden="true"></span><p></p></div>
+      <div class="note" data-note hidden><span data-sign aria-hidden="true"></span><p></p><p class="became" data-became></p></div>
       <div class="deeds">
         <button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
         <button type="button" class="glyph" data-write aria-label="Write what it means to you"><Icon name="write" /></button>
@@ -121,6 +121,14 @@ const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, 
     overflow-wrap: anywhere;
   }
   .note[hidden] {
+    display: none;
+  }
+  .became {
+    grid-column: 2;
+    margin-top: -0.6rem;
+    color: var(--stone-ink-quiet);
+  }
+  .became:empty {
     display: none;
   }
   .note span {

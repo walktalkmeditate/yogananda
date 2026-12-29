@@ -140,6 +140,14 @@ One family, drawn for the site on a 24 by 24 square: one line 1.6 wide, with rou
 
 The book is chosen by the sentence. The one beside the lamp is brighter, on a faint wash of gold with 0.35rem corners. A saved one keeps a mark.
 
+### Marks after words
+
+A reader's own sign, and a small pair of flames where others have left something. Both are flame gold, about the height of a letter, with room around them for a finger. There are never more than these two, and never a number.
+
+### The sheet
+
+Where a note is written, offered, and read. It rises from the foot of a phone and stands in the middle of a wider window, on the page's own color with one thin rule around it. The words it is about come first. What someone left is their sign, their words, and what to call them.
+
 ### Links in words
 
 Underlined quietly, 0.3em below the words, and the underline turns to flame when pointed at.

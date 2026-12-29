@@ -17,7 +17,7 @@ const [WELCOME, DECLINE, UNDO] = [
 
 async function call(env: Env, method: string, body: object): Promise<boolean> {
   try {
-    const answer = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const answer = await fetch(`${env.TELEGRAM_API ?? "https://api.telegram.org"}/bot${env.TELEGRAM_TOKEN}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!answer.ok) console.error("The bell didn't ring", { method, status: answer.status });
     return answer.ok;
   } catch {

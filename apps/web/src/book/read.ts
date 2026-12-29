@@ -1,7 +1,8 @@
-import { NOTE, onItsOwn, sentenceAt, sentenceToSave, unsave, type Saved } from "@yogananda/core";
+import { type Left, NOTE, onItsOwn, sentenceAt, sentenceToSave, unsave, type Saved } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { LAMP, SmallLamp } from "../lamps/small.ts";
-import { DID_NOT_LOAD, isSure, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave, WITH_ITS_NOTE } from "../line/deeds.ts";
+import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
+import { flameOf, leftHere } from "../notes/others.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
@@ -144,7 +145,8 @@ text.addEventListener("click", ({ target }) => {
 saveIt.addEventListener("click", () => {
   const one = savedWith(now);
   if (!one) return say(toggleSave(toBeSaved(now)));
-  if (!isSure(one)) return say(WITH_ITS_NOTE);
+  const first = firstSay(one);
+  if (first) return say(first);
   keepSaves(unsave(saves(), one));
   say(one.at.length > 1 ? "They’re no longer saved." : "It’s no longer saved.");
 });
@@ -188,12 +190,12 @@ const markSaved = () => {
 async function markNotes(): Promise<void> {
   const noted = saves().filter(({ kind, note }) => kind === "sentence" && note);
   const wanted = new Set(noted.map(keyOf));
-  for (const mark of text.querySelectorAll<HTMLElement>(".mark")) if (!wanted.has(mark.dataset["note"]!)) mark.remove();
+  for (const mark of text.querySelectorAll<HTMLElement>("[data-note]")) if (!wanted.has(mark.dataset["note"]!)) mark.remove();
   for (const one of noted) {
     const sentence = sentences.find((other) => idOf(other) === one.at.at(-1));
     if (!sentence) continue;
     const key = keyOf(one);
-    let mark = [...sentence.querySelectorAll<HTMLElement>(".mark")].find(({ dataset }) => dataset["note"] === key);
+    let mark = [...sentence.querySelectorAll<HTMLElement>("[data-note]")].find(({ dataset }) => dataset["note"] === key);
     if (!mark) {
       mark = document.createElement("button");
       mark.className = "mark";
@@ -206,7 +208,7 @@ async function markNotes(): Promise<void> {
         const kept = saves().find((other) => keyOf(other) === key);
         if (kept) write(kept);
       });
-      sentence.append(mark);
+      sentence.insertBefore(mark, sentence.querySelector("[data-others]"));
     }
     const sign = one.note!.sign ?? "";
     if (mark.dataset["sign"] === sign) continue;
@@ -220,6 +222,17 @@ async function markNotes(): Promise<void> {
 }
 const keyOf = ({ at, text: words }: Saved): string => `${at.join()} ${words}`;
 onSaves(markSaved);
+
+/** After a sentence that others left something on, there is a small flame. */
+async function markOthers(): Promise<void> {
+  const ends = new Map<HTMLElement, { about: string; left: Left[] }[]>();
+  for (const left of await leftHere({ chapter: main.dataset["chapter"]! })) {
+    const about = sentences.filter((sentence) => left[0]!.at.includes(idOf(sentence)));
+    const last = about.at(-1);
+    if (last) ends.set(last, [...(ends.get(last) ?? []), { about: onItsOwn(about.map(wordsOf).join(" ")), left }]);
+  }
+  for (const [sentence, places] of ends) sentence.append(flameOf(places));
+}
 
 /* ---- The voice ---- */
 
@@ -380,6 +393,7 @@ text.setAttribute("data-led", "");
 addEventListener("hashchange", arrive);
 document.fonts.ready.then(() => acted || arrive());
 markSaved();
+void markOthers();
 
 let drawnAt = performance.now();
 const burn = (at: number) => {

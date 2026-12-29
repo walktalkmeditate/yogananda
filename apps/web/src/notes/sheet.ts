@@ -1,6 +1,8 @@
-import { asSpoken, NOTE, noteOn, reach, type Saved, tidy, write } from "@yogananda/core";
+import { asSpoken, isChanged, NOTE, noteOn, offeredAs, reach, type Saved, tidy, write } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { keepSaves, REFUSED, saves } from "../line/deeds.ts";
+import { closesFromOutside } from "./outside.ts";
+import { became, NO_SIGNAL, type State, statesOf, takeBack } from "./post.ts";
 import "./sheet.css";
 import type { Signed } from "./signed.ts";
 import { signs } from "./signs.ts";
@@ -26,12 +28,15 @@ sheet.innerHTML = `
       <div class="mala" data-mala></div>
       <p class="sign" aria-live="polite"><strong data-sign></strong> <span data-story></span></p>
     </fieldset>
-    <p class="ends"><button value="done">Done</button><button type="button" data-away>Remove the note</button></p>
+    <p class="offered" role="status" data-offered></p>
+    <p class="ends"><button value="done">Done</button><button type="button" data-offer>Offer it to others</button><button type="button" data-take-back>Take it back</button><button type="button" data-away>Remove the note</button></p>
   </form>`;
 document.body.append(sheet);
+closesFromOutside(sheet);
 
 const find = <T extends HTMLElement>(selector: string) => sheet.querySelector<T>(selector)!;
 const [about, typed, mala, told, more, fewer, away] = [find("[data-about]"), find<HTMLTextAreaElement>("textarea"), find("[data-mala]"), find("[data-told]"), find("[data-more]"), find("[data-fewer]"), find("[data-away]")];
+const [offered, offerIt, takeItBack] = [find("[data-offered]"), find<HTMLButtonElement>("[data-offer]"), find<HTMLButtonElement>("[data-take-back]")];
 
 /** The sentences the note could be about, and how many of them it is. */
 let onward: Words[] = [];
@@ -42,26 +47,51 @@ let taken = 1;
 let sign = "";
 let waiting = 0;
 let closed: (words: string) => void = () => undefined;
+/** What became of the offering, once the site has said. */
+let state: State | undefined;
 
 /** Words that are already saved stay as they were saved, even if the page has mended them since. */
 const now = (): Words => (many === taken ? was : reach(onward.slice(0, many)));
 
-/** Keeps the note as it stands, and says whether it is kept. Nothing is lost by closing the sheet, or the page. */
-function keepNote(): boolean {
+/** Keeps the note as it stands, and says what is in the way if anything is. Nothing is lost by closing the sheet, or the page. */
+function keepNote(): string {
   clearTimeout(waiting);
   const [one, before] = [now(), noteOn(saves(), was)];
   const words = tidy(typed.value);
   const isSame = words === (before?.words ?? "") && (!words || sign === (before?.sign ?? "")) && one.text === was.text;
-  if (isSame || (!words && !before)) return true;
+  if (isSame || (!words && !before)) return "";
+  if (!words && before!.offered) return (told.textContent = "You offered this note to others. Take it back first, and then it can be removed.");
   keepSaves(write(saves(), one, { words, ...(sign && { sign }) }, Date.now(), was));
   const kept = noteOn(saves(), one);
   if ((kept?.words ?? "") !== words || (words && (kept?.sign ?? "") !== sign)) {
-    told.textContent = REFUSED;
-    return false;
+    return (told.textContent = REFUSED);
   }
   [was, taken] = [one, many];
-  away.hidden = !words;
-  return true;
+  showOffered();
+  return "";
+}
+
+/** A note that others may have is taken back before it can be removed. */
+function showOffered(): void {
+  const note = noteOn(saves(), was);
+  const given = note?.offered;
+  const words = note ? became(note, state) : "";
+  if (offered.textContent !== words) offered.textContent = words;
+  offerIt.textContent = given ? "Offer it again" : "Offer it to others";
+  offerIt.hidden = !note || (given !== undefined && !isChanged(note) && (given.id !== undefined || state !== undefined));
+  takeItBack.hidden = !given;
+  away.hidden = !note || given !== undefined;
+}
+
+/** Asks what became of the offering. One that the site doesn't have was taken back on another device, or never arrived. */
+async function askAfter(): Promise<void> {
+  const key = noteOn(saves(), was)?.offered?.key;
+  if (!key) return;
+  const states = await statesOf([key]);
+  if (!states || noteOn(saves(), was)?.offered?.key !== key) return;
+  state = states[0] ?? undefined;
+  if (!state) keepSaves(offeredAs(saves(), was, undefined));
+  showOffered();
 }
 
 function showWords(): void {
@@ -121,23 +151,46 @@ for (const [button, by] of [[more, 1], [fewer, -1]] as const) {
     keepNote();
   });
 }
+offerIt.addEventListener("click", async () => {
+  if (keepNote()) return;
+  const saved = saves().find((one) => one.note && noteOn([one], was));
+  if (!saved) return;
+  told.textContent = "";
+  offerIt.disabled = true;
+  try {
+    const { openOffer } = await import("./offer.ts");
+    told.textContent = await openOffer(saved, (isOffered) => {
+      if (isOffered) state = "waiting";
+      showOffered();
+      (isOffered ? takeItBack : offerIt).focus();
+    });
+  } catch {
+    told.textContent = NO_SIGNAL;
+  }
+  offerIt.disabled = false;
+});
+takeItBack.addEventListener("click", async () => {
+  const { key } = noteOn(saves(), was)!.offered!;
+  takeItBack.disabled = true;
+  const isBack = await takeBack(key);
+  takeItBack.disabled = false;
+  if (!isBack) return void (told.textContent = NO_SIGNAL);
+  state = undefined;
+  keepSaves(offeredAs(saves(), was, undefined));
+  showOffered();
+  told.textContent = "It’s taken back, and nobody else can see it. Your note is still here.";
+  offerIt.focus();
+});
 away.addEventListener("click", () => {
   typed.value = "";
   keepNote();
   sheet.close("removed");
 });
-/* A touch that begins and ends outside it is a way to be done, and nothing under it is touched. */
-const isOutside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
-  const { left, right, top, bottom } = sheet.getBoundingClientRect();
-  return target === sheet && (x < left || x > right || y < top || y > bottom);
-};
-let beganOutside = false;
-sheet.addEventListener("pointerdown", (event) => (beganOutside = isOutside(event)));
-sheet.addEventListener("click", (event) => beganOutside && isOutside(event) && sheet.close());
 sheet.addEventListener("close", () => {
   if (sheet.returnValue === "removed") return closed("The note is removed. The words are still saved.");
-  const isKept = keepNote();
-  closed(!isKept ? REFUSED : noteOn(saves(), was) ? "Your note is on this device. Only you can see it." : "");
+  const inTheWay = keepNote();
+  const note = noteOn(saves(), was);
+  closed(inTheWay || (!note ? "" : note.offered ? "Your note is on this device, and you offered it to others." : "Your note is on this device. Only you can see it."));
 });
 addEventListener("pagehide", () => sheet.open && keepNote());
 
@@ -154,11 +207,13 @@ export function openNote(words: Words, say: (words: string) => void, onwards: Wo
   typed.value = note?.words ?? "";
   sign = note ? (note.sign ?? "") : recall("sign", "");
   told.textContent = "";
-  away.hidden = !note;
+  state = undefined;
   sheet.returnValue = "";
   showWords();
+  showOffered();
   sheet.showModal();
   /* A note is opened to be read first. A new one is opened to be written. */
   (note ? about : typed).focus();
   void string();
+  void askAfter();
 }

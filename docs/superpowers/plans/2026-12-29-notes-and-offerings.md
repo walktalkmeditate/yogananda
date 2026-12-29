@@ -1,6 +1,6 @@
 # Notes and offerings: plan
 
-**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Steps 2 and 3, the notes and the Worker, are built. Steps 4 and 5 aren't yet.
+**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Steps 2 to 4, the notes, the Worker and offerings on the page, are built, and tried on this Mac with a stand-in for Telegram and Cloudflare's test keys. Step 5 needs the author.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
@@ -10,9 +10,9 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 - **Writing.** Once a sentence or a daily line is saved, a pen appears beside the ribbon: “Write what it means to you”. What is written is kept while it is written. A note can take in the next sentences too, up to six in a row. It covers whole sentences because each has a permanent address, so a note never loses its place.
 - **A sign.** The first time, they pick one of 108 signs, the beads of a mala that they turn with a finger: 96 from the book's own stories, in its order, and 12 from the Gospels. The guru bead is a plain flame, for anyone who would rather not choose. Touching a sign opens its story.
 - **A note opens on a sheet,** the same one on the altars, in the book and on the Saved page. The last sign chosen is there for the next note.
-- **In the book.** Their sign stands at the end of the sentence, and touching it opens the note. A small flame there means others have left something. A sentence never has more than these two marks, however many offerings it has.
-- **Offering.** “Offer it to others” asks only what to call them, and any name will do. It doesn't ask for a real name, a place, an age or an email. One line over the button says that the author reads it first and that others will then be able to read it, here and in the apps.
-- **After.** The note says “Waiting to be read”, then “Others can see this”. “Take it back” removes it everywhere.
+- **In the book.** Their sign stands at the end of the sentence, and touching it opens the note. A small pair of flames there means others have left something. A sentence never has more than these two marks, however many offerings it has. On an altar the flames stand after the day's line.
+- **Offering.** “Offer it to others” shows the note as others will read it, and asks only what to call them. Any name will do. It doesn't ask for a real name, a place, an age or an email. One line over the button says that the keeper of the site reads it first and can't write back, and that others will then be able to read it, here and in the apps. The site says “keeper”, because on a page of the *Autobiography* “the author” would be Yogananda.
+- **After.** The note says “Waiting to be read”, then “Others can see this”, or that it was read and isn't shown. “Take it back” removes it everywhere. A note that was offered has to be taken back before it can be removed, because only its device has the key. If the words change, the note says so and can be offered again.
 - **On a daily line,** an offering returns with the line each year.
 
 ## How it works
@@ -45,14 +45,14 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 
 ## Turning it on (step 5)
 
-The site takes no offerings until these four secrets are set, and says “Offerings are resting”.
+The site takes no offerings until these five are set, and says “Offerings are resting”. The pages ask for offerings either way, so the table is made before the first deploy, with `npx wrangler d1 migrations apply yogananda-db --remote`.
 
-1. In Cloudflare, make a Turnstile widget for yogananda.app. Its secret key is `TURNSTILE_SECRET`.
+1. In Cloudflare, make a Turnstile widget for yogananda.app. Its site key is `TURNSTILE_SITEKEY`, and its secret key is `TURNSTILE_SECRET`.
 2. In Telegram, make a bot with BotFather. Its token is `TELEGRAM_TOKEN`.
 3. Make up a long random `TELEGRAM_SECRET`, and give it to Telegram as `secret_token` with `setWebhook`, for `https://yogananda.app/api/telegram`.
 4. Send the bot `/start`. It answers with your number, which is `TELEGRAM_AUTHOR`.
 
-Each is set with `npx wrangler secret put`, typed in by the author. The table is made with `npx wrangler d1 migrations apply yogananda-db --remote`.
+Each is set with `npx wrangler secret put`, typed in by the author.
 
 Then look at one error line in Cloudflare's logs. If it has a visitor's address in it, turn the logs off altogether, because Cloudflare's documentation doesn't say.
 

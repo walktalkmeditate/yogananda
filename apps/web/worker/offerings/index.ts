@@ -68,8 +68,19 @@ async function ringForReport(env: Env, row: OfferingRow): Promise<void> {
   if (await ringAbout(env, await told(env, row))) await env.DB.prepare("UPDATE offerings SET report_told_at = ? WHERE id = ? AND offered_at = ?").bind(Date.now(), row.id, row.offered_at).run();
 }
 
+const isSet = (env: Env): env is Env & Required<Pick<Env, "OFFERINGS">> => Boolean(env.TURNSTILE_SITEKEY && env.TURNSTILE_SECRET && env.TELEGRAM_TOKEN && env.TELEGRAM_SECRET && env.TELEGRAM_AUTHOR && env.OFFERINGS);
+async function hasRoom(env: Env): Promise<boolean> {
+  const waiting = await env.DB.prepare("SELECT count(*) AS many FROM offerings WHERE state = 'waiting'").first<{ many: number }>();
+  return waiting!.many < MOST_WAITING;
+}
+
+/** Whether something can be offered now, and what the page needs for the bot check. */
+async function door(env: Env): Promise<Response> {
+  return isSet(env) && (await hasRoom(env)) ? json({ sitekey: env.TURNSTILE_SITEKEY }) : refuse("resting", 503);
+}
+
 async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  if (!env.TURNSTILE_SECRET || !env.TELEGRAM_TOKEN || !env.TELEGRAM_SECRET || !env.TELEGRAM_AUTHOR || !env.OFFERINGS) return refuse("resting", 503);
+  if (!isSet(env)) return refuse("resting", 503);
   const { success } = await env.OFFERINGS.limit({ key: request.headers.get("CF-Connecting-IP") ?? "" });
   if (!success) return refuse("slowly", 429);
 
@@ -92,8 +103,7 @@ async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const place = await placeOf(env, at, day);
   if (!place) return refuse("place");
   if (sign && !(await signCalled(env, sign))) return refuse("sign");
-  const waiting = await env.DB.prepare("SELECT count(*) AS many FROM offerings WHERE state = 'waiting'").first<{ many: number }>();
-  if (waiting!.many >= MOST_WAITING) return refuse("resting", 503);
+  if (!(await hasRoom(env))) return refuse("resting", 503);
   const passed = await isPerson(env, token);
   if (!passed) return passed === undefined ? refuse("resting", 503) : refuse("robot");
 
@@ -169,6 +179,7 @@ export async function answerOffering(request: Request, env: Env, ctx: ExecutionC
   const asked = `${request.method} ${url.pathname}`;
   if (asked === "POST /api/offerings") return take(request, env, ctx);
   if (asked === "GET /api/offerings") return show(url, env);
+  if (asked === "GET /api/offerings/door") return door(env);
   if (asked === "DELETE /api/offerings") return takeBack(request, env);
   if (asked === "POST /api/offerings/mine") return mine(request, env);
   if (asked === "POST /api/telegram") return hear(request, env, ctx);

@@ -9,13 +9,16 @@ export interface Env {
   ALLOW_TEST_HEADERS?: string;
   /** How often one place may offer something. */
   OFFERINGS?: Pick<RateLimit, "limit">;
-  /* Secrets, set only in Cloudflare. Without them the site takes no offerings. */
+  /* Set only in Cloudflare. Without them the site takes no offerings. */
+  TURNSTILE_SITEKEY?: string;
   TURNSTILE_SECRET?: string;
   TELEGRAM_TOKEN?: string;
   /** What Telegram proves itself with. */
   TELEGRAM_SECRET?: string;
   /** The author's own account number, the only one that can answer. */
   TELEGRAM_AUTHOR?: string;
+  /** Where the bell is rung while the site is tried out. Otherwise it is Telegram itself. */
+  TELEGRAM_API?: string;
 }
 
 /** Something a reader offered, as it is kept. `at` is a list, as JSON. */
