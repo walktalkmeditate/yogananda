@@ -118,6 +118,7 @@ chooser.addEventListener("change", async () => {
   keepSaves(all.saves);
   keepSaints(all.saints);
   if (all.place) keepPlace(all.place);
+  void askAfter(all.saves);
   if (JSON.stringify(here()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");
   const [lines, lamps] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length];
   const notesBefore = new Set(before.saves.map(({ note }) => JSON.stringify(note)));

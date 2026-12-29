@@ -38,15 +38,15 @@ export function became(note: Note): string {
 export const canBeOffered = (note: Note): boolean => !note.offered || (!onTheirWay.has(note.offered.key) && (!isKnown(note.offered) || isChanged(note)));
 
 /**
- * Offers a note, and says what is in the way if anything is. Its key is kept before it is sent, because without
+ * Offers a note, and says what is in the way if anything is. A new key is kept before it is sent, because without
  * that it could never be taken back. When nobody can say whether it arrived, the key stays, and another try
- * is the same offering.
+ * is the same offering. One that is offered again stays as it was until the site has the new words.
  */
 export async function offerNote(saved: Saved, name: string, pass: string): Promise<string> {
   const before = noteOn(saves(), saved)?.offered;
   const offered: Offered = { ...before, key: before?.key ?? newKey(), name, on: saved.note!.on };
   const { key } = offered;
-  keepSaves(offeredAs(saves(), saved, offered));
+  if (!before) keepSaves(offeredAs(saves(), saved, offered));
   if (noteOn(saves(), saved)?.offered?.key !== key) return REFUSED;
   const sending = give(saved, offered, pass);
   onTheirWay.set(key, sending);

@@ -44,6 +44,15 @@ describe("a note that was offered", () => {
     const here = write([], one, { words: "It taught me patience.", sign: "kites" }, 5);
     expect(noteOn(merged({ saves: here, saints: [] }, { saves, saints: [] }).saves, one)?.offered).toEqual(offered);
   });
+  it("keeps the key that is here when another device offered the same note too", () => {
+    const newer = offeredAs(write([], one, { words: "Written on the phone." }, 9), one, { ...offered, key: "p".repeat(43), on: 9 });
+    expect(noteOn(merged({ saves, saints: [] }, { saves: newer, saints: [] }).saves, one)).toMatchObject({ words: "Written on the phone.", offered });
+  });
+  it("knows that it was offered again on another device", () => {
+    const again = { ...offered, on: 9 };
+    const newer = offeredAs(write([], one, { words: "Written on the phone." }, 9), one, again);
+    expect(noteOn(merged({ saves, saints: [] }, { saves: newer, saints: [] }).saves, one)?.offered).toEqual(again);
+  });
   it.each([[{ key: 4 }], ["yes"], [{ key: "k", name: "Asha" }]])("isn't believed from a damaged copy: %j", (damaged) => {
     const file = backup({ saves, saints: [] }, 0).replace(/"offered": \{[^}]*\}/, `"offered": ${JSON.stringify(damaged)}`);
     expect(noteOn(readBackup(file)!.saves, one)).toEqual({ words: "It taught me patience.", sign: "kites", on: 5 });
