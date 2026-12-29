@@ -11,6 +11,13 @@ ALIKE = [
     {"ye", "you", "yee"},
     {"e'er", "ere", "air"},
     {"cubit", "qubit"},
+    {"rite", "right"},
+    {"mote", "moat"},
+    {"hie", "high"},
+    {"duty's", "duties"},
+    {"considerest", "considerst"},
+    {"good by", "goodbye"},
+    {"twenty four", "24"},
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
