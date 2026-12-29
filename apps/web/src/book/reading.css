@@ -245,7 +245,7 @@ article {
   color: var(--stone-ink-quiet);
 }
 
-:is(.start, .saint, .bar, .look div) :is(button, a) {
+:is(.start, .saint, .bar, .look div) :is(button, a, select) {
   display: grid;
   align-items: center;
   min-height: 2.75rem;
@@ -259,7 +259,7 @@ article {
   border: 0;
   cursor: pointer;
 }
-:is(.start, .saint, .bar, .look div) :is(button, a):hover {
+:is(.start, .saint, .bar, .look div) :is(button, a, select):hover {
   text-decoration-color: var(--flame);
 }
 :is(.start, .saint, .bar) [hidden] {
@@ -338,9 +338,20 @@ article {
   height: 1.05rem;
   background: linear-gradient(45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0), linear-gradient(-45deg, transparent calc(50% - 1px), currentColor 0 calc(50% + 1px), transparent 0);
 }
+.bar select {
+  appearance: none;
+  field-sizing: content;
+}
+.bar option {
+  color: var(--stone-ink);
+  background: var(--ground);
+}
 @media (max-width: 30rem) {
   .bar div {
     gap: 1rem;
+  }
+  .bar[data-speaking] [data-share] {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

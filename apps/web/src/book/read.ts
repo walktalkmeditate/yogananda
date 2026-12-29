@@ -4,7 +4,7 @@ import { LAMP, SmallLamp } from "../lamps/small.ts";
 import { DID_NOT_LOAD, onSaves, saves, share, showSaved, toggleSave, WHOSE_VOICE } from "../line/deeds.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
-import { keepPlace, keepSaints, place, saints } from "./kept.ts";
+import { keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -96,6 +96,7 @@ const saveIt = find<HTMLButtonElement>("[data-save]");
 const shareIt = find("[data-share]");
 const hearIt = find("[data-hear]");
 const findIt = find("[data-find]");
+const speedIs = find<HTMLSelectElement>("[data-speed]");
 const nowToSave = () => sentenceToSave({ id: idOf(now), text: wordsOf(now) }, from);
 
 function showBar(): void {
@@ -105,6 +106,8 @@ function showBar(): void {
   saveIt.hidden = shareIt.hidden = away;
   hearIt.hidden = !recording;
   hearIt.textContent = isSpeaking() ? "Stop" : "Hear it";
+  speedIs.hidden = !isSpeaking();
+  bar.toggleAttribute("data-speaking", isSpeaking());
   showSaved(saveIt, nowToSave());
 }
 
@@ -143,7 +146,7 @@ find("[data-choose]").addEventListener("click", () => {
   find("[data-on]").focus();
 });
 addEventListener("keydown", (event) => {
-  if (bar.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (bar.hidden || event.target === speedIs || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") putDown();
   if (event.key === "ArrowRight") step(1);
   if (event.key === "ArrowLeft") step(-1);
@@ -185,6 +188,13 @@ whole?.addEventListener("click", () => {
   if (isSpeaking()) return voice.hush();
   bring(sentences[0]!);
   void speak(0);
+});
+speedIs.value = String(speed());
+if (!speedIs.value) speedIs.value = "1";
+voice.speed = Number(speedIs.value);
+speedIs.addEventListener("change", () => {
+  voice.speed = Number(speedIs.value);
+  keepSpeed(Number(speedIs.value));
 });
 voice.onChange(() => {
   if (whole) whole.textContent = isSpeaking() ? "Stop" : "Hear the chapter";

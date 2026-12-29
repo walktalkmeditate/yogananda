@@ -62,6 +62,12 @@ class Voice {
     this.audio.pause();
   }
 
+  /** How fast it speaks, for this recording and the ones after it. The pitch stays the same. */
+  set speed(times: number) {
+    this.audio.defaultPlaybackRate = times;
+    this.audio.playbackRate = times;
+  }
+
   /** How far into its recording it is, in seconds. */
   get time(): number {
     return this.audio.currentTime;

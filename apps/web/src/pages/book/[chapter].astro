@@ -2,7 +2,7 @@
 import { loadBook, loadContent } from "@yogananda/content";
 import { placeIn } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
-import { recordingOf, voiceOf } from "../../book/chapter.ts";
+import { recordingOf, SPEEDS, voiceOf } from "../../book/chapter.ts";
 import Notes from "../../book/Notes.astro";
 import "../../book/reading.css";
 import Words from "../../book/Words.astro";
@@ -104,6 +104,9 @@ const anchorOf = (id: string) => placeIn(id)!.anchor;
     <p class="unseen" aria-live="polite" data-read-out></p>
     <div>
       <button type="button" data-hear hidden>Hear it</button>
+      <select data-speed aria-label="Speed" hidden>
+        {SPEEDS.map((times) => <option value={times}>{times}×</option>)}
+      </select>
       <button type="button" data-save aria-pressed="false">Save it</button>
       <button type="button" data-share>Share it</button>
       <button type="button" class="find" data-find hidden>Find the lamp</button>

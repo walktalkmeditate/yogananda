@@ -32,6 +32,9 @@ export const soundOf = (chapter: number): Uint8Array<ArrayBuffer> => new Uint8Ar
 export const levelsOf = (chapter: number): string => JSON.stringify({ levels: read(chapter).levels });
 export const voiceOf = (chapter: number): string => `/voice/chapter-${chapter}.mp3`;
 
+/** How fast the voice can read, for whoever finds it too slow. */
+export const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+
 /** Where a sentence can be read in the book, if it is from it. */
 export function pageOf(id: string): string | undefined {
   const at = placeIn(id);
