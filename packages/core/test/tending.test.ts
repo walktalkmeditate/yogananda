@@ -41,4 +41,7 @@ describe("a flower", () => {
     expect(fallen(2)).toBeGreaterThan(fallen(22));
     expect(fallen(3.9)).toBeLessThan(1);
   });
+  it("is a fresh one from the moment the altar's day begins", () => {
+    expect([fallen(4), fallen(5.5)]).toEqual([0, 0]);
+  });
 });

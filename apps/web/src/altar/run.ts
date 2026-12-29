@@ -77,6 +77,11 @@ const clock = () => {
 };
 const askedHour = query.get("hour");
 let hour = askedHour === null ? clock : () => Number(askedHour);
+const hourOfTheClock = () => {
+  if (hour !== clock) return hour();
+  const now = new Date();
+  return now.getHours() + now.getMinutes() / 60;
+};
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = (value: number) => {
@@ -593,7 +598,7 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
       altar.say(`Laid before ${nameOf(to)}. It stays until morning.`);
     },
     first: () => altar.line.master,
-    fallen: () => fallen(hour()),
+    fallen: () => fallen(hourOfTheClock()),
     light(laid) {
       const { day: bright, lamps } = lightAt(hour());
       const lit = laid ? altar.each[ONE_ALTAR.indexOf(laid)]! : altar.lit * 0.8;

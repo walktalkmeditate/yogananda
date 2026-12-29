@@ -39,10 +39,10 @@ export interface Gift {
 /** The altar is clear again in the morning. */
 export const giftNow = (gift: Gift | undefined, now: Date): Gift | undefined => (gift?.day === altarDay(now) ? gift : undefined);
 
-const [STARTS_TO_FALL, BARE_BY] = [18.5, 29];
+const [STARTS_TO_FALL, BARE_BY] = [19.5, 24 + BEGINS_AT_HOUR];
 
-/** How much of a flower has fallen by this hour of the sky, 0 to 1. */
+/** How much of the day's flower has fallen by this hour of the clock, 0 to 1. It goes with the altar's day, whenever the sun is up. */
 export function fallen(hour: number): number {
-  const late = hour < BEGINS_AT_HOUR + 2 ? hour + 24 : hour;
+  const late = hour < BEGINS_AT_HOUR ? hour + 24 : hour;
   return Math.min(1, Math.max(0, (late - STARTS_TO_FALL) / (BARE_BY - STARTS_TO_FALL)));
 }

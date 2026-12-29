@@ -504,6 +504,7 @@ blockquote p[data-size="small"] {
 }
 /* What is said here is for now, so it stays in view, even where a long line reaches past the window. */
 .temple .said {
+  box-sizing: content-box;
   justify-self: stretch;
   margin: -1.4rem calc(-1 * var(--side)) 0;
   padding: 1.75rem var(--side) calc(0.6rem + env(safe-area-inset-bottom));
