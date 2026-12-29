@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 is next, and chapter 10 for the voice.
+**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 is next.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -14,7 +14,7 @@
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Next is chapter 10, scored and rendered, for the author to hear. The full book is rendered only after that and after the lawyer has answered.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. The full book is rendered only after that and after the lawyer has answered.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
