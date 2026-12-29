@@ -27,20 +27,30 @@ async function digest(text: string): Promise<string> {
 const idFrom = async (key: string): Promise<string> => (await digest(key)).slice(0, 24);
 
 async function bodyOf(request: Request): Promise<Record<string, unknown> | undefined> {
-  const text = await request.text();
-  if (text.length > TOO_LARGE) return undefined;
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for await (const part of request.body ?? []) {
+    size += part.byteLength;
+    if (size > TOO_LARGE) return undefined;
+    parts.push(part);
+  }
   try {
-    const body: unknown = JSON.parse(text);
+    const body: unknown = JSON.parse(await new Blob(parts).text());
     return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : undefined;
   } catch {
     return undefined;
   }
 }
 
-async function isPerson(env: Env, token: string): Promise<boolean> {
-  const answer = await fetch(VERIFY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }) });
-  const { success } = await answer.json<{ success: boolean }>();
-  return success;
+/** Nothing, if the check itself couldn't be reached. */
+async function isPerson(env: Env, token: string): Promise<boolean | undefined> {
+  try {
+    const answer = await fetch(VERIFY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token }) });
+    return (await answer.json<{ success: boolean }>()).success;
+  } catch {
+    console.error("The bot check couldn't be reached");
+    return undefined;
+  }
 }
 
 async function told(env: Env, row: OfferingRow): Promise<Told> {
@@ -52,11 +62,14 @@ async function told(env: Env, row: OfferingRow): Promise<Told> {
 const rowOf = (env: Env, id: string) => env.DB.prepare("SELECT * FROM offerings WHERE id = ?").bind(id).first<OfferingRow>();
 
 async function ringFor(env: Env, row: OfferingRow): Promise<void> {
-  if (await ring(env, await told(env, row))) await env.DB.prepare("UPDATE offerings SET told_at = ? WHERE id = ?").bind(Date.now(), row.id).run();
+  if (await ring(env, await told(env, row))) await env.DB.prepare("UPDATE offerings SET told_at = ? WHERE id = ? AND offered_at = ?").bind(Date.now(), row.id, row.offered_at).run();
+}
+async function ringForReport(env: Env, row: OfferingRow): Promise<void> {
+  if (await ringAbout(env, await told(env, row))) await env.DB.prepare("UPDATE offerings SET report_told_at = ? WHERE id = ? AND offered_at = ?").bind(Date.now(), row.id, row.offered_at).run();
 }
 
 async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  if (!env.TURNSTILE_SECRET || !env.TELEGRAM_TOKEN || !env.TELEGRAM_AUTHOR || !env.OFFERINGS) return refuse("resting", 503);
+  if (!env.TURNSTILE_SECRET || !env.TELEGRAM_TOKEN || !env.TELEGRAM_SECRET || !env.TELEGRAM_AUTHOR || !env.OFFERINGS) return refuse("resting", 503);
   const { success } = await env.OFFERINGS.limit({ key: request.headers.get("CF-Connecting-IP") ?? "" });
   if (!success) return refuse("slowly", 429);
 
@@ -65,23 +78,30 @@ async function take(request: Request, env: Env, ctx: ExecutionContext): Promise<
   const { at, day, words: typed, name: called, sign, key, token } = body;
   if (!Array.isArray(at) || !at.every((id): id is string => typeof id === "string") || !at.length || at.length > NOTE.sentences || !(day === undefined || typeof day === "string")) return refuse("place");
   if (typeof typed !== "string" || typeof called !== "string" || typeof sign !== "string" || typeof token !== "string" || typeof key !== "string" || !KEY.test(key)) return refuse("shape");
-  const [words, name] = [typed.trim(), called.replaceAll(/\s+/g, " ").trim()];
-  if (!words || words.length > NOTE.longest || !tidy(words)) return refuse("words");
+  const [words, name] = [tidy(typed), called.replaceAll(/\s+/g, " ").trim()];
+  if (!words || typed.trim().length > NOTE.longest) return refuse("words");
   if (!name || name.length > LONGEST_NAME) return refuse("name");
   if (LINK.test(words) || LINK.test(name)) return refuse("link");
+
+  /* A phone with a bad signal sends the same thing twice. Its pass is used up by then. */
+  const id = await idFrom(key);
+  const before = await rowOf(env, id);
+  const isTheSame = before && before.at === JSON.stringify(at) && before.day === (day ?? null) && before.words === words && before.name === name && before.sign === sign;
+  if (isTheSame) return json({ id }, 201);
 
   const place = await placeOf(env, at, day);
   if (!place) return refuse("place");
   if (sign && !(await signCalled(env, sign))) return refuse("sign");
   const waiting = await env.DB.prepare("SELECT count(*) AS many FROM offerings WHERE state = 'waiting'").first<{ many: number }>();
   if (waiting!.many >= MOST_WAITING) return refuse("resting", 503);
-  if (!(await isPerson(env, token))) return refuse("robot");
+  const passed = await isPerson(env, token);
+  if (!passed) return passed === undefined ? refuse("resting", 503) : refuse("robot");
 
-  const id = await idFrom(key);
-  const { meta } = await env.DB.prepare("INSERT OR IGNORE INTO offerings (id, chapter, day, at, about, words, name, sign, offered_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, place.chapter ?? null, place.day ?? null, JSON.stringify(at), place.about, tidy(words), name, sign, Date.now())
-    .run();
-  if (meta.changes) ctx.waitUntil(rowOf(env, id).then((row) => row && ringFor(env, row)));
+  /* Other words with the same key take the place of the ones before, and wait to be read as if they were new. */
+  const row = await env.DB.prepare("INSERT OR REPLACE INTO offerings (id, chapter, day, at, about, words, name, sign, offered_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
+    .bind(id, place.chapter ?? null, place.day ?? null, JSON.stringify(at), place.about, words, name, sign, Date.now())
+    .first<OfferingRow>();
+  ctx.waitUntil(ringFor(env, row!));
   return json({ id }, 201);
 }
 
@@ -97,8 +117,10 @@ async function show(url: URL, env: Env): Promise<Response> {
 async function mine(request: Request, env: Env): Promise<Response> {
   const keys = (await bodyOf(request))?.["keys"];
   if (!Array.isArray(keys) || keys.length > 100 || !keys.every((key): key is string => typeof key === "string")) return refuse("shape");
-  const states = await Promise.all(keys.map(async (key) => (await rowOf(env, await idFrom(key)))?.state ?? null));
-  return json({ states });
+  const ids = await Promise.all(keys.map(idFrom));
+  const { results } = await env.DB.prepare("SELECT id, state FROM offerings WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(ids)).all<Pick<OfferingRow, "id" | "state">>();
+  const states = new Map(results.map(({ id, state }) => [id, state]));
+  return json({ states: ids.map((id) => states.get(id) ?? null) });
 }
 
 async function takeBack(request: Request, env: Env): Promise<Response> {
@@ -110,8 +132,8 @@ async function takeBack(request: Request, env: Env): Promise<Response> {
 
 async function report(id: string, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   if (env.OFFERINGS && !(await env.OFFERINGS.limit({ key: `report ${request.headers.get("CF-Connecting-IP") ?? ""}` })).success) return refuse("slowly", 429);
-  const { meta } = await env.DB.prepare("UPDATE offerings SET reported_at = ? WHERE id = ? AND state = 'welcome' AND reported_at IS NULL").bind(Date.now(), id).run();
-  if (meta.changes) ctx.waitUntil(rowOf(env, id).then(async (row) => row && ringAbout(env, await told(env, row))));
+  const row = await env.DB.prepare("UPDATE offerings SET reported_at = ? WHERE id = ? AND state = 'welcome' AND reported_at IS NULL RETURNING *").bind(Date.now(), id).first<OfferingRow>();
+  if (row) ctx.waitUntil(ringForReport(env, row));
   return new Response(null, { status: 204 });
 }
 
@@ -130,14 +152,14 @@ async function hear(request: Request, env: Env, ctx: ExecutionContext): Promise<
   if (!pressed || String(pressed.from.id) !== env.TELEGRAM_AUTHOR) return json({});
   const say = (text: string) => json({ method: "answerCallbackQuery", callback_query_id: pressed.id, text });
 
-  const [answer = "", id = ""] = (pressed.data ?? "").split(":");
+  const [answer = "", id = "", version = ""] = (pressed.data ?? "").split(":");
   const state = ANSWERS[answer as keyof typeof ANSWERS];
   if (!state) return say("That button isn’t in use any more.");
   /* One that was welcomed again after a report can be reported again. */
-  const { meta } = await env.DB.prepare("UPDATE offerings SET state = ?, reported_at = NULL WHERE id = ?").bind(state, id).run();
-  if (!meta.changes) return say("Whoever wrote it has taken it back.");
+  const row = await env.DB.prepare("UPDATE offerings SET state = ?, reported_at = NULL, report_told_at = NULL WHERE id = ? AND offered_at = ? RETURNING *").bind(state, id, parseInt(version, 36) || 0).first<OfferingRow>();
+  if (!row) return say((await rowOf(env, id)) ? "Whoever wrote it has changed it since. The newer one is further down." : "Whoever wrote it has taken it back.");
   const at = pressed.message;
-  if (at) ctx.waitUntil(rowOf(env, id).then(async (row) => row && showAnswer(env, at, await told(env, row), state)));
+  if (at) ctx.waitUntil(told(env, row).then((one) => showAnswer(env, at, one, state)));
   return say({ welcome: "Welcomed", declined: "Not shown", waiting: "It waits again" }[state]);
 }
 
@@ -160,4 +182,6 @@ export async function ringAgain(env: Env): Promise<void> {
   if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_AUTHOR) return;
   const { results } = await env.DB.prepare("SELECT * FROM offerings WHERE state = 'waiting' AND told_at IS NULL ORDER BY offered_at LIMIT 20").all<OfferingRow>();
   for (const row of results) await ringFor(env, row);
+  const { results: reported } = await env.DB.prepare("SELECT * FROM offerings WHERE state = 'welcome' AND reported_at IS NOT NULL AND report_told_at IS NULL ORDER BY reported_at LIMIT 20").all<OfferingRow>();
+  for (const row of reported) await ringForReport(env, row);
 }

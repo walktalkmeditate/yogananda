@@ -28,6 +28,11 @@ const ask = async (method: string, path: string, body?: unknown, headers: Record
 };
 const offer = (change: object = {}) => ask("POST", "/api/offerings", { ...good, ...change });
 const shown = async (where = "chapter=10") => ((await (await ask("GET", `/api/offerings?${where}`)).json()) as { offerings: Record<string, unknown>[] }).offerings;
+/** Presses a button on the newest message that has it, or on one kept from before. */
+const button = (answer: string, message = sent.filter(({ body }) => JSON.stringify(body["reply_markup"] ?? "").includes(`"${answer}:`)).at(-1)) => {
+  const { inline_keyboard: rows } = message!.body["reply_markup"] as { inline_keyboard: { callback_data: string }[][] };
+  return rows.flat().find(({ callback_data: data }) => data.startsWith(`${answer}:`))!.callback_data;
+};
 const press = (data: string, from = 42, secret = "bell") => ask("POST", "/api/telegram", { update_id: 1, callback_query: { id: "q", from: { id: from }, data, message: { message_id: 5, chat: { id: 42 } } } }, { "X-Telegram-Bot-Api-Secret-Token": secret });
 const idOf = async (answer: Response) => ((await answer.json()) as { id: string }).id;
 
@@ -44,7 +49,14 @@ beforeEach(async () => {
     TELEGRAM_SECRET: "bell",
     TELEGRAM_AUTHOR: "42",
   };
-  net.on(VERIFY, async (request) => Response.json({ success: ((await request.json()) as { response: string }).response === "human" }));
+  /* A pass can only be used once, as the real ones. */
+  const used = new Set<string>();
+  net.on(VERIFY, async (request) => {
+    const { response } = (await request.json()) as { response: string };
+    const success = response.startsWith("human") && !used.has(response);
+    used.add(response);
+    return Response.json({ success });
+  });
   for (const method of ["sendMessage", "editMessageText", "answerCallbackQuery"]) {
     net.on(`${BOT}/${method}`, async (request) => {
       sent.push({ method, body: (await request.json()) as Record<string, unknown> });
@@ -67,17 +79,30 @@ describe("an offering", () => {
   });
   it("is there for everyone once the author welcomes it", async () => {
     const id = await idOf(await offer());
-    await press(`welcome:${id}`);
+    await press(button("welcome"));
     expect(await shown()).toEqual([{ id, at: good.at, words: good.words, name: "Asha", sign: "kites" }]);
   });
   it("can belong to a daily line", async () => {
-    const id = await idOf(await offer({ at: ["aoay.1946.ch12.b9.u1"], day: "03-09" }));
-    await press(`welcome:${id}`);
+    await offer({ at: ["aoay.1946.ch12.b9.u1"], day: "03-09" });
+    await press(button("welcome"));
     expect([(await shown("day=03-09")).length, (await shown("chapter=12")).length]).toEqual([1, 0]);
   });
   it("sent twice by a phone with a bad signal is one offering", async () => {
     const [first, second] = [await idOf(await offer()), await idOf(await offer())];
     expect([first === second, sent.length]).toEqual([true, 1]);
+  });
+  it("sent again with other words, before anyone answered, is the newer one", async () => {
+    await offer();
+    await offer({ words: "It taught me hope.", token: "human again" });
+    expect(sent).toHaveLength(2);
+    await press(button("welcome"));
+    expect((await shown()).map(({ words }) => words)).toEqual(["It taught me hope."]);
+  });
+  it("sent again with other words after it was welcomed waits again", async () => {
+    await offer();
+    await press(button("welcome"));
+    await offer({ words: "Something else now.", token: "human again" });
+    expect(await shown()).toEqual([]);
   });
   it("isn't taken for a link when a space is missing", async () => {
     expect((await offer({ words: "He gave me peace.In silence it came to me.Me, of all people...and at 5.30 a.m. too." })).status).toBe(201);
@@ -120,12 +145,14 @@ describe("what is turned away", () => {
     isLimited = true;
     expect((await offer()).status).toBe(429);
   });
-  it("everything, while the bot check or the bell isn't there", async () => {
-    delete env.TURNSTILE_SECRET;
-    const before = (await offer()).status;
-    env.TURNSTILE_SECRET = "secret";
-    delete env.TELEGRAM_TOKEN;
-    expect([before, (await offer()).status]).toEqual([503, 503]);
+  it.each(["TURNSTILE_SECRET", "TELEGRAM_TOKEN", "TELEGRAM_SECRET", "TELEGRAM_AUTHOR"] as const)("everything, while %s isn't set", async (secret) => {
+    delete env[secret];
+    expect((await offer()).status).toBe(503);
+  });
+  it.each<[string, () => Response]>([["is down", () => { throw new Error("no answer"); }], ["answers with a page", () => new Response("<html>", { status: 502 })]])("everything, while the bot check %s, and says so", async (_, reply) => {
+    net.on(VERIFY, reply);
+    const answer = await offer();
+    expect([answer.status, await answer.json()]).toEqual([503, { why: "resting" }]);
   });
   it("everything, while more wait than one person can read", async () => {
     await env.DB.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200) INSERT INTO offerings (id, at, about, words, name, sign, offered_at) SELECT 'x' || i, '[]', '', '', '', '', 0 FROM n").run();
@@ -135,35 +162,42 @@ describe("what is turned away", () => {
 
 describe("the author's answer", () => {
   it("can be no", async () => {
-    const id = await idOf(await offer());
-    await press(`decline:${id}`);
+    await offer();
+    await press(button("decline"));
     expect(await shown()).toEqual([]);
   });
   it("can be undone", async () => {
-    const id = await idOf(await offer());
-    await press(`welcome:${id}`);
-    await press(`undo:${id}`);
+    await offer();
+    await press(button("welcome"));
+    await press(button("undo"));
     expect(await shown()).toEqual([]);
   });
   it("shows on the message, and the button stops waiting", async () => {
     const id = await idOf(await offer());
-    const answer = (await (await press(`welcome:${id}`)).json()) as Record<string, unknown>;
+    const answer = (await (await press(button("welcome"))).json()) as Record<string, unknown>;
     expect(answer).toMatchObject({ method: "answerCallbackQuery", callback_query_id: "q" });
     expect(sent.at(-1)).toMatchObject({ method: "editMessageText", body: { chat_id: 42, message_id: 5 } });
     expect(JSON.stringify(sent.at(-1)!.body)).toContain(`undo:${id}`);
   });
   it("is only taken from the author", async () => {
-    const id = await idOf(await offer());
-    await press(`welcome:${id}`, 43);
+    await offer();
+    await press(button("welcome"), 43);
     expect(await shown()).toEqual([]);
   });
   it("is only taken from Telegram", async () => {
-    const id = await idOf(await offer());
-    const answer = await press(`welcome:${id}`, 42, "guess");
+    await offer();
+    const answer = await press(button("welcome"), 42, "guess");
     expect([answer.status, await shown()]).toEqual([403, []]);
   });
+  it("is only for the words it was asked about", async () => {
+    await offer();
+    const old = button("welcome");
+    await offer({ words: "Something the author hasn't read.", token: "human again" });
+    const answer = (await (await press(old)).json()) as { text: string };
+    expect([await shown(), answer.text]).toEqual([[], expect.stringMatching(/changed/)]);
+  });
   it("to something that was taken back says so", async () => {
-    const answer = (await (await press("welcome:gone")).json()) as { text: string };
+    const answer = (await (await press("welcome:gone:0")).json()) as { text: string };
     expect(answer.text).toMatch(/taken it back/);
   });
 });
@@ -172,20 +206,20 @@ describe("whoever wrote it", () => {
   const own = { Authorization: `Bearer ${good.key}` };
   const state = async () => ((await (await ask("POST", "/api/offerings/mine", { keys: [good.key, "b".repeat(43)] })).json()) as { states: (string | null)[] }).states;
   it("can see whether it was read", async () => {
-    const id = await idOf(await offer());
+    await offer();
     const before = await state();
-    await press(`welcome:${id}`);
+    await press(button("welcome"));
     expect([before, await state()]).toEqual([["waiting", null], ["welcome", null]]);
   });
   it("can take it back, everywhere", async () => {
-    const id = await idOf(await offer());
-    await press(`welcome:${id}`);
+    await offer();
+    await press(button("welcome"));
     expect((await ask("DELETE", "/api/offerings", undefined, own)).status).toBe(204);
     expect([await shown(), await state()]).toEqual([[], [null, null]]);
   });
   it("is the only one who can", async () => {
     const id = await idOf(await offer());
-    await press(`welcome:${id}`);
+    await press(button("welcome"));
     await ask("DELETE", "/api/offerings", undefined, { Authorization: `Bearer ${id}` });
     expect(await shown()).toHaveLength(1);
   });
@@ -194,14 +228,25 @@ describe("whoever wrote it", () => {
 describe("a report", () => {
   it("reaches the author once, who can take it down", async () => {
     const id = await idOf(await offer());
-    await press(`welcome:${id}`);
+    await press(button("welcome"));
     sent.length = 0;
     await ask("POST", `/api/offerings/${id}/report`);
     await ask("POST", `/api/offerings/${id}/report`);
     expect(sent.filter(({ method }) => method === "sendMessage")).toHaveLength(1);
     expect(JSON.stringify(sent[0]!.body)).toContain(`decline:${id}`);
-    await press(`decline:${id}`);
+    await press(button("decline"));
     expect(await shown()).toEqual([]);
+  });
+  it("is told the next day if Telegram couldn't be reached", async () => {
+    const id = await idOf(await offer());
+    await press(button("welcome"));
+    net.on(`${BOT}/sendMessage`, () => new Response("", { status: 500 }));
+    await ask("POST", `/api/offerings/${id}/report`);
+    const heard: string[] = [];
+    net.on(`${BOT}/sendMessage`, async (request) => { heard.push(await request.text()); return Response.json({ ok: true }); });
+    await ringAgain(env);
+    await ringAgain(env);
+    expect([heard.length, heard[0]]).toEqual([1, expect.stringContaining("reported")]);
   });
   it("on something nobody can see is nothing", async () => {
     const id = await idOf(await offer());

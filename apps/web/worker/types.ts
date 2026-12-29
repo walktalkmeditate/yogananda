@@ -32,6 +32,7 @@ export interface OfferingRow {
   offered_at: number;
   told_at: number | null;
   reported_at: number | null;
+  report_told_at: number | null;
 }
 
 export interface SlugRow {

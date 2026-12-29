@@ -18,9 +18,10 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 ## How it works
 
 - **A note is part of a save.** `Saved` gets an optional note, so the Saved page and the backup file carry it. When two devices are joined, the newer note stays. Removing a save that has a note asks first.
-- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address in the last minute. Cloudflare counts that, and the site never keeps the address.
+- **The Worker checks an offering before anyone sees it:** its size (600 characters, 40 for a name), a real sentence address, a known sign, no links, a bot check (Turnstile, verified by the Worker), and how many have come from one address in the last minute. Cloudflare counts that, and the site never keeps the address. Cloudflare's own request logs are off for the same reason.
 - **It waits in the site's database** (D1), in a table of its own.
 - **Telegram is the doorbell.** A bot sends the author the sentence, the words, the name and the sign, with two buttons: “Welcome it” and “Not this one”. The answer goes back to the Worker, which trusts it only with the bot's secret and from the author's own account. An answer can be undone. If a message can't be sent, a daily check sends it again.
+- **An answer is only for the words that were read.** An offering sent again with other words takes the place of the first and waits again, and the buttons on the older message stop working.
 - **A welcomed offering is on the site within a minute,** with no new release. The apps read the same address.
 - **No accounts.** The device keeps a private key for each offering, and only that key can take it back.
 - **Anyone can report an offering.** The report reaches the author with a “Take it down” button.
@@ -52,6 +53,8 @@ The site takes no offerings until these four secrets are set, and says “Offeri
 4. Send the bot `/start`. It answers with your number, which is `TELEGRAM_AUTHOR`.
 
 Each is set with `npx wrangler secret put`, typed in by the author. The table is made with `npx wrangler d1 migrations apply yogananda-db --remote`.
+
+Then look at one error line in Cloudflare's logs. If it has a visitor's address in it, turn the logs off altogether, because Cloudflare's documentation doesn't say.
 
 ## Risks
 

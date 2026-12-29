@@ -11,7 +11,8 @@ CREATE TABLE offerings (
   state       TEXT NOT NULL DEFAULT 'waiting' CHECK (state IN ('waiting', 'welcome', 'declined')),
   offered_at  INTEGER NOT NULL,
   told_at     INTEGER,                      -- when the author's bell rang
-  reported_at INTEGER
+  reported_at INTEGER,
+  report_told_at INTEGER                    -- when the author's bell rang about that
 );
 CREATE INDEX offerings_by_chapter ON offerings (chapter, state);
 CREATE INDEX offerings_by_day ON offerings (day, state);
