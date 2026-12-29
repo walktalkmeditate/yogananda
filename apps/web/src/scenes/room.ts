@@ -23,6 +23,8 @@ class Room {
   /** One window height, the unit the air is measured in. A phone's address bar coming and going doesn't change it. */
   high = innerHeight;
   hand: Hand | undefined;
+  /** The least time between two pictures, in milliseconds. An altar that stands for hours draws less often. */
+  rest = 0;
   private wide = innerWidth;
   private air = new Air(innerWidth / innerHeight);
   private moves: Move[] = [];
@@ -50,6 +52,11 @@ class Room {
       this.wide = innerWidth;
       this.air = new Air(innerWidth / innerHeight);
     });
+  }
+
+  /** Whether enough time has passed since the last picture to draw another. */
+  isDue(now: number, last: number): boolean {
+    return now - last >= this.rest;
   }
 
   private point(x: number, y: number): Point {

@@ -130,6 +130,8 @@ const TOUCH_EVERY_S = 0.11;
 const SMOKE_ALREADY_S = 5;
 
 const OPENING_TIME = 40;
+/** An altar that only touches the edge of the screen counts as seen, so its neighbors would be drawn as well. */
+const PAST_THE_EDGE = "-2px 0px";
 /** How long a lamp takes to come to rest: from the altar's own lamp, and from the hand that let it go. */
 const LEAVING_S = 3;
 const LETTING_GO_S = 1.6;
@@ -563,8 +565,9 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
   const step = (now: number) => {
     if (broken) return;
     frame = requestAnimationFrame(step);
+    if (!room.isDue(now, previous)) return;
     const passed = Math.min(0.05, (now - previous) / 1000);
-    detail = next(now - previous);
+    if (!room.rest) detail = next(now - previous);
     previous = now;
     room.breathe(now);
     draw((now - began) / 1000 + OPENING_TIME, passed);
@@ -578,10 +581,13 @@ export function play(scene: Scene, altar: Altar, telling: Telling): Playing {
     else if (!document.hidden) frame = requestAnimationFrame(step);
   };
 
-  new IntersectionObserver(([entry]) => {
-    seen = entry?.isIntersecting ?? true;
-    refresh();
-  }).observe(canvas);
+  new IntersectionObserver(
+    ([entry]) => {
+      seen = entry?.isIntersecting ?? true;
+      refresh();
+    },
+    { rootMargin: PAST_THE_EDGE },
+  ).observe(canvas);
   const sizes = new ResizeObserver(() => still.matches && refresh());
   for (const part of [canvas, altar.picture, altar.lamp, altar.words]) sizes.observe(part);
   void document.fonts.ready.then(refresh);

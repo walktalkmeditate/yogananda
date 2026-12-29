@@ -1,6 +1,6 @@
 # The altar you carry: plan
 
-**Status:** the author's idea, 2026-12-29, from a meditation. Proposed, not yet approved. Nothing is built.
+**Status:** the author's idea, 2026-12-29, from a meditation. Approved 2026-12-29: built before the notes, and both before launch. Step 1 is built and waits for an hour on a real phone.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). The bedside altar that was to come with the apps becomes part of this.
 
 Someone who travels can't bring the pictures of the masters. So they stand their phone on its side, and it is the altar: all five, lamps lit, alive, and never going dark. This is the site's gateway. The lines and the book are reached through it.
@@ -37,6 +37,12 @@ The altar of five and its lamps, garlands, incense and air; offering the light b
 | 2 | **With no signal.** | In airplane mode the altar opens with its pictures, and nothing is missing. |
 | 3 | **Tending.** Lighting it, the flower, arati with the light on the faces and the hands at the end. | The author does it on a phone and it feels like arati. |
 | 4 | **Incense and mala.** | A stick set for twenty minutes burns for twenty minutes, and 108 beads can be told without looking. |
+
+## What was found on the way
+
+- An altar that only touched the edge of the screen counted as in view, so a middle altar drew three scenes at once. Now only the one in view is drawn, on the upright page as well.
+- Left alone, it goes from 60 pictures a second to 30, and to 20 once it has settled.
+- Turning the phone opens the altar without a tap, but a browser only gives up its own bars after one. So the first touch offers "Hide the browser", and an iPhone, which can't, isn't offered it.
 
 ## Risks
 

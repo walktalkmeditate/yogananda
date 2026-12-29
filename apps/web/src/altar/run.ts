@@ -25,6 +25,7 @@ import { innerLight } from "./inner.ts";
 import { keep, recall } from "./keep.ts";
 import { passage } from "./passage.ts";
 import { sizeOf } from "./setting.ts";
+import { letItStand } from "./stand.ts";
 
 const KINDLING_S = 1.7;
 /** On the altar of five, the lamps are lit one after another, Jesus's first and then down the line. */
@@ -439,6 +440,7 @@ const garlands = [...document.querySelectorAll<HTMLCanvasElement>(".garland")].m
 let swungAt = performance.now();
 const swing = (now: number) => {
   requestAnimationFrame(swing);
+  if (!room.isDue(now, swungAt)) return;
   const seconds = Math.min(0.05, (now - swungAt) / 1000);
   swungAt = now;
   if (still.matches) return;
@@ -549,9 +551,15 @@ addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 const marks = new Map(
   [...document.querySelectorAll<HTMLAnchorElement>(".altars a")].map((link) => [link.hash.slice(1), link]),
 );
-const notice = () => {
+/** The altar last scrolled to. Turning a phone moves the page under the visitor, and that isn't their doing. */
+let inFront = altars[0]!;
+let scrolledIn = innerWidth;
+const notice = (event?: Event) => {
   const middle = scrollY + innerHeight / 2;
   const here = altars.findLast((altar) => altar.section.offsetTop <= middle) ?? altars[0];
+  if (event?.type === "resize") scrolledIn = 0;
+  else if (scrolledIn === innerWidth || !event) inFront = here!;
+  else scrolledIn = innerWidth;
   altars.slice(0, altars.indexOf(here!)).forEach((altar) => altar.kindle());
   if (scrollY + 2 >= Math.min(here!.section.offsetTop, furthest())) here!.kindle();
   for (const altar of altars) {
@@ -564,4 +572,5 @@ const notice = () => {
 addEventListener("scroll", notice, { passive: true });
 addEventListener("resize", notice);
 notice();
+letItStand({ here: () => inFront.section, still: stillFor, hour: () => hour() });
 void openTheAltars();

@@ -19,6 +19,7 @@ const { masters, lines, stories } = content;
     <a class="ring" href="#altar"><span>All five</span></a>
     {masters.map((master) => <a href={`#${master.id}`}><span>{master.name}</span></a>)}
     <a class="ring" href="#within"><span>And you</span></a>
+    <button type="button" data-stand aria-label="Fill the screen with the altar"><span>Fill the screen</span></button>
   </nav>
 
   <main>
@@ -36,11 +37,19 @@ const { masters, lines, stories } = content;
     <Within lines={lines} content={content} stories={stories.filter((story) => story.master === "within")} />
   </main>
 
+  <div class="dusk" data-dusk aria-hidden="true" hidden></div>
+  <div class="way-out" data-way-out hidden>
+    <button type="button" data-fill>Hide the browser</button>
+    <button type="button" data-leave>Leave the altar</button>
+    <p role="status" data-stand-said></p>
+  </div>
+
   <StoryDialog />
   <LookControl />
 </Page>
 
 <script>
+  import "../altar/standing.css";
   import "../altar/run.ts";
 </script>
 
@@ -66,7 +75,7 @@ const { masters, lines, stories } = content;
     display: grid;
     transform: translateY(-50%);
   }
-  .altars a {
+  .altars :is(a, button) {
     position: relative;
     display: grid;
     place-items: center;
@@ -113,7 +122,25 @@ const { masters, lines, stories } = content;
     transition: opacity 0.2s;
     pointer-events: none;
   }
-  .altars a:is(:hover, :focus-visible) span {
+  .altars button {
+    padding: 0;
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+  .altars button::before {
+    content: "";
+    width: 16px;
+    height: 10px;
+    border: 2px solid #8b8780;
+    border-radius: 2.5px;
+  }
+  .altars button:hover::before {
+    border-color: var(--flame);
+  }
+  .altars :is(a, button):is(:hover, :focus-visible) span {
     opacity: 1;
   }
 </style>

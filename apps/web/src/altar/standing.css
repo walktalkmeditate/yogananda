@@ -1,0 +1,134 @@
+/* The altar with nothing around it, on a phone turned on its side or a screen it fills. */
+:root[data-standing] {
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+:root[data-standing] body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:root[data-standing] :is(.ways, .altars, .spots, .behind) {
+  display: none;
+}
+:root[data-standing] .altar {
+  height: 100dvh;
+  min-height: 0;
+  scroll-snap-stop: always;
+}
+/* The scene reaches past the edges, which the wandering would otherwise bare. */
+:root[data-standing] .altar > canvas {
+  inset: -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 12px);
+}
+:root[data-standing] .altar {
+  translate: var(--wander, 0 0);
+}
+/* What is left of the words is the front of the ledge they stood under. */
+:root[data-standing] .altar .words {
+  height: 9dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+:root[data-standing] .words > *,
+:root[data-standing] .icon a span {
+  visibility: hidden;
+}
+
+@media (min-aspect-ratio: 4/5) {
+  :root[data-standing] .temple .five {
+    --center: min(33dvh, 17vw);
+    gap: calc(var(--center) * 0.27);
+    padding-top: 0;
+  }
+  :root[data-standing] .picture {
+    height: min(66dvh, 60rem);
+  }
+  :root[data-standing] .icon .picture {
+    height: auto;
+  }
+  :root[data-standing] .shelf {
+    padding-top: 0;
+    margin-bottom: 2.3dvh;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  :root[data-standing] .temple .five {
+    --center: min(27vw, 17dvh);
+  }
+  :root[data-standing] .picture {
+    width: min(64vw, 36dvh);
+  }
+  :root[data-standing] .icon .picture {
+    width: calc(var(--center) * 0.84);
+  }
+  :root[data-standing] .icon.jesus .picture {
+    width: var(--center);
+  }
+}
+
+.dusk {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 78% at 50% 62%, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.92) 60%, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s linear;
+}
+.dusk[hidden],
+.way-out[hidden] {
+  display: none;
+}
+
+.way-out {
+  position: fixed;
+  z-index: 6;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 1.75rem;
+  padding: 1.6rem max(1rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  text-align: center;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.82) 1.6rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s,
+    visibility 0.7s;
+}
+.way-out:is([data-shown], :focus-within) {
+  opacity: 1;
+  visibility: visible;
+}
+.way-out button {
+  min-height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--stone-ink);
+  text-decoration: underline #6f6c66;
+  text-underline-offset: 0.3em;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.way-out button[hidden] {
+  display: none;
+}
+.way-out p {
+  flex-basis: 100%;
+  padding-bottom: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--stone-ink-quiet);
+}
+.way-out p:empty {
+  display: none;
+}
+[data-sitting] .way-out {
+  display: none;
+}
