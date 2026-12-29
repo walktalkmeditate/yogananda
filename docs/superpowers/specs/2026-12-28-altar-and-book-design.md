@@ -44,7 +44,7 @@ The page is a way inward: from the altar in front of you to the light the altar 
 
 - **Depth.** The scene slides a little behind the altar as a hand moves. The stars turn slowly around their pole, and now and then one falls.
 - **Light follows the visitor's clock:** dawn, day, dusk, night. No location request. The moon's phase is the real one, to within an hour, as it looks from the northern half of the earth.
-- **The page is silent.** The author took the ambient sound and the bells out on 2026-12-28. Only the book will have a voice.
+- **The page is silent.** The author took the ambient sound and the bells out on 2026-12-28. Nothing sounds until a visitor asks: the day's line can be heard, read very softly in the author's voice, and so can the book.
 - **Color comes only from fire and light.** Everything else stays close to black and white. The one blue on the site is inside the spiritual eye.
 - **Reduced motion:** a still scene, equally finished. Scenes off screen stop drawing.
 - **One flame, passed down.** Scrolling carries the flame from Babaji to Lahiri Mahasaya, to Sri Yukteswar, to Yogananda, to you, and each lamp lights as it arrives. Jesus's and Babaji's are already burning, and flicker in step.
@@ -114,6 +114,7 @@ Always use the old printing, never a modern reprint: SRF and others have revised
 
 - VoxCPM2, directed line by line, as the Pilgrim Age essays already are.
 - It takes plain text with no phonetic input, so names need a pronunciation list (roughly 700 words, by a rough count) and recordings of the author saying them in sentences.
+- The 366 lines are read very slowly and very softly, from a calmer recording of the author than the book's storyteller. Added 2026-12-29.
 - The untrained clone is the voice. Fine-tuning (LoRA) was tried three times on 2026-12-28 and lost every blind listen: it learns the room along with the voice, so the background shifts partway through a read.
 
 ## Saving, with no accounts

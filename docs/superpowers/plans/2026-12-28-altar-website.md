@@ -10,11 +10,11 @@
 | 3 | **Look test.** One master, Lahiri Mahasaya at Benares, at full quality on phone and desktop. | The author approves the look. Nothing else is drawn before that. |
 | 4 | **Seven altars.** All five on one altar, each alone in a shrine, and the last one of dark glass. The other four worlds, the flame passed between them, the flame the visitor carries and what it becomes at each altar, offering the light, the hidden stories, the developing photograph, the special nights, the one minute, reduced motion. | All seven run smoothly on a real phone. |
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. The author picks at `npm run pick`. | The author has picked 366. |
-| 6 | **The altar site.** Today's line, day pages with share cards, the year, saving. | Every date has a page, and saves survive a reload. |
+| 6 | **The altar site.** Today's line, read or heard, day pages with share cards, the year, saving. | Every date has a page and a voice, and saves survive a reload. |
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
 | 8 | **Launch.** | The lawyer has answered, the author has said go, and the live short links are tested. |
 
-**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. The full book is rendered only after that and after the lawyer has answered.
+**Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. Chapter 10 is directed and rendered, 22 minutes, and waits for the author's ear, the names above all. All 366 lines are being recorded too, softly, and the altar gets a way to hear them in step 6. The full book is rendered only after that and after the lawyer has answered.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
