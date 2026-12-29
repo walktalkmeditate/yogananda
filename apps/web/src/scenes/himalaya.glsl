@@ -38,10 +38,10 @@ void niche(vec2 q, vec4 lamp, float grain, inout float tone, inout vec3 fire) {
   float arch = p.y < 0.85 ? abs(p.x) : length(vec2(p.x, (p.y - 0.85) * 0.86));
   float out_ = max(arch - 0.86, -p.y - 0.34);
   float hollow = smoothstep(0.03, -0.03, out_) * lamp.w;
-  float lip = exp(-sq(out_ / 0.09)) * lamp.w;
+  float lip = exp(-sq(out_ / 0.07)) * smoothstep(0.2, 0.8, noise(q * 170.0) * 0.5 + grain * 0.6) * lamp.w;
   tone = mix(tone, 0.02, hollow);
   fire = mix(fire, mix(EMBER, FLAME, 0.55) * (0.24 + 0.95 * grain) * 1.5 / (1.0 + 1.5 * dot(p - vec2(0.0, 0.4), p - vec2(0.0, 0.4))), hollow);
-  fire += mix(EMBER, FLAME, 0.75) * lip * (0.55 + 0.6 * grain) * (p.y < 0.1 ? 0.95 : 0.5);
+  fire += mix(EMBER, FLAME, 0.6) * lip * (p.y < 0.1 ? 0.75 : 0.3);
   float cup = smoothstep(0.03, -0.03, max(length(vec2(p.x, (p.y + 0.02) * 1.5)) - 0.4, p.y + 0.02)) * lamp.w;
   tone = mix(tone, 0.03, cup);
   fire = mix(fire, EMBER * 0.2, cup);

@@ -166,27 +166,29 @@ void vessel(vec2 p, float lit, inout float tone, inout vec3 fire) {
 #elif VESSEL == 1
 /* The clay lamp of Galilee: a closed round body, a hole in its top for oil, and the wick at the end of a spout. */
 void vessel(vec2 p, float lit, inout float tone, inout vec3 fire) {
-  tone *= standingShadow(p - vec2(0.38, 0.0), 0.56, -0.33);
-  vec2 b = (p - vec2(0.46, -0.17)) / vec2(0.37, 0.155);
+  tone *= standingShadow(p - vec2(0.36, 0.0), 0.6, -0.34);
+  vec2 b = (p - vec2(0.42, -0.17)) / vec2(0.4, 0.17);
   vec2 way = vec2(0.953, -0.302);
-  float along = clamp(dot(p - vec2(-0.02, -0.055), way), 0.0, 0.34);
-  float spout = length(p - vec2(-0.02, -0.055) - way * along) - 0.062 - 0.09 * along;
-  float loop_ = abs(length((p - vec2(0.87, -0.1)) / vec2(1.0, 1.15)) - 0.075) - 0.028;
+  float along = clamp(dot(p - vec2(-0.02, -0.075), way), 0.0, 0.34);
+  float spout = length(p - vec2(-0.02, -0.075) - way * along) - 0.088 - 0.06 * along;
+  float loop_ = abs(length((p - vec2(0.86, -0.1)) / vec2(1.0, 1.15)) - 0.075) - 0.028;
   float body = (length(b) - 1.0) * 0.2;
   float solid = smoothstep(0.012, -0.012, min(min(body, spout), loop_));
   float up = clamp(0.5 + (p.y + 0.18) * 3.0, 0.0, 1.0);
   float worn = 0.72 + 0.5 * noise(p * 15.0);
   float ribs = 0.88 + 0.12 * sin(atan(b.y + 1.6, b.x) * 60.0) * step(body, 0.0);
   float near = 1.0 / (1.0 + 7.0 * dot(p, p));
-  tone = mix(tone, (0.1 + 0.55 * up) * worn * ribs * mix(0.06, 0.68, uDay), solid);
-  fire = mix(fire, mix(EMBER, FLAME, 0.6) * (0.1 + 0.95 * up * near) * worn * ribs * lit, solid);
-  vec2 hole = (p - vec2(0.46, -0.052)) / vec2(0.1, 0.021);
+  float edge = smoothstep(-0.05, 0.0, min(min(body, spout), loop_));
+  tone = mix(tone, (0.12 + 0.6 * up) * worn * ribs * mix(0.06, 0.68, uDay) * (1.0 - 0.5 * edge), solid);
+  fire = mix(fire, mix(EMBER, FLAME, 0.35 + 0.5 * near) * (0.07 + 1.35 * up * near) * worn * ribs * (1.0 - 0.6 * edge) * lit, solid);
+  vec2 hole = (p - vec2(0.42, -0.035)) / vec2(0.1, 0.021);
   float dark = smoothstep(1.1, 0.8, length(hole));
   tone = mix(tone, 0.02, dark);
   fire = mix(fire, EMBER * 0.12 * lit, dark);
-  float wick = smoothstep(0.014, 0.0, length((p - vec2(-0.02, 0.0)) / vec2(1.0, 0.45)) - 0.045);
+  float wick = smoothstep(0.014, 0.0, length((p - vec2(-0.02, 0.005)) / vec2(1.0, 0.45)) - 0.05);
   tone = mix(tone, 0.03, wick);
   fire = mix(fire, FLAME * 0.6 * lit, wick);
+  fire += mix(FLAME, CORE, 0.3) * exp(-length((p - vec2(-0.02, 0.01)) * vec2(1.0, 1.5)) * 8.5) * 1.1 * lit;
 }
 #elif VESSEL == 2
 /* A stone from the mountain, hollowed for oil, with a little snow still on it. */
