@@ -36,34 +36,41 @@ const [about, typed, mala, told, more, fewer, away] = [find("[data-about]"), fin
 /** The sentences the note could be about, and how many of them it is. */
 let onward: Words[] = [];
 let many = 1;
+/** The words the note is kept with, and how many sentences those are. */
 let was: Words;
+let taken = 1;
 let sign = "";
 let waiting = 0;
 let closed: (words: string) => void = () => undefined;
 
-const now = (): Words => reach(onward.slice(0, many));
+/** Words that are already saved stay as they were saved, even if the page has mended them since. */
+const now = (): Words => (many === taken ? was : reach(onward.slice(0, many)));
 
-/** Keeps the note as it stands. Nothing is lost by closing the sheet, or the page. */
-function keepNote(): void {
+/** Keeps the note as it stands, and says whether it is kept. Nothing is lost by closing the sheet, or the page. */
+function keepNote(): boolean {
   clearTimeout(waiting);
   const [one, before] = [now(), noteOn(saves(), was)];
   const words = tidy(typed.value);
   const isSame = words === (before?.words ?? "") && (!words || sign === (before?.sign ?? "")) && one.text === was.text;
-  if (isSame || (!words && !before)) return;
+  if (isSame || (!words && !before)) return true;
   keepSaves(write(saves(), one, { words, ...(sign && { sign }) }, Date.now(), was));
-  if (words && noteOn(saves(), one)?.words !== words) told.textContent = REFUSED;
-  was = one;
+  const kept = noteOn(saves(), one);
+  if ((kept?.words ?? "") !== words || (words && (kept?.sign ?? "") !== sign)) {
+    told.textContent = REFUSED;
+    return false;
+  }
+  [was, taken] = [one, many];
   away.hidden = !words;
+  return true;
 }
 
 function showWords(): void {
   about.textContent = asSpoken(now());
   more.hidden = many >= onward.length;
-  fewer.hidden = many <= 1;
+  fewer.hidden = many <= 1 || onward.length <= 1;
 }
 
-function choose(all: Signed[], id: string): void {
-  sign = id;
+function tellOf(all: Signed[], id: string): void {
   const { name, story } = all.find((one) => one.id === id) ?? all[0]!;
   find("[data-sign]").textContent = name;
   find("[data-story]").textContent = story;
@@ -86,14 +93,15 @@ async function string(): Promise<void> {
   }
   const chosen = [...mala.querySelectorAll("input")].find(({ value }) => value === sign) ?? mala.querySelector("input")!;
   chosen.checked = true;
-  choose(all, chosen.value);
+  tellOf(all, chosen.value);
   const bead = chosen.parentElement!;
   mala.scrollLeft = bead.offsetLeft - (mala.clientWidth - bead.offsetWidth) / 2;
 }
 
 mala.addEventListener("change", async ({ target }) => {
   const input = target as HTMLInputElement;
-  choose(await signs(), input.value);
+  sign = input.value;
+  tellOf(await signs(), sign);
   keep("sign", input.value);
   input.parentElement!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", inline: "center", block: "nearest" });
   keepNote();
@@ -106,6 +114,8 @@ typed.addEventListener("input", () => {
 });
 for (const [button, by] of [[more, 1], [fewer, -1]] as const) {
   button.addEventListener("click", () => {
+    const other = reach(onward.slice(0, many + by));
+    if (noteOn(saves(), other) && noteOn(saves(), was)) return void (told.textContent = "Those sentences have a note of their own.");
     many += by;
     showWords();
     keepNote();
@@ -116,23 +126,29 @@ away.addEventListener("click", () => {
   keepNote();
   sheet.close("removed");
 });
-/* A touch outside it is a way to be done. */
-sheet.addEventListener("pointerdown", (event) => event.target === sheet && sheet.close());
+/* A touch that begins and ends outside it is a way to be done, and nothing under it is touched. */
+const isOutside = ({ target, clientX: x, clientY: y }: MouseEvent) => {
+  const { left, right, top, bottom } = sheet.getBoundingClientRect();
+  return target === sheet && (x < left || x > right || y < top || y > bottom);
+};
+let beganOutside = false;
+sheet.addEventListener("pointerdown", (event) => (beganOutside = isOutside(event)));
+sheet.addEventListener("click", (event) => beganOutside && isOutside(event) && sheet.close());
 sheet.addEventListener("close", () => {
-  if (sheet.returnValue !== "removed") keepNote();
-  const note = noteOn(saves(), was);
-  closed(sheet.returnValue === "removed" ? "The note is removed. The words are still saved." : note ? "Your note is on this device. Only you can see it." : "");
+  if (sheet.returnValue === "removed") return closed("The note is removed. The words are still saved.");
+  const isKept = keepNote();
+  closed(!isKept ? REFUSED : noteOn(saves(), was) ? "Your note is on this device. Only you can see it." : "");
 });
 addEventListener("pagehide", () => sheet.open && keepNote());
 
 /**
- * Opens the note on these words, or a new one. In the book, `after` are the sentences that follow, which it can take in.
- * `say` hears what to tell the reader once it is closed.
+ * Opens the note on these words, or a new one. Words that are saved are given as they were saved. In the book,
+ * `onwards` are the sentences from the first of them on, which the note can take in. `say` hears what to
+ * tell the reader once it is closed.
  */
-export function openNote(one: Words, say: (words: string) => void, after: Words[] = [], taken = 1): void {
-  onward = [one, ...after].slice(0, NOTE.sentences);
-  many = taken;
-  was = now();
+export function openNote(words: Words, say: (words: string) => void, onwards: Words[] = [words]): void {
+  onward = onwards.slice(0, NOTE.sentences);
+  [was, many, taken] = [words, words.at.length, words.at.length];
   closed = say;
   const note = noteOn(saves(), was);
   typed.value = note?.words ?? "";

@@ -35,10 +35,11 @@ export function reach(sentences: Omit<Saved, "on">[]): Omit<Saved, "on"> {
 
 /**
  * Puts a note on these words, and saves them if they weren't. A note without words is taken away. If it was about
- * other sentences before, those are `was`, and it is still one note.
+ * other sentences before, those are `was`, and it is still one note. Where another note already is, nothing changes.
  */
 export function write(saves: Saved[], one: Omit<Saved, "on">, note: Omit<Note, "on">, now: number, was: Words = one): Saved[] {
   const words = tidy(note.words);
+  if (!same(was, one) && noteOn(saves, was) && noteOn(saves, one)) return saves;
   const at = saves.findIndex((other) => same(other, was) || same(other, one));
   if (at < 0 && !words) return saves;
   const { note: _, ...plain } = one as Saved;

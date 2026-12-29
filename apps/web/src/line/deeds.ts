@@ -47,8 +47,8 @@ export function showSpeaking(button: HTMLButtonElement, speaking: boolean): void
   button.toggleAttribute("data-speaking", speaking);
 }
 
-/** Makes a button that reads a recording aloud, and stops it. Call what it returns whenever the recording changes. */
-export function hearing(button: HTMLButtonElement, recording: () => string | undefined, say: (words: string) => void): () => void {
+/** Makes a button that reads a recording aloud, and stops it, until it is `gone`. Call what it returns whenever the recording changes. */
+export function hearing(button: HTMLButtonElement, recording: () => string | undefined, say: (words: string) => void, gone?: AbortSignal): () => void {
   const show = () => {
     const address = recording();
     button.hidden = !address;
@@ -61,7 +61,8 @@ export function hearing(button: HTMLButtonElement, recording: () => string | und
     say("");
     if (!(await voice.say(address))) say(DID_NOT_LOAD);
   });
-  voice.onChange(show);
+  const forget = voice.onChange(show);
+  gone?.addEventListener("abort", forget);
   show();
   return show;
 }

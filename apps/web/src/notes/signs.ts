@@ -23,4 +23,5 @@ export function signs(): Promise<Signed[]> {
   return asked;
 }
 
-export const drawingOf = async (id: string | undefined): Promise<string> => ((await signs()).find((one) => one.id === (id ?? "")) ?? PLAIN).drawing;
+/** The drawing of a sign, or nothing while it can't be fetched. */
+export const drawingOf = async (id: string | undefined): Promise<string | undefined> => (await signs()).find((one) => one.id === (id ?? ""))?.drawing;

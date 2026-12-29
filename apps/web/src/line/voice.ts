@@ -28,8 +28,10 @@ class Voice {
     this.audio.addEventListener("timeupdate", () => this.listeners.forEach((listener) => listener()));
   }
 
-  onChange(watcher: () => void): void {
+  /** Calls back whenever it starts or falls silent, until what this returns is called. */
+  onChange(watcher: () => void): () => void {
     this.watchers.add(watcher);
+    return () => void this.watchers.delete(watcher);
   }
 
   /** Calls back a few times a second while it speaks, even on a page that nobody sees. */

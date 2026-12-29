@@ -30,6 +30,11 @@ describe("a note", () => {
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ at: both.at, text: "Sentence 1. Sentence 2.", on: 1 });
   });
+  it("never takes the place of another note", () => {
+    const both = reach([sentence(1), sentence(2)]);
+    const two = write(write([], sentence(1), { words }, 1), both, { words: "Another." }, 2);
+    expect(write(two, both, { words }, 3, sentence(1))).toEqual(two);
+  });
   it("takes the place of a save of just those sentences", () => {
     const both = reach([sentence(1), sentence(2)]);
     const all = write(save(write([], sentence(1), { words }, 1), both, 3), both, { words }, 4, sentence(1));

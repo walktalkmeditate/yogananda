@@ -574,7 +574,12 @@ function risen(): number {
   return still.matches ? Math.ceil(light) : light;
 }
 /** Nobody would see the light rise on a screen that has gone dark. */
-const untilItIsOut = new StaysAwake(document, navigator.wakeLock, (on) => on || five?.say("This browser may let the screen go dark, and then the light can’t be seen. A phone that is charging stays on longer."));
+let warned = false;
+const untilItIsOut = new StaysAwake(document, navigator.wakeLock, (on) => {
+  if (on || warned) return;
+  warned = true;
+  five?.say("This browser may let the screen go dark, and then the light can’t be seen. A phone that is charging stays on longer.");
+});
 
 /* The incense keeps the time of a sitting. */
 const incense = five && new Incense(find(five.section, "[data-incense]"), five.section, {
