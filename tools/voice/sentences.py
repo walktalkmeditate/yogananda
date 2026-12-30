@@ -5,7 +5,7 @@
 A chapter is recorded in phrases, and finish.py knows when each one begins. Where a phrase holds several sentences, a
 speech recognizer says roughly where one ends and the next begins, and the silence between them says exactly.
 
-Reads ch10.mp3 and ch10.times.json. Writes private/voice/chapters/ch10.mp3, small enough for a phone, with ch10.json
+Reads ch10.mp3 and ch10.times.json. Writes private/voice/chapters/ch10.mp3, light enough for a phone, with ch10.json
 beside it: when each sentence begins, in seconds, with the hash of its words, so the site never plays it for others; and
 how loud the voice is, 20 times a second, 0 to 99.
 """
@@ -23,8 +23,6 @@ LEAD_S = 0.12
 SEARCH_S = 0.35
 """How far either side of the recognizer's guess the silence may be."""
 FRAME_S = 0.02
-LARGEST_FILE = 25 * 1024 * 1024
-"""The site's host takes no file over 25 MiB."""
 
 
 def plain(text: str) -> list[str]:
@@ -66,13 +64,6 @@ def turns(said: list[str], counts: list[int], heard: list[tuple[str, float, floa
         width = (window[1] - window[0]) / many
         apart += [(window[0] + width * i, window[0] + width * (i + 1)) for i in range(many)]
     return apart
-
-
-def kbps(seconds: float) -> int:
-    for rate in (64, 56, 48, 40):
-        if rate * 1000 / 8 * seconds < LARGEST_FILE * 0.98:
-            return rate
-    raise SystemExit("this chapter needs two files, or a home outside the site's own")
 
 
 def quietest(levels: list[float], start: int, end: int) -> int:
@@ -145,7 +136,7 @@ def main() -> None:
     order = list(starts.values())
     if len(order) != len(sentences) or any(after <= before for before, after in zip(order, order[1:])):
         raise SystemExit(f"these don't come after the one before: {[id for id, before, after in zip(list(starts)[1:], order, order[1:]) if after <= before]}")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", VOICE / f"{name}.mp3", "-ac", "1", "-b:a", f"{kbps(len(audio) / rate)}k", out / f"{name}.mp3"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", VOICE / f"{name}.mp3", "-ac", "1", "-b:a", "64k", out / f"{name}.mp3"], check=True)
     said = {"title": title["start"], "sentences": [[unit["id"], starts[unit["id"]], unit["hash"]] for unit in units], "seconds": round(len(audio) / rate, 2), "levels": levels(audio, rate)}
     (out / f"{name}.json").write_text(json.dumps(said, separators=(",", ":")), "utf-8")
     print(f"{len(starts)} sentences, {len(audio) / rate / 60:.1f} minutes")

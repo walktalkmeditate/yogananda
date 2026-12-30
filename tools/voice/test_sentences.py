@@ -1,7 +1,7 @@
 """tools/book/.venv/bin/python -m pytest tools/voice"""
 import pytest
 
-from sentences import kbps, quietest, shares, turns
+from sentences import quietest, shares, turns
 
 BOOK = [("u1", "“I came. ’Tis late,” he said—softly."), ("u2", "She smiled."), ("u3", "We ate well-cooked rice.")]
 
@@ -41,15 +41,6 @@ def test_the_silence_may_lie_a_little_outside_what_was_heard():
 def test_two_turns_around_a_sentence_nobody_heard_are_looked_for_apart():
     heard = [("he", 0.2, 0.4), ("bowed", 0.4, 0.8), ("i", 2.8, 2.9), ("left", 2.9, 3.2)]
     assert turns(["he", "bowed", "never", "i", "left"], [2, 1, 2], heard, 3.5) == [pytest.approx((0.8, 1.8)), pytest.approx((1.8, 2.8))]
-
-
-def test_a_long_chapter_is_made_small_enough_to_publish():
-    assert [kbps(minutes * 60) for minutes in (22, 65, 75)] == [64, 48, 40]
-
-
-def test_a_chapter_too_long_for_one_file_is_refused():
-    with pytest.raises(SystemExit, match="two files"):
-        kbps(3 * 3600)
 
 
 def test_the_quietest_stretch_is_where_the_next_sentence_can_begin():

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notesOf, pageOf, says } from "../../src/book/chapter.ts";
+import { inPieces, notesOf, pageOf, says } from "../../src/book/chapter.ts";
 
 describe("pageOf", () => {
   it("opens the book at a sentence", () => {
@@ -28,5 +28,11 @@ describe("a recording", () => {
   });
   it("isn't for other words in the same place", () => {
     expect(says(recorded, chapter(["b1.u1", "aa"], ["b1.u2", "cc"]))).toBe(false);
+  });
+});
+
+describe("inPieces", () => {
+  it("cuts a chapter's sound into pieces that make it again", () => {
+    expect(inPieces(new Uint8Array([1, 2, 3, 4, 5]), 2).map((piece) => [...piece])).toEqual([[1, 2], [3, 4], [5]]);
   });
 });

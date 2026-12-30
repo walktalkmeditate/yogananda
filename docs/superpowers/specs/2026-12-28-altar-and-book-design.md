@@ -154,7 +154,7 @@ tools/voice/      direct, render, align, later
 
 **Only the apps have** reminders: one a day, scheduled on the phone, for all masters or the ones a person picks. When a master's lines run out, they start again.
 
-**Hosting:** a static Astro site on a Cloudflare Worker, the same setup as Ananda Austin. The lines' recordings are part of the build, only for lines the site shows; the worker sends them, because Safari asks for parts of a file and static assets don't. The book's audio will live in R2.
+**Hosting:** a static Astro site on a Cloudflare Worker, the same setup as Ananda Austin. The lines' recordings are part of the build, only for lines the site shows; the worker sends them, because Safari asks for parts of a file and static assets don't. The book's audio is part of the build too, cut into pieces that the worker sends as one file.
 
 **Existing short links keep working.** A path that isn't a page falls through to the worker, which looks it up as it does today. That needs `not_found_handling = "none"`, because the `404-page` setting would answer first. The home page stops redirecting to Temple of Joy and links to it instead.
 

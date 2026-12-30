@@ -20,7 +20,7 @@ To write only some, give a name and the ones you want: `script.py 10 again 007 1
 2. On the mini, `sh ~/altar-voice/record.sh` (a copy of `record.sh`) records whatever is in its queue, batch after batch. It can be stopped and started again, and loses at most the batch it was on.
 3. `VOICE_MAC=user@address sh tools/voice/take-in.sh` sends it the new batches, brings back the finished ones, and listens to them. Each take is filed in `private/voice/render-ch10/`, and one recorded again gets new numbers.
 
-`PY tools/voice/standing.py` says where every chapter stands. If a name is spelled another way, it also says which phrases need recording again, and `PY tools/voice/refresh.py` mends the batches that are still waiting.
+`PY tools/voice/standing.py` says where every chapter stands. If a name is spelled another way, it also says which phrases need recording again, and `VOICE_MAC=user@address PY tools/voice/refresh.py` mends the batches the mini has not begun.
 
 The daily lines still go by hand: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …` on the mini, then `collect.py private/voice/lines.reading.json FOLDER lines` and `HEAR tools/voice/hear.py lines`.
 

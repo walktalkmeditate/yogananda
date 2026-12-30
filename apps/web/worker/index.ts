@@ -11,6 +11,7 @@ import { renderOgCard } from "./og-card";
 import { listDevoteeSlugs, resolveDevotee } from "./devotee-resolver";
 import { isReconPath } from "./recon";
 import { answerOffering, ringAgain } from "./offerings";
+import { pieced } from "./pieces";
 import { ranged } from "./ranged";
 
 const REF_VALUE = "yogananda.app";
@@ -47,7 +48,8 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
   if (offering) return offering;
 
   if (url.pathname.startsWith("/voice/")) {
-    return ranged(request, await env.ASSETS.fetch(request));
+    const chapter = await pieced(request, (path) => env.ASSETS.fetch(new URL(path, url)));
+    return chapter ?? ranged(request, await env.ASSETS.fetch(request));
   }
 
   // Note: /robots.txt is intercepted at the Cloudflare edge before reaching
