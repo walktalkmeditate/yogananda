@@ -54,7 +54,7 @@ def quiet(text: str, run_on: bool = False) -> str:
     text = re.sub(r"(?<!\w)'|'(?!\w)|\"", "", text)
     text = re.sub(r"\$(\d+(?:,\d{3})*)(?:\.(?!\d))?", r"\1 dollars", text)
     text = re.sub(r"\(\d\)\s*", "", text)
-    text = text.replace("i.e.,", "that is,").replace("H.H.", "His Highness")
+    text = text.replace("i.e.,", "that is,").replace("H.H.", "His Highness").replace("Drs.", "Doctors")
     for aside in (r"\s*\[([^]]*)\]", r"\s*\(([^)]*)\)"):
         text = re.sub(rf"{aside}(?=[.?!,;:]|$)", r", \1", text)
         text = re.sub(aside, r", \1,", text)

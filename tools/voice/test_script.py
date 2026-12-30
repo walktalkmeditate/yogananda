@@ -19,6 +19,10 @@ def test_a_title_keeps_its_period():
     assert quiet("Dr. Roy left; I stayed.") == "Dr. Roy left... I stayed."
 
 
+def test_two_doctors_are_read_as_doctors():
+    assert quiet("by Drs. K. S. Cole and H. J. Curtis") == "by Doctors K. S. Cole and H. J. Curtis"
+
+
 def test_every_line_is_read_the_same_way():
     [[one], [two]] = as_read([["One."], ["Two."]], SLOW, {})
     assert one["note"] == two["note"] == "very slow"
