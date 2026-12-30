@@ -32,7 +32,7 @@ export function recordingOf(chapter: Chapter): Recording | undefined {
 }
 
 export const recordedChapters = (): number[] => loadBook().filter(recordingOf).map(({ number }) => number);
-const soundOf = (chapter: number): Uint8Array<ArrayBuffer> => new Uint8Array(readFileSync(file(chapter, "mp3")));
+export const soundOf = (chapter: number): Uint8Array<ArrayBuffer> => new Uint8Array(readFileSync(file(chapter, "mp3")));
 
 export function inPieces(sound: Uint8Array<ArrayBuffer>, length: number): Uint8Array<ArrayBuffer>[] {
   return Array.from({ length: Math.ceil(sound.length / length) }, (_, i) => sound.slice(i * length, (i + 1) * length));

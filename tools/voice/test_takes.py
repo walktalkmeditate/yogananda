@@ -61,3 +61,13 @@ def test_a_phrase_that_was_never_recorded_has_none():
 def test_the_author_s_choice_wins():
     found = {"001": {"001.t1": GOOD, "001.t2": GOOD | {"wrong": [["peace", "piece of"]]}}}
     assert choose(found, {"001": "001.t2"}) == {"001": "001.t2"}
+
+
+def test_a_figure_heard_as_a_figure_is_not_a_mistake():
+    assert misheard([["twenty four", "24"]], "for twenty-four days", {}) == []
+
+
+def test_a_word_that_sounds_like_a_name_elsewhere_still_counts():
+    heard = {"001.t1": GOOD | {"wrong": [["day", "bay"]]}}
+    line = {"id": "001", "text": "It was a fine day.", "printed": "It was a fine day."}
+    assert takes_of([line], {"001.t1": line["text"]}, heard, {"Dey": "Day"})["001"]["001.t1"]["wrong"] == [["day", "bay"]]

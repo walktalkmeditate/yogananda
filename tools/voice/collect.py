@@ -16,22 +16,23 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def collect(reading: list[dict], rendered: Path, takes: Path) -> int:
-    units = json.loads((rendered / "manifest.json").read_text("utf-8"))["units"][1:]
-    if len(units) != len(reading):
-        raise SystemExit(f"{len(units)} lines were recorded, not {len(reading)}")
-    for line, unit in zip(reading, units):
-        if unit["text"] != line["text"]:
-            raise SystemExit(f"{line['id']} was recorded with other words: {unit['text']}")
+    lines = {line["text"]: line["id"] for line in reading}
+    recorded = json.loads((rendered / "manifest.json").read_text("utf-8"))["units"][1:]
+    units = [unit for unit in recorded if unit["text"] in lines]
+    for unit in recorded:
+        if unit["text"] not in lines:
+            print(f"left out, since its words have changed: {unit['text']}")
 
     takes.mkdir(parents=True, exist_ok=True)
     index = takes / "takes.json"
     given = json.loads(index.read_text("utf-8")) if index.exists() else {}
-    for line, unit in zip(reading, units):
-        before = sum(name.startswith(f"{line['id']}.") for name in given)
+    for unit in units:
+        id = lines[unit["text"]]
+        before = sum(name.startswith(f"{id}.") for name in given)
         for take in range(1, len(unit["takes_wer"]) + 1):
-            name = f"{line['id']}.t{before + take}"
+            name = f"{id}.t{before + take}"
             shutil.copy(rendered / f"clips/{unit['index']:04}.t{take}.wav", takes / f"{name}.wav")
-            given[name] = line["text"]
+            given[name] = unit["text"]
     index.write_text(json.dumps(dict(sorted(given.items())), ensure_ascii=False, indent=0), "utf-8")
     return len(units)
 

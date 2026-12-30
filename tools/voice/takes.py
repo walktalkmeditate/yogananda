@@ -41,7 +41,7 @@ def misheard(wrong: list[list[str]], text: str, names: dict[str, str]) -> list[l
     def is_name(said: list[str]) -> bool:
         return bool(said) and any(runs_through(said, sound) or runs_through(sound, said) for sound in here)
 
-    return [[said, heard] for said, heard in wrong if not is_name(said.split()) and not any({said, heard} <= alike for alike in ALIKE)]
+    return [[said, heard] for said, heard in wrong if words(said) != words(heard) and not is_name(said.split()) and not any({said, heard} <= alike for alike in ALIKE)]
 
 
 def cost(take: dict, usual_pitch: float) -> float:
@@ -60,7 +60,8 @@ def takes_of(reading: list[dict], given: dict[str, str], heard: dict[str, dict],
     """For each line, the takes that say it with the words it has now, and what was heard wrong in them."""
     found = {}
     for line in reading:
-        takes = {name: heard[name] | {"wrong": misheard(heard[name]["wrong"], line["text"], names)} for name, text in given.items() if text == line["text"]}
+        here = {name: sound for name, sound in names.items() if name in line.get("printed", name)}
+        takes = {name: heard[name] | {"wrong": misheard(heard[name]["wrong"], line["text"], here)} for name, text in given.items() if text == line["text"]}
         if takes:
             found[line["id"]] = takes
     return found

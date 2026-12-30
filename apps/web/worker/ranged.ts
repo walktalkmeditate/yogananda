@@ -18,6 +18,7 @@ export async function ranged(request: Request, whole: Response): Promise<Respons
   if (whole.status !== 200) return whole;
   const headers = new Headers(whole.headers);
   headers.set("Accept-Ranges", "bytes");
+  if (request.method === "HEAD") return new Response(null, { headers });
   const file = await whole.arrayBuffer();
   const size = file.byteLength;
   const part = partOf(request.headers.get("Range"), size);

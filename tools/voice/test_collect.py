@@ -1,8 +1,6 @@
 """tools/book/.venv/bin/python -m pytest tools/voice"""
 import json
 
-import pytest
-
 from collect import collect
 
 
@@ -35,6 +33,6 @@ def test_each_take_remembers_the_words_it_was_given(tmp_path):
     assert json.loads((tmp_path / "takes/takes.json").read_text()) == {"01-01.t1": "Be still."}
 
 
-def test_a_recording_of_other_words_is_refused(tmp_path):
-    with pytest.raises(SystemExit, match="01-01"):
-        collect(READING[:1], rendered(tmp_path / "a", ["Be loud."]), tmp_path / "takes")
+def test_a_recording_of_words_that_have_changed_since_does_not_hold_up_the_others(tmp_path):
+    collect(READING, rendered(tmp_path / "a", ["Be loud.", "Peace."], takes=1), tmp_path / "takes")
+    assert json.loads((tmp_path / "takes/takes.json").read_text()) == {"01-02.t1": "Peace."}

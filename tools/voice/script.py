@@ -140,8 +140,10 @@ def recorded(name: str) -> set[str]:
 
 
 def queued(name: str) -> set[str]:
-    """What is in its batches."""
-    return {line["text"] for file in (VOICE / "queue").glob(f"{name}-*.reading.json") for line in json.loads(file.read_text("utf-8"))}
+    """What is in the batches that the mini still has to record."""
+    batches_of = (VOICE / "queue").glob(f"{name}-*.reading.json")
+    waiting = [file for file in batches_of if not any(file.with_name(file.name.replace("reading.json", mark)).exists() for mark in ("taken", "failed"))]
+    return {line["text"] for file in waiting for line in json.loads(file.read_text("utf-8"))}
 
 
 def names_as_said() -> dict[str, str]:

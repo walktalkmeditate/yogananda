@@ -2,7 +2,7 @@
 
     VOICE_MAC=user@address tools/book/.venv/bin/python tools/voice/refresh.py
 
-A batch the mini has begun is left alone, or what it recorded couldn't be filed.
+A batch the mini has begun is left alone: it will come back with the old words, and standing.py will say what to send again.
 """
 import json
 import os
@@ -21,23 +21,26 @@ def still_wanted(old: list[dict], reading: list[dict]) -> list[dict]:
     return list({line["id"]: line for line in new if line}.values())
 
 
+def waiting(begun: set[str]) -> list[str]:
+    """The chapters' batches that the mini hasn't begun, whether or not they were sent."""
+    names = sorted(file.name.removesuffix(".reading.json") for file in QUEUE.glob("ch*.reading.json"))
+    return [name for name in names if name not in begun and not (QUEUE / f"{name}.taken").exists()]
+
+
 def main() -> None:
     there = subprocess.run(["ssh", os.environ["VOICE_MAC"], "ls altar-voice/queue"], check=True, capture_output=True, text=True).stdout.split()
     begun = {Path(file).stem for file in there if file.endswith(".log")}
     chapters: dict[str, list[dict]] = {}
-    for sent in sorted(QUEUE.glob("ch*.sent")):
-        name = sent.stem
-        if name in begun or (QUEUE / f"{name}.taken").exists():
-            continue
+    for name in waiting(begun):
         chapter = name.split("-")[0]
         if chapter not in chapters:
             chapters[chapter] = directed(int(chapter[2:]))[0]
         old = json.loads((QUEUE / f"{name}.reading.json").read_text("utf-8"))
         new = still_wanted(old, chapters[chapter])
-        if [(line["text"], line["note"]) for line in new] == [(line["text"], line["note"]) for line in old]:
+        if not new or [(line["text"], line["note"]) for line in new] == [(line["text"], line["note"]) for line in old]:
             continue
         write(new, name, [], "queue")
-        sent.unlink()
+        (QUEUE / f"{name}.sent").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -33,6 +33,10 @@ describe("ranged", () => {
     const part = await asking("bytes=0-1");
     expect([part.headers.get("Content-Type"), part.headers.get("ETag")]).toEqual(["audio/mpeg", '"a"']);
   });
+  it("says how long a file is when only that is asked", async () => {
+    const head = await ranged(new Request("https://yogananda.app/voice/01-01.mp3", { method: "HEAD", headers: { Range: "bytes=0-1" } }), new Response(null, { headers: { "Content-Length": "10" } }));
+    expect([head.status, head.headers.get("Content-Length")]).toEqual([200, "10"]);
+  });
   it("passes on a missing file", async () => {
     const missing = await ranged(new Request("https://yogananda.app/voice/x.mp3", { headers: { Range: "bytes=0-1" } }), new Response("no", { status: 404 }));
     expect(missing.status).toBe(404);
