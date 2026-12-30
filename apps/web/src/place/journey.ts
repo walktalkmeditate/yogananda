@@ -16,6 +16,8 @@ interface Given {
   stage: Stage | undefined;
   /** Gets a place ready to be drawn. */
   ready(place: string): Promise<void>;
+  /** Its land couldn't be fetched. */
+  unreachable(place: string): void;
   /** The visitor sets out, and has arrived. */
   leaves(from: string, to: string, seconds: number): void;
   arrives(at: string): void;
@@ -29,6 +31,8 @@ const placeAt = (path: string) => [...sections.keys()].find((place) => pathOf(pl
 export class Journey {
   here: string;
   private going = false;
+  /** Where the browser's own buttons asked to go while the view was still moving. */
+  private wanted: string | undefined;
   private readonly titles: Map<string, string>;
 
   constructor(private readonly given: Given) {
@@ -74,13 +78,30 @@ export class Journey {
   }
 
   async go(to: string, remembers = true): Promise<void> {
-    if (to === this.here || this.going) return;
-    const [from, first, second] = [this.here, sections.get(this.here)!, sections.get(to)];
-    if (!second) return void (location.href = pathOf(to));
+    if (this.going) {
+      if (!remembers) this.wanted = to;
+      return;
+    }
+    if (to === this.here) return;
     this.going = true;
-    if (remembers) history.pushState({ place: to }, "", pathOf(to));
-    await this.given.ready(to);
-    const { stage } = this.given;
+    try {
+      await this.given.ready(to);
+      if (remembers) history.pushState({ place: to }, "", pathOf(to));
+      await this.travel(to);
+    } catch (error) {
+      console.error(error);
+      history.replaceState({ place: this.here }, "", pathOf(this.here));
+      this.given.unreachable(this.here);
+    } finally {
+      this.going = false;
+    }
+    const { wanted } = this;
+    this.wanted = undefined;
+    if (wanted) void this.go(wanted, false);
+  }
+
+  private async travel(to: string): Promise<void> {
+    const [from, first, second] = [this.here, sections.get(this.here)!, sections.get(to)!];
     const window_: Window = { wide: innerWidth, high: innerHeight };
     const inward = from === "altar" || to === "altar";
     const [icon, own] = from === "altar" ? [first.querySelector(`[data-icon="${to}"] .picture`), second.querySelector(".picture")] : [second.querySelector(`[data-icon="${from}"] .picture`), first.querySelector(".picture")];
@@ -114,7 +135,7 @@ export class Journey {
       const step = (now: number) => {
         const along = seconds ? Math.min(1, Math.max(0, (now - began) / 1000 / seconds)) : 1;
         const crossing = at(along);
-        if (stage) stage.crossing = crossing;
+        if (this.given.stage) this.given.stage.crossing = crossing;
         this.move(first, crossing.first);
         this.move(second, crossing.second);
         const changed = inward ? along >= PAGE_CHANGES : along > 0;
@@ -129,11 +150,12 @@ export class Journey {
     for (const section of [first, second]) section.style.transform = "";
     this.here = to;
     document.title = this.titles.get(to)!;
+    const { stage } = this.given;
     if (stage) {
       stage.here = to;
       stage.crossing = undefined;
+      stage.remeasure();
     }
-    this.going = false;
     this.given.arrives(to);
   }
 

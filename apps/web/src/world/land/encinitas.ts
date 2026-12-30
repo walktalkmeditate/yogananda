@@ -1,4 +1,4 @@
-import { meltingAt, type Point } from "@yogananda/core";
+import { FOUND, meltingAt, type Point } from "@yogananda/core";
 import { CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3 } from "three";
 import type { Burning } from "../fire.ts";
 import { stuff } from "../stuff.ts";
@@ -165,7 +165,7 @@ export function makeEncinitas(): Land {
       pelicans.step(now.time, now.day > 0.3);
       if (this.melted!(now) > 0.5 && !told) {
         told = true;
-        words = "“All melted into a luminescent sea.” Chapter 14";
+        words = FOUND.yogananda;
       }
     },
     burning: (now, offered): Burning[] => [...lamps.burning(offered, now), ...onHisNight(now)],

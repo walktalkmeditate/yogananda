@@ -1,4 +1,4 @@
-import { altarDay, Asking, dayName, dayNumber, fallen, type Gift, giftNow, Inviting, lightAfter, lightAt, ONE_ALTAR, PLACES, Shy, SITTING_S, starInStillness } from "@yogananda/core";
+import { altarDay, Asking, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, lightAfter, lightAt, ONE_ALTAR, PLACES, Shy, SITTING_S, starInStillness } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -222,6 +222,8 @@ const ready = (id: string): Promise<void> => {
   if (known) return known;
   const making = import("../world/places.ts").then(async ({ makePlace }) => stage!.add(id, await makePlace(id, document.getElementById(id)!)));
   madeReady.set(id, making);
+  /* What didn't load is asked for again the next time. */
+  making.catch(() => madeReady.delete(id));
   return making;
 };
 const passingOn = { isLit: () => false, take() {}, round() {}, tapped() {}, letGo: () => true };
@@ -234,8 +236,11 @@ const journey: Journey = new Journey({
     return stage;
   },
   ready,
+  unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
   leaves(from, to, seconds) {
     const [first, second] = [altars.get(from)!, altars.get(to)!];
+    rise(false);
+    carrying.drop();
     first.say("");
     if (voice.saying) voice.hush();
     if (from === "altar" && second.isLit === false && first.isLit && seconds) {
@@ -248,6 +253,7 @@ const journey: Journey = new Journey({
   },
   arrives(at) {
     altars.get(at)!.kindle();
+    void ready(at).then(refresh, console.error);
     arrived(at);
     show(at);
     refresh();
@@ -364,15 +370,33 @@ const lightPictures = (seconds: number) => {
   handLights = flame !== undefined;
 };
 
+/** Says at once what a place says in the end, where nothing can move, or nothing is drawn. */
+const tellFound = (altar: Altar): void => {
+  altar.say(FOUND[altar.id as keyof typeof FOUND]);
+  refresh();
+};
+const reveal = (altar: Altar): void => {
+  const land = worldOf(altar)?.land;
+  land?.secret?.();
+  if (land && !less.matches) return;
+  land?.says?.();
+  tellFound(altar);
+};
+
 /* The land answers a hand: what is held, what is stirred, and what is tapped. */
 const [HOLDS_AFTER_MS, TAPS_WITHIN_MS, STILL_WITHIN_PX] = [170, 320, 12];
 altars.forEach((altar) => {
   const { section } = altar;
   let hand: { id: number; x: number; y: number; at: number; holds: number; held: boolean } | undefined;
-  const touch = (event: PointerEvent, kind: "down" | "move" | "up" | "tap") => worldOf(altar)?.touch(event.clientX, event.clientY, kind);
+  const touch = (event: PointerEvent, kind: "down" | "move" | "up" | "tap") => {
+    const holds = worldOf(altar)?.touch(event.clientX, event.clientY, kind);
+    if (less.matches && worldOf(altar)?.land.says?.()) tellFound(altar);
+    return holds;
+  };
   section.addEventListener("pointerdown", (event) => {
     if (hand || !event.isPrimary || (event.target as Element).closest("a, button, [data-lamp], [role=slider]")) return;
     const { pointerId: id, clientX: x, clientY: y } = event;
+    section.setPointerCapture(id);
     hand = { id, x, y, at: performance.now(), held: false, holds: window.setTimeout(() => hand?.id === id && (hand.held = touch(event, "down") ?? false), HOLDS_AFTER_MS) };
   });
   section.addEventListener("pointermove", (event) => hand?.id === event.pointerId && hand.held && touch(event, "move"));
@@ -385,7 +409,7 @@ altars.forEach((altar) => {
     else if (event.type === "pointerup" && performance.now() - at < TAPS_WITHIN_MS && Math.hypot(event.clientX - x, event.clientY - y) < STILL_WITHIN_PX) touch(event, "tap");
   };
   for (const kind of ["pointerup", "pointercancel"] as const) section.addEventListener(kind, lift);
-  if (altar.id !== "within") section.querySelector("[data-secret]")?.addEventListener("click", () => (altar.id === PLATE ? develop() : worldOf(altar)?.land.secret?.()));
+  if (altar.id !== "within") section.querySelector("[data-secret]")?.addEventListener("click", () => (altar.id === PLATE ? develop() : reveal(altar)));
 });
 
 /* The photograph that wouldn't be taken. Each day it is blank until it is asked for, with a hand held to it. */
@@ -393,12 +417,14 @@ const PLATE = "lahiri-mahasaya";
 const plate = altars.get(PLATE);
 const asking = new Asking();
 let isAsking = false;
+/** Whether the touch that is under way, or has just ended, asked for the photograph. */
+let hasAsked = false;
 function develop(): void {
   if (!plate || plate.section.dataset["plate"] !== "blank") return;
   plate.section.dataset["plate"] = "developing";
   keep("asked", altarDay(new Date()));
   navigator.vibrate?.(14);
-  plate.say("Then he let this one be taken.");
+  plate.say(FOUND[PLATE]);
 }
 const layPlate = () => {
   if (!plate || ownDay || recall("asked", "") === altarDay(new Date()) || less.matches) return;
@@ -415,18 +441,18 @@ if (plate) {
     picture.style.setProperty("--ask-y", `${clientY - top}px`);
   };
   picture.addEventListener("pointerdown", (event) => {
-    if (plate.section.dataset["plate"] !== "blank") return;
-    isAsking = true;
+    hasAsked = isAsking = plate.section.dataset["plate"] === "blank";
+    if (!isAsking) return;
     picture.setPointerCapture(event.pointerId);
     follow(event);
   });
   picture.addEventListener("pointermove", (event) => isAsking && follow(event));
   for (const kind of ["pointerup", "pointercancel"]) picture.addEventListener(kind, () => (isAsking = false));
-  /* While it is blank, a touch asks for it, and doesn't open its story. */
+  /* A touch that asks for it doesn't open its story. */
   picture.addEventListener(
     "click",
     (event) => {
-      if (event.detail === 0 || !plate.section.dataset["plate"] || asking.asked === (plate.section.dataset["plate"] === "developed")) return;
+      if (event.detail === 0 || !hasAsked) return;
       event.stopPropagation();
       event.preventDefault();
     },
@@ -560,13 +586,17 @@ function drawStill(): void {
 
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 async function open(): Promise<void> {
-  const first = here();
+  let first = here();
   try {
     const { Stage: Drawn } = await import("../world/stage.ts");
     stage = new Drawn(canvas, { still: () => less.matches, moment, telling, color: () => askedColor });
-    stage.here = first.id;
     await document.fonts.ready;
-    await ready(first.id);
+    /* The visitor may have gone on while this was on its way. */
+    do {
+      first = here();
+      stage.here = first.id;
+      await ready(first.id);
+    } while (first !== here());
   } catch (error) {
     console.error(error);
     stage = undefined;

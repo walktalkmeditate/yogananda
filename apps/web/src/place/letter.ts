@@ -35,6 +35,8 @@ export class Reading {
       this.foldUp();
     });
     this.dialog.addEventListener("click", ({ target }) => target === this.dialog && this.foldUp());
+    /* However it was closed. A second Escape closes it in the browser's own way. */
+    this.dialog.addEventListener("close", () => this.putBack());
   }
 
   get isOpen(): boolean {
@@ -72,7 +74,6 @@ export class Reading {
   /** `from` is the letter on the altar that was touched, if one was. */
   open(line: Spoken, heading: string, occasion: string, from?: HTMLElement): void {
     if (this.dialog.open) return;
-    clearTimeout(this.leaving);
     this.fill(line, heading, occasion);
     this.from = from;
     this.dialog.showModal();
@@ -91,25 +92,27 @@ export class Reading {
     setTimeout(() => dialog.open && (dialog.dataset["open"] = ""), FLIES_MS);
   }
 
+  private putBack(): void {
+    clearTimeout(this.leaving);
+    this.leaving = 0;
+    this.paper.style.transform = "";
+    delete this.dialog.dataset["out"];
+    delete this.dialog.dataset["open"];
+    this.out(false);
+    this.from?.focus({ preventScroll: true });
+  }
+
   foldUp(): void {
     if (!this.dialog.open || this.leaving) return;
     if (this.line.voice && voice.saying === this.line.voice) voice.hush();
     const { paper, dialog } = this;
-    const done = () => {
-      this.leaving = 0;
-      paper.style.transform = "";
-      delete dialog.dataset["out"];
-      dialog.close();
-      this.out(false);
-      this.from?.focus({ preventScroll: true });
-    };
     delete dialog.dataset["open"];
-    if (less.matches || !this.from) return done();
+    if (less.matches || !this.from) return dialog.close();
     this.leaving = window.setTimeout(() => {
       delete dialog.dataset["out"];
       const was = paper.style.transform;
       paper.style.transform = was || this.folded;
-      this.leaving = window.setTimeout(done, GOES_BACK_MS);
+      this.leaving = window.setTimeout(() => dialog.close(), GOES_BACK_MS);
     }, FOLDS_MS);
   }
 }

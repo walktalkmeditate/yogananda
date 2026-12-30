@@ -97,8 +97,8 @@ export class Stage {
 
   /** Draws the next picture, if it is time for one. */
   step(now: number, last: number): boolean {
-    if (!room.isDue(now, last)) return false;
     const still = this.given.still();
+    if (!still && !room.isDue(now, last)) return false;
     const passed = still ? 0 : Math.min(0.05, (now - last) / 1000);
     if (!room.rest && !still && !this.crossing) this.detail = this.next(now - last);
     this.fitWindow();

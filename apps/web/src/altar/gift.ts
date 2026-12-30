@@ -31,6 +31,8 @@ export class DayFlower {
   private readonly canvas = document.createElement("canvas");
   private readonly icons: HTMLElement[];
   private wide = 0;
+  /** How far from its slot on the ledge it lies, in pixels. */
+  private at = { x: 0, y: 0 };
   private lying = 0;
   private shown = "";
   private held: { id: number; x: number; y: number; far: number } | undefined;
@@ -66,7 +68,19 @@ export class DayFlower {
     held.far = Math.max(held.far, Math.hypot(clientX - held.x, clientY - held.y));
     if (held.far < MOVED_PX) return;
     this.button.dataset["held"] = "";
-    this.button.style.transform = `translate(${clientX - held.x}px, ${clientY - held.y}px)`;
+    this.moveTo(clientX - held.x, clientY - held.y);
+  }
+
+  /** This far from where it lies. Moved apart from its size, so it stays under the finger at any. */
+  private moveTo(x: number, y: number): void {
+    this.button.style.translate = `${this.at.x + x}px ${this.at.y + y}px`;
+  }
+
+  /** Comes down to where it lies from this point of the page. */
+  private fall(x: number, y: number, duration: number): void {
+    const { left, top, width, height } = this.button.getBoundingClientRect();
+    const from = `${this.at.x + x - left - width / 2}px ${this.at.y + y - top - height / 2}px`;
+    this.button.animate([{ translate: from }, { translate: `${this.at.x}px ${this.at.y}px` }], { duration, easing: "cubic-bezier(.2,.8,.2,1)" });
   }
 
   private letGo({ clientX, clientY }: PointerEvent): void {
@@ -74,23 +88,19 @@ export class DayFlower {
     this.putBack();
     if (!moved) return;
     this.button.dataset["dropped"] = "";
-    const from = this.button.getBoundingClientRect();
     const under = this.icons.find((icon) => {
       const { left, right, top, bottom, width } = icon.getBoundingClientRect();
       return clientX > left - width * NEAR && clientX < right + width * NEAR && clientY > top - width * NEAR && clientY < bottom + width * NEAR;
     });
     if (under) this.given.bring(under.dataset["icon"]!);
     this.settle();
-    /* It comes down from where the hand let it go. */
-    const to = this.button.getBoundingClientRect();
-    if (under) this.button.animate([{ transform: `translate(${clientX - to.x - to.width / 2}px, ${clientY - to.y - to.height / 2}px)` }, { transform: "none" }], { duration: 620, easing: "cubic-bezier(.2,.8,.2,1)" });
-    else this.button.animate([{ transform: `translate(${clientX - from.x - from.width / 2}px, ${clientY - from.y - from.height / 2}px)` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(.2,.8,.2,1)" });
+    this.fall(clientX, clientY, under ? 620 : 480);
   }
 
   private putBack(): void {
     this.held = undefined;
     delete this.button.dataset["held"];
-    this.button.style.transform = "";
+    this.moveTo(0, 0);
   }
 
   /** Brings it to the first of them, or on to the next. */
@@ -106,6 +116,7 @@ export class DayFlower {
     rename(this.button, this.given.name());
     const { style } = this.button;
     style.translate = style.scale = "";
+    this.at = { x: 0, y: 0 };
     const slot = this.button.getBoundingClientRect();
     if (!slot.width) return;
     this.wide = slot.width;
@@ -113,7 +124,8 @@ export class DayFlower {
     if (before) {
       const [picture, lamp] = [".picture", ".lamp"].map((part) => before.querySelector(part)!.getBoundingClientRect()) as [DOMRect, DOMRect];
       const wide = picture.width * LAID;
-      style.translate = `${picture.left + picture.width * 0.2 - slot.left - slot.width / 2}px ${lamp.bottom - slot.bottom}px`;
+      this.at = { x: picture.left + picture.width * 0.2 - slot.left - slot.width / 2, y: lamp.bottom - slot.bottom };
+      this.moveTo(0, 0);
       style.scale = String(wide / slot.width);
     }
     this.button.toggleAttribute("data-laid", before !== undefined);

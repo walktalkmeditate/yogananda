@@ -14,6 +14,7 @@ interface Props {
 }
 const { here, title, description } = Astro.props;
 const { masters, lines, stories, sources } = loadContent();
+for (const { id, name } of masters) if (!lines.some(({ master }) => master === id)) throw new Error(`${name} has no lines`);
 const storiesOf = (place: string) => stories.filter(({ master }) => master === place);
 ---
 

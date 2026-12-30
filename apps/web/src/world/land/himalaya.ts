@@ -1,4 +1,4 @@
-import { Answers, type Afloat, type Point } from "@yogananda/core";
+import { type Afloat, Answers, FOUND, type Point } from "@yogananda/core";
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh } from "three";
 import { air } from "../air.ts";
 import type { Burning } from "../fire.ts";
@@ -20,6 +20,8 @@ const smooth = (from: number, to: number, value: number) => {
 
 /** The great range far off, the wooded ridges before it, and how high each stands at a place. */
 const FLOOR = -16;
+/** How long ago a still picture was called into, so its lights have come. */
+const STILL_SINCE_S = 3;
 const ON_HIS_NIGHT = 42;
 const range = (x: number, z: number) => {
   const back = smooth(-105, -175, z) * (1 - 0.35 * smooth(-205, -260, z));
@@ -199,7 +201,7 @@ export function makeHimalaya(): Land {
         { x: x + 0.13 * s, y: y - 0.1 * s, z: z + 0.03, size: 0.36 * s, lean: -0.12, height: 1, lit: 0.95, seed: 31 },
         { x: x - 0.14 * s, y: y - 0.1 * s, z: z + 0.03, size: 0.32 * s, lean: 0.16, height: 1, lit: 0.9, seed: 47 },
       ];
-      const called_ = answers.at(air.uTime.value).map(({ at: [ax, az], bright, since }, i): Burning => {
+      const called_ = answers.at(air.uTime.value + (now.passed ? 0 : STILL_SINCE_S)).map(({ at: [ax, az], bright, since }, i): Burning => {
         const high = az > -92 ? ridges(ax, az) : range(ax, az);
         const away = 2 - az;
         return { x: ax, y: high + 0.004 * away, z: az + 0.5, size: 0.0105 * away * (1 + 0.6 * Math.exp(-since * 2)), lean: 0, height: 1, lit: bright * (1 + 0.8 * Math.exp(-since * 1.6)), seed: i * 11 + 5, reach: 0.075 * away, power: 1.5 };
@@ -230,14 +232,14 @@ export function makeHimalaya(): Land {
       if (!there) return false;
       answers.call([there.x, there.z], air.uTime.value);
       navigator.vibrate?.(6);
-      if (called === 0) words = "“Whenever you call me, I shall be with you instantly.” Chapter 34";
+      if (called === 0) words = FOUND.babaji;
       called += 1;
       return false;
     },
     secret() {
       const there = [[12, -36], [30, -60], [44, -150], [2, -58]][called % 4] as Point;
       answers.call(there, air.uTime.value);
-      if (called === 0) words = "“Whenever you call me, I shall be with you instantly.” Chapter 34";
+      if (called === 0) words = FOUND.babaji;
       called += 1;
     },
     says() {

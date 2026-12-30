@@ -1,4 +1,4 @@
-import { type Afloat, Cobra, type Point } from "@yogananda/core";
+import { type Afloat, Cobra, FOUND, type Point } from "@yogananda/core";
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, Group, IcosahedronGeometry, InstancedMesh, Line, Matrix4, Mesh, PlaneGeometry, ShaderMaterial } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { air, FIRES } from "../air.ts";
@@ -247,12 +247,13 @@ export function makePuri(): Land {
       snake.visible = cobra.isHere;
       mound.position.set(nest.x, y - 0.02, nest.z);
       if (cobra.isHere) {
-        pose(cobra.up, cobra.hood, now.time * (cobra.isCharmed ? 0.8 : 2.1));
+        if (now.passed) pose(cobra.up, cobra.hood, now.time * (cobra.isCharmed ? 0.8 : 2.1));
+        else pose(1, 1, 0);
         const slides = smooth(0, 1, cobra.gone);
         snake.position.set(nest.x + slides * 3.4, y - 0.05 * smooth(0.6, 1, slides), nest.z + slides * 0.7);
         if (cobra.gone > 0.3 && rose === 1) {
           rose = 2;
-          words = "It lowered its hood, and slid away. Chapter 12";
+          words = FOUND["sri-yukteswar"];
         }
       }
       const since = now.still - SHY_AFTER_S;

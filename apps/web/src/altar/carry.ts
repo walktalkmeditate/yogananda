@@ -51,6 +51,7 @@ export class Carrying {
   private circling = new Circling();
   private watching: Watching | undefined;
   private lamp: HTMLElement | undefined;
+  private standing: Stay | undefined;
   private readonly still: () => boolean;
 
   constructor(still: () => boolean) {
@@ -103,6 +104,7 @@ export class Carrying {
   private stand(stay: Stay): void {
     const { flame } = this;
     if (!flame) return;
+    this.standing = stay;
     const [from, began] = [{ x: flame.x, y: flame.y, size: flame.size }, performance.now()];
     let before = began;
     delete document.documentElement.dataset["carrying"];
@@ -117,8 +119,7 @@ export class Carrying {
       const over = passed === 1 && stay.step(flame, Math.min(0.1, (now - before) / 1000));
       before = now;
       if (!over) return void requestAnimationFrame(step);
-      this.putOut();
-      stay.done();
+      this.drop();
     };
     requestAnimationFrame(step);
   }
@@ -140,6 +141,14 @@ export class Carrying {
       else this.putOut();
     };
     requestAnimationFrame(step);
+  }
+
+  /** Puts the flame out wherever it is, because the visitor goes elsewhere or its time is over. */
+  drop(): void {
+    const { standing } = this;
+    this.standing = undefined;
+    this.putOut();
+    standing?.done();
   }
 
   private putOut(): void {

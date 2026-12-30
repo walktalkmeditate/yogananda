@@ -8,6 +8,7 @@ export * from "./calendar.ts";
 export * from "./circling.ts";
 export * from "./cobra.ts";
 export * from "./coloring.ts";
+export * from "./found.ts";
 export * from "./in-the-air.ts";
 export * from "./incense.ts";
 export * from "./inviting.ts";

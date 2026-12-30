@@ -142,6 +142,7 @@ export class Altar {
   /** A new morning has come, or the lamps were lit on another page. */
   lookAtTheDay(isNewDay: boolean): void {
     this.offerings = recall("lamps", this.offerings);
+    if (!this.holdsAll) return this.showToday();
     if (this.tended && isNewDay && !isTended()) {
       this.tended = false;
       this.burnOut();

@@ -1,4 +1,4 @@
-import { type Afloat, type Point, Storm } from "@yogananda/core";
+import { type Afloat, FOUND, type Point, Storm } from "@yogananda/core";
 import { CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from "three";
 import type { Burning } from "../fire.ts";
 import { stuff } from "../stuff.ts";
@@ -101,7 +101,7 @@ export function makeGalilee(): Land {
       rings = now.time;
       water.touch(heldAt.x, heldAt.z, 0.1 + 0.12 * storm.rough);
     }
-    if (storm.step(hand, now.passed)) words = "“Peace, be still.” Mark 4:39";
+    if (storm.step(hand, now.passed)) words = FOUND.jesus;
     const rough = now.passed ? smooth(0, 1, storm.rough) : 0;
     water.steep = LIKE_GLASS + (BROKEN - LIKE_GLASS) * rough;
     water.swell = SWELL * rough;

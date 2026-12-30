@@ -20,8 +20,10 @@ export interface Hand {
 
 /** The air in the window, shared by everything on the page, and the hand that moves it. */
 class Room {
-  /** One window height, the unit the air is measured in. A phone's address bar coming and going doesn't change it. */
+  /** One window height, the unit the air is measured in. */
   high = innerHeight;
+  /** The window the air was made for. A phone's address bar coming and going doesn't make it anew. */
+  private airHigh = innerHeight;
   hand: Hand | undefined;
   /** The least time between two pictures, in milliseconds. An altar that stands for hours draws less often. */
   rest = 0;
@@ -49,8 +51,9 @@ class Room {
     addEventListener("touchstart", () => (this.hand = undefined), { passive: true });
     addEventListener("touchmove", (event) => follow(event.touches[0]!.clientX, event.touches[0]!.clientY, event.timeStamp), { passive: true });
     addEventListener("resize", () => {
-      if (innerWidth === this.wide && Math.abs(innerHeight - this.high) < this.high * 0.2) return;
       this.high = innerHeight;
+      if (innerWidth === this.wide && Math.abs(innerHeight - this.airHigh) < this.airHigh * 0.2) return;
+      this.airHigh = innerHeight;
       this.wide = innerWidth;
       this.air = new Air(innerWidth / innerHeight);
     });

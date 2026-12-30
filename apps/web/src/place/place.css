@@ -280,6 +280,9 @@
   pointer-events: none;
 }
 .flower {
+  /* The sheet it is drawn on, in blossom.ts. */
+  aspect-ratio: 3.5 / 2.3;
+  height: auto;
   cursor: grab;
 }
 .flower[data-held] {
