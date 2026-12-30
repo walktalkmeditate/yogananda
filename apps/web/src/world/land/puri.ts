@@ -49,7 +49,7 @@ function makeCobra(): { mesh: Mesh; pose(up: number, hood: number, sways: number
   const skin = stuff({
     bothSides: true,
     surface: `
-  float scales = 0.7 + 0.45 * step(0.5, fract(vUv.x * 60.0 + step(0.5, fract(vUv.y * 10.0)) * 0.5));
+  float scales = 0.86 + 0.2 * step(0.5, fract(vUv.x * 150.0 + step(0.5, fract(vUv.y * 24.0)) * 0.5));
   float bands = smoothstep(0.35, 0.65, abs(fract(vUv.x * 11.0) - 0.5) * 2.0);
   albedo = mix(vec3(0.1, 0.075, 0.045), vec3(0.32, 0.25, 0.14), bands * 0.6 + 0.4 * step(0.0, n.z)) * scales;
   vec2 mark = vec2(vUv.y - 0.25, (vUv.x - 0.86) * 5.0) * 7.0;
@@ -227,6 +227,7 @@ export function makePuri(): Land {
       yard.rotation.y = -0.3;
       nest = upright ? { x: 0.48, z: -1.9 } : { x: 1.3, z: -2.5 };
       const [bx, bz] = upright ? [-0.35, -3.9] : [0.75, -4.15];
+      snake.scale.setScalar(upright ? 0.62 : 1);
       beached.position.set(bx, sandAt(bx, bz) - 0.02, bz);
       beached.rotation.set(0.2, 0.42, 0.03);
       return upright ? 0.17 : 0.1;

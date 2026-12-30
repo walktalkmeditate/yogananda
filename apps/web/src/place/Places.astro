@@ -2,10 +2,10 @@
 /* The altar as a place. One of its places is in front, and the others wait behind it. run.ts brings them to life. */
 import type { Content } from "@yogananda/content";
 import type { Line } from "@yogananda/core";
-import StoryDialog from "../altar/StoryDialog.astro";
 import Icon from "../icons/Icon.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 import Letter from "./Letter.astro";
+import Story from "./Story.astro";
 import "./place.css";
 
 interface Props {
@@ -34,7 +34,7 @@ const { content, lines, day } = Astro.props;
   <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>
 </div>
 <Letter />
-<StoryDialog />
+<Story />
 <script type="application/json" data-lines set:html={json(spokenLines(lines, content))} />
 <noscript><style>.window .place { opacity: 1 !important; }</style></noscript>
 

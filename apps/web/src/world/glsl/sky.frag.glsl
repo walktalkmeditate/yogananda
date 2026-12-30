@@ -52,14 +52,20 @@ float starsAt(vec3 d, float fine, float few) {
   return smoothstep(0.26, 0.0, length(q - at)) * twinkle * (0.12 + 1.9 * pow(bright, 7.0));
 }
 
+float cloud3(vec3 p) {
+  return 0.52 * noise3(p) + 0.27 * noise3(p * 2.1 + 7.0) + 0.14 * noise3(p * 4.3 + 3.0) + 0.07 * noise3(p * 9.1);
+}
+
 vec3 night(vec3 d) {
   vec3 s = turned(d);
   vec3 across = normalize(vec3(0.78, 0.38, 0.5));
   float off = dot(s, across);
-  vec2 along = vec2(atan(s.x, -s.z) * 5.0, off * 7.0);
   float band = exp(-sq(off / 0.2));
-  float dust = smoothstep(0.42, 0.7, cloud(along * vec2(1.1, 1.5) + 5.0)) * exp(-sq((off + 0.015) / 0.1));
-  float milky = band * (0.15 + 1.2 * sq(cloud(along * 1.4 + 2.0))) * (1.0 - 0.8 * dust);
+  float milky = 0.0;
+  if (band > 0.01) {
+    float dust = smoothstep(0.42, 0.68, cloud3(s * 5.5 + 5.0)) * exp(-sq((off + 0.015) / 0.12));
+    milky = band * (0.12 + 1.3 * sq(cloud3(s * 7.0 + 2.0))) * (1.0 - 0.85 * dust);
+  }
   vec3 c = vec3(0.55, 0.62, 0.8) * milky * 0.07;
   c *= 1.0 + 2.6 * uStarry;
   c += vec3(0.86, 0.92, 1.0) * (starsAt(s, 150.0, mix(0.955, 0.9, uStarry)) + starsAt(s, 260.0, mix(0.94, 0.86, uStarry)) * (0.2 + 1.1 * band + 0.5 * uStarry) * 0.6) * (1.0 + 0.7 * uStarry);

@@ -1,0 +1,48 @@
+---
+/* Where a hidden story is told, on a sheet of the same paper as the letter. run.ts fills it in. */
+import "./letter.css";
+---
+
+<dialog class="letter story" aria-labelledby="story-title" data-dialog data-out>
+  <div class="paper">
+    <div class="leaf" tabindex="-1" autofocus>
+      <h2 id="story-title" data-title></h2>
+      <p data-text></p>
+      <p class="source"><strong data-sure></strong><span data-source></span></p>
+    </div>
+  </div>
+  <form method="dialog"><button class="fold">Put it back</button></form>
+</dialog>
+
+<style>
+  .leaf {
+    --lamp: 0%;
+    max-height: calc(100svh - 6rem);
+    padding-block: clamp(1.5rem, 5svh, 2.5rem) 1.5rem;
+    overflow-y: auto;
+    outline: none;
+  }
+  h2 {
+    margin-bottom: 0.8rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #7c3d06;
+    text-wrap: balance;
+  }
+  p {
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+  .source {
+    display: grid;
+    margin-top: 1.1rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--ink-quiet);
+  }
+  strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+</style>

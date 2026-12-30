@@ -127,7 +127,7 @@ export function makeEncinitas(): Land {
     moon: { turned: 0.055, high: 0.34 },
     fit(wide) {
       const upright = wide < 0.8;
-      bluff.position.set(upright ? -1.25 : 0.25, upright ? 0.12 : 0.3, upright ? -1.6 : 0);
+      bluff.position.set(upright ? -0.95 : 0.25, upright ? 0.12 : 0.3, upright ? -1.6 : 0);
       home.position.set(-0.75, land(-0.75, -7.4) - 0.02, -7.4);
       home.scale.setScalar(1.5);
       home.rotation.y = 0.12;

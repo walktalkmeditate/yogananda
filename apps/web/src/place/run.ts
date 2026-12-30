@@ -253,19 +253,19 @@ const journey: Journey = new Journey({
     refresh();
   },
 });
-/** What an altar says to someone who has just come. */
+/** What an altar says to someone who has just come, if there is something there to find. */
 const GREETS: Record<string, string> = {
   jesus: "A storm is on the lake. Rest your hand on the water.",
   babaji: "Touch the mountains, and call.",
   "lahiri-mahasaya": "The photograph came out blank. Hold your hand to it, and ask.",
   "sri-yukteswar": "Something is in the sand. Tap it.",
   yogananda: "Sit still, and watch the sea.",
-  within: "Look into the glass, and be still.",
+  within: "Look into the glass, and be still. Or touch the lamp, and sit for one minute.",
 };
 const greeted = new Set<string>();
 function arrived(at: string): void {
   const words = GREETS[at];
-  if (!words || greeted.has(at) || (at === PLATE && plate?.section.dataset["plate"] !== "blank")) return;
+  if (!words || !stage || less.matches || greeted.has(at) || (at === PLATE && plate?.section.dataset["plate"] !== "blank")) return;
   greeted.add(at);
   altars.get(at)!.say(words);
 }
@@ -332,7 +332,7 @@ altars.forEach((altar) => {
     event.stopPropagation();
     altar.press();
   });
-  for (const lamp of altar.section.querySelectorAll<HTMLElement>("[data-lamp]")) carrying.from(altar.id, lamp, altar.watching);
+  if (altar.id !== "within") for (const lamp of altar.section.querySelectorAll<HTMLElement>("[data-lamp]")) carrying.from(altar.id, lamp, altar.watching);
   altar.section.addEventListener("click", ({ target }) => {
     if (altar.waits && !(target as Element).closest("a, button, [role=slider]")) altar.lightTheLamps();
   });
@@ -496,10 +496,11 @@ const sit = (altar: Altar) => {
     },
   };
 };
-document.querySelector("#within [data-secret]")?.addEventListener("click", (event) => {
-  event.stopPropagation();
-  sit(altars.get("within")!);
-});
+for (const way of document.querySelectorAll("#within :is([data-secret], .lamp)"))
+  way.addEventListener("click", (event) => {
+    event.stopPropagation();
+    sit(altars.get("within")!);
+  });
 addEventListener("click", () => rise(false));
 addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 

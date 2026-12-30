@@ -61,7 +61,8 @@ float swellAt(vec2 p, out vec2 slope) {
     slope += way * k * cos(phase) * up * 2.0 * ${share.toFixed(3)};
   }`,
   ).join("\n")}
-  float near = smoothstep(260.0, 60.0, length(p));
+  /* None break over the altar, or so far off that they would flicker. */
+  float near = smoothstep(260.0, 60.0, length(p)) * smoothstep(-1.2, -4.6, p.y);
   slope *= uSwell * near;
   return h * uSwell * near;
 }`;

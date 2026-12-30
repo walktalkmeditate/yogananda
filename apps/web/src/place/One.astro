@@ -3,6 +3,7 @@
 import { SURENESS, type Master, type Story } from "@yogananda/content";
 import { placeBeside } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
+import Icon from "../icons/Icon.astro";
 import { json } from "../line/spoken.ts";
 
 interface Props {
@@ -45,9 +46,9 @@ const SECRETS: Record<string, string> = {
       {told.some(({ at }) => at === "picture") && <button class="behind" type="button" data-story="picture"><span class="name">{told.find(({ at }) => at === "picture")!.title}</span></button>}
     </div>
     <div class="beside-picture">
-      <div class="lamp" data-lamp><span class="name" aria-hidden="true">A lamp to carry</span></div>
+      <div class="lamp" data-lamp><span class="name" aria-hidden="true">{master ? "A lamp to carry" : "Sit for one minute"}</span></div>
       <div class="stick"></div>
-      <button type="button" class="thing letter-thing" data-thing="letter"><span class="name">{master ? `A letter from ${name}` : "A letter"}</span></button>
+      <button type="button" class="thing letter-thing" data-thing="letter"><Icon name="letter" /><span class="name">{master ? `A letter from ${name}` : "A letter"}</span></button>
     </div>
   </div>
   <div class="front"><p class="said" role="status" data-said></p></div>

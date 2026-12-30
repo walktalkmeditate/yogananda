@@ -48,9 +48,9 @@ export function makeGalilee(): Land {
 
   const beach = new Group();
   const shoreAt = (x: number, z: number) => WATER - 0.55 + 1.05 * smooth(-3.4, 1.4, x + 0.55 * z + 0.9 * (rolling(z * 0.4, 5) - 0.5));
-  beach.add(new Mesh(ground({ x: [-7, 9], z: [4, -14], steps: [70, 70], high: (x, z) => shoreAt(x, z) + 0.06 * noise(x * 3, z * 3) }), hillside("vec3(0.36, 0.3, 0.22)", "vec3(0.27, 0.23, 0.17)")));
+  beach.add(new Mesh(ground({ x: [-7, 9], z: [2.6, -14], steps: [70, 70], high: (x, z) => shoreAt(x, z) + 0.06 * noise(x * 3, z * 3) }), hillside("vec3(0.36, 0.3, 0.22)", "vec3(0.27, 0.23, 0.17)")));
   beach.add(stones(420, (roll) => {
-    const [x, z] = [-3.2 + 9 * roll(), 3 - 13 * roll()];
+    const [x, z] = [-3.2 + 9 * roll(), 2.4 - 12.4 * roll()];
     return { at: new Vector3(x, shoreAt(x, z) + 0.03, z), size: 0.05 + 0.16 * roll() ** 3 };
   }));
   /* Coals on the shore, with fish and bread laid by them. */
