@@ -1,6 +1,6 @@
 """Writes down the sounds of every take that has a name in it, so that takes.py can choose one that says the name right.
 
-    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear_names.py ch10
+    ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/hear_names.py ch10    or: lines
 
 How each name should sound is in name-sounds.yaml. The phone recognizer is Meta's wav2vec2-lv-60-espeak-cv-ft, kept in
 private/voice/phone-model/. Writes phones.json beside the takes: {"086.t2": "fɑːðɚ…"}. A take is listened to once.
@@ -13,6 +13,7 @@ import torch
 from scipy.signal import resample_poly
 from transformers import Wav2Vec2FeatureExtractor, Wav2Vec2ForCTC
 
+import lines
 from names_heard import names_in, name_sounds
 from script import VOICE, directed
 
@@ -25,7 +26,8 @@ def main() -> None:
     given = json.loads((folder / "takes.json").read_text("utf-8"))
     out = folder / "phones.json"
     done = json.loads(out.read_text("utf-8")) if out.exists() else {}
-    named = {line["text"] for line in directed(int(name.removeprefix("ch")))[0] if names_in(line["printed"], sounds)}
+    reading, _ = lines.directed() if name == "lines" else directed(int(name.removeprefix("ch")))
+    named = {line["text"] for line in reading if names_in(line["printed"], sounds)}
     new = [take for take, text in given.items() if text in named and take not in done]
     if new:
         chip = "mps" if torch.backends.mps.is_available() else "cpu"

@@ -33,7 +33,7 @@ def mood_by_day(days: list[str], direction: dict) -> dict[str, str]:
 
 def to_read(lines: dict[str, str], direction: dict, names: dict[str, str]) -> list[dict]:
     moods, run_on = mood_by_day(list(lines), direction), direction.get("run_on", [])
-    return [{"id": day, "text": said(aloud(text, day in run_on), names), "note": moods[day]} for day, text in lines.items()]
+    return [{"id": day, "text": said(aloud(text, day in run_on), names), "note": moods[day], "printed": text} for day, text in lines.items()]
 
 
 def year() -> dict[str, dict]:

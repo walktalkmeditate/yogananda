@@ -20,15 +20,15 @@ import soundfile as sf
 
 from names_heard import name_sounds
 from script import ROOT, directed
-from takes import choose, takes_of
+from takes import choose, takes_of, unchecked
 
 VOICE = ROOT / "private/voice"
 SPEECH_DB, PEAK = -16, 0.84
 """How loud the voice is while it speaks, the same for every line. A two-word line is too short for LUFS to measure."""
 EDGE_S = 0.12
 """Silence kept at each end of a clip. The pauses are the direction's."""
-FAR_ASTRAY = 0.3
-"""A name this far from the way it should sound is worth a listen."""
+FAR_ASTRAY = 0.5
+"""A name with this many sounds wrong is worth a listen."""
 
 
 def trimmed(audio: np.ndarray, rate: int) -> np.ndarray:
@@ -55,8 +55,11 @@ def picked(reading: list[dict], names: dict[str, str], name: str) -> tuple[dict[
     """The take to use for each line of what is being read, and what was heard wrong in it."""
     folder, chosen = VOICE / f"render-{name}", VOICE / f"{name}.choices.json"
     given, heard = (json.loads((folder / file).read_text("utf-8")) for file in ("takes.json", "heard.json"))
-    phones = folder / "phones.json"
-    found = takes_of(reading, given, heard, names, name_sounds(), json.loads(phones.read_text("utf-8")) if phones.exists() else {})
+    sounds, written = name_sounds(), folder / "phones.json"
+    phones = json.loads(written.read_text("utf-8")) if written.exists() else {}
+    found = takes_of(reading, given, heard, names, sounds, phones)
+    if new := unchecked(reading, found, sounds, phones):
+        raise SystemExit(f"{len(new)} takes have names that weren't checked: run hear_names.py {name} first")
     take = choose(found, json.loads(chosen.read_text("utf-8")) if chosen.exists() else {})
     wrong = {id: found[id][one]["wrong"] for id, one in take.items()}
     print(f"{len(take)} recorded; to record: {' '.join(line['id'] for line in reading if line['id'] not in take) or 'none'}")

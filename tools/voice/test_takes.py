@@ -1,5 +1,5 @@
 """tools/book/.venv/bin/python -m pytest tools/voice"""
-from takes import best, choose, misheard, takes_of, words
+from takes import best, choose, misheard, takes_of, unchecked, words
 
 GOOD = {"wrong": [], "pitch": 104, "voiced": 0.75, "wpm": 110}
 
@@ -91,3 +91,13 @@ def test_a_take_that_says_the_name_right_is_better():
     phones = {"001.t1": "fɑːðɚbɐɡɑːbɐtiwʌzkaɪnd", "001.t2": "fɑːðɚbɑːɡɐbɑːtiwʌzkaɪnd"}
     found = takes_of([line], given, {"001.t1": GOOD, "001.t2": GOOD | {"wpm": 125}}, {}, {"Bhagabati": "bɑːɡɐbɑːti"}, phones)
     assert choose(found, {}) == {"001": "001.t2"}
+
+
+def test_a_contraction_heard_as_another_word_is_misheard():
+    assert misheard([["we'll", "well"], ["we're", "were"]], "Sit down and we'll see. Now we're here.", {}) == [["we'll", "well"], ["we're", "were"]]
+
+
+def test_a_take_whose_name_was_never_checked_is_pointed_out():
+    reading = [{"id": "001", "text": "Mah spoke.", "printed": "Ma spoke."}, {"id": "002", "text": "We heard.", "printed": "We heard."}]
+    found = {"001": {"001.t1": GOOD, "001.t2": GOOD}, "002": {"002.t1": GOOD}}
+    assert unchecked(reading, found, {"Ma": "mɑː"}, {"001.t1": "mɑːspoʊk"}) == ["001.t2"]

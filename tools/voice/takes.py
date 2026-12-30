@@ -3,7 +3,7 @@ import math
 import re
 import statistics
 
-from names_heard import astray, names_in
+from names_heard import names_in, straying
 from numbers_said import in_words
 
 ALIKE = [
@@ -31,8 +31,6 @@ ALIKE = [
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
-NEAR_ENOUGH = 0.1
-"""How far a name can be from the way it should sound before it counts: the phone recognizer is never quite steady."""
 
 
 def words(text: str) -> list[str]:
@@ -41,8 +39,8 @@ def words(text: str) -> list[str]:
 
 
 def sounds(text: str) -> list[str]:
-    """Its words, without the apostrophes that nobody can hear."""
-    return [word.replace("'", "") for word in words(text)]
+    """Its words, without the apostrophes that nobody can hear: mother's and mothers', but not we'll."""
+    return [re.sub("'(?=s?$)", "", word.lstrip("'")) for word in words(text)]
 
 
 def bare(text: str) -> list[str]:
@@ -69,7 +67,7 @@ def cost(take: dict, usual_pitch: float) -> float:
     semitones = abs(12 * math.log2(take["pitch"] / usual_pitch)) if take["pitch"] else 12
     whispered = max(0, 0.55 - take["voiced"]) * 20
     hurried = max(0, take["wpm"] - UNHURRIED_WPM) / 20
-    misnamed = 20 * sum(max(0, far - NEAR_ENOUGH) for far in take.get("astray", {}).values())
+    misnamed = 5 * sum(take.get("astray", {}).values())
     return 4 * words + max(0, semitones - 1) + whispered + hurried + misnamed
 
 
@@ -82,17 +80,22 @@ def takes_of(reading: list[dict], given: dict[str, str], heard: dict[str, dict],
     sounds, phones, found = sounds or {}, phones or {}, {}
     for line in reading:
         here = {name: sound for name, sound in names.items() if name in line.get("printed", name)}
-        in_line = names_in(line.get("printed", ""), sounds)
         takes = {
             name: heard[name]
             | {"wrong": misheard(heard[name]["wrong"], line["text"], here)}
-            | {"astray": {one: round(astray(sounds[one], phones[name]), 2) for one in in_line if name in phones}}
+            | {"astray": straying(line["printed"], sounds, phones[name]) if name in phones else {}}
             for name, text in given.items()
             if text == line["text"]
         }
         if takes:
             found[line["id"]] = takes
     return found
+
+
+def unchecked(reading: list[dict], found: dict[str, dict[str, dict]], sounds: dict[str, str], phones: dict[str, str]) -> list[str]:
+    """The takes of a line with a name in it whose sounds were never written down. Nothing would be held against them."""
+    named = [line["id"] for line in reading if names_in(line["printed"], sounds)]
+    return [take for id in named for take in found.get(id, {}) if take not in phones]
 
 
 def choose(found: dict[str, dict[str, dict]], choices: dict[str, str]) -> dict[str, str]:

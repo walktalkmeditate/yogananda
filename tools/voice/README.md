@@ -22,7 +22,7 @@ To write only some, give a name and the ones you want: `script.py 10 again 007 1
 
 `PY tools/voice/standing.py` says where every chapter stands. If a name is spelled another way, it also says which phrases need recording again, and `VOICE_MAC=user@address PY tools/voice/refresh.py` mends the batches the mini has not begun.
 
-The daily lines still go by hand: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …` on the mini, then `collect.py private/voice/lines.reading.json FOLDER lines` and `HEAR tools/voice/hear.py lines`.
+The daily lines still go by hand: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …` on the mini, then `collect.py private/voice/lines.reading.json FOLDER lines`, `HEAR tools/voice/hear.py lines` and `HEAR tools/voice/hear_names.py lines`.
 
 ## Finishing
 
@@ -39,7 +39,7 @@ Both list what is still to record, which includes anything whose words, or whose
 - Figures are written out as words (`numbers_said.py`), so that a year is always read as a year.
 - "Hushed" and "whisper" make the voice truly whisper, and "bright" or "eager" lift it until it sounds like someone else.
 - A name cut into many syllables with hyphens is read as a list, and its last syllable goes up. Spell it with as few hyphens as it takes. `names.yaml` follows how the author says each name in their own episodes, where they have said it.
-- A name that is right in a list can still go wrong in a sentence. When one is spelled another way for the voice, or is new, give it a line in `name-sounds.yaml` too, or nothing checks it. The check hears sounds, not tone: how a name ends is for the author's ear.
+- A name that is right in a list can still go wrong in a sentence. When one is spelled another way for the voice, or is new, give it a line in `name-sounds.yaml` too; a test asks for one. Write how it should sound, not what the recognizer made of one take, with "or" between two ways that are both right. The check counts the wrong sounds in each saying of a name. It hears sounds, not tone: how a name ends is for the author's ear.
 
 `tools/book/.venv/bin/python -m pytest tools/voice` runs the tests.
 

@@ -87,10 +87,15 @@ def test_a_mood_for_a_day_without_a_line_is_refused():
 
 def test_the_names_are_said_the_way_the_voice_needs():
     [line] = to_read({"01-01": "I am with those who practice Kriya."}, {"moods": {"a": "soft"}}, {"Kriya": "Kree-yah"})
-    assert line == {"id": "01-01", "text": "I am with those who practice Kree-yah.", "note": "soft"}
+    assert line["text"] == "I am with those who practice Kree-yah."
 
 
 def test_each_line_is_a_paragraph_of_its_own_after_the_title():
     script, score = as_script([{"id": "01-01", "text": "Be still.", "note": "soft"}, {"id": "01-02", "text": "Peace.", "note": "sure"}])
     assert script == "# The lines.\n\nBe still.\n\nPeace.\n"
     assert score["paragraphs"] == {"1": {"note": "soft"}, "2": {"note": "sure"}}
+
+
+def test_a_day_keeps_its_words_as_printed():
+    [line] = to_read({"01-01": "I am with those who practice Kriya."}, {"moods": {"a": "soft"}}, {"Kriya": "Kree-yah"})
+    assert line["printed"] == "I am with those who practice Kriya."
