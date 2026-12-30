@@ -16,7 +16,7 @@ To write only some, give a name and the ones you want: `script.py 10 again 007 1
 
 ## Recording
 
-1. `PY tools/voice/script.py 10 --batches` writes whatever isn't recorded yet to `private/voice/queue/`, about 45 phrases at a time.
+1. `PY tools/voice/script.py 10 --batches` writes whatever isn't recorded, or already waiting, to `private/voice/queue/`, about 45 phrases at a time.
 2. On the mini, `sh ~/altar-voice/record.sh` (a copy of `record.sh`) records whatever is in its queue, batch after batch. It can be stopped and started again, and loses at most the batch it was on.
 3. `VOICE_MAC=user@address sh tools/voice/take-in.sh` sends it the new batches, brings back the finished ones, and listens to them. Each take is filed in `private/voice/render-ch10/`, and one recorded again gets new numbers.
 
@@ -36,6 +36,7 @@ Both name what is still to record, which includes anything whose words, or whose
 
 - A semicolon, a colon or a dash is given to the voice as "...", or it hurries past. An exclamation mark makes it shout, so it never gets one.
 - A phrase of two or three words is the least steady.
+- Figures are written out as words (`numbers_said.py`), so that a year is always read as a year.
 - "Hushed" and "whisper" make the voice truly whisper, and "bright" or "eager" lift it until it sounds like someone else.
 - A name cut into many syllables with hyphens is read as a list, and its last syllable goes up. Spell it with as few hyphens as it takes. `names.yaml` follows how the author says each name in their own episodes, where they have said it.
 

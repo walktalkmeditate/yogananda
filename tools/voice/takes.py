@@ -3,6 +3,8 @@ import math
 import re
 import statistics
 
+from numbers_said import in_words
+
 ALIKE = [
     {"labour", "labor"},
     {"neighbour", "neighbor"},
@@ -19,14 +21,13 @@ ALIKE = [
     {"duty's", "duties"},
     {"considerest", "considerst"},
     {"good by", "goodbye"},
-    {"twenty four", "24"},
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
 
 
 def words(text: str) -> list[str]:
-    return re.sub(r"[^a-z0-9' ]", " ", text.lower().replace("’", "'")).split()
+    return re.sub(r"[^a-z0-9' ]", " ", in_words(text).lower().replace("’", "'")).split()
 
 
 def runs_through(part: list[str], whole: list[str]) -> bool:

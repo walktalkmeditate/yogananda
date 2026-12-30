@@ -1,4 +1,4 @@
-from script import as_read, phrases, quiet
+from script import as_read, phrases, quiet, unbroken
 
 SLOW = {"every": "very slow"}
 
@@ -60,3 +60,41 @@ def test_the_rest_grows_from_sentence_to_paragraph_to_scene():
     long = line("word " * 40 + "end.")
     sentence, paragraph, scene, _ = [phrase["after"] for phrase in phrases([[long, long], [long], [long]], {2})]
     assert sentence < paragraph < scene
+
+
+def test_the_numbers_of_a_list_are_not_read_out():
+    assert quiet("Thus, (1) the first is heard at dawn; (2) the second at dusk.") == "Thus, the first is heard at dawn... the second at dusk."
+
+
+def test_an_aside_in_square_brackets_is_read_like_any_other():
+    assert quiet("its own nature [i.e., arising from roots], he wrote") == "its own nature, that is, arising from roots, he wrote"
+
+
+def test_an_aside_inside_an_aside_keeps_both_its_rests():
+    assert quiet("(It clings to life [i.e., from old roots]; he wrote.") == "It clings to life, that is, from old roots... he wrote."
+
+
+def test_an_aside_that_ends_in_another_line_leaves_no_mark():
+    assert quiet("The door is opened.)") == "The door is opened."
+
+
+def test_a_line_that_is_all_an_aside_begins_at_once():
+    assert quiet("(He was away.)") == "He was away."
+
+
+def test_two_marks_never_meet():
+    assert quiet("Alas (shades of Ganesh!), bliss (ananda ) at P.M., I left") == "Alas, shades of Ganesh, bliss, ananda, at P.M., I left"
+
+
+def test_the_books_spaced_dots_are_one_rest():
+    assert quiet("a noble mind. . . . It is . . . of no use") == "a noble mind... It is... of no use"
+
+
+def test_a_title_or_an_initial_does_not_end_a_line():
+    assert unbroken(["It was Dr.", "J.", "C.", "Roy.", "He bowed."]) == ["It was Dr. J. C. Roy.", "He bowed."]
+    assert unbroken(["about A.D.", "500.", "Then"]) == ["about A.D. 500.", "Then"]
+
+
+def test_an_answer_or_an_hour_ends_its_line():
+    apart = ["No.", "It is I.", "I rose at 5:00 A.M.", "Answer C or D.", "In Washington, D.C.", "Good."]
+    assert unbroken(apart) == apart

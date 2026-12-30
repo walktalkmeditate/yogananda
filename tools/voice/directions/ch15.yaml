@@ -1,0 +1,77 @@
+# Chapter 15, The Cauliflower Robbery.
+# A farce by the sea, a lecture on the radio of the mind, an umbrella of clouds, an essay on ragas, and at the end a
+# kitchen at one in the morning. The joke belongs to Sri Yukteswar and is told with a straight face. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "mock-solemn", 0: { note: "warm" } }
+2: { note: "warm" }
+3: { note: "warm" }
+4: { note: "peaceful" }
+6: { note: "dryly amused", 1: { after: breath } }
+7: { 0: { note: "even", after: breath }, 2: { note: "even" } }
+9: { 1: { note: "dryly amused", after: breath }, 2: { note: "even" }, 3: { note: "mock-solemn", after: beat } }
+10: { note: "dryly amused" }
+12: { note: "mock-solemn" }
+13: { note: "amused", 3: { after: beat } }
+14: { note: "amused", 3: { after: breath }, 4: { note: "mock-solemn", after: beat } }
+15: { note: "amused" }
+16: { note: "with a chuckle held back" }
+17: { note: "mock-solemn" }
+19: { note: "even", 0: { after: breath }, 2: { note: "foretelling", after: beat } }
+
+# The radio.
+20: { break: true, note: "in wonder" }
+21: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath } }
+22: { note: "gentle, teaching" }
+23: { note: "gentle, teaching" }
+24: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath }, 4: { note: "peaceful", after: beat } }
+25: { note: "gentle, teaching", 1: { after: beat } }
+26: { note: "reflective", 2: { after: breath }, 3: { after: breath }, 5: { note: "in wonder", after: breath }, 6: { after: breath }, 7: { after: breath }, 9: { after: beat } }
+
+# The lamp.
+27: { break: true, note: "wry" }
+28: { note: "mock-solemn" }
+29: { note: "mock-solemn", 0: { after: breath } }
+30: { note: "rueful", 0: { after: breath } }
+31: { note: "with a chuckle held back" }
+32: { note: "even", 0: { after: beat } }
+
+# The umbrella of clouds.
+33: { break: true, note: "warm" }
+34: { 0: { note: "uneasy" } }
+35: { 1: { note: "smiling", after: breath } }
+37: { note: "in wonder", 2: { after: breath }, 3: { after: beat } }
+38: { note: "with great compassion", 0: { after: breath }, 1: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: held } }
+
+# The winter festival.
+39: { break: true, note: "warm" }
+40: { note: "with quiet joy" }
+41: { note: "warm" }
+44: { 0: { note: "dry", after: breath } }
+
+# Music.
+45: { break: true, note: "reverent", 4: { note: "with love", after: breath } }
+46: { note: "gentle, teaching" }
+47: { note: "peaceful", 0: { after: breath }, 1: { after: beat } }
+48: { note: "in wonder", 1: { after: breath } }
+49: { note: "gentle, teaching" }
+50: { note: "gentle, teaching" }
+51: { note: "gentle, teaching", 1: { note: "in wonder", after: breath } }
+52: { note: "reverent", 0: { after: breath }, 2: { after: breath }, 4: { after: beat } }
+
+# The night after.
+53: { break: true, note: "with quiet joy" }
+54: { note: "peaceful" }
+56: { note: "with love" }
+57: { note: "peaceful", 1: { after: beat }, 2: { note: "wry" } }
+58: { 0: { note: "uneasy" } }
+59: { note: "even" }
+60: { note: "protesting" }
+61: { note: "kindly" }
+63: { 0: { note: "with love", after: breath }, 1: { note: "with love, certain", after: held } }
+65: { 0: { note: "humble" }, 2: { note: "humble" } }
+66: { note: "warm" }
+68: { note: "sly, kind", 0: { after: breath } }
+69: { note: "reverent", 0: { after: held } }

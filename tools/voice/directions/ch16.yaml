@@ -1,0 +1,73 @@
+# Chapter 16, Outwitting the Stars.
+# Mostly Sri Yukteswar teaching: exact, unhurried, a little dry. The pictures in it do the work, so they get the room. In the
+# middle is a small healing by moonlight, which he will not be thanked for. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "even" }
+2: { note: "doubtful" }
+3: { note: "dry", 0: { after: breath }, 2: { after: beat } }
+4: { note: "even", 3: { note: "dry", after: beat } }
+5: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath } }
+6: { note: "gentle, teaching", 0: { after: breath } }
+7: { note: "gentle, teaching", 1: { after: breath } }
+8: { note: "gentle, teaching", 0: { after: breath }, 1: { note: "certain", after: held } }
+9: { note: "certain", 0: { after: breath }, 1: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+10: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath } }
+11: { note: "peaceful", 0: { after: breath }, 2: { after: beat } }
+
+# The bangle.
+12: { 0: { note: "puzzled, sincere" } }
+13: { note: "gentle, teaching", 0: { after: breath } }
+14: { note: "gentle, teaching", 1: { after: breath }, 2: { note: "humble", after: beat } }
+15: { note: "gentle, teaching", 3: { after: beat } }
+16: { note: "gentle, teaching" }
+17: { note: "amused" }
+18: { 0: { note: "even" }, 1: { note: "even" } }
+19: { note: "puzzled, sincere" }
+20: { note: "foretelling", 0: { after: breath }, 1: { note: "with great compassion", after: breath }, 3: { after: beat } }
+
+21: { break: true, 5: { note: "wry" } }
+22: { note: "weary" }
+23: { 0: { note: "even" }, 1: { note: "peaceful" }, 2: { note: "even" } }
+26: { 0: { note: "plaintive" } }
+27: { 0: { note: "certain", after: beat }, 1: { note: "certain", after: breath } }
+28: { note: "in wonder", 0: { after: breath }, 1: { after: beat } }
+30: { 0: { note: "kindly", after: breath }, 1: { note: "peaceful", after: held }, 2: { note: "with love" }, 3: { note: "with love", after: beat } }
+31: { note: "reverent" }
+
+# Three marriages.
+32: { break: true, note: "wry" }
+33: { note: "mock-solemn" }
+34: { note: "with certainty", 0: { after: breath }, 1: { after: breath }, 2: { note: "wry" } }
+35: { 0: { note: "cool" } }
+36: { note: "with certainty" }
+37: { note: "gentle, teaching", 0: { after: breath } }
+38: { note: "even", 2: { note: "certain", after: beat } }
+39: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 3: { note: "certain", after: held } }
+
+# The ages of the world.
+40: { break: true, note: "even" }
+41: { note: "even" }
+42: { note: "even" }
+43: { note: "gentle, teaching", 0: { after: breath }, 2: { after: beat } }
+
+# The scriptures.
+44: { break: true, note: "reverent" }
+45: { note: "dryly amused", 0: { after: breath } }
+46: { note: "dryly amused", 1: { after: breath }, 2: { note: "gentle, teaching" }, 3: { note: "gentle, teaching", after: breath }, 4: { note: "even" } }
+47: { note: "gentle, teaching", 2: { after: beat } }
+48: { note: "reverent", 0: { after: breath }, 2: { after: held } }
+49: { note: "reverent", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+
+# Eden.
+50: { break: true, 0: { note: "stubborn" }, 2: { note: "stubborn" } }
+51: { note: "gentle, teaching", 0: { note: "amused" } }
+52: { note: "gentle, teaching" }
+53: { note: "gentle, teaching" }
+54: { note: "gentle, teaching" }
+55: { note: "gentle, teaching", 3: { note: "sorrowful, quiet", after: breath } }
+56: { note: "gentle, teaching", 2: { note: "peaceful", after: beat } }
+57: { note: "reverent" }
+58: { note: "smiling", 0: { after: beat } }

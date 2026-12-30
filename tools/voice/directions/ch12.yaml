@@ -205,8 +205,8 @@ every: "very slow, very soft"
 
 # The magistrate, the deputy, and the last word.
 212: { break: true, note: "dryly amused" }
-214: { 0: { note: "blustering" }, 1: { note: "blustering" }, 2: { note: "dryly amused" } }
-215: { note: "level", 1: { after: breath }, 4: { note: "very dry", after: beat } }
+214: { 0: { note: "blustering" }, 1: { note: "dryly amused" } }
+215: { note: "level", 0: { after: breath }, 3: { note: "very dry", after: beat } }
 217: { 0: { note: "with a chuckle held back" }, 1: { note: "dryly amused" } }
 221: { 0: { note: "insolent" } }
 222: { 0: { note: "stung" } }

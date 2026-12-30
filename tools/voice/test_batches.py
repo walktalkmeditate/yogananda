@@ -1,8 +1,4 @@
-from script import batches, number_word
-
-
-def test_chapters_past_ten_are_said_in_words():
-    assert [number_word(n) for n in (1, 10, 11, 19, 20, 21, 40, 48)] == ["One", "Ten", "Eleven", "Nineteen", "Twenty", "Twenty-one", "Forty", "Forty-eight"]
+from script import batches
 
 
 def test_a_chapter_is_recorded_in_batches_of_about_the_same_size():

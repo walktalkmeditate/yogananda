@@ -5,25 +5,14 @@
 import json
 
 import lines
-from script import ROOT, directed
-
-VOICE = ROOT / "private/voice"
-
-
-def texts(name: str) -> set[str]:
-    takes = VOICE / f"render-{name}/takes.json"
-    return set(json.loads(takes.read_text("utf-8")).values()) if takes.exists() else set()
-
-
-def queued(name: str) -> set[str]:
-    return {line["text"] for file in (VOICE / "queue").glob(f"{name}-*.reading.json") for line in json.loads(file.read_text("utf-8"))}
+from script import ROOT, VOICE, directed, queued, recorded
 
 
 def standing(name: str, reading: list[dict]) -> str:
-    recorded, sent = texts(name), queued(name)
-    done = sum(line["text"] in recorded for line in reading)
-    waiting = sum(line["text"] not in recorded and line["text"] in sent for line in reading)
-    missing = [line["id"] for line in reading if line["text"] not in recorded | sent]
+    here, sent = recorded(name), queued(name)
+    done = sum(line["text"] in here for line in reading)
+    waiting = sum(line["text"] not in here and line["text"] in sent for line in reading)
+    missing = [line["id"] for line in reading if line["text"] not in here | sent]
     whole = (VOICE / f"chapters/{name}.json").exists()
     return f"{name}: {done} of {len(reading)} recorded, {waiting} with the mini" + (f", to send: {' '.join(missing)}" if missing else "") + (", on the site" if whole else "")
 

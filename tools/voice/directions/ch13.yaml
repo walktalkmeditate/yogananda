@@ -1,0 +1,71 @@
+# Chapter 13, The Sleepless Saint.
+# A young man runs from the teacher he has to find one he imagines. The road is dry comedy at his own expense; the saint
+# is short, sharp and then suddenly tender. From the bamboo platform on it is night, and nearly still. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "earnest" }
+2: { note: "rueful", 0: { after: breath }, 3: { after: beat } }
+3: { 0: { note: "even" }, 2: { note: "even, simple", after: beat } }
+4: { note: "wry" }
+5: { 3: { note: "uneasy", after: beat } }
+7: { note: "earnest" }
+8: { note: "warm", 2: { note: "reverent", after: breath } }
+
+# Tarakeswar.
+10: { break: true }
+11: { note: "in wonder", 0: { note: "warm" }, 2: { after: breath } }
+12: { note: "reverent", 1: { after: beat }, 2: { note: "dryly amused" } }
+13: { note: "cool", 1: { after: beat } }
+14: { note: "wry" }
+15: { note: "mock-solemn" }
+16: { note: "uneasy" }
+17: { note: "relieved" }
+19: { 0: { note: "dry" }, 2: { note: "dry" } }
+21: { note: "dryly amused" }
+22: { note: "wry", 2: { note: "peaceful" }, 3: { note: "earnest", after: beat } }
+23: { note: "weary, amused", 0: { note: "flowing" } }
+24: { note: "weary, amused" }
+
+# Ram Gopal.
+25: { break: true, 0: { after: breath }, 1: { note: "attention caught", after: beat } }
+26: { 0: { note: "cool", after: breath }, 2: { note: "dryly amused" }, 3: { note: "dryly amused" } }
+27: { note: "humble" }
+28: { note: "level", 0: { after: beat } }
+29: { 0: { note: "puzzled, sincere", after: breath } }
+30: { note: "sly, kind", 0: { after: breath }, 2: { after: beat } }
+31: { note: "in wonder" }
+32: { note: "gentle, teaching", 2: { after: breath } }
+33: { note: "tender" }
+34: { 0: { note: "tender, certain", after: breath }, 1: { note: "tender, certain", after: breath }, 2: { note: "tender, certain", after: held } }
+35: { note: "gentle, teaching", 3: { after: breath }, 4: { note: "certain", after: beat } }
+37: { note: "gentle, simple" }
+38: { 1: { note: "wry" } }
+39: { 0: { note: "with great compassion", after: held }, 1: { note: "reverent", after: breath }, 2: { note: "with great compassion", after: breath }, 3: { note: "with great compassion", after: held } }
+40: { note: "peaceful", 1: { after: beat } }
+
+# The hut at night.
+41: { break: true, 0: { note: "warm" }, 1: { note: "warm", after: breath }, 2: { note: "peaceful" }, 3: { note: "peaceful" } }
+42: { note: "peaceful", 2: { after: breath }, 3: { note: "wry" } }
+43: { note: "kindly" }
+44: { note: "warm" }
+45: { note: "peaceful", 1: { after: breath } }
+46: { note: "earnest" }
+47: { 0: { note: "tender" }, 2: { note: "foretelling", after: breath }, 3: { note: "gentle, teaching" }, 4: { note: "gentle, teaching" }, 5: { note: "gentle, teaching", after: beat } }
+48: { note: "humble", 0: { after: beat } }
+50: { note: "humble", 0: { after: breath }, 4: { note: "with quiet joy", after: breath } }
+51: { note: "gentle, teaching", 0: { after: breath }, 3: { note: "foretelling", after: beat } }
+52: { 0: { note: "startled" }, 2: { note: "plaintive" } }
+53: { note: "gentle, teaching", 0: { after: breath }, 3: { after: breath }, 4: { note: "certain", after: held } }
+54: { note: "in wonder", 1: { after: breath }, 2: { note: "peaceful" }, 3: { after: breath }, 5: { after: beat } }
+55: { note: "kindly" }
+56: { note: "in wonder" }
+57: { note: "tender" }
+
+# Morning.
+58: { break: true, note: "tender" }
+59: { note: "tender" }
+60: { note: "in wonder", 0: { after: beat }, 1: { after: breath }, 2: { after: breath }, 3: { note: "with quiet joy", after: beat } }
+61: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+62: { note: "with love", 1: { after: beat } }

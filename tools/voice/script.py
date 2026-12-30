@@ -15,11 +15,12 @@ from pathlib import Path
 
 import yaml
 
+from numbers_said import cardinal, in_words
+
 ROOT = Path(__file__).resolve().parents[2]
+VOICE = ROOT / "private/voice"
 CLONE = Path(os.environ.get("PILGRIMAGE", Path.home() / "GitHub/momentmaker/thepilgrimage")) / "tools/voice-clone"
 sys.path.insert(0, str(CLONE))
-SMALL = "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split()
-TENS = "- - Twenty Thirty Forty".split()
 BATCH = 45
 """Phrases recorded in one go. A run that is stopped starts again from its first, so it can't be much longer."""
 LONGEST = 220
@@ -27,12 +28,6 @@ LONGEST = 220
 SENTENCE_S, PARAGRAPH_S, SCENE_S, HELD_S = 0.45, 0.8, 1.6, 0.9
 REST_S = {"breath": 0.7, "beat": 1.1, "held": 1.4}
 """How long the silences are, in seconds."""
-
-
-def number_word(n: int) -> str:
-    if n < len(SMALL):
-        return SMALL[n]
-    return TENS[n // 10] + (f"-{SMALL[n % 10].lower()}" if n % 10 else "")
 
 
 def batches(reading: list[dict], size: int = BATCH) -> list[list[dict]]:
@@ -58,15 +53,21 @@ def quiet(text: str, run_on: bool = False) -> str:
     """The words as they should be read quietly: a rest at each turn, and nothing shouted."""
     text = text.translate(str.maketrans("“”‘’", '"\"\'\''))
     text = re.sub(r"(?<!\w)'|'(?!\w)|\"", "", text)
-    text = re.sub(r"\$(\d[\d,]*)(?:\.(?!\d))?", r"\1 dollars", text)
-    text = re.sub(r"\s*\(([^)]*)\)(?=[.?!,;:]|$)", r", \1", text)
-    text = re.sub(r"\s*\(([^)]*)\)", r", \1,", text)
+    text = re.sub(r"\$(\d+(?:,\d{3})*)(?:\.(?!\d))?", r"\1 dollars", text)
+    text = re.sub(r"\(\d\)\s*", "", text)
+    text = text.replace("i.e.,", "that is,").replace("H.H.", "His Highness")
+    for aside in (r"\s*\[([^]]*)\]", r"\s*\(([^)]*)\)"):
+        text = re.sub(rf"{aside}(?=[.?!,;:]|$)", r", \1", text)
+        text = re.sub(aside, r", \1,", text)
+    text = re.sub(r"\s*\(", ", ", text).replace(")", "").removeprefix(", ")
     text = re.sub(r"!(?=—)", "", text)
     text = re.sub(r"(?<=\bO)!|!(?=\s+[a-z])", ",", text).replace("!", ".")
+    text = in_words(text)
     text = re.sub(r"\b[A-Z]{2,}\b", lambda word: word[0].capitalize(), text)
     text = re.sub(r"(?<=\w)\n", "\n" if run_on else ",\n", text)
     text = re.sub(r"[,;:]?—\s*|[;:]\s+", "... ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"(?:\s*\.){3,}", "...", re.sub(r"\s+", " ", text))
+    return re.sub(r"(?<![A-Z.])\.(?=,)", "", re.sub(r"\s+(?=[,.?])", "", text)).strip()
 
 
 def as_read(paragraphs: list[list[str]], direction: dict, names: dict[str, str]) -> list[list[dict]]:
@@ -125,7 +126,7 @@ def write(reading: list[dict], name: str, only: list[str], folder: str = "") -> 
         raise SystemExit(f"no line {', '.join(sorted(stray))}")
     reading = [line for line in reading if not only or line["id"] in only]
     script, score = as_script(reading)
-    out = ROOT / "private/voice" / folder
+    out = VOICE / folder
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.md").write_text(script, "utf-8")
     (out / f"{name}.direction.json").write_text(json.dumps(score, ensure_ascii=False, indent=1), "utf-8")
@@ -133,9 +134,31 @@ def write(reading: list[dict], name: str, only: list[str], folder: str = "") -> 
     print(f"{len(reading)} lines, {sum(len(line['text'].split()) for line in reading)} words")
 
 
+def recorded(name: str) -> set[str]:
+    """What has been recorded of a chapter, or of the daily lines."""
+    takes = VOICE / f"render-{name}/takes.json"
+    return set(json.loads(takes.read_text("utf-8")).values()) if takes.exists() else set()
+
+
+def queued(name: str) -> set[str]:
+    """What is in its batches."""
+    return {line["text"] for file in (VOICE / "queue").glob(f"{name}-*.reading.json") for line in json.loads(file.read_text("utf-8"))}
+
+
 def names_as_said() -> dict[str, str]:
     names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
     return dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
+
+
+def unbroken(sentences: list[str]) -> list[str]:
+    """The lines, with none cut after a title or an initial, which only look like an end."""
+    whole: list[str] = []
+    for sentence in sentences:
+        if whole and re.search(r"\b(?:Mrs?|Drs?|St|A\.D|(?<!\bor )(?<!A\.)(?<!P\.)(?<!D\.)[A-HJ-Z])\.$", whole[-1]):
+            whole[-1] += " " + sentence
+        else:
+            whole.append(sentence)
+    return whole
 
 
 def verses(units: list[str]) -> list[str]:
@@ -149,9 +172,9 @@ def lines_of(number: int) -> list[list[str]]:
 
     book = json.loads((ROOT / "private/book/aoay-1946.json").read_text("utf-8"))
     chapter = next(c for c in book["chapters"] if int(c["number"]) == number)
-    title = f"Chapter {number_word(number)}. {chapter['title'].strip()}."
+    title = f"Chapter {cardinal(number).capitalize()}. {chapter['title'].strip()}."
     blocks = [(b["type"], [u["text"] for u in b["units"]]) for b in chapter["blocks"]]
-    return [split_sentences(title)] + [verses(units) if kind == "stanza" else split_sentences(spoken(" ".join(units))) for kind, units in blocks]
+    return [unbroken(split_sentences(title))] + [verses(units) if kind == "stanza" else unbroken(split_sentences(spoken(" ".join(units)))) for kind, units in blocks]
 
 
 def directed(number: int) -> tuple[list[dict], dict[str, str]]:
@@ -170,11 +193,13 @@ def main() -> None:
         return
     reading, _ = directed(number)
     if rest == ["--batches"]:
-        given = ROOT / f"private/voice/render-ch{number:02}/takes.json"
-        recorded = set(json.loads(given.read_text("utf-8")).values()) if given.exists() else set()
-        missing = [line for line in reading if line["text"] not in recorded]
+        asked = recorded(f"ch{number:02}") | queued(f"ch{number:02}")
+        missing = [line for line in reading if line["text"] not in asked]
         for part in batches(missing) if missing else []:
-            write(part, f"ch{number:02}-{part[0]['id']}", [], "queue")
+            name = f"ch{number:02}-{part[0]['id']}"
+            while (VOICE / f"queue/{name}.md").exists():
+                name += "-again"
+            write(part, name, [], "queue")
         return
     write(reading, rest[0] if rest else f"ch{number:02}", rest[1:])
 
