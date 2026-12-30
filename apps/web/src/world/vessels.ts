@@ -165,4 +165,36 @@ const lotus = (): Vessel => {
   return of(-0.34, flower, pool(0.17, -0.06));
 };
 
-export const VESSELS = { cup, spouted, stone, standing, hanging, lotus };
+/** A boat folded from a leaf, with marigolds in it, as are set on the Ganges at dusk. */
+const leafBoat = (): Vessel => {
+  const leaf = new Mesh(new CylinderGeometry(0.62, 0.3, 0.3, 11, 1, true).translate(0, -0.2, 0), stuff({ bothSides: true, surface: "albedo = vec3(0.1, 0.14, 0.04) * (0.55 + 0.8 * noise3(vOwn * 9.0)); glows = lightThrough(albedo, n, vAt) * 0.7;" }));
+  const orange = stuff({ surface: "albedo = vec3(0.85, 0.34, 0.03) * (0.55 + 0.7 * noise3(vOwn * 26.0)); glows = lightThrough(albedo, n, vAt) * 0.4;" });
+  const heads = Array.from({ length: 9 }, (_, i) => {
+    const head = new Mesh(new IcosahedronGeometry(0.15, 2).scale(1, 0.72, 1), orange);
+    head.position.set(0.4 * Math.cos(i * 0.7), -0.16 + 0.03 * (i % 2), 0.4 * Math.sin(i * 0.7));
+    return head;
+  });
+  return of(-0.33, leaf, ...heads);
+};
+
+/** A rose laid open on the water, with the flame at its heart. */
+const rose = (): Vessel => {
+  const petals = stuff({ bothSides: true, surface: "albedo = mix(vec3(0.4, 0.02, 0.05), vec3(0.8, 0.2, 0.24), vUv.y) * (0.8 + 0.3 * noise(vec2(vUv.x * 19.0, vUv.y * 3.0))); glows = lightThrough(albedo, n, vAt) * (0.6 + 0.9 * vUv.y);" });
+  const flower = new Group();
+  for (const [many, tilt, long, wide] of [[7, 1.25, 0.66, 0.3], [6, 0.85, 0.56, 0.27], [5, 0.42, 0.44, 0.23]] as const) {
+    const shape = petalShape(long, wide, 0.2);
+    for (let i = 0; i < many; i += 1) {
+      const holder = new Group();
+      const one = new Mesh(shape, petals);
+      one.rotation.x = tilt;
+      one.position.z = 0.1;
+      holder.add(one);
+      holder.rotation.y = ((i + tilt) / many) * 2 * Math.PI;
+      holder.position.y = -0.33;
+      flower.add(holder);
+    }
+  }
+  return of(-0.33, flower);
+};
+
+export const VESSELS = { cup, spouted, stone, standing, hanging, lotus, leafBoat, rose };

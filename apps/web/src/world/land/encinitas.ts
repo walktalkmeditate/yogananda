@@ -2,12 +2,14 @@ import { meltingAt, type Point } from "@yogananda/core";
 import { CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry, Quaternion, Vector3 } from "three";
 import type { Burning } from "../fire.ts";
 import { stuff } from "../stuff.ts";
+import { VESSELS } from "../vessels.ts";
 import { Water } from "../water.ts";
 import { chance, dolphin, flock, leap, SHY_AFTER_S, surfacing, whale } from "./animals.ts";
 import { cloth, hull, planks } from "./boat.ts";
 import { ground } from "./ground.ts";
 import { hermitage } from "./hermitage.ts";
 import { type Land, onLevel, type Spot3 } from "./land.ts";
+import { remembered } from "./remembered.ts";
 import { dice, rolling } from "./rough.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
 import { surf } from "./surf.ts";
@@ -105,6 +107,7 @@ export function makeEncinitas(): Land {
   const [gray, leaper, second] = [whale(), dolphin(), dolphin()];
   const pelicans = flock(7, { y: 1.5, z: -24, wide: 20, size: 0.42, pace: 1.6 });
   const lamps = new SetLamps({
+    vessel: VESSELS.rose,
     size: 0.3,
     reach: 2.2,
     power: 1,
@@ -114,6 +117,12 @@ export function makeEncinitas(): Land {
   });
   group.add(water.mesh, bluff, boat, gray, leaper, second, pelicans.group, lamps.group);
 
+  /* Along the edge of the bluff, and across its grass. */
+  const onHisNight = remembered(34, (i) => {
+    const z = -1.6 - 7.4 * (i / 34) ** 1.1;
+    const x = edge(z) - 0.12 - (i % 3) * 0.9 * chance(i);
+    return { x: x + bluff.position.x, y: land(x, z) + bluff.position.y + 0.02, z: z + bluff.position.z, size: 0.13 };
+  });
   let askedAt = -Infinity;
   let time_ = 0;
   let told = false;
@@ -159,7 +168,7 @@ export function makeEncinitas(): Land {
         words = "“All melted into a luminescent sea.” Chapter 14";
       }
     },
-    burning: (now, offered): Burning[] => lamps.burning(offered, now),
+    burning: (now, offered): Burning[] => [...lamps.burning(offered, now), ...onHisNight(now)],
     spots(): Record<string, Spot3> {
       return { hermitage: { x: bluff.position.x - 0.5, y: bluff.position.y + home.position.y + 0.85, z: bluff.position.z - 7.2 }, sail: { x: boat.position.x, y: WATER + 3.3, z: boat.position.z } };
     },

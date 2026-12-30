@@ -7,6 +7,7 @@ import { chance, fish, flock, leap, SHY_AFTER_S, surfacing } from "./animals.ts"
 import { fishingBoat } from "./boat.ts";
 import { ground, hillside } from "./ground.ts";
 import { type Land, type Now, onLevel, type Spot3, type Touch } from "./land.ts";
+import { remembered } from "./remembered.ts";
 import { dice, noise, rolling } from "./rough.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
 
@@ -89,6 +90,11 @@ export function makeGalilee(): Land {
   let words: string | undefined;
   let size = 3;
 
+  const onHisNight = remembered(40, (i, { wide, eye }) => {
+    const z = -5 - 13 * chance(i) ** 1.2;
+    const x = (chance(i + 70) - 0.5) * wide * (1 - z / eye.far) * 0.96;
+    return { x, y: water.floating(x, z).y + 0.03, z, size: 0.15 };
+  });
   const still = (now: Now, offered: Afloat[]) => {
     const hand = held || offered.some(({ age }) => age < 7);
     if (held && now.time - rings > 0.62) {
@@ -138,6 +144,7 @@ export function makeGalilee(): Land {
         { x: x + 0.1, y: y - 0.04, z: z + 0.03, size: 0.24, lean: -0.1, height: 1, lit: 0.85, seed: 29 },
         { x: x - 0.11, y: y - 0.04, z: z + 0.02, size: 0.2, lean: 0.12, height: 1, lit: 0.8, seed: 43 },
         ...lamps.burning(offered, now),
+        ...onHisNight(now),
       ];
     },
     blaze: () => ({ x: beach.position.x + hearth.x, y: shoreAt(hearth.x, hearth.z) + 0.17, z: beach.position.z + hearth.z }),

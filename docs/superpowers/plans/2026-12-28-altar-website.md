@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 12, and more as they are recorded, saving, the saints' lamps and the backup file. It waits for a real phone too.
+**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 13, and more as they are recorded, saving, the saints' lamps and the backup file. It waits for a real phone too.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -17,6 +17,8 @@
 **Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, 30.6 minutes, with the names matched to how the author says them in their own episodes, and waits for the author's ear. The author has heard it and cleared the book on 2026-12-29, so the other 47 chapters are being recorded the same way: about 21 hours, two and a half days of the Mac mini's time. All 48 are directed (2026-12-29), and the mini has every phrase. `tools/voice/standing.py` says how far it is. Chapters 1 to 12 were finished by the next afternoon, six hours of sound. The author corrected four names in chapter 1, and since then every take is also chosen by how its names sound: the wrong sounds in each name are counted, and a phrase whose takes all get one wrong is recorded again. The sound lives beside the site's files, about 640 MB at 64 kbps. Cloudflare takes no file over 25 MiB, and chapter 12 is longer than that, so the build cuts each chapter into pieces of 2 MiB and `worker/pieces.ts` sends them as one file, or only the part a player asks for. That is simpler than R2, which would need a bucket, an upload beside every deploy, and a second place for the sound to be out of date.
 
 **Also before launch: notes and offerings,** with [their own plan](2026-12-29-notes-and-offerings.md). A reader writes what a sentence means to them, and may offer it to others.
+
+**The altar as a place,** with [its own plan](2026-12-30-the-altar-as-a-place.md): since 2026-12-30 the altar is one screen with things to touch, and each master has a place of his own. It replaced the scrolling page and the drawn scenes of steps 3 and 4.
 
 **And the altar you carry,** also with [its own plan](2026-12-29-the-altar-you-carry.md), once the author has said yes to it: the phone, turned sideways, is an altar.
 

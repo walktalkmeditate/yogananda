@@ -2,6 +2,7 @@ import type { Afloat, Point } from "@yogananda/core";
 import { BoxGeometry, CylinderGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh } from "three";
 import type { Burning } from "../fire.ts";
 import { stuff } from "../stuff.ts";
+import { VESSELS } from "../vessels.ts";
 import { Water } from "../water.ts";
 import { chance, dolphin, flock, leap, SHY_AFTER_S, surfacing } from "./animals.ts";
 import { cloth, hull, person, planks } from "./boat.ts";
@@ -69,6 +70,7 @@ export function makeBenares(): Land {
   const leaves = new InstancedMesh(leaf.geometry, leaf.material, ON_A_FEAST);
   leaves.frustumCulled = false;
   const lamps = new SetLamps({
+    vessel: VESSELS.leafBoat,
     size: 0.19,
     reach: 1.3,
     power: 0.9,

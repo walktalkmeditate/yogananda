@@ -1,15 +1,18 @@
 import { Group, Mesh } from "three";
 import { Water } from "../water.ts";
+import { chance, SHY_AFTER_S } from "./animals.ts";
 import { fishingBoat } from "./boat.ts";
 import { city } from "./city.ts";
 import { ground, hillside, snowyRock } from "./ground.ts";
 import { hermitage } from "./hermitage.ts";
-import type { Land, Now } from "./land.ts";
+import { type Land, type Now, onLevel } from "./land.ts";
 import { palms } from "./palm.ts";
+import { remembered } from "./remembered.ts";
 import { ridged, rolling } from "./rough.ts";
 import { CYPRESS, trees } from "./tree.ts";
 
 const WATER = -0.62;
+const GLIMMERS = 22;
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -77,6 +80,10 @@ export function makeCountry(): Land {
     { x: 4.4, y: 2, z: -2.4, tall: 2.7 }, { x: 5.7, y: 2, z: -1.4, tall: 3.2 }, { x: -0.7, y: 2, z: -3.2, tall: 2.3 }, { x: 7.1, y: 2, z: -2.6, tall: 3.4 }, { x: 3.4, y: 2, z: -4, tall: 3 },
   ]));
 
+  const onTheirNight = remembered(48, (i, { wide, eye }) => {
+    const z = -4.5 - 13 * chance(i) ** 1.2;
+    return { x: (chance(i + 70) - 0.5) * wide * (1 - z / eye.far) * 0.98, y: WATER + 0.03, z, size: 0.15 };
+  });
   group.add(snows, hills, benares, boat, puri, encinitas, water.mesh);
 
   return {
@@ -97,6 +104,27 @@ export function makeCountry(): Land {
       snows.position.x = upright ? 22 : 0;
       snows.scale.y = upright ? 1.25 : 1;
       return upright ? 0.02 : 0.055;
+    },
+    burning: onTheirNight,
+    /* Fireflies after dark, and gold dust in the light of day. */
+    glimmers({ still, time, day, wide }) {
+      const here = smooth(SHY_AFTER_S, SHY_AFTER_S + 8, still);
+      if (here === 0 || still === Infinity) return [];
+      return Array.from({ length: GLIMMERS }, (_, i) => {
+        const [slow, own] = [0.05 + 0.05 * chance(i), i * 2.4];
+        const blinks = day > 0.4 ? 0.5 + 0.5 * Math.sin(time * 1.3 + own) : Math.max(0, Math.sin(time * (0.7 + 0.5 * chance(i + 8)) + own * 3)) ** 2;
+        return {
+          x: wide * (0.5 + 0.47 * Math.sin(time * slow + own) + 0.03 * Math.sin(time * 0.9 + own)),
+          y: 0.4 + 0.3 * Math.sin(time * slow * 1.3 + own * 1.7) + 0.02 * Math.sin(time * 1.1 + own),
+          size: day > 0.4 ? 0.007 : 0.015,
+          shown: here * blinks * (day > 0.4 ? 0.6 : 1),
+        };
+      });
+    },
+    touch(at) {
+      const on = onLevel(at, WATER);
+      if (on && on.z > -30) water.touch(on.x, on.z, at.kind === "move" ? 0.05 : 0.2);
+      return on !== undefined;
     },
     step({ time }: Now) {
       boat.rotation.z = 0.022 * Math.sin(time * 0.7);

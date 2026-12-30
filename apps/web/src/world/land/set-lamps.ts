@@ -1,7 +1,7 @@
 import { type Afloat, OFFERED_AT_MOST, type Point } from "@yogananda/core";
 import { Group } from "three";
 import type { Burning } from "../fire.ts";
-import { VESSELS } from "../vessels.ts";
+import { type Vessel, VESSELS } from "../vessels.ts";
 import type { Now, Spot3 } from "./land.ts";
 
 interface How {
@@ -9,6 +9,8 @@ interface How {
   places(now: Now): Spot3[];
   at(where: Point): Spot3;
   size: number;
+  /** What it stands in, if not in a clay cup. */
+  vessel?: () => Vessel;
   /** How far its light reaches, if it lights what is around it. */
   reach?: number;
   power?: number;
@@ -25,9 +27,10 @@ export const inView =
 /** The lamps a visitor has set in a land. Each comes down where it was let go, and burns there. */
 export class SetLamps {
   readonly group = new Group();
-  private readonly cups = Array.from({ length: OFFERED_AT_MOST }, () => VESSELS.cup().group);
+  private readonly cups: Group[];
 
   constructor(private readonly how: How) {
+    this.cups = Array.from({ length: OFFERED_AT_MOST }, () => (how.vessel ?? VESSELS.cup)().group);
     this.group.add(...this.cups);
     this.cups.forEach((cup) => (cup.visible = false));
   }

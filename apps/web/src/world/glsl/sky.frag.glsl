@@ -56,6 +56,20 @@ float cloud3(vec3 p) {
   return 0.52 * noise3(p) + 0.27 * noise3(p * 2.1 + 7.0) + 0.14 * noise3(p * 4.3 + 3.0) + 0.07 * noise3(p * 9.1);
 }
 
+/* Now and then one falls. */
+float falling(vec3 d) {
+  float nth = floor(uTime / 43.0);
+  float t = fract(uTime / 43.0) * 43.0 / 0.8;
+  if (t > 1.0 || d.z > -0.05) return 0.0;
+  vec2 from = vec2(1.3 * (hash(vec2(nth, 1.0)) - 0.5), 0.34 + 0.4 * hash(vec2(nth, 2.0)));
+  vec2 way = normalize(vec2(hash(vec2(nth, 3.0)) - 0.5, -0.32));
+  vec2 to = d.xy / -d.z - from;
+  float along = dot(to, way);
+  float head = 0.34 * t;
+  float off = dot(to, vec2(-way.y, way.x));
+  return smoothstep(head - 0.17, head, along) * step(along, head) * exp(-sq(off / 0.0013)) * sin(PI * t);
+}
+
 vec3 night(vec3 d) {
   vec3 s = turned(d);
   vec3 across = normalize(vec3(0.78, 0.38, 0.5));
@@ -69,6 +83,7 @@ vec3 night(vec3 d) {
   vec3 c = vec3(0.55, 0.62, 0.8) * milky * 0.07;
   c *= 1.0 + 2.6 * uStarry;
   c += vec3(0.86, 0.92, 1.0) * (starsAt(s, 150.0, mix(0.955, 0.9, uStarry)) + starsAt(s, 260.0, mix(0.94, 0.86, uStarry)) * (0.2 + 1.1 * band + 0.5 * uStarry) * 0.6) * (1.0 + 0.7 * uStarry);
+  c += vec3(0.95, 0.97, 1.0) * falling(d) * 1.6;
   return c * smoothstep(-0.01, mix(0.22, 0.05, uStarry), d.y);
 }
 

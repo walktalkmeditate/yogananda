@@ -4,10 +4,11 @@ import { air } from "../air.ts";
 import type { Burning } from "../fire.ts";
 import { stuff } from "../stuff.ts";
 import { person } from "./boat.ts";
-import { SHY_AFTER_S } from "./animals.ts";
+import { chance, SHY_AFTER_S } from "./animals.ts";
 import { goldenPalace } from "./gold.ts";
 import { ground, snowyRock } from "./ground.ts";
 import type { Land, Now, Spot3, Touch } from "./land.ts";
+import { remembered } from "./remembered.ts";
 import { noise, ridged, rolling } from "./rough.ts";
 import { SetLamps } from "./set-lamps.ts";
 import { CYPRESS, trees } from "./tree.ts";
@@ -19,6 +20,7 @@ const smooth = (from: number, to: number, value: number) => {
 
 /** The great range far off, the wooded ridges before it, and how high each stands at a place. */
 const FLOOR = -16;
+const ON_HIS_NIGHT = 42;
 const range = (x: number, z: number) => {
   const back = smooth(-105, -175, z) * (1 - 0.35 * smooth(-205, -260, z));
   const highest = 0.75 + 0.85 * Math.exp(-(((x - 34) / 22) ** 2)) + 0.62 * Math.exp(-(((x - 82) / 26) ** 2)) + 0.5 * Math.exp(-(((x + 30) / 34) ** 2));
@@ -143,6 +145,18 @@ export function makeHimalaya(): Land {
   let words: string | undefined;
   let called = 0;
   let newest: Afloat | undefined;
+  /** Lamps on every slope that can be seen, found once for each shape of window. */
+  let onSlopes: { wide: number; lamps: (Spot3 & { size: number })[] } = { wide: 0, lamps: [] };
+  const slopes = ({ wide, eye }: Now) => {
+    if (onSlopes.wide === wide) return onSlopes.lamps;
+    const lamps = Array.from({ length: 90 }, (_, i) => meets({ eye, x: (chance(i + 60) - 0.5) * wide, y: eye.y + 0.44 * chance(i + 3) - 0.1, kind: "tap" }))
+      .filter((at) => at !== undefined)
+      .slice(0, ON_HIS_NIGHT)
+      .map(({ x, y, z }) => ({ x, y: y + 0.006 * -z, z: z + 0.5, size: 0.0085 * -z }));
+    onSlopes = { wide, lamps };
+    return lamps;
+  };
+  const onHisNight = (now: Now): Burning[] => (now.feast ? remembered(slopes(now).length, (i) => slopes(now)[i]!)(now) : []);
   const walk = (now: Now): Burning[] => {
     const since = now.still - SHY_AFTER_S;
     const lights: Burning[] = [];
@@ -191,7 +205,7 @@ export function makeHimalaya(): Land {
         return { x: ax, y: high + 0.004 * away, z: az + 0.5, size: 0.0105 * away * (1 + 0.6 * Math.exp(-since * 2)), lean: 0, height: 1, lit: bright * (1 + 0.8 * Math.exp(-since * 1.6)), seed: i * 11 + 5, reach: 0.075 * away, power: 1.5 };
       });
       const set = lamps.burning(offered, now).map((one): Burning => ({ ...one, x: ledge.position.x + one.x * s, y: ledge.position.y + one.y * s, z: ledge.position.z + one.z * s, size: one.size * s }));
-      return [...fire, ...set, ...called_, ...walk(now)];
+      return [...fire, ...set, ...called_, ...walk(now), ...onHisNight(now)];
     },
     blaze: () => ({ x: ledge.position.x + hearth.x * ledge.scale.x, y: ledge.position.y + (hearth.y + 0.16) * ledge.scale.x, z: ledge.position.z + hearth.z * ledge.scale.x }),
     spots(): Record<string, Spot3> {

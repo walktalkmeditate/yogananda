@@ -1,13 +1,13 @@
 # The altar as a place
 
-**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. Building.
+**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. All seven steps are built, tried in a headless browser on phone, tablet and desktop shapes, and on this branch. It waits for a real phone, and for the author's eye.
 
 ## What changes
 
 The altar stops being a page with words and buttons under it. It becomes a place that fills the screen and never scrolls. What was a menu is now things that lie on the altar, and touching one is how a visitor finds out what it does. "Almost like a childlike essence."
 
 - **Seven places, each one screen:** the altar of five, one for each master, and the altar within. Each has its own address (`/`, `/jesus/`, `/babaji/`, `/lahiri-mahasaya/`, `/sri-yukteswar/`, `/yogananda/`, `/within/`), so it can be shared and opened with no signal.
-- **It arranges itself.** The altar fits any window: a row on a wide one, steps on an upright phone. When the window changes, the pictures glide to their new places.
+- **It arranges itself.** The altar fits any window: a row on a wide one, two rows on an upright phone.
 - **The book still scrolls.** It is for reading.
 
 ## On the altar
@@ -18,7 +18,7 @@ The rule: everything on it is something that belongs on an altar.
 |---|---|
 | A folded letter, leaning on the master who speaks today | It unfolds, with the day's line |
 | A bowl of letters | The year |
-| The book in its cloth, with a ribbon where the reader stopped | The book |
+| The book, open on a folding stand, with a ribbon where the reader stopped | The book |
 | The mala | The 108 beads |
 | A small wooden box | What the visitor saved |
 | A conch | Hear today's line |
@@ -28,7 +28,7 @@ The rule: everything on it is something that belongs on an altar.
 - **One thing stirs at a time**, now and then, and things not yet touched stir more often. When the visitor sits still, nothing stirs.
 - **The letter is the brightest invitation.** It lies there from the first moment.
 - **One small button names everything.** Each object is a real link or button with a name, for a keyboard and a screen reader. Without a graphics card, the objects are icons.
-- **At most seven objects** on the altar of five. On a master's altar: their lamp, their letter, and what belongs to their place.
+- **Ten things and no more** on the altar of five, the letter, the lamp, the flower and the incense among them. On a master's altar: their lamp, their letter, and what belongs to their place.
 
 ## Touching a master
 
@@ -43,7 +43,7 @@ Each place has one thing to find, from that master's own story, with its source:
 | Lahiri Mahasaya, Benares | The photograph stays blank until the visitor asks, with hands held to it. (chapter 1) |
 | Sri Yukteswar, Puri | Clap for the cobra. It stops, lowers its hood and slides away. (chapter 12) |
 | Yogananda, Encinitas | Hold still, and the house, the trees and the sea melt into "a luminescent sea", and come back. (chapter 14) |
-| You | The dark mirror, as before |
+| You | Look into the glass and be still, and the light forms. Touch the lamp, and sit for one minute. |
 
 What each altar already had stays: the lamp that becomes something else, the shy visitor, the stories.
 
@@ -58,6 +58,8 @@ The world starts in black and white, like the photographs, with gold only from f
 - **One canvas for all seven places**, and only the place in view is drawn.
 - **What the apps can share stays in `packages/core`:** what stirs when, how color comes, the storm, the answers in the mountains, the cobra, the order of the places. Each with tests.
 - **An altar stands for hours,** so it draws less often when nothing moves, and less finely on a slow phone, as before.
+
+**Measured** on this Mac at a phone's size, 786 by 1704: 58 pictures a second, about 2 ms of the graphics card's time for each, and at most half a million triangles. The site's code is about 200 KB compressed, and all seven places open with no signal from 3.9 MB kept on the device.
 
 ## Steps
 

@@ -225,7 +225,7 @@ export class Altar {
   }
 
   get feast(): boolean {
-    return occasionOn(today())?.masters.includes(this.id) ?? false;
+    return this.occasion !== "";
   }
 
   get offered() {

@@ -32,7 +32,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 
 ## Capabilities and Constraints
 
-**Built:** the altar of five, each master's altar, and an altar within; 366 dated lines, each checked against its source; the book with sentence links, a remembered place, saved sentences and saints' lamps; the lines and one chapter read aloud, at speeds up to twice as fast; the altar sideways, awake, and with no signal.
+**Built:** the altar of five, a place of his own for each master with one thing to find there, and an altar within; 366 dated lines, each checked against its source; the book with sentence links, a remembered place, saved sentences and saints' lamps; the lines and the first chapters read aloud, at speeds up to twice as fast; the altar sideways, awake, and with no signal.
 
 **Built, not yet online:** tending the altar; notes a reader writes on a line, private first, offered to others only if they choose and only after the author approves; 108 signs to choose from. Offerings stay closed until the author opens them.
 
@@ -50,7 +50,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 
 - **Name:** yogananda.app. Not affiliated with Self-Realization Fellowship, and it never uses their name, emblem or later photographs to suggest otherwise.
 - **The five pictures** are the ones on Ananda's altars, black and white, in Ananda's order. They are never altered, recolored or animated.
-- **Color comes only from fire and light.** Everything else stays near black and white. The one blue is inside the spiritual eye.
+- **Color comes from fire, and from stillness.** The world starts in black and white like the photographs, with gold only from fire and a low sun. Color comes into the land as the visitor sits still. The pictures themselves never change.
 - **The voice** is the author's own, cloned with their consent, quiet and very slow. It never imitates Yogananda.
 - **Words** are plain and few, in American English. A quote is exact and in quotation marks; anything else is labeled as a reflection. How sure a story is, is always said.
 
@@ -67,7 +67,7 @@ There are no testimonials, numbers of users, or press. None may be invented.
 ## Product Principles
 
 1. **The altar comes first.** Anything that isn't the altar steps back when someone is before it.
-2. **Everything on it is something people do at a real altar.** If it isn't, it is a toy.
+2. **Everything on it is something people do at a real altar.** If it isn't, it is a toy. It may still be found the way a child finds things: by touching it.
 3. **Stillness is rewarded, not activity.** Nothing asks for attention, and nothing is lost by leaving.
 4. **True before beautiful.** Exact words, real sources, honest doubts.
 5. **It works where a traveler is:** in the dark, one-handed, with no signal.

@@ -11,11 +11,14 @@ import { hull, planks } from "./boat.ts";
 import { ground } from "./ground.ts";
 import type { Land, Now, Spot3 } from "./land.ts";
 import { palms } from "./palm.ts";
+import { remembered } from "./remembered.ts";
 import { rolling } from "./rough.ts";
 import { surf } from "./surf.ts";
 
 const WATER = -0.95;
 const CRABS = 6;
+/** Olive ridley turtles come ashore here from November to May. */
+const TURTLES = [11, 12, 1, 2, 3, 4, 5];
 const STARS_AT = -58;
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -187,7 +190,7 @@ export function makePuri(): Land {
   const birds = flock(6, { y: 2.6, z: -22, wide: 18, size: 0.26, pace: 1.2 });
 
   /* A turtle, which comes up the sand at night when someone is still. */
-  const shell = stuff({ surface: "vec2 c = abs(fract(vOwn.xz * 5.5) - 0.5); albedo = vec3(0.12, 0.13, 0.08) * (0.6 + 0.7 * smoothstep(0.42, 0.2, max(c.x, c.y))); gloss = 0.35;" });
+  const shell = stuff({ surface: "vec2 plate = abs(fract(vOwn.xz * 5.5) - 0.5); albedo = vec3(0.12, 0.13, 0.08) * (0.6 + 0.7 * smoothstep(0.42, 0.2, max(plate.x, plate.y))); gloss = 0.35;" });
   const turtle = new Group();
   const back = new Mesh(new IcosahedronGeometry(0.24, 3).scale(1.15, 0.5, 0.92), shell);
   back.position.y = 0.09;
@@ -201,6 +204,12 @@ export function makePuri(): Land {
   });
   turtle.add(back, head);
   group.add(water.mesh, sand, yard, beached, snake, mound, crabs, stars.group, birds.group, turtle);
+  /* A line of lamps where the waves stop. */
+  const onHisNight = remembered(36, (i) => {
+    const x = -4 + 0.27 * i;
+    const z = -4.3 - LEANS * x + 0.45 * Math.sin(x * 0.45 + 1) + 0.55 + 0.35 * chance(i);
+    return { x, y: sandAt(x, z) + 0.01, z, size: 0.13 };
+  });
   let nest = { x: 1.3, z: -2.5 };
   let words: string | undefined;
   let rose = 0;
@@ -247,7 +256,7 @@ export function makePuri(): Land {
         }
       }
       const since = now.still - SHY_AFTER_S;
-      turtle.visible = since > 0 && now.day < 0.3 && now.still < Infinity;
+      turtle.visible = since > 0 && now.day < 0.3 && now.still < Infinity && TURTLES.includes(now.month);
       if (turtle.visible) {
         const along = Math.min(1, since / 70);
         const x = (now.wide < 0.8 ? 0.1 : 1.9) - 0.3 * along;
@@ -279,7 +288,7 @@ export function makePuri(): Land {
       const shine = places.map(({ x, y, z }, i): Burning => ({ x, y: y - 0.4, z, size: 0.62 * (1 + 1.2 * Math.exp(-(offered[i]?.age ?? 9))), lean: 0, height: 1, lit: Math.min(1, offered[i]?.age ?? 1), seed: i * 3 }));
       /* Fishermen's lanterns, out at sea after dark. */
       const boats = now.day < 0.3 ? [0, 1, 2, 3].map((i): Burning => ({ x: -4 + i * 9 + Math.sin(now.time * 0.02 + i) * 2, y: WATER + 0.5 + 0.08 * Math.sin(now.time * 0.7 + i), z: -46 - 6 * (i % 2), size: 0.7, lean: 0, height: 1, lit: 0.9, seed: i * 9 })) : [];
-      return [...shine, ...boats];
+      return [...shine, ...boats, ...onHisNight(now)];
     },
     spots(): Record<string, Spot3> {
       yard.updateMatrixWorld();
