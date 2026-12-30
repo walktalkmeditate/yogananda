@@ -2,12 +2,13 @@
 import type { Content } from "@yogananda/content";
 import { ONE_ALTAR } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
-import "./place.css";
+import Icon from "../icons/Icon.astro";
 
 interface Props {
   masters: Content["masters"];
+  here?: boolean;
 }
-const { masters } = Astro.props;
+const { masters, here = false } = Astro.props;
 
 const five = ONE_ALTAR.map((id) => {
   const master = masters.find((one) => one.id === id);
@@ -16,14 +17,14 @@ const five = ONE_ALTAR.map((id) => {
 });
 ---
 
-<section class="place five" id="altar" data-place="altar" aria-label="All five on one altar">
+<section class="place five" id="altar" data-place data-title="The altar" data-here={here || undefined} aria-label="All five on one altar">
   <div class="icons">
     {
       five.map((master) => (
         <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id}>
           <a href={`/${master.id}/`}>
             <div class="picture">
-              <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} />
+              <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} draggable="false" />
               <canvas class="garland" data-flower={master.flower} aria-hidden="true" />
             </div>
             <span class="name">{master.name}</span>
@@ -33,14 +34,20 @@ const five = ONE_ALTAR.map((id) => {
       ))
     }
   </div>
+  <button type="button" class="thing letter-thing" data-thing="letter"><span class="name">Today’s letter</span></button>
   <div class="things">
-    <a class="thing" data-thing="bowl" href="/year/"></a>
-    <a class="thing" data-thing="book" href="/book/"></a>
-    <button class="thing" type="button" data-thing="conch"></button>
-    <div class="thing lamp" data-thing="offering" data-lamp></div>
-    <a class="thing" data-thing="mala" href="/mala/"></a>
-    <a class="thing" data-thing="chest" href="/saved/"></a>
-    <a class="thing" data-thing="mirror" href="/within/"></a>
+    <div class="thing stick" data-incense role="slider" tabindex="0" aria-label="Incense" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="60"><span class="name" aria-hidden="true">Incense</span></div>
+    <a class="thing" data-thing="bowl" href="/year/"><Icon name="year" /><span class="name">The year</span></a>
+    <a class="thing" data-thing="book" href="/book/"><Icon name="book" /><span class="name">The book</span></a>
+    <button type="button" class="thing" data-thing="conch" aria-label="Hear today’s line"><Icon name="hear" /><span class="name">Listen</span></button>
+    <div class="thing offering" data-thing="offering" data-lamp>
+      <button type="button" class="by-key" data-offer aria-label="Offer the light"></button>
+      <span class="name" aria-hidden="true">Offer the light</span>
+    </div>
+    <a class="thing" data-thing="mala" href="/mala/"><Icon name="mala" /><span class="name">The mala</span></a>
+    <a class="thing" data-thing="chest" href="/saved/" aria-label="What you saved"><Icon name="save" /><span class="name">Saved</span></a>
+    <a class="thing" data-thing="mirror" href="/within/" aria-label="The altar within"><Icon name="sit" /><span class="name">Within</span></a>
+    <button type="button" class="thing flower" data-gift><span class="name" aria-hidden="true">The flower</span></button>
   </div>
-  <div class="front"></div>
+  <div class="front"><p class="said" role="status" data-said></p></div>
 </section>

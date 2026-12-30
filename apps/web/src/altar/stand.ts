@@ -20,20 +20,16 @@ const SHOWS_HOME_MS = 14_000;
 const FROM_HOME_SCREEN = matchMedia("(display-mode: standalone)");
 
 interface Page {
-  /** The altar in front of the visitor. */
-  here(): HTMLElement;
   /** How long the visitor has been still, in seconds. */
   still(): number;
   hour(): number;
 }
 
-/** The altar with nothing around it, filling the screen, which stays on. Turning a phone on its side opens it. */
+/** The altar with nothing over it, filling the screen, which stays on. Turning a phone on its side opens it. */
 export function letItStand(page: Page): void {
   const root = document.documentElement;
-  const open = document.querySelector<HTMLButtonElement>("[data-stand]");
-  if (!open) return;
-  const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-  const [bar, dusk, said, fill, home] = [find("[data-way-out]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]"), find("[data-stand-home]")];
+  const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  const [open, leaves, dusk, said, fill, home] = [find("[data-stand]"), find("[data-leave]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]"), find("[data-stand-home]")];
   const settling = new Shy(SETTLES);
   const screen = new StaysAwake(document, navigator.wakeLock, (on) => (said.textContent = on ? "" : "This browser may let the screen go dark. A phone that is charging stays on longer."));
   let looking: number | undefined;
@@ -46,13 +42,13 @@ export function letItStand(page: Page): void {
   const showWayOut = () => {
     if (!isStanding()) return;
     fill.hidden = !canFill();
-    bar.dataset["shown"] = "";
+    root.dataset["standing"] = "shown";
     clearTimeout(hides);
     hides = window.setTimeout(hideWayOut, home.hidden ? SHOWS_WAY_OUT_MS : SHOWS_HOME_MS);
   };
 
   const hideWayOut = () => {
-    delete bar.dataset["shown"];
+    if (isStanding()) root.dataset["standing"] = "";
     home.hidden = true;
   };
 
@@ -72,15 +68,10 @@ export function letItStand(page: Page): void {
     root.style.setProperty("--wander", `${Math.round(WANDERS_PX * Math.sin(turn * 0.9))}px ${Math.round(WANDERS_PX * Math.sin(turn * 0.55))}px`);
   };
 
-  /** The page is laid out anew, so the altar that was in front of the visitor is brought back there. */
-  const bringBack = (altar: HTMLElement) => altar.scrollIntoView({ behavior: "instant" });
-
   const stand = () => {
     if (isStanding()) return;
-    const altar = page.here();
-    root.dataset["standing"] = "";
-    bar.hidden = dusk.hidden = false;
-    bringBack(altar);
+    leaves.hidden = dusk.hidden = false;
+    open.hidden = true;
     began = performance.now();
     looking = window.setInterval(look, LOOKS_EVERY_MS);
     void screen.keep();
@@ -90,18 +81,18 @@ export function letItStand(page: Page): void {
 
   const leave = () => {
     if (!isStanding()) return;
-    const altar = page.here();
     clearInterval(looking);
+    clearTimeout(hides);
     looking = undefined;
     room.rest = 0;
     settling.here = 0;
     dusk.style.opacity = "0";
-    bar.hidden = dusk.hidden = true;
+    leaves.hidden = fill.hidden = dusk.hidden = home.hidden = true;
+    open.hidden = false;
     delete root.dataset["standing"];
     root.style.removeProperty("--wander");
     void screen.letGo();
     if (document.fullscreenElement) void document.exitFullscreen();
-    bringBack(altar);
   };
 
   const fillTheScreen = () => {
@@ -113,10 +104,10 @@ export function letItStand(page: Page): void {
     fillTheScreen();
   });
   fill.addEventListener("click", fillTheScreen);
-  find("[data-leave]").addEventListener("click", leave);
+  leaves.addEventListener("click", leave);
   ON_ITS_SIDE.addEventListener("change", () => (ON_ITS_SIDE.matches ? stand() : leave()));
   document.addEventListener("fullscreenchange", () => {
-    fill.hidden = !canFill();
+    fill.hidden = !isStanding() || !canFill();
     if (!document.fullscreenElement && !ON_ITS_SIDE.matches) leave();
   });
   addEventListener("keydown", (event) => (event.key === "Escape" ? leave() : showWayOut()));

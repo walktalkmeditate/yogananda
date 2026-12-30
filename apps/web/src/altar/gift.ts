@@ -1,11 +1,12 @@
 import { drawBlossom, KINDS, SHEET } from "./blossom.ts";
 import { rename } from "../icons/names.ts";
 import type { FlowerLight } from "./garland.ts";
-import { measureLedge, whenLedgeMoves } from "./ledge.ts";
 
 const MOVED_PX = 6;
 /** How far outside a picture a flower may be let go and still be laid before it, as a share of its width. */
 const NEAR = 0.3;
+/** How wide it is before a picture, as a share of the picture. */
+const LAID = 0.52;
 const FULL_LIGHT = "rgb(255,142,30)";
 
 interface Given {
@@ -36,13 +37,13 @@ export class DayFlower {
 
   constructor(
     private readonly button: HTMLButtonElement,
-    private readonly section: HTMLElement,
+    section: HTMLElement,
     private readonly given: Given,
   ) {
     this.icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.canvas.ariaHidden = "true";
     button.append(this.canvas);
-    whenLedgeMoves(section, () => this.settle());
+    new ResizeObserver(() => this.settle()).observe(section);
     button.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       button.removeAttribute("data-dropped");
@@ -103,30 +104,19 @@ export class DayFlower {
   /** Puts it where it belongs just now: before someone, or waiting on the ledge. */
   settle(): void {
     rename(this.button, this.given.name());
-    const ledge = measureLedge(this.section);
-    if (!ledge) return;
-    const { box, icons, pictures, lamps, size, foot, between } = ledge;
-    const before = this.given.before();
-    const laid = icons.findIndex((icon) => icon.dataset["icon"] === before);
-    let spot: { x: number; y: number; wide: number };
-    if (laid >= 0) {
-      const { left, width, bottom } = pictures[laid]!;
-      spot = { x: left + width * 0.24, y: bottom + width * 0.075, wide: size * 0.62 };
-    } else if (between) {
-      /* To the right of the incense. */
-      const [{ right: from }, { left: to }] = between;
-      const wide = Math.min(size * 0.86, (to - from) * 0.56);
-      spot = { x: to - (to - from) * 0.06 - wide / 2, y: foot, wide };
-    } else {
-      /* In a row it lies past the last of them, in what room there is beside the lamp. */
-      const free = box.right - Math.max(...lamps.map(({ right }) => right));
-      const wide = Math.min(size * 0.72, free * 0.92);
-      spot = { x: Math.min(box.right - free * 0.03 - wide / 2, Math.max(...pictures.map(({ right }) => right)) + size * 0.38), y: foot, wide };
+    const { style } = this.button;
+    style.translate = style.scale = "";
+    const slot = this.button.getBoundingClientRect();
+    if (!slot.width) return;
+    this.wide = slot.width;
+    const before = this.icons.find((icon) => icon.dataset["icon"] === this.given.before());
+    if (before) {
+      const [picture, lamp] = [".picture", ".lamp"].map((part) => before.querySelector(part)!.getBoundingClientRect()) as [DOMRect, DOMRect];
+      const wide = picture.width * LAID;
+      style.translate = `${picture.left + picture.width * 0.2 - slot.left - slot.width / 2}px ${lamp.bottom - slot.bottom}px`;
+      style.scale = String(wide / slot.width);
     }
-    this.wide = spot.wide;
-    const high = (spot.wide * SHEET.high) / SHEET.wide;
-    Object.assign(this.button.style, { width: `${spot.wide}px`, height: `${high}px`, left: `${spot.x - spot.wide / 2 - box.left}px`, top: `${spot.y - high * 0.93 - box.top}px` });
-    this.button.toggleAttribute("data-laid", laid >= 0);
+    this.button.toggleAttribute("data-laid", before !== undefined);
     this.draw();
   }
 

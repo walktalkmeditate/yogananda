@@ -1,0 +1,33 @@
+---
+/* All seven places on one page, with one of them in front. */
+import { loadContent } from "@yogananda/content";
+import LookControl from "../altar/LookControl.astro";
+import Page from "../layouts/Page.astro";
+import Five from "./Five.astro";
+import One from "./One.astro";
+import Places from "./Places.astro";
+
+interface Props {
+  here: string;
+  title: string;
+  description: string;
+}
+const { here, title, description } = Astro.props;
+const { masters, lines, stories, sources } = loadContent();
+const storiesOf = (place: string) => stories.filter(({ master }) => master === place);
+---
+
+<Page title={title} description={description} card="/card/altar.jpg">
+  <h1 class="heard">{title}</h1>
+  <Places content={{ masters, sources }} lines={lines}>
+    <Five masters={masters} here={here === "altar"} />
+    {masters.map((master) => <One id={master.id} name={master.name} master={master} masters={masters} stories={storiesOf(master.id)} here={here === master.id} />)}
+    <One id="within" name="The altar within" masters={masters} stories={storiesOf("within")} here={here === "within"} />
+  </Places>
+  <LookControl />
+</Page>
+
+<script>
+  /** Once here, the altar is kept on the phone and opens with no signal. */
+  if (import.meta.env.PROD) addEventListener("load", () => void navigator.serviceWorker?.register("/sw.js").catch(() => undefined));
+</script>

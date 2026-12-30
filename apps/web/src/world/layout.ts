@@ -1,7 +1,10 @@
-import type { Box } from "../scenes/view.ts";
-
 /** A part of the page in the window's own measure: window heights from its middle, with up as more. */
-export type Pane = Box;
+export interface Pane {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 /** The window's shape, and how to turn the page's pixels into its measure. */
 export interface Window {

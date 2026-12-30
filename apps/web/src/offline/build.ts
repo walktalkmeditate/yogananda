@@ -1,10 +1,11 @@
+import { PLACES } from "@yogananda/core";
 import type { AstroIntegration } from "astro";
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { whatTheyNeed } from "./needs.ts";
 
 /** What opens with no signal after one visit to the altar. */
-const PAGES = ["/", "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
+const PAGES = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
 const ASKED_FOR = ["/signs.json"];
 const IS_TEXT = /\.(?:css|js)$/;

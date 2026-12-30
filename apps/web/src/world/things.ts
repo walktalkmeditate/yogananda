@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   BufferGeometry,
   CircleGeometry,
-  Color,
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
@@ -152,12 +151,11 @@ export class Bowl implements Thing {
     const paper = this.warmth.of(PAPER, { bothSides: true });
     this.letters = [
       [-0.24, 0.26, 0.05, 0.42, 0.1], [0.22, 0.27, 0, -0.45, -0.2], [-0.06, 0.29, -0.12, 0.12, 0.35], [0.1, 0.3, 0.02, -0.14, -0.1], [-0.14, 0.24, 0.16, 0.24, -0.35], [0.15, 0.22, 0.17, -0.3, 0.3], [0.0, 0.25, 0.18, 0.04, 0],
-    ].map(([x = 0, y = 0, z = 0, roll = 0, yaw = 0], i) => {
+    ].map(([x = 0, y = 0, z = 0, roll = 0, yaw = 0]) => {
       const one = new Mesh(folded(0.3, 0.27, 0.035), paper);
       one.position.set(x, y, z);
       one.rotation.set(0.1 - z, yaw, roll);
       this.rest.push({ y, z: roll });
-      void i;
       return one;
     });
     this.group.add(bowl, ...this.letters, footShadow(1.15, 0.9));
@@ -496,25 +494,30 @@ export class Stick implements Thing {
   readonly group = new Group();
   private readonly warmth = new Warmth();
   private readonly stick: Mesh;
+  private readonly ember: Mesh;
 
   constructor() {
     const cup = new Mesh(turned([[0, 0], [0.13, 0], [0.14, 0.02], [0.07, 0.05], [0.06, 0.08], [0.15, 0.12], [0.18, 0.2], [0.165, 0.2], [0.13, 0.14], [0, 0.13]]), this.warmth.brass());
     this.stick = new Mesh(
-      new CylinderGeometry(0.016, 0.016, 1, 8).translate(0, 0.5, 0),
+      new CylinderGeometry(0.011, 0.011, 1, 8).translate(0, 0.5, 0),
       this.warmth.of("float bare = smoothstep(0.1, 0.07, vUv.y); albedo = mix(vec3(0.1, 0.055, 0.035) * (0.6 + 0.8 * noise3(vAt * 400.0)), vec3(0.42, 0.24, 0.1), bare);"),
     );
-    this.group.add(cup, this.stick, footShadow(0.5, 0.4));
+    this.ember = new Mesh(new SphereGeometry(0.019, 12, 10), stuff({ surface: "albedo = vec3(0.1); glows = mix(EMBER * 5.0, FIRE * 4.0, 0.3 + 0.3 * sin(uTime * 1.9)) * (0.7 + 0.3 * noise(vec2(uTime * 2.0, 4.0)));" }));
+    this.group.add(cup, this.stick, this.ember, footShadow(0.5, 0.4));
   }
 
   stand(tall: number, leans: number): void {
     this.stick.scale.set(1, Math.max(0.02, tall), 1);
     this.stick.rotation.z = -Math.atan(leans);
     this.stick.position.y = 0.06;
+    this.ember.position.set(Math.sin(Math.atan(leans)) * tall, 0.06 + tall, 0);
+  }
+
+  set burns(burns: boolean) {
+    this.ember.visible = burns;
   }
 
   be({ near }: Mood): void {
     this.warmth.near.value = near;
   }
 }
-
-export const paintOf = (hex: string): Color => new Color(hex);

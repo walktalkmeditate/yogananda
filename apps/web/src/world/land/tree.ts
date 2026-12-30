@@ -14,9 +14,9 @@ export interface Habit {
   leaf: number;
 }
 
-export const CYPRESS: Habit = { seed: 5, bare: 0.42, crown: 0.36, flat: 0.34, clumps: 13, leaves: 90, leaf: 0.026 };
-export const EUCALYPTUS: Habit = { seed: 11, bare: 0.36, crown: 0.24, flat: 0.72, clumps: 15, leaves: 80, leaf: 0.024 };
-export const BANYAN: Habit = { seed: 17, bare: 0.3, crown: 0.52, flat: 0.5, clumps: 19, leaves: 100, leaf: 0.034 };
+export const CYPRESS: Habit = { seed: 5, bare: 0.4, crown: 0.44, flat: 0.24, clumps: 19, leaves: 330, leaf: 0.0125 };
+export const EUCALYPTUS: Habit = { seed: 11, bare: 0.36, crown: 0.24, flat: 0.72, clumps: 16, leaves: 240, leaf: 0.014 };
+export const BANYAN: Habit = { seed: 17, bare: 0.3, crown: 0.52, flat: 0.5, clumps: 21, leaves: 300, leaf: 0.018 };
 
 /** A tree a unit tall: a trunk that forks, and clumps of leaves at the ends of its branches. */
 export function treeShape({ seed, bare, crown, flat, clumps, leaves, leaf }: Habit): BufferGeometry {

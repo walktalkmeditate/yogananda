@@ -1,0 +1,152 @@
+import { Scene } from "three";
+import { noise, type Point } from "@yogananda/core";
+import { room } from "../scenes/room.ts";
+import { air, setHour } from "./air.ts";
+import { type Burning, Fires } from "./fire.ts";
+import type { Land, Now } from "./land/land.ts";
+import type { Window } from "./layout.ts";
+import { Loose } from "./loose.ts";
+import type { Seen } from "./picture.ts";
+import { makeSky } from "./sky.ts";
+import type { Stand } from "./stand.ts";
+import type { Telling } from "./telling.ts";
+import type { Spot3, Touch } from "./land/land.ts";
+import { type Drift, type Eye, seenFrom } from "./window-camera.ts";
+
+/** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
+const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
+/** How far the eye moves with a hand or as the phone is tilted, and how slowly it follows. */
+const LOOKS = { across: 0.07, up: 0.035, follows: 0.9 };
+/** The eye is never quite still, so there is depth without a hand. */
+const DRIFTS = { across: 0.012, up: 0.005 };
+
+/** What the page knows of the world outside, on every frame. */
+export interface Moment {
+  hour: number;
+  month: number;
+  still: number;
+  /** Where the visitor looks from, -1 to 1 across and up: a pointer, or the tilt of a phone. */
+  looks: { x: number; y: number };
+}
+
+/** A place as it is drawn: its altar, the land behind it, and all that is loose in its air. */
+export class PlaceWorld {
+  readonly scene = new Scene();
+  private readonly fires = new Fires();
+  private readonly loose: Loose;
+  private readonly base: Eye = { x: 0, y: 0, far: FAR };
+  private readonly lean = { x: 0, y: 0 };
+  private wide = 1;
+  private burning: Burning[] = [];
+  private moment: Moment = { hour: 12, month: 1, still: 0, looks: { x: 0, y: 0 } };
+  private told: Now | undefined;
+  private offered: Telling["offered"] = [];
+  private arati = 0;
+
+  constructor(
+    readonly stand: Stand,
+    readonly land: Land,
+  ) {
+    this.loose = new Loose({ petal: stand.petal, snow: land.snow ?? false, blaze: land.blaze !== undefined });
+    this.scene.add(makeSky(), land.group, stand.group, this.loose.group, this.fires.mesh);
+  }
+
+  setOut(window: Window): void {
+    this.wide = window.wide / window.high;
+    this.base.far = this.wide < 0.8 ? FAR_UPRIGHT : FAR;
+    this.base.y = this.land.fit(this.wide);
+    this.stand.setOut(window, this.base);
+  }
+
+  /** The place as the eye sees it when nothing leans. */
+  get eye(): Eye {
+    return this.base;
+  }
+
+  get now(): Eye {
+    return { ...this.base, x: this.base.x + this.lean.x, y: this.base.y + this.lean.y };
+  }
+
+  step(telling: Telling, moment: Moment, passed: number): void {
+    this.moment = moment;
+    this.arati = telling.arati;
+    const time = air.uTime.value;
+    if (passed) {
+      const follow = 1 - Math.exp(-passed / LOOKS.follows);
+      const awake = 1 - room.calm;
+      const [x, y] = [DRIFTS.across * Math.sin(time * 0.17) * awake + moment.looks.x * LOOKS.across, DRIFTS.up * Math.sin(time * 0.13 + 2) * awake + moment.looks.y * LOOKS.up];
+      this.lean.x += (x - this.lean.x) * follow;
+      this.lean.y += (y - this.lean.y) * follow;
+    }
+    const now: Now = { time, passed, day: air.uDay.value, stars: air.uStars.value, lamps: air.uLamps.value, month: moment.month, still: moment.still, feast: telling.feast, wide: this.wide, eye: this.base };
+    this.told = now;
+    this.offered = telling.offered;
+    this.land.step?.(now);
+    const { burning, tip, floor } = this.stand.step(telling, passed);
+    const blaze = this.land.blaze?.();
+    const fire = blaze && this.fromCorner(seenFrom(blaze, this.now));
+    this.loose.step({ tip, blaze: fire, floor, glimmers: this.land.glimmers?.(now) ?? [] }, this.wide, passed);
+    if (fire && passed) room.warm(fire[0] * room.high, (fire[1] - 0.03) * room.high, 0.5, passed);
+    this.burning = [...burning, ...(this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [])];
+    if (telling.held) this.burning.push(this.held(telling.held, time));
+  }
+
+  /** The flame in a hand is drawn over the page, but its light falls on the altar. */
+  private held({ x, y, size }: { x: number; y: number; size: number }, time: number): Burning {
+    const high = room.high;
+    return { x: x / high - this.wide / 2, y: 0.5 - y / high, z: 0.2, size: (size / high) * 0.01, lean: 0, height: 1, lit: 1 + 0.1 * (noise(time * 5, 3) - 0.5), seed: 77, reach: 0.8, power: 1.6 };
+  }
+
+  private fromCorner({ x, y }: { x: number; y: number }): Point {
+    return [x + this.wide / 2, 0.5 - y];
+  }
+
+  private along(x: number, y: number, kind: Touch["kind"]): Touch {
+    return { eye: this.now, x: x / room.high - this.wide / 2, y: 0.5 - y / room.high, kind };
+  }
+
+  /** Where in the land a lamp stands that is let go at this point of the page, in pixels. */
+  landing(x: number, y: number): Point | undefined {
+    return this.land.landing?.(this.along(x, y, "up"));
+  }
+
+  /** The visitor touches the land at this point of the page. */
+  touch(x: number, y: number, kind: Touch["kind"]): boolean {
+    return this.land.touch?.(this.along(x, y, kind)) ?? false;
+  }
+
+  /** The places that have a story, where they are seen on the page. */
+  spots(): Record<string, { x: number; y: number }> {
+    if (!this.told) return {};
+    const lamp = this.land.lampStands?.(this.told, this.offered);
+    const all: Record<string, Spot3> = { ...this.land.spots?.(this.told), ...(lamp && { lamp: { ...lamp, y: lamp.y + 0.3 } }) };
+    return Object.fromEntries(Object.entries(all).map(([name, spot]) => {
+      const { x, y } = seenFrom(spot, this.now);
+      return [name, { x: (x + this.wide / 2) * room.high, y: (0.5 - y) * room.high }];
+    }));
+  }
+
+  /** How far everything here has melted into light, 0 to 1. */
+  get melted(): number {
+    return (this.told && this.land.melted?.(this.told)) ?? 0;
+  }
+
+  shed(at: Point, pace: Point): void {
+    this.loose.shed(at, pace);
+  }
+
+  /** Ready to be drawn, with the view as far on its way as `drift` says. */
+  seen(drift?: Drift): Seen {
+    return {
+      scene: this.scene,
+      eye: this.now,
+      water: this.land.water,
+      ...(drift && { drift }),
+      prepare: () => {
+        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, this.land.moon);
+        for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar(1 - 0.62 * this.arati);
+        this.fires.burn(this.burning);
+      },
+    };
+  }
+}

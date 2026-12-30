@@ -1,0 +1,20 @@
+---
+/* The day's line, on a letter that unfolds. letter.ts fills it in. */
+import LineDeeds from "../line/LineDeeds.astro";
+---
+
+<dialog class="letter" aria-labelledby="letter-who" data-letter>
+  <div class="paper" tabindex="-1" autofocus>
+    <div class="leaf top"><p class="who" id="letter-who" data-who></p></div>
+    <div class="leaf heart">
+      <blockquote><p data-line></p></blockquote>
+    </div>
+    <div class="leaf foot">
+      <p class="from"><a data-from></a></p>
+      <p class="occasion" data-occasion hidden></p>
+      <div class="deeds"><LineDeeds /></div>
+      <p class="told" role="status" data-told></p>
+    </div>
+  </div>
+  <form method="dialog"><button class="fold">Fold it up</button></form>
+</dialog>

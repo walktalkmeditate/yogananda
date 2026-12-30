@@ -2,10 +2,9 @@
 import { loadContent } from "@yogananda/content";
 import { asSpoken, dayBeside, dayName } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
-import Altar from "../../altar/Altar.astro";
-import StoryDialog from "../../altar/StoryDialog.astro";
 import Page from "../../layouts/Page.astro";
-import Ways from "../../layouts/Ways.astro";
+import One from "../../place/One.astro";
+import Places from "../../place/Places.astro";
 
 export const getStaticPaths = (() => {
   const content = loadContent();
@@ -21,30 +20,26 @@ export const getStaticPaths = (() => {
 
 const { line, content, stories } = Astro.props;
 const { day } = line;
-const master = content.masters.find(({ id }) => id === line.master)!;
+const { masters } = content;
+const master = masters.find(({ id }) => id === line.master)!;
 const [before, after] = [dayBeside(day, -1), dayBeside(day, 1)];
 ---
 
 <Page title={`${dayName(day)}, ${master.name}`} description={asSpoken(line)} card={`/card/${day}.jpg`}>
-  <Ways altar />
+  <Places content={content} lines={[line]} day={day}>
+    <One id={master.id} name={master.name} master={master} masters={masters} stories={stories} among={false} here />
+  </Places>
   <header>
     <a href={`/day/${before}/`} rel="prev"><span>{dayName(before)}</span></a>
     <h1>{dayName(day)}</h1>
     <a href={`/day/${after}/`} rel="next"><span>{dayName(after)}</span></a>
   </header>
-  <main data-day={day}>
-    <Altar master={master} lines={[line]} content={content} stories={stories} />
-  </main>
-  <StoryDialog />
+  <noscript><blockquote><p>{asSpoken(line)}</p></blockquote></noscript>
 </Page>
-
-<script>
-  import "../../altar/run.ts";
-</script>
 
 <style>
   header {
-    position: absolute;
+    position: fixed;
     z-index: 2;
     top: max(0.4rem, env(safe-area-inset-top));
     left: 50%;
@@ -54,6 +49,9 @@ const [before, after] = [dayBeside(day, -1), dayBeside(day, 1)];
     gap: 1.25rem;
     transform: translateX(-50%);
     text-shadow: var(--over-scene);
+  }
+  :global([data-standing]) header {
+    display: none;
   }
   h1 {
     font-size: 1.25rem;
@@ -88,8 +86,15 @@ const [before, after] = [dayBeside(day, -1), dayBeside(day, 1)];
   [rel="next"]::after {
     rotate: 225deg;
   }
-  /* Where the dates would run into the links to the site, they take the row below. */
-  @media (max-width: 60rem) {
+  blockquote {
+    position: fixed;
+    inset: auto 1rem 20svh;
+    z-index: 2;
+    font-size: 1.375rem;
+    text-align: center;
+  }
+  /* Where the dates would run into the corners, they take the row below. */
+  @media (max-width: 48rem) {
     header {
       top: calc(max(0.4rem, env(safe-area-inset-top)) + 2.75rem);
       gap: 0;

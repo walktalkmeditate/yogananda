@@ -56,19 +56,20 @@ vec3 night(vec3 d) {
   vec3 s = turned(d);
   vec3 across = normalize(vec3(0.78, 0.38, 0.5));
   float off = dot(s, across);
-  vec2 along = vec2(atan(s.x, -s.z) * 3.0, off * 9.0);
+  vec2 along = vec2(atan(s.x, -s.z) * 5.0, off * 7.0);
   float band = exp(-sq(off / 0.2));
   float dust = smoothstep(0.42, 0.7, cloud(along * vec2(1.1, 1.5) + 5.0)) * exp(-sq((off + 0.015) / 0.1));
   float milky = band * (0.15 + 1.2 * sq(cloud(along * 1.4 + 2.0))) * (1.0 - 0.8 * dust);
   vec3 c = vec3(0.55, 0.62, 0.8) * milky * 0.07;
-  c += vec3(0.86, 0.92, 1.0) * (starsAt(s, 150.0, 0.955) + starsAt(s, 260.0, 0.94) * (0.2 + 1.1 * band) * 0.6);
-  return c * smoothstep(-0.01, 0.22, d.y);
+  c *= 1.0 + 2.6 * uStarry;
+  c += vec3(0.86, 0.92, 1.0) * (starsAt(s, 150.0, mix(0.955, 0.9, uStarry)) + starsAt(s, 260.0, mix(0.94, 0.86, uStarry)) * (0.2 + 1.1 * band + 0.5 * uStarry) * 0.6) * (1.0 + 0.7 * uStarry);
+  return c * smoothstep(-0.01, mix(0.22, 0.05, uStarry), d.y);
 }
 
 void main() {
   vec3 d = normalize(vWay);
   vec3 gold;
-  vec3 c = clearSky(d, gold);
+  vec3 c = clearSky(d, gold) * (1.0 - 0.6 * uStarry);
   float moonCovers;
   vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82);
   c += night(d) * uStars * (1.0 - moonCovers) + lune;
@@ -92,5 +93,5 @@ void main() {
   float disc = smoothstep(0.99975, 0.99988, dot(d, uSun)) * smoothstep(-0.02, 0.01, d.y);
   gold += mix(vec3(1.0, 0.9, 0.75), normalize(uGlow + 1e-4) * 1.5, uLow) * disc * 9.0;
   vec3 seen = silver(c) + golden(gold);
-  gl_FragColor = vec4(mix(seen, haze(d), exp(-max(d.y, 0.0) * 34.0) * 0.9), 1.0);
+  gl_FragColor = vec4(mix(seen, haze(d), exp(-max(d.y, 0.0) * 34.0) * 0.9 * (1.0 - 0.8 * uStarry)), 1.0);
 }

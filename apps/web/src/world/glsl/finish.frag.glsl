@@ -5,11 +5,57 @@ uniform vec2 uSize;
 uniform float uSeconds;
 uniform float uBlooms;
 uniform float uDim;
+/* Another place that comes over this one: how far, from which side, and where its picture is. */
+uniform sampler2D uNext;
+uniform vec4 uComing;
+/* How far everything has melted into light, 0 to 1. */
+uniform float uMelt;
 
 float grain(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
   q += dot(q, q.yzx + 33.33);
   return fract((q.x + q.y) * q.z);
+}
+
+float soft(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(grain(i), grain(i + vec2(1.0, 0.0)), f.x), mix(grain(i + vec2(0.0, 1.0)), grain(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+/* The picture quivers, falls into grains of light like sugar in water, and becomes a shining sea. It begins around the middle. */
+vec3 melting(float melted) {
+  vec2 wide = vec2(uSize.x / uSize.y, 1.0);
+  vec2 p = vUv * wide;
+  float t = clamp(melted * 1.5 - 0.5 * length(vUv - 0.5), 0.0, 1.0);
+  float quivers = smoothstep(0.0, 0.25, t);
+  float loose = smoothstep(0.15, 0.7, t);
+  vec2 warp = vec2(soft(p * 3.1 + vec2(uSeconds * 0.21, 0.0)) + 0.5 * soft(p * 7.0 - uSeconds * 0.3), soft(p * 3.1 + vec2(20.0, uSeconds * 0.17)) + 0.5 * soft(p * 7.0 + 9.0 + uSeconds * 0.27)) - 0.75;
+  vec2 at = vUv + quivers * 0.006 * (vec2(soft(vUv * vec2(9.0, 60.0) + uSeconds * vec2(1.0, 6.0)), soft(vUv * vec2(50.0, 9.0) - uSeconds * vec2(5.0, 1.0))) - 0.5) + loose * loose * 0.2 * warp;
+  vec3 c = texture2D(uPicture, clamp(at, 0.002, 0.998)).rgb;
+  float sea = smoothstep(0.42, 1.0, t);
+  vec2 q = p + warp * 0.55;
+  float swell = soft(q * vec2(1.7, 3.3) + vec2(uSeconds * 0.06, uSeconds * 0.1)) * 0.62 + soft(q * vec2(4.1, 8.3) - vec2(uSeconds * 0.09, -uSeconds * 0.14)) * 0.38;
+  float crest = 1.0 - abs(soft(q * vec2(3.3, 7.0) + vec2(-uSeconds * 0.12, uSeconds * 0.16)) * 2.0 - 1.0);
+  float crossing = 1.0 - abs(soft(q * vec2(4.7, 6.1) + vec2(uSeconds * 0.13, -uSeconds * 0.1) + 31.0) * 2.0 - 1.0);
+  vec3 light = mix(vec3(0.24, 0.33, 0.58), vec3(1.3, 0.78, 0.36), smoothstep(0.22, 0.7, swell)) * (0.55 + 0.7 * swell);
+  light += vec3(1.0, 0.86, 0.62) * (pow(crest, 9.0) * 0.5 + pow(crest * crossing, 7.0) * 1.3);
+  c = mix(c, light, sea);
+  /* The grains: three loose sheets of them, each its own way round, holding the colors of what they were. */
+  float many = loose * (1.0 - 0.72 * sea);
+  for (int k = 0; k < 3 && many > 0.0; k++) {
+    float turn = 0.5 + float(k) * 1.1;
+    mat2 round_ = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+    float fine = 46.0 + 27.0 * float(k);
+    vec2 g = round_ * (p + warp * 0.16 - vec2(0.0, uSeconds * (0.012 + 0.006 * float(k)))) * fine;
+    vec2 cell = floor(g);
+    float seed = grain(cell + 17.0 * float(k));
+    vec2 in_ = fract(g) - 0.5 - 0.6 * (vec2(grain(cell + 5.0), grain(cell + 41.0)) - 0.5);
+    float twinkles = 0.5 + 0.5 * sin(uSeconds * (0.8 + 2.2 * seed) + 40.0 * seed);
+    c += (c * 1.6 + vec3(0.5, 0.4, 0.26)) * exp(-dot(in_, in_) * 95.0) * twinkles * step(0.35, seed) * many * 1.7;
+  }
+  return c;
 }
 
 /* How film answers light: slowly in the dark, evenly in the middle, and gently at the top. */
@@ -18,7 +64,21 @@ vec3 film(vec3 x) {
 }
 
 void main() {
-  vec3 c = texture2D(uPicture, vUv).rgb + texture2D(uBloom, vUv).rgb * uBlooms;
+  vec3 c = uMelt > 0.0 ? melting(uMelt) : texture2D(uPicture, vUv).rgb;
+  if (uComing.x > 0.0) {
+    float wide = uSize.x / uSize.y;
+    float t;
+    if (uComing.y == 0.0) {
+      float away = length((vUv - uComing.zw) * vec2(wide, 1.0));
+      float drifts = 0.12 * sin(vUv.x * 9.0 + vUv.y * 4.0) + 0.08 * sin(vUv.y * 13.0 - vUv.x * 3.0);
+      t = smoothstep(0.0, 0.55, uComing.x * (1.65 + 0.4 * wide) - away - drifts - 0.1);
+    } else {
+      float x = uComing.y > 0.0 ? 1.0 - vUv.x : vUv.x;
+      t = smoothstep(-0.16, 0.16, uComing.x * 1.32 - 0.16 - x);
+    }
+    c = mix(c, texture2D(uNext, vUv).rgb, t);
+  }
+  c += texture2D(uBloom, vUv).rgb * uBlooms;
   vec2 edge = vUv - 0.5;
   edge.x *= min(1.0, uSize.x / uSize.y * 0.8);
   c *= 1.0 - 0.62 * dot(edge, edge) * 1.5;

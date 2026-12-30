@@ -1,0 +1,188 @@
+/* A sheet folded twice, read by the light of a lamp above it. */
+.letter {
+  --ink: #2d2013;
+  --ink-quiet: #6b5538;
+  width: min(38rem, calc(100vw - 1.5rem));
+  max-height: calc(100svh - 1rem);
+  margin: auto;
+  padding: 0.5rem;
+  overflow: visible;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.letter::backdrop {
+  background: radial-gradient(ellipse at 50% 45%, rgb(8 5 2 / 0.35), rgb(4 3 2 / 0.86) 75%);
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.letter[data-out]::backdrop {
+  opacity: 1;
+}
+.paper {
+  display: grid;
+  outline: none;
+  perspective: 90rem;
+  filter: drop-shadow(0 1.6rem 2.2rem rgb(0 0 0 / 0.55));
+}
+.leaf {
+  position: relative;
+  padding: 0 clamp(1.25rem, 6vw, 3rem);
+  background-color: #ead9b4;
+  /* Fibers in the paper, the glow of the lamp over it, and its own edges, a little darker. */
+  background-image:
+    radial-gradient(ellipse 75% 150% at 50% var(--lamp, 0%), rgb(255 236 190 / 0.85), transparent 70%),
+    repeating-linear-gradient(93deg, rgb(120 84 40 / 0.035) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(2deg, rgb(120 84 40 / 0.03) 0 1px, transparent 1px 7px),
+    linear-gradient(90deg, rgb(110 70 25 / 0.22), transparent 7% 93%, rgb(110 70 25 / 0.22));
+}
+.leaf.top {
+  --lamp: 0%;
+  padding-top: clamp(1.5rem, 5svh, 2.75rem);
+  padding-bottom: 1rem;
+  transform-origin: 50% 100%;
+}
+.leaf.heart {
+  --lamp: -40%;
+  z-index: 1;
+  padding-block: clamp(0.5rem, 2.5svh, 1.5rem) clamp(1rem, 3.5svh, 2rem);
+  box-shadow:
+    inset 0 0.45rem 0.5rem -0.5rem rgb(90 55 15 / 0.55),
+    inset 0 -0.45rem 0.5rem -0.5rem rgb(90 55 15 / 0.55);
+}
+.leaf.foot {
+  --lamp: -140%;
+  padding-top: 1rem;
+  padding-bottom: 1.15rem;
+  transform-origin: 50% 0;
+}
+.letter .who {
+  font-size: 1.1875rem;
+  font-weight: 500;
+  color: #7c3d06;
+  text-align: center;
+}
+.letter blockquote p {
+  font-size: clamp(1.3rem, 1rem + 1.7vw, 1.95rem);
+  line-height: 1.32;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.letter blockquote p[data-size="medium"] {
+  font-size: clamp(1.2rem, 0.95rem + 1.1vw, 1.55rem);
+}
+.letter blockquote p[data-size="small"] {
+  font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.25rem);
+}
+.letter :is(.from, .occasion, .told) {
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink-quiet);
+  text-align: center;
+}
+.letter .from a {
+  display: inline-block;
+  padding: 0.6rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.letter .from a[href] {
+  text-decoration: underline rgb(107 85 56 / 0.5);
+  text-underline-offset: 0.3em;
+}
+.letter .from a[href]:hover {
+  text-decoration-color: #7c3d06;
+}
+.letter .occasion {
+  color: var(--ink);
+}
+.letter .deeds {
+  --flame: #a34e0c;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.letter .told {
+  min-height: 1.4em;
+}
+.letter form {
+  display: grid;
+  justify-items: center;
+}
+.letter .fold {
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: #f0e6d2;
+  text-shadow: var(--over-scene);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.letter :is(.foot, form) {
+  transition: opacity 0.35s;
+}
+
+/* It comes out of the letter on the altar, and opens: first the top, then the bottom. */
+.letter:not([data-open]) .leaf.top {
+  transform: rotateX(-172deg);
+}
+.letter:not([data-open]) .leaf.foot {
+  transform: rotateX(172deg);
+}
+.letter:not([data-open]) form {
+  opacity: 0;
+}
+.letter .paper {
+  transition: transform 0.75s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+.letter .leaf {
+  backface-visibility: visible;
+}
+.letter .leaf.top {
+  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.letter .leaf.foot {
+  transition: transform 0.65s 0.16s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.letter:not([data-open]) .leaf:is(.top, .foot) > * {
+  opacity: 0;
+}
+.letter .leaf > * {
+  transition: opacity 0.4s 0.3s;
+}
+/* A short window has room for the words, and what can be done with them beside each other. */
+@media (max-height: 30rem) {
+  .letter {
+    width: min(46rem, calc(100vw - 1.5rem));
+  }
+  .leaf.top {
+    padding-top: 0.9rem;
+    padding-bottom: 0.4rem;
+  }
+  .leaf.foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-block: 0.3rem 0.4rem;
+  }
+  .letter :is(.from, .occasion) {
+    text-align: left;
+  }
+  .letter .told {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+  .letter blockquote p[data-size] {
+    font-size: 1.0625rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .letter * {
+    transition: none !important;
+  }
+}

@@ -11,8 +11,10 @@ import { type Eye, seenAt } from "./window-camera.ts";
 /** The carved frame's width, as a share of its picture's, and how far the lamps stand before the pictures. */
 export const FRAME = 0.105;
 export const LAMPS_AT = 0.075;
-/** The step the pictures stand on ends here, the one for their lamps here, and the ledge here. */
-const [UPPER, LOWER, LEDGE] = [0.012, 0.15, 0.3];
+/** The step the pictures stand on ends here, and the one for their lamps here. */
+const [UPPER, LOWER] = [0.012, 0.15];
+/** Whatever lies farthest back on the ledge stands this far before the pictures. */
+const FARTHEST_BACK = 0.21;
 
 const PICTURE_TALL = 14 / 11;
 
@@ -33,7 +35,7 @@ void main() {
 }`;
 
 /** One picture's frame, the light behind it, and the plinth it stands on. */
-class Shrine {
+export class Shrine {
   readonly group = new Group();
   private readonly glory: Mesh<PlaneGeometry, ShaderMaterial>;
 
@@ -83,7 +85,7 @@ function greatArch(half: number, foot: number, spring: number, crown: number): E
 }
 
 /** The spiritual eye, carved over the altar and asleep until someone sits. */
-const carvedEye = () =>
+export const carvedEye = () =>
   stuff({
     alsoSurface: `${carving}\n${eyeLight}\nfloat eyeRelief(vec2 p) {
   float r = length(p);
@@ -103,8 +105,9 @@ const carvedEye = () =>
 export interface Standing {
   pictures: Pane[];
   lamps: Pane[];
-  /** The front of the ledge, below its edge. */
+  /** The front of the ledge, below its edge, and the highest place on the page where something on it has its foot. */
   front: Pane;
+  highestFoot: number;
   wide: number;
 }
 
@@ -135,7 +138,7 @@ export class AltarOfFive {
   /** How high the lowest lamps stand. */
   lampFloor = -0.3;
 
-  setOut({ pictures, lamps, front, wide }: Standing, eye: Eye): void {
+  setOut({ pictures, lamps, front, highestFoot, wide }: Standing, eye: Eye): void {
     pictures.forEach((pane, i) => this.shrines[i]!.stand(pane));
     lamps.forEach((pane, i) => {
       const size = tall(pane) * 0.72;
@@ -152,7 +155,8 @@ export class AltarOfFive {
     const half = Math.min(reach + unit * 0.34, wide / 2 - unit * 0.12);
     const crown = Math.min(center.top + unit * 0.78, 0.5 - unit * 0.16);
     const spring = Math.min(crown - unit * 0.55, Math.max(...pictures.map(({ top }) => top)) - unit * 0.34);
-    this.ledgeTop = seenAt({ x: 0, y: front.top }, LEDGE, eye).y;
+    this.ledgeTop = seenAt({ x: 0, y: highestFoot }, FARTHEST_BACK, eye).y;
+    const edge = eye.far * (1 - (this.ledgeTop - eye.y) / (front.top - eye.y));
     if (this.arch) {
       this.group.remove(this.arch);
       this.arch.geometry.dispose();
@@ -164,8 +168,8 @@ export class AltarOfFive {
     this.eye.position.set(0, center.top + unit * 0.42, 0.004);
     this.eye.scale.setScalar(unit * 0.15);
 
-    this.ledge.scale.set(wide + 1, 0.5, 0.75);
-    this.ledge.position.set(0, this.ledgeTop - 0.5, LEDGE);
+    this.ledge.scale.set(wide + 1, 0.5, edge + 0.45);
+    this.ledge.position.set(0, this.ledgeTop - 0.5, edge);
     this.front.uniforms["uTall"]!.value = 0.085;
     this.front.uniforms["uTop"]!.value = this.ledgeTop;
 

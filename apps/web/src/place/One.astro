@@ -1,0 +1,61 @@
+---
+/* One master's place: his picture on a ledge, his lamp, and today's letter from him. The last one holds dark glass. */
+import { SURENESS, type Master, type Story } from "@yogananda/content";
+import { placeBeside } from "@yogananda/core";
+import { pictureNamed } from "../altar/picture.ts";
+import { json } from "../line/spoken.ts";
+
+interface Props {
+  id: string;
+  name: string;
+  master?: Master;
+  masters: Master[];
+  stories: Story[];
+  here?: boolean;
+  /** Whether the other places are on this page too. */
+  among?: boolean;
+}
+const { id, name, master, masters, stories, here = false, among = true } = Astro.props;
+
+const image = master && pictureNamed(master.picture.file);
+const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
+const nameOf = (place: string) => masters.find((one) => one.id === place)?.name ?? (place === "within" ? "The altar within" : "All five");
+const [before, after] = among ? [placeBeside(id, -1), placeBeside(id, 1)] : [];
+const pathOf = (place: string) => (place === "altar" ? "/" : `/${place}/`);
+/** What there is to find here, for whoever can't do it with a hand. */
+const SECRETS: Record<string, string> = {
+  jesus: "Rest a hand on the lake",
+  babaji: "Call him",
+  "lahiri-mahasaya": "Ask for his photograph",
+  "sri-yukteswar": "Clap for the cobra",
+  yogananda: "Let it all melt into light",
+  within: "Sit for one minute",
+};
+---
+
+<section class="place one" id={id} data-place data-title={name} data-here={here || undefined} aria-label={name}>
+  <h2 class="heard">{name}</h2>
+  <div class="spots">
+    {told.filter(({ at }) => at !== "picture").map((story) => <button class="spot" type="button" data-story={story.at} hidden><span>{story.title}</span></button>)}
+  </div>
+  <div class="shelf">
+    <div class="picture">
+      {image && <img src={image.src} width={image.width} height={image.height} alt={master!.picture.alt} draggable="false" />}
+      {master && <canvas class="garland" data-flower={master.flower} aria-hidden="true" />}
+      {told.some(({ at }) => at === "picture") && <button class="behind" type="button" data-story="picture"><span class="name">{told.find(({ at }) => at === "picture")!.title}</span></button>}
+    </div>
+    <div class="beside-picture">
+      <div class="lamp" data-lamp><span class="name" aria-hidden="true">A lamp to carry</span></div>
+      <div class="stick"></div>
+      <button type="button" class="thing letter-thing" data-thing="letter"><span class="name">{master ? `A letter from ${name}` : "A letter"}</span></button>
+    </div>
+  </div>
+  <div class="front"><p class="said" role="status" data-said></p></div>
+  <div class="by-keys">
+    {master && <button type="button" class="by-key" data-offer>{`Set a lamp ${master.offering}`}</button>}
+    <button type="button" class="by-key" data-secret>{SECRETS[id]}</button>
+  </div>
+  {before && <a class="beside before" href={pathOf(before)}><span>{nameOf(before)}</span></a>}
+  {after && <a class="beside after" href={pathOf(after)}><span>{nameOf(after)}</span></a>}
+  <script type="application/json" data-stories set:html={json(told)} />
+</section>

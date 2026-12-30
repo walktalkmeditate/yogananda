@@ -1,0 +1,35 @@
+import type { Afloat } from "@yogananda/core";
+import type { Mood } from "./things.ts";
+
+/** A stick of incense in the page's pixels: its foot, how tall a whole one is, and how much of one stands there, 0 to 1. */
+export interface StickNow {
+  x: number;
+  y: number;
+  whole: number;
+  height: number;
+  leans: number;
+  burns: boolean;
+}
+
+/** What the page tells the altar it stands on, on every frame. */
+export interface Telling {
+  /** How far each lamp has been lit, 0 to 1, in the order of its pictures, and then the lamp the light is offered with. */
+  lit: number[];
+  offering: number;
+  /** Whose words today's are, among the pictures. */
+  speaks: number;
+  /** Whether the lamps wait for the morning's flame, and how far the room has dimmed around the light that is offered. */
+  waits: boolean;
+  arati: number;
+  /** How far the carved eye has woken, how far the star has opened, how high the light has risen after the incense, and how far the light has formed in the dark glass. */
+  awake: number;
+  open: number;
+  risen: number;
+  glass: number;
+  mood(thing: string): Mood;
+  incense?: StickNow | undefined;
+  offered: Afloat[];
+  /** The flame in the visitor's hand, in the page's pixels. */
+  held?: { x: number; y: number; size: number } | undefined;
+  feast: boolean;
+}

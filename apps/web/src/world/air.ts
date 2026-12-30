@@ -57,6 +57,8 @@ export interface Weather {
   /** How thick the air is over a distance, how thick the mist on the ground is by night and dawn, and how high that reaches. */
   fog: [air: number, mist: number, high: number];
   ground: number;
+  /** How much more of the stars is seen here than elsewhere, 0 to 1. */
+  starry?: number;
 }
 
 /** Everything the parts of a place have in common. Each value is one object, which every material holds. */
@@ -65,6 +67,7 @@ export const air = {
   uColor: { value: 0 },
   uDay: { value: 1 },
   uStars: { value: 0 },
+  uStarry: { value: 0 },
   uLow: { value: 0 },
   uLamps: { value: 1 },
   uCalm: { value: 0 },
@@ -81,6 +84,8 @@ export const air = {
   uGround: { value: 0 },
   uFires: { value: Array.from({ length: FIRES }, () => new Vector4()) },
   uReach: { value: Array.from({ length: FIRES }, () => 1) },
+  /** Half the height of the drawing in its own points, which is what a point's size goes by. */
+  uHalfHigh: { value: 450 },
   uMirror: { value: 0 },
   uWaterline: { value: -1000 },
 };
@@ -117,4 +122,5 @@ export function setHour(hour: number, { rises, sets }: Facing, weather: Weather,
   const [thin, mist, high] = weather.fog;
   air.uFog.value.set(thin, mist * (0.25 + 0.75 * light.mist), high);
   air.uGround.value = weather.ground;
+  air.uStarry.value = weather.starry ?? 0;
 }

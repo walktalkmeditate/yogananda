@@ -11,13 +11,14 @@ import {
   type Scene,
   ShaderMaterial,
   Vector2,
+  Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 import { air } from "./air.ts";
 import finish from "./glsl/finish.frag.glsl?raw";
 import screen from "./glsl/screen.vert.glsl?raw";
-import { type Eye, throughWindow } from "./window-camera.ts";
+import { AT_REST, type Drift, drifted, type Eye, type Frame, throughWindow } from "./window-camera.ts";
 import type { Water } from "./water.ts";
 
 const [NEAR, FAR] = [0.08, 1600];
@@ -65,6 +66,18 @@ export interface Seen {
   scene: Scene;
   eye: Eye;
   water?: Water | undefined;
+  /** How far the view has moved, on the way from one place to another. */
+  drift?: Drift;
+  /** Sets the hour, the sky and the fires for this scene, which it shares with every other. */
+  prepare(): void;
+}
+
+/** A second place that comes over the first: how far, 0 to 1, and whether it comes from the right (1), the left (-1), or out of the middle (0). */
+export interface Coming {
+  seen: Seen;
+  along: number;
+  from: -1 | 0 | 1;
+  middle: { x: number; y: number };
 }
 
 /** Draws a place: first as its water holds it, then as it is, then the glow around whatever burns, and last as film would keep it. */
@@ -73,6 +86,7 @@ export class Picture {
   private readonly camera = new PerspectiveCamera();
   private readonly flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly whole = target(4, true);
+  private other: WebGLRenderTarget | undefined;
   private readonly mirror = target(0, true);
   private readonly downs = Array.from({ length: BLOOMS }, () => target());
   private readonly ups = Array.from({ length: BLOOMS - 1 }, () => target());
@@ -86,6 +100,9 @@ export class Picture {
     uSeconds: { value: 0 },
     uBlooms: { value: 0.24 },
     uDim: { value: 1 },
+    uMelt: { value: 0 },
+    uNext: { value: null },
+    uComing: { value: new Vector4(0, 0, 0, 0) },
   });
   private wide = 1;
 
@@ -114,12 +131,14 @@ export class Picture {
     this.downs.forEach((one, i) => one.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     this.ups.forEach((one, i) => one.setSize(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1))));
     this.last.uniforms["uSize"]!.value.set(w, h);
+    air.uHalfHigh.value = h / 2;
   }
 
-  private aim(eye: Eye): void {
-    const { left, right, top, bottom } = throughWindow(eye, this.wide, NEAR);
+  private aim(eye: Eye, frame: Frame): void {
+    const { left, right, top, bottom } = throughWindow(eye, frame, NEAR);
     this.camera.projectionMatrix.makePerspective(left, right, top, bottom, NEAR, FAR, this.camera.coordinateSystem);
     this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
+    this.camera.position.set(eye.x, eye.y, eye.far);
   }
 
   private fill(material: ShaderMaterial, into: WebGLRenderTarget | null): void {
@@ -128,12 +147,15 @@ export class Picture {
     this.renderer.render(this.pane, this.flat);
   }
 
-  draw({ scene, eye, water }: Seen): void {
+  /** Draws one place into a picture of its own. */
+  private take({ scene, eye: from, water, drift = AT_REST, prepare }: Seen, into: WebGLRenderTarget): void {
     const { renderer, camera } = this;
+    prepare();
+    const { eye, frame } = drifted(from, this.wide, drift);
     if (water) {
       /* The same view from under the water, looking up. It is upside down, and the water turns it back. */
-      this.aim({ ...eye, y: -eye.y });
-      camera.position.set(eye.x, 2 * water.at - eye.y, eye.far);
+      const under = (y: number) => 2 * water.at - y;
+      this.aim({ ...eye, y: under(eye.y) }, { ...frame, top: under(frame.bottom), bottom: under(frame.top) });
       water.mesh.visible = false;
       air.uMirror.value = 1;
       air.uWaterline.value = water.at - 0.002;
@@ -144,10 +166,31 @@ export class Picture {
       water.uniforms.uMirrored.value = this.mirror.texture;
       water.uniforms.uSize.value.set(this.whole.width, this.whole.height);
     }
-    this.aim(eye);
-    camera.position.set(eye.x, eye.y, eye.far);
-    renderer.setRenderTarget(this.whole);
+    this.aim(eye, frame);
+    renderer.setRenderTarget(into);
     renderer.render(scene, camera);
+  }
+
+  /** Gets the graphics card ready for a place before it is first seen. */
+  async warm(scene: Scene): Promise<void> {
+    await this.renderer.compileAsync(scene, this.camera);
+  }
+
+  draw(seen: Seen, coming?: Coming): void {
+    this.take(seen, this.whole);
+    const { uNext, uComing } = this.last.uniforms as { uNext: { value: unknown }; uComing: { value: Vector4 } };
+    if (coming) {
+      this.other ??= target(4, true);
+      this.other.setSize(this.whole.width, this.whole.height);
+      this.take(coming.seen, this.other);
+      uNext.value = this.other.texture;
+      uComing.value.set(coming.along, coming.from, coming.middle.x / this.wide + 0.5, coming.middle.y + 0.5);
+    } else if (this.other) {
+      this.other.dispose();
+      this.other = undefined;
+      uNext.value = null;
+      uComing.value.set(0, 0, 0, 0);
+    }
 
     this.downs.forEach((one, i) => {
       const from = i ? this.downs[i - 1]! : this.whole;

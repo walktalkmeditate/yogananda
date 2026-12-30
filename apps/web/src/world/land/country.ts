@@ -49,7 +49,6 @@ export function makeCountry(): Land {
 
   const benares = city({ long: 26, high: 1.9, seed: 12 });
   const boat = fishingBoat();
-  boat.scale.setScalar(2.5);
 
   const puri = new Group();
   const sand = new Mesh(ground({ x: [-7, 9], z: [2, -7], steps: [60, 34], high: (x, z) => -0.35 + 1.05 * Math.exp(-((x / 5.5) ** 2) - (((z + 2.4) / 3) ** 2)) * (0.75 + 0.5 * rolling(x * 0.7, z * 0.7)) }), hillside("vec3(0.5, 0.42, 0.29)", "vec3(0.3, 0.27, 0.14)"));
@@ -91,7 +90,8 @@ export function makeCountry(): Land {
       const spread = Math.max(0.36, wide / 1.6);
       benares.position.set(-18.5 * spread - (upright ? 1.2 : 0), WATER, -19);
       benares.rotation.y = 0.62;
-      boat.position.set(upright ? -0.5 : 2.6 * spread, WATER + 0.02, upright ? -14 : -13);
+      boat.position.set(upright ? 0.05 : 2.6 * spread, WATER, upright ? -9 : -13);
+      boat.scale.setScalar(upright ? 1.15 : 2.5);
       puri.position.set(6.9 * spread, WATER, -20);
       encinitas.position.set(14.5 * spread, WATER, -22);
       snows.position.x = upright ? 22 : 0;
@@ -101,7 +101,7 @@ export function makeCountry(): Land {
     step({ time }: Now) {
       boat.rotation.z = 0.022 * Math.sin(time * 0.7);
       boat.rotation.x = 0.016 * Math.sin(time * 0.53 + 1);
-      boat.position.y = WATER + 0.02 + 0.02 * Math.sin(time * 0.61);
+      boat.position.y = WATER + (0.02 + 0.02 * Math.sin(time * 0.61)) * (boat.scale.y / 2.5);
     },
   };
 }

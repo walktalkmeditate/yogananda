@@ -1,0 +1,15 @@
+---
+import { loadContent } from "@yogananda/content";
+import type { GetStaticPaths } from "astro";
+import All from "../place/All.astro";
+
+export const getStaticPaths = (() => [
+  ...loadContent().masters.map(({ id, name, place }) => ({ params: { place: id }, props: { title: name, description: `The altar of ${name}. ${place}.` } })),
+  { params: { place: "within" }, props: { title: "The altar within", description: "The last altar holds no picture, only dark glass. The kingdom of God is within you." } },
+]) satisfies GetStaticPaths;
+
+const { place } = Astro.params;
+const { title, description } = Astro.props;
+---
+
+<All here={place!} title={title} description={description} />

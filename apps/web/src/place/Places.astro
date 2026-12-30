@@ -1,0 +1,44 @@
+---
+/* The altar as a place. One of its places is in front, and the others wait behind it. run.ts brings them to life. */
+import type { Content } from "@yogananda/content";
+import type { Line } from "@yogananda/core";
+import StoryDialog from "../altar/StoryDialog.astro";
+import Icon from "../icons/Icon.astro";
+import { json, spokenLines } from "../line/spoken.ts";
+import Letter from "./Letter.astro";
+import "./place.css";
+
+interface Props {
+  content: Pick<Content, "masters" | "sources">;
+  lines: Line[];
+  /** A day of the year, if the page is about one. */
+  day?: string;
+}
+const { content, lines, day } = Astro.props;
+---
+
+<div class="window" data-window data-day={day}>
+  <canvas class="world" aria-hidden="true" data-world></canvas>
+  <main class="places"><slot /></main>
+</div>
+<nav class="corner" aria-label="The altar">
+  <a class="glyph below from-left" href="/" aria-label="All five" data-back hidden><Icon name="altar" /></a>
+  <button type="button" class="glyph below from-right" aria-label="Fill the screen" data-stand><Icon name="fill" /></button>
+  <button type="button" class="glyph below from-right" aria-label="Hide the browser" data-fill hidden><Icon name="fill" /></button>
+  <button type="button" class="glyph below from-right" aria-label="Leave the full screen" data-leave hidden><Icon name="leave" /></button>
+  <button type="button" class="glyph below from-right" aria-label="What everything is" aria-pressed="false" data-names><Icon name="names" /></button>
+</nav>
+<div class="dusk" data-dusk aria-hidden="true" hidden></div>
+<div class="standing-said">
+  <p role="status" data-stand-said></p>
+  <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>
+</div>
+<Letter />
+<StoryDialog />
+<script type="application/json" data-lines set:html={json(spokenLines(lines, content))} />
+<noscript><style>.window .place { opacity: 1 !important; }</style></noscript>
+
+<script>
+  import "../icons/names.ts";
+  import "./run.ts";
+</script>

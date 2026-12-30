@@ -6,6 +6,8 @@ uniform float uTime;
 uniform float uColor;
 uniform float uDay;
 uniform float uStars;
+/* How much more of the stars is seen here than elsewhere, 0 to 1. */
+uniform float uStarry;
 /* How near the sun is to the horizon, 0 to 1. Its light is gold then, in black and white too. */
 uniform float uLow;
 uniform float uLamps;
@@ -51,7 +53,7 @@ vec3 silver(vec3 c) {
 
 /* The gold of a low sun. It stays in black and white too, but quieter. */
 vec3 golden(vec3 c) {
-  return mix(mix(luma(c) * SILVER, c, 0.6) * 0.78, c, uColor);
+  return mix(mix(luma(c) * SILVER, c, 0.46) * 0.74, c, uColor);
 }
 
 /* Sunlight coming back from something. A low sun is gold on it even in black and white. */
