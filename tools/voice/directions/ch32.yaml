@@ -1,0 +1,71 @@
+# Chapter 32, Rama Is Raised from the Dead.
+# Sri Yukteswar tells it, an old man remembering his own bad day. His teacher is cheerful all through, and the young man is
+# in despair, and that is both the sorrow and the joke. The history at the end is plain and unhurried. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+2: { note: "peaceful" }
+3: { note: "gentle, teaching", 2: { after: breath } }
+4: { note: "peaceful", 1: { after: beat } }
+5: { note: "level", 0: { after: breath }, 2: { after: held } }
+6: { note: "warm" }
+
+# Rama.
+7: { break: true, note: "remembering", 3: { after: breath } }
+8: { note: "low, even" }
+9: { 0: { note: "easy, unconcerned" }, 1: { note: "easy, unconcerned" }, 2: { note: "warm" } }
+10: { note: "uneasy" }
+11: { note: "uneasy" }
+12: { note: "easy, unconcerned" }
+13: { note: "low, even", 1: { after: beat } }
+14: { note: "sorrowful, quiet" }
+15: { 0: { note: "very tender, far away", after: breath }, 1: { note: "very tender, far away", after: beat }, 2: { note: "low, even", after: held } }
+16: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat } }
+17: { 0: { note: "easy, unconcerned" }, 1: { note: "warm" } }
+18: { note: "with deep feeling held back" }
+19: { 0: { note: "firm", after: breath }, 1: { note: "calm, kindly", after: breath }, 2: { note: "peaceful" }, 3: { note: "peaceful", after: beat } }
+
+# Seven drops.
+20: { break: true, note: "kindly", 0: { note: "peaceful" } }
+21: { note: "sorrowful, quiet" }
+22: { 0: { note: "easy, unconcerned" } }
+23: { note: "low, even", 0: { after: breath }, 1: { after: beat } }
+24: { note: "in awe", 0: { after: beat }, 1: { after: beat } }
+25: { note: "in wonder", 1: { after: breath }, 2: { note: "very tender", after: breath }, 3: { note: "very tender", after: beat } }
+26: { note: "in wonder", 1: { note: "grateful", after: breath } }
+27: { note: "smiling" }
+28: { note: "twinkling", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+29: { note: "meek" }
+30: { note: "calm, kindly", 3: { note: "dryly amused", after: breath }, 4: { note: "certain, with quiet joy", after: held } }
+31: { note: "humble", 1: { after: beat } }
+33: { note: "simple" }
+34: { note: "kindly", 1: { after: breath }, 2: { note: "smiling", after: beat } }
+
+# What he foretold.
+35: { break: true }
+36: { note: "level" }
+37: { note: "foretelling", 0: { after: breath }, 1: { after: beat } }
+38: { note: "with love", 0: { after: beat } }
+39: { note: "reverent" }
+40: { note: "gentle, teaching", 0: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+41: { note: "gentle, teaching", 2: { after: beat } }
+42: { note: "gentle, teaching" }
+43: { note: "gentle, teaching" }
+44: { note: "gentle, teaching" }
+
+# His early life.
+45: { break: true, note: "even" }
+46: { note: "even" }
+47: { note: "warm" }
+48: { note: "warm", 1: { note: "tender", after: breath } }
+49: { note: "even" }
+50: { note: "even" }
+51: { note: "even" }
+52: { note: "warm" }
+53: { note: "warm" }
+54: { note: "even", 2: { note: "warm" } }
+55: { note: "even" }
+56: { note: "reverent", 0: { after: breath }, 3: { after: beat } }
+57: { note: "peaceful", 1: { after: breath }, 3: { after: held } }
