@@ -83,3 +83,11 @@ def test_a_word_that_sounds_like_a_name_elsewhere_still_counts():
     heard = {"001.t1": GOOD | {"wrong": [["day", "bay"]]}}
     line = {"id": "001", "text": "It was a fine day.", "printed": "It was a fine day."}
     assert takes_of([line], {"001.t1": line["text"]}, heard, {"Dey": "Day"})["001"]["001.t1"]["wrong"] == [["day", "bay"]]
+
+
+def test_a_take_that_says_the_name_right_is_better():
+    line = {"id": "001", "text": "Father, Bahga-bahti, was kind.", "printed": "Father, Bhagabati, was kind."}
+    given = {"001.t1": line["text"], "001.t2": line["text"]}
+    phones = {"001.t1": "fɑːðɚbɐɡɑːbɐtiwʌzkaɪnd", "001.t2": "fɑːðɚbɑːɡɐbɑːtiwʌzkaɪnd"}
+    found = takes_of([line], given, {"001.t1": GOOD, "001.t2": GOOD | {"wpm": 125}}, {}, {"Bhagabati": "bɑːɡɐbɑːti"}, phones)
+    assert choose(found, {}) == {"001": "001.t2"}

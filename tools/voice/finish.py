@@ -2,7 +2,7 @@
 
     ~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python tools/voice/finish.py 10
 
-Reads what collect.py and hear.py left in private/voice/render-ch10/. Only a take of the phrase as it is now counts: if
+Reads what collect.py, hear.py and hear_names.py left in private/voice/render-ch10/. Only a take of the phrase as it is now counts: if
 its words, or how a name in it is spelled for the voice, have changed since, it has to be recorded again. A take named
 in private/voice/ch10.choices.json, such as {"086": "086.t2"}, wins over the one chosen here. Writes ch10.mp3,
 ch10.times.json and ch10.html.
@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from names_heard import name_sounds
 from script import ROOT, directed
 from takes import choose, takes_of
 
@@ -26,6 +27,8 @@ SPEECH_DB, PEAK = -16, 0.84
 """How loud the voice is while it speaks, the same for every line. A two-word line is too short for LUFS to measure."""
 EDGE_S = 0.12
 """Silence kept at each end of a clip. The pauses are the direction's."""
+FAR_ASTRAY = 0.3
+"""A name this far from the way it should sound is worth a listen."""
 
 
 def trimmed(audio: np.ndarray, rate: int) -> np.ndarray:
@@ -52,11 +55,14 @@ def picked(reading: list[dict], names: dict[str, str], name: str) -> tuple[dict[
     """The take to use for each line of what is being read, and what was heard wrong in it."""
     folder, chosen = VOICE / f"render-{name}", VOICE / f"{name}.choices.json"
     given, heard = (json.loads((folder / file).read_text("utf-8")) for file in ("takes.json", "heard.json"))
-    found = takes_of(reading, given, heard, names)
+    phones = folder / "phones.json"
+    found = takes_of(reading, given, heard, names, name_sounds(), json.loads(phones.read_text("utf-8")) if phones.exists() else {})
     take = choose(found, json.loads(chosen.read_text("utf-8")) if chosen.exists() else {})
     wrong = {id: found[id][one]["wrong"] for id, one in take.items()}
     print(f"{len(take)} recorded; to record: {' '.join(line['id'] for line in reading if line['id'] not in take) or 'none'}")
     print(f"to hear again: { {id: one for id, one in wrong.items() if one} }")
+    astray = {id: far for id, one in take.items() if (far := {name: how for name, how in found[id][one]["astray"].items() if how > FAR_ASTRAY})}
+    print(f"names that may be wrong: {astray or 'none'}")
     return take, wrong
 
 

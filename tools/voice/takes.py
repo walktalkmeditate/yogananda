@@ -3,6 +3,7 @@ import math
 import re
 import statistics
 
+from names_heard import astray, names_in
 from numbers_said import in_words
 
 ALIKE = [
@@ -30,6 +31,8 @@ ALIKE = [
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
+NEAR_ENOUGH = 0.1
+"""How far a name can be from the way it should sound before it counts: the phone recognizer is never quite steady."""
 
 
 def words(text: str) -> list[str]:
@@ -66,19 +69,27 @@ def cost(take: dict, usual_pitch: float) -> float:
     semitones = abs(12 * math.log2(take["pitch"] / usual_pitch)) if take["pitch"] else 12
     whispered = max(0, 0.55 - take["voiced"]) * 20
     hurried = max(0, take["wpm"] - UNHURRIED_WPM) / 20
-    return 4 * words + max(0, semitones - 1) + whispered + hurried
+    misnamed = 20 * sum(max(0, far - NEAR_ENOUGH) for far in take.get("astray", {}).values())
+    return 4 * words + max(0, semitones - 1) + whispered + hurried + misnamed
 
 
 def best(takes: dict[str, dict], usual_pitch: float) -> str:
     return min(sorted(takes), key=lambda name: cost(takes[name], usual_pitch))
 
 
-def takes_of(reading: list[dict], given: dict[str, str], heard: dict[str, dict], names: dict[str, str]) -> dict[str, dict[str, dict]]:
-    """For each line, the takes that say it with the words it has now, and what was heard wrong in them."""
-    found = {}
+def takes_of(reading: list[dict], given: dict[str, str], heard: dict[str, dict], names: dict[str, str], sounds: dict[str, str] | None = None, phones: dict[str, str] | None = None) -> dict[str, dict[str, dict]]:
+    """For each line, the takes that say it with the words it has now, what was heard wrong in them, and how far its names are from the way they should sound."""
+    sounds, phones, found = sounds or {}, phones or {}, {}
     for line in reading:
         here = {name: sound for name, sound in names.items() if name in line.get("printed", name)}
-        takes = {name: heard[name] | {"wrong": misheard(heard[name]["wrong"], line["text"], here)} for name, text in given.items() if text == line["text"]}
+        in_line = names_in(line.get("printed", ""), sounds)
+        takes = {
+            name: heard[name]
+            | {"wrong": misheard(heard[name]["wrong"], line["text"], here)}
+            | {"astray": {one: round(astray(sounds[one], phones[name]), 2) for one in in_line if name in phones}}
+            for name, text in given.items()
+            if text == line["text"]
+        }
         if takes:
             found[line["id"]] = takes
     return found

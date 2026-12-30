@@ -38,6 +38,7 @@ for sent in "$queue"/*.sent; do
 done
 
 for chapter in $(tools/book/.venv/bin/python tools/voice/standing.py --to-finish); do
-  { "$python" tools/voice/hear.py "$(printf 'ch%02d' "$chapter")" && "$python" tools/voice/finish.py "$chapter" && "$python" tools/voice/sentences.py "$chapter"; } 2>>"$log" ||
+  name=$(printf 'ch%02d' "$chapter")
+  { "$python" tools/voice/hear.py "$name" && "$python" tools/voice/hear_names.py "$name" && "$python" tools/voice/finish.py "$chapter" && "$python" tools/voice/sentences.py "$chapter"; } 2>>"$log" ||
     echo "chapter $chapter is recorded but was not finished: see $log"
 done
