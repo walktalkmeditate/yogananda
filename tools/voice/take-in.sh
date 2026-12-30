@@ -4,7 +4,7 @@
 #     VOICE_MAC=user@address sh tools/voice/take-in.sh
 #
 # What the tools say about themselves goes to private/voice/queue/take-in.log. Anything that goes wrong is said here too,
-# and tried again next time.
+# and tried again next time. Two at once would write over each other's files, so the second waits for the first.
 
 : "${VOICE_MAC:?say where the mini is, as user@address}"
 cd "$(dirname "$0")/../.." || exit 1
@@ -12,6 +12,7 @@ queue=private/voice/queue
 log=$queue/take-in.log
 python=~/GitHub/momentmaker/thepilgrimage/tools/ink-film/.venv/bin/python
 mkdir -p "$queue/rendered"
+[ -n "$ALONE" ] || ALONE=yes exec lockf -k "$queue/take-in.lock" sh tools/voice/take-in.sh
 
 for script in "$queue"/*.md; do
   name=$(basename "$script" .md)
