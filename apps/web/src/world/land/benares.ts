@@ -104,7 +104,7 @@ export function makeBenares(): Land {
     group,
     water,
     facing: { rises: 0.42, sets: 0.06 },
-    weather: { cloud: 0.3, fog: [0.006, 0.026, 0.9], ground: WATER },
+    weather: { cloud: 0.3, fog: [0.0042, 0.013, 0.6], ground: WATER },
     moon: { turned: 0.03, high: 0.37 },
     fit(wide) {
       const upright = wide < 0.8;
