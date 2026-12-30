@@ -1,0 +1,117 @@
+# Chapter 37, I Go to America.
+# A leave-taking, with Babaji at the door in the middle of it. Merry at the start, then a night of prayer, then farewells
+# that neither man says much about. "God, God, God" is never a shout: it is said the way one breathes. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "in wonder", 0: { after: breath }, 1: { after: breath } }
+2: { note: "wry" }
+3: { note: "in wonder" }
+5: { note: "with quiet joy" }
+6: { note: "amused" }
+7: { note: "smiling" }
+8: { note: "smiling" }
+9: { note: "warm" }
+10: { note: "tender", 0: { after: breath }, 1: { after: beat } }
+12: { note: "earnest" }
+13: { note: "level", 0: { after: breath }, 1: { after: beat } }
+14: { note: "uneasy" }
+15: { note: "certain", 0: { after: beat } }
+16: { note: "smiling" }
+17: { note: "tender" }
+18: { note: "cool" }
+19: { note: "easy, unconcerned" }
+20: { note: "sorrowful, quiet" }
+22: { note: "level, with love", 0: { after: breath }, 1: { after: beat } }
+23: { note: "grateful" }
+24: { note: "sorrowful, quiet", 0: { after: breath } }
+25: { note: "tender, certain", 0: { after: beat } }
+
+# The prayer, and the knock.
+26: { break: true, note: "uneasy" }
+27: { note: "with deep feeling held back" }
+28: { note: "with deep feeling held back", 0: { after: breath }, 1: { after: beat }, 3: { after: breath }, 4: { note: "low, even" }, 5: { note: "low, even" }, 6: { note: "low, even", after: beat } }
+29: { note: "in awe", 0: { after: beat } }
+30: { 0: { note: "peaceful", after: breath }, 1: { note: "tender", after: beat }, 2: { note: "peaceful" }, 3: { note: "tender", after: breath }, 4: { note: "tender", after: breath }, 5: { note: "tender", after: held } }
+31: { note: "level, with love", 0: { note: "peaceful" }, 1: { after: breath } }
+32: { note: "reverent" }
+33: { note: "foretelling", 0: { after: beat } }
+34: { note: "in awe, very even" }
+35: { note: "tender" }
+36: { note: "pleading" }
+37: { note: "very tender", 0: { after: beat }, 1: { after: held } }
+38: { note: "reverent", 3: { after: beat } }
+39: { note: "peaceful", 1: { after: breath }, 3: { after: beat } }
+40: { note: "level" }
+
+# The last evening.
+41: { break: true, note: "peaceful" }
+42: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+43: { note: "with great compassion", 0: { after: breath }, 1: { after: beat } }
+44: { note: "with love", 1: { after: beat } }
+45: { note: "grateful" }
+
+# On board The City of Sparta.
+46: { break: true, note: "even" }
+48: { note: "genial" }
+49: { note: "rueful", 0: { after: breath }, 4: { after: breath } }
+50: { note: "rueful" }
+51: { note: "level", 0: { after: breath }, 1: { after: beat } }
+52: { note: "in wonder" }
+53: { note: "grateful" }
+54: { note: "wry" }
+55: { note: "wry" }
+56: { note: "relieved" }
+57: { note: "even" }
+58: { note: "warm" }
+59: { note: "warm" }
+60: { note: "warm" }
+
+# His guru's letter.
+61: { break: true, note: "even" }
+62: { note: "with complete love", 0: { after: held } }
+63: { note: "with love", 0: { after: breath }, 1: { after: beat } }
+64: { note: "with love", 0: { after: breath }, 1: { after: beat } }
+65: { note: "reverent" }
+
+# God, God, God.
+66: { break: true, note: "even" }
+67: { note: "peaceful" }
+68:
+  note: "peaceful, very even"
+  0: { runs_on: true }
+  2: { after: breath }
+  3: { note: "blissful, very even", after: beat }
+  4: { runs_on: true }
+  6: { after: breath }
+  7: { note: "blissful, very even", after: beat }
+  8: { runs_on: true }
+  9: { after: breath }
+  10: { after: breath }
+  11: { note: "blissful, very even", after: beat }
+  14: { after: breath }
+  15: { note: "blissful, very even", after: beat }
+  16: { runs_on: true }
+  18: { after: breath }
+  19: { note: "blissful, very even", after: beat }
+  21: { after: breath }
+  22: { after: breath }
+  23: { note: "blissful, very even", after: beat }
+  24: { after: breath }
+  26: { after: breath }
+  27: { note: "blissful, very even", after: held }
+
+# The lamp beside the golden door.
+69: { break: true, note: "wry", 1: { note: "with quiet joy", after: beat } }
+70: { note: "warm" }
+71:
+  note: "with great compassion"
+  0: { runs_on: true }
+  1: { runs_on: true }
+  2: { after: breath }
+  3: { runs_on: true }
+  4: { after: breath }
+  6: { after: breath }
+  7: { after: beat }
+  8: { after: beat }

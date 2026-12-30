@@ -93,6 +93,7 @@ def test_the_books_spaced_dots_are_one_rest():
 def test_a_title_or_an_initial_does_not_end_a_line():
     assert unbroken(["It was Dr.", "J.", "C.", "Roy.", "He bowed."]) == ["It was Dr. J. C. Roy.", "He bowed."]
     assert unbroken(["about A.D.", "500.", "Then"]) == ["about A.D. 500.", "Then"]
+    assert unbroken(["at my Mt.", "Washington home."]) == ["at my Mt. Washington home."]
 
 
 def test_an_answer_or_an_hour_ends_its_line():

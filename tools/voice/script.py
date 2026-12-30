@@ -154,7 +154,7 @@ def unbroken(sentences: list[str]) -> list[str]:
     """The lines, with none cut after a title or an initial, which only look like an end."""
     whole: list[str] = []
     for sentence in sentences:
-        if whole and re.search(r"\b(?:Mrs?|Drs?|St|A\.D|(?<!\bor )(?<!A\.)(?<!P\.)(?<!D\.)[A-HJ-Z])\.$", whole[-1]):
+        if whole and re.search(r"\b(?:Mrs?|Mt|Drs?|St|A\.D|(?<!\bor )(?<!A\.)(?<!P\.)(?<!D\.)[A-HJ-Z])\.$", whole[-1]):
             whole[-1] += " " + sentence
         else:
             whole.append(sentence)

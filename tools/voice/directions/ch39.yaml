@@ -1,0 +1,77 @@
+# Chapter 39, Therese Neumann, the Catholic Stigmatist.
+# It begins with a call from ten thousand miles away. She is merry, plain and kind, and that matters more than her wounds.
+# The Friday is told quietly and briefly, looking at her and not at the blood. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "very tender, far away", 0: { after: beat }, 1: { after: breath }, 2: { after: beat }, 3: { after: held } }
+2: { note: "in awe" }
+3: { note: "in wonder", 0: { after: beat }, 2: { after: beat } }
+4: { note: "warm" }
+5: { note: "even" }
+6: { note: "tender" }
+7: { note: "with love", 0: { after: beat } }
+
+# To Konnersreuth.
+8: { break: true, note: "warm" }
+9: { note: "even" }
+10: { note: "even" }
+11: { note: "level", 0: { after: breath } }
+12: { note: "level", 1: { after: breath } }
+13: { note: "level", 0: { after: breath } }
+14: { note: "level", 1: { after: breath } }
+15: { note: "level", 1: { after: breath } }
+16: { note: "level" }
+17: { note: "warm" }
+18: { note: "rueful" }
+19: { note: "stubborn" }
+20: { note: "rueful", 1: { note: "plaintive" } }
+23: { note: "warm" }
+24: { note: "humble", 0: { after: beat } }
+
+# With Therese.
+25: { break: true, note: "reverent", 4: { note: "smiling", after: beat } }
+26: { note: "peaceful", 1: { after: beat } }
+27: { note: "warm" }
+28: { note: "even" }
+29: { note: "simple" }
+30: { note: "even" }
+31: { note: "simple" }
+32: { note: "puzzled, sincere" }
+33: { 0: { note: "simple", after: held }, 1: { note: "in wonder" } }
+34: { note: "warm" }
+35: { note: "with quiet joy" }
+36: { note: "reverent" }
+37: { note: "simple", 1: { after: breath }, 2: { after: beat } }
+38: { note: "earnest" }
+39: { note: "humble", 0: { after: breath } }
+40: { note: "reverent" }
+41: { note: "sorrowful, quiet" }
+42: { note: "reverent" }
+44: { note: "warm", 3: { note: "smiling" } }
+45: { note: "even" }
+47: { note: "kindly" }
+48: { note: "smiling", 3: { note: "tender", after: beat } }
+49: { note: "warm" }
+50: { note: "reverent" }
+51: { note: "warm" }
+
+# Friday.
+52: { break: true, note: "low, even" }
+53: { note: "low, even" }
+54: { note: "low, even", 2: { after: beat } }
+55: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: breath }, 3: { after: beat } }
+56: { note: "sorrowful, quiet", 0: { after: breath } }
+57: { note: "sorrowful, quiet", 1: { after: beat }, 2: { after: beat }, 4: { after: beat } }
+58: { note: "low, even", 3: { note: "reverent", after: breath } }
+59: { note: "uneasy" }
+60: { note: "rueful" }
+61: { note: "kindly" }
+62: { note: "reverent", 0: { after: beat } }
+
+# The Holy Land.
+63: { break: true, note: "peaceful" }
+64: { note: "peaceful", 2: { note: "reverent", after: beat } }
+65: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+66: { note: "with quiet joy", 1: { after: held } }
