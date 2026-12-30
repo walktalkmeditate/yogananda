@@ -1,0 +1,109 @@
+# Chapter 4, My Interrupted Flight Toward the Himalayas.
+# Three schoolboys in English suits, run to earth by an older brother. Dry and fond throughout, with two still places:
+# the sadhu whose arm is cut off, and the tutor remembering his guru. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "conspiring", 1: { after: beat } }
+2: { note: "dryly amused", 4: { note: "quiet" }, 5: { note: "longing", after: beat } }
+4: { note: "dryly amused" }
+5: { 0: { note: "suspicious" } }
+6: { note: "dryly amused" }
+7: { 3: { note: "dryly amused" } }
+8: { 0: { note: "earnest" }, 2: { note: "earnest" } }
+
+# The train.
+9: { break: true }
+10: { 0: { note: "enchanted" }, 2: { note: "enchanted" }, 3: { note: "enchanted" }, 4: { note: "enchanted", after: breath } }
+11: { note: "dryly amused" }
+12: { 0: { note: "careful, offhand" }, 2: { note: "careful, offhand" }, 3: { note: "careful, offhand" } }
+13: { 4: { after: breath }, 5: { after: beat } }
+14: { note: "forlorn" }
+15: { note: "forlorn" }
+16: { note: "steady, challenging", 1: { after: breath } }
+18: { note: "earnest", 2: { after: breath } }
+19: { note: "confident" }
+21: { note: "official" }
+22: { 0: { note: "certain" }, 1: { note: "dryly amused" }, 2: { note: "dryly amused" } }
+24: { 0: { note: "official" }, 2: { note: "official" } }
+25: { 0: { note: "innocent, impudent" }, 1: { note: "innocent, impudent" }, 2: { note: "dryly amused" }, 3: { note: "innocent, impudent" } }
+27: { note: "official" }
+28: { note: "innocent, impudent" }
+29: { note: "official" }
+30: { note: "innocent, impudent", 0: { after: beat } }
+31: { note: "with a chuckle held back" }
+32: { 1: { note: "plain" }, 2: { note: "plain" }, 3: { note: "plain", after: breath } }
+33: { 0: { note: "reproachful" }, 2: { note: "reproachful" } }
+35: { 3: { note: "in wonder", after: breath }, 6: { after: breath } }
+
+# The officer's story.
+38: { break: true, note: "grave", 5: { after: breath }, 8: { after: beat } }
+39: { note: "grave", 1: { after: breath } }
+40: { note: "gentle, untroubled", 0: { after: beat } }
+41: { note: "ashamed" }
+42: { 0: { note: "gentle, untroubled" }, 2: { note: "gentle, untroubled" }, 3: { note: "gentle, untroubled", after: held }, 4: { note: "in wonder", after: beat } }
+43: { note: "gentle, untroubled", 1: { after: breath } }
+44: { note: "in wonder", 2: { after: beat } }
+45: { note: "humbled", 2: { after: beat } }
+46: { 2: { note: "dryly amused" } }
+47: { note: "reflective", 1: { after: breath } }
+48: { note: "rueful" }
+50: { 0: { note: "conspiring" }, 1: { note: "conspiring" } }
+52: { note: "gloomy", 0: { after: breath } }
+54: { 0: { note: "soothing" }, 2: { note: "soothing" }, 3: { note: "soothing" } }
+55: { 2: { note: "certain", after: beat } }
+
+# The pundit's courtyard.
+56: { break: true }
+59: { note: "self-important" }
+60: { 0: { note: "certain, reverent" }, 1: { note: "certain, reverent" }, 2: { note: "certain, reverent", after: beat } }
+61: { 1: { after: breath } }
+62: { note: "pleading", 0: { after: beat } }
+63: { note: "in wonder", 2: { after: breath } }
+64: { 0: { note: "dry" }, 1: { note: "with certainty", after: beat } }
+65: { note: "with quiet joy" }
+67: { 0: { note: "scoffing" }, 3: { note: "scoffing" } }
+
+# How he was caught.
+69: { break: true, note: "wry" }
+70: { note: "pleased with himself" }
+71: { note: "sorry for himself" }
+72: { note: "matter-of-fact" }
+73: { note: "pleased with himself", 0: { after: breath } }
+74: { note: "with a chuckle held back", 1: { after: breath } }
+75: { note: "pleased with himself", 5: { after: breath } }
+76: { note: "mock-solemn", 2: { after: breath }, 6: { after: beat } }
+77: { note: "with a chuckle held back" }
+78: { 0: { note: "wry" }, 2: { note: "wry", after: beat } }
+
+# The tutor.
+79: { break: true, note: "fond" }
+80: { note: "fond" }
+81: { note: "warm", 1: { after: breath } }
+82: { note: "warm", 3: { after: breath } }
+84: { note: "remembering, reverent", 5: { after: breath }, 7: { after: breath } }
+85: { note: "remembering, reverent", 2: { after: beat }, 6: { after: beat } }
+86: { note: "reverent" }
+87: { 0: { note: "easy, unconcerned" } }
+88: { 0: { note: "kindly" }, 2: { note: "kindly" } }
+89: { 1: { note: "certain", after: breath }, 2: { note: "certain", after: beat } }
+91: { note: "certain", 2: { after: beat } }
+92: { 0: { note: "earnest" }, 2: { note: "reverent", after: breath } }
+
+# Ramu.
+93: { break: true }
+94: { note: "tender", 2: { after: breath } }
+95: { note: "tender" }
+96: { note: "simple", 1: { after: beat } }
+97: { note: "tender" }
+98: { note: "tender" }
+99: { note: "pleading, humble", 1: { after: beat } }
+100: { note: "mild, evasive", 1: { after: breath } }
+101: { note: "humble, sure", 0: { after: breath } }
+102: { 0: { note: "smiling", after: breath }, 1: { note: "certain", after: breath }, 2: { note: "certain", after: held } }
+103: { 1: { note: "gentle, teaching" }, 2: { note: "gentle, teaching", after: held } }
+104: { 0: { note: "in wonder" }, 1: { note: "in wonder", after: beat }, 3: { after: breath } }
+105: { note: "reverent", 1: { after: breath } }
+106: { note: "reverent", 1: { after: beat } }
+107: { note: "smiling, grateful", 0: { after: beat } }

@@ -2,6 +2,7 @@
 
     tools/book/.venv/bin/python tools/voice/script.py 10                  every phrase, to private/voice/ch10.*
     tools/book/.venv/bin/python tools/voice/script.py 10 again 007 123    only those phrases, to private/voice/again.*
+    tools/book/.venv/bin/python tools/voice/script.py 10 --batches        what is still to record, to private/voice/queue/ch10-*.*
     tools/book/.venv/bin/python tools/voice/script.py 10 --lines          lists the lines with their numbers, for writing the direction
 
 The direction, tools/voice/directions/ch10.yaml, holds only numbers and notes, so it carries none of the book's text.
@@ -17,12 +18,29 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 CLONE = Path(os.environ.get("PILGRIMAGE", Path.home() / "GitHub/momentmaker/thepilgrimage")) / "tools/voice-clone"
 sys.path.insert(0, str(CLONE))
-NUMBERS = "Zero One Two Three Four Five Six Seven Eight Nine Ten".split()
+SMALL = "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split()
+TENS = "- - Twenty Thirty Forty".split()
+BATCH = 45
+"""Phrases recorded in one go. A run that is stopped starts again from its first, so it can't be much longer."""
 LONGEST = 220
 """Characters in a phrase, unless one line is longer. In a long phrase the voice forgets to be slow."""
 SENTENCE_S, PARAGRAPH_S, SCENE_S, HELD_S = 0.45, 0.8, 1.6, 0.9
 REST_S = {"breath": 0.7, "beat": 1.1, "held": 1.4}
 """How long the silences are, in seconds."""
+
+
+def number_word(n: int) -> str:
+    if n < len(SMALL):
+        return SMALL[n]
+    return TENS[n // 10] + (f"-{SMALL[n % 10].lower()}" if n % 10 else "")
+
+
+def batches(reading: list[dict], size: int = BATCH) -> list[list[dict]]:
+    """A chapter in parts of about the same length, none longer than `size`."""
+    many = -(-len(reading) // size)
+    short, longer = divmod(len(reading), many)
+    starts = [i * short + min(i, longer) for i in range(many + 1)]
+    return [reading[a:b] for a, b in zip(starts, starts[1:])]
 
 
 def spoken(text: str) -> str:
@@ -40,6 +58,7 @@ def quiet(text: str, run_on: bool = False) -> str:
     """The words as they should be read quietly: a rest at each turn, and nothing shouted."""
     text = text.translate(str.maketrans("“”‘’", '"\"\'\''))
     text = re.sub(r"(?<!\w)'|'(?!\w)|\"", "", text)
+    text = re.sub(r"\$(\d[\d,]*)(?:\.(?!\d))?", r"\1 dollars", text)
     text = re.sub(r"\s*\(([^)]*)\)(?=[.?!,;:]|$)", r", \1", text)
     text = re.sub(r"\s*\(([^)]*)\)", r", \1,", text)
     text = re.sub(r"!(?=—)", "", text)
@@ -64,7 +83,7 @@ def as_read(paragraphs: list[list[str]], direction: dict, names: dict[str, str])
             [
                 {
                     "printed": sentence,
-                    "text": said(quiet(sentence), names),
+                    "text": said(quiet(sentence.rstrip(",") if line.get("runs_on") else sentence), names),
                     "note": ", ".join(filter(None, [direction["every"], line.get("note", entry.get("note"))])),
                     "after": line.get("after"),
                 }
@@ -100,13 +119,14 @@ def as_script(reading: list[dict]) -> tuple[str, dict]:
     return script, {"version": 2, "slug": "yogananda-lines", "paragraphs": {str(n): {"note": line["note"]} for n, line in enumerate(reading, 1)}}
 
 
-def write(reading: list[dict], name: str, only: list[str]) -> None:
-    """Writes a script, or only some of its lines, to private/voice/."""
+def write(reading: list[dict], name: str, only: list[str], folder: str = "") -> None:
+    """Writes a script, or only some of its lines, to private/voice/ or a folder in it."""
     if stray := set(only) - {line["id"] for line in reading}:
         raise SystemExit(f"no line {', '.join(sorted(stray))}")
     reading = [line for line in reading if not only or line["id"] in only]
     script, score = as_script(reading)
-    out = ROOT / "private/voice"
+    out = ROOT / "private/voice" / folder
+    out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.md").write_text(script, "utf-8")
     (out / f"{name}.direction.json").write_text(json.dumps(score, ensure_ascii=False, indent=1), "utf-8")
     (out / f"{name}.reading.json").write_text(json.dumps(reading, ensure_ascii=False, indent=1), "utf-8")
@@ -118,14 +138,20 @@ def names_as_said() -> dict[str, str]:
     return dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
 
 
+def verses(units: list[str]) -> list[str]:
+    """A poem's lines. One that ends without a mark still has a small rest, unless the direction says that it runs on."""
+    return [re.sub(r"(?<=\w)$", ",", spoken(unit)) for unit in units]
+
+
 def lines_of(number: int) -> list[list[str]]:
     """The chapter's title and paragraphs, each cut into its lines."""
     from clone_tts import split_sentences
 
     book = json.loads((ROOT / "private/book/aoay-1946.json").read_text("utf-8"))
     chapter = next(c for c in book["chapters"] if int(c["number"]) == number)
-    title = f"Chapter {NUMBERS[number]}. {chapter['title'].strip()}."
-    return [split_sentences(p) for p in [title] + [spoken(" ".join(u["text"] for u in b["units"])) for b in chapter["blocks"]]]
+    title = f"Chapter {number_word(number)}. {chapter['title'].strip()}."
+    blocks = [(b["type"], [u["text"] for u in b["units"]]) for b in chapter["blocks"]]
+    return [split_sentences(title)] + [verses(units) if kind == "stanza" else split_sentences(spoken(" ".join(units))) for kind, units in blocks]
 
 
 def directed(number: int) -> tuple[list[dict], dict[str, str]]:
@@ -143,6 +169,13 @@ def main() -> None:
             print(f"[{i}] " + " ".join(f"({k}) {s}" for k, s in enumerate(sentences)))
         return
     reading, _ = directed(number)
+    if rest == ["--batches"]:
+        given = ROOT / f"private/voice/render-ch{number:02}/takes.json"
+        recorded = set(json.loads(given.read_text("utf-8")).values()) if given.exists() else set()
+        missing = [line for line in reading if line["text"] not in recorded]
+        for part in batches(missing) if missing else []:
+            write(part, f"ch{number:02}-{part[0]['id']}", [], "queue")
+        return
     write(reading, rest[0] if rest else f"ch{number:02}", rest[1:])
 
 

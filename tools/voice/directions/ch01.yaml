@@ -1,0 +1,88 @@
+# Chapter 1, My Parents and Early Life.
+# A man remembering his childhood with love and some amusement. It opens grandly, comes down to a home in Bengal, and
+# turns quiet each time Lahiri Mahasaya enters. The visions are plain and near, never grand. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 1: { note: "with love", after: breath } }
+2: { note: "wondering", 2: { after: beat } }
+3: { 4: { after: breath }, 5: { note: "amused" } }
+4: { note: "gently amused", 2: { note: "tender" } }
+5: { 3: { note: "certain" }, 4: { note: "certain", after: breath } }
+
+# The family.
+7: { break: true, 3: { after: breath } }
+8: { note: "warm" }
+9: { note: "warm", 3: { note: "tender", after: breath }, 5: { note: "tender", after: beat } }
+12: { 2: { note: "dryly amused", after: breath } }
+13: { 0: { note: "patient" } }
+14: { 0: { note: "wounded, dignified", after: breath }, 1: { note: "dryly amused" } }
+15: { 0: { note: "amused" }, 4: { after: breath } }
+16: { 0: { note: "pleading, sweet" } }
+17: { 0: { note: "firm" }, 1: { note: "firm" }, 3: { note: "remembering" }, 5: { after: breath } }
+18: { 0: { note: "warm" }, 2: { note: "earnest" } }
+19: { note: "giving in, amused", 3: { after: beat } }
+20: { 4: { note: "fond" } }
+21: { 6: { after: breath } }
+24: { 0: { note: "calm, untroubled" }, 2: { note: "calm, untroubled" }, 3: { note: "calm, untroubled", after: beat } }
+
+# Abinash and the field.
+25: { break: true, 0: { note: "reverent" }, 2: { after: breath } }
+27: { note: "drawing him in", 0: { after: breath } }
+29: { note: "telling an old story" }
+30: { note: "skeptical, dry" }
+31: { note: "telling an old story", 4: { note: "longing" }, 5: { note: "longing", after: beat } }
+32: { note: "in wonder", 1: { after: breath }, 2: { after: beat } }
+33: { 0: { note: "calm, commanding", after: breath }, 1: { note: "in wonder" }, 2: { note: "in wonder" }, 3: { note: "overcome" }, 4: { note: "overcome", after: breath }, 5: { note: "in wonder", after: breath } }
+34: { note: "humbled, earnest", 3: { after: breath } }
+35: { note: "joyful" }
+36: { note: "telling an old story", 3: { after: beat } }
+37: { 0: { note: "calm, commanding", after: breath }, 2: { note: "kindly" } }
+38: { note: "warm", 3: { note: "certain, tender", after: held } }
+
+# The picture.
+39: { break: true, note: "reverent" }
+40: { note: "reverent", 3: { note: "in wonder" }, 7: { after: breath }, 8: { note: "tender, near", after: beat } }
+41: { 2: { after: breath }, 3: { note: "grave", after: breath } }
+42: { 0: { note: "urgent, close" }, 2: { note: "urgent, close", after: breath } }
+43: { note: "in wonder", 1: { after: breath } }
+44: { note: "with deep gratitude", 0: { after: beat } }
+46: { note: "reverent" }
+47: { 2: { note: "wondering", after: breath } }
+48: { note: "dryly amused", 3: { note: "wondering", after: breath } }
+49: { 1: { after: breath } }
+50: { note: "calm, certain", 1: { after: beat } }
+51: { note: "humbled, earnest" }
+52: { note: "kindly", 1: { after: breath } }
+54: { note: "reverent", 4: { after: breath } }
+
+# The light behind closed eyes.
+55: { break: true }
+56: { 0: { note: "wondering", after: breath }, 2: { note: "in wonder" }, 3: { note: "in wonder" } }
+57: { 0: { note: "in wonder" } }
+58: { 0: { note: "calm, far away", after: breath } }
+59: { 0: { note: "longing" }, 1: { after: beat } }
+60: { note: "in wonder", 0: { after: breath } }
+61: { 0: { note: "calm, far away" }, 1: { note: "calm, far away", after: held } }
+62: { note: "longing", 0: { after: beat } }
+63: { 1: { note: "with quiet joy", after: beat } }
+
+# The boil and the kites.
+64: { break: true }
+65: { note: "teasing" }
+66: { note: "matter-of-fact" }
+67: { note: "scoffing" }
+68: { 0: { note: "indignant" } }
+69: { 1: { after: breath } }
+70: { note: "slow, resolute", 0: { after: beat } }
+71: { 2: { note: "startled" }, 4: { after: breath } }
+72: { 2: { note: "grave", after: breath } }
+73: { note: "thoughtful", 1: { after: beat } }
+75: { 0: { note: "playful" } }
+76: { note: "simple, sure", 0: { after: breath } }
+77: { 0: { note: "teasing" } }
+78: { 0: { note: "simple, sure" } }
+80: { 3: { after: breath } }
+81: { 0: { note: "doubtful" }, 1: { note: "doubtful" } }
+83: { 0: { note: "in awe" }, 1: { note: "in awe", after: beat }, 2: { note: "amused" } }

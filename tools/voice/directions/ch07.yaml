@@ -1,0 +1,56 @@
+# Chapter 7, The Levitating Saint.
+# The lightest of the early saints: he is funny, and it costs him nothing. The levitation is mentioned and passed over.
+# What stays is his joke about renunciation, which isn't one, and what he says at parting. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 0: { note: "impressed" } }
+2: { note: "smiling" }
+3: { note: "amused" }
+4: { 0: { note: "pleased with himself" } }
+5: { note: "impressed", 3: { after: breath }, 4: { note: "peaceful", after: beat } }
+6: { 0: { note: "doubtful" } }
+7: { note: "fond" }
+8: { note: "puzzled, sincere" }
+9: { note: "matter-of-fact", 2: { note: "reverent", after: breath } }
+11: { note: "amused" }
+
+# The top floor.
+12: { break: true }
+13: { 0: { note: "genial", after: breath }, 2: { note: "genial" }, 3: { note: "genial" }, 4: { note: "genial" }, 5: { note: "genial", after: breath } }
+14: { note: "reflective" }
+16: { note: "genial", 0: { after: beat } }
+17: { note: "reverent", 4: { after: breath } }
+18: { 0: { after: beat } }
+19: { 0: { note: "gentle, teaching" }, 2: { note: "gentle, teaching", after: beat } }
+20: { 1: { note: "amused" } }
+22: { 0: { note: "delighted" }, 2: { note: "warm" }, 3: { note: "warm", after: breath } }
+23: { note: "genial" }
+24: { note: "certain", 1: { after: breath } }
+25: { note: "remembering", 1: { after: breath }, 2: { after: beat } }
+27: { 0: { note: "genial", after: breath }, 1: { note: "genial" }, 2: { note: "amused" } }
+
+# Mirabai.
+28: { break: true, note: "peaceful" }
+30: { 0: { note: "simple, devoted", after: beat } }
+32:
+  note: "simple, devoted"
+  1: { after: breath }
+  3: { after: breath }
+  5: { after: breath }
+  7: { after: breath }
+  9: { after: breath }
+  11: { after: beat }
+  12: { note: "with love", runs_on: true }
+  13: { note: "with love", after: held }
+33: { 2: { note: "warm", after: breath } }
+
+# Who has given up what.
+34: { 0: { note: "ardent" }, 2: { note: "ardent" } }
+35: { 0: { note: "mild, amused", after: breath }, 2: { note: "certain", after: breath }, 3: { note: "certain" }, 4: { note: "certain" }, 5: { note: "certain", after: breath }, 6: { note: "mild, amused" }, 7: { note: "mild, amused", after: beat } }
+36: { note: "amused" }
+37: { note: "gentle, certain", 0: { after: breath }, 3: { after: breath }, 4: { note: "with complete trust", after: beat } }
+38: { note: "warm" }
+39: { break: true, note: "remembering", 1: { after: breath } }
+40: { note: "kindly, foretelling", 0: { after: breath }, 1: { after: breath }, 2: { after: held } }
