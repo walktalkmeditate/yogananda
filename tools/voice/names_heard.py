@@ -57,10 +57,13 @@ def apart(one: str, other: str) -> float:
 
 def astray(right: str, heard: str) -> float:
     """How far the nearest thing to a name in what was heard is from how it should sound: 0 is the same, 1 is nothing like it."""
-    name = tokens(right)
-    row = [0.0] * (len(tokens(heard)) + 1)
+    return min(distance(tokens(way), tokens(heard)) for way in right.split(" or "))
+
+
+def distance(name: list[str], heard: list[str]) -> float:
+    row = [0.0] * (len(heard) + 1)
     for sound in name:
         above, row = row, [row[0] + GAP]
-        for i, other in enumerate(tokens(heard)):
+        for i, other in enumerate(heard):
             row.append(min(above[i] + apart(sound, other), above[i + 1] + GAP, row[i] + GAP))
     return min(row) / len(name)
