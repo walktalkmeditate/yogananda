@@ -44,6 +44,7 @@ def _mend(text: str, mending: Mending, unused: set[str]) -> str:
     text = re.sub(r"(?<=[\w.,!?;*’)])“(?=\s|$|[’)*.,;—-])", "”", text)
     text = re.sub(r"(?<=[\w*”])- (?=[\w*“])| -(?=[\w*])", "-", text)
     text = re.sub(r"(?<=[”’!?.,)])(\*?)-(?=[\w*“’])|(?<=\w)()-(?=“)", r"\1—", text)
+    text = re.sub(r"(?<=\w)-$", "—", text, flags=re.M)
     for pair in mending.dashes:
         text = _swap(text, pair.replace("—", "-"), pair, pair, unused)
     for title in mending.capitals:

@@ -92,3 +92,7 @@ def test_a_footnote_is_mended_too():
 def test_the_small_words_of_a_title_are_small():
     work = Work("w", "1", "W", [Chapter(1, "The Heart Of A Stone Image"), Chapter(2, "Luther Burbank — A Saint Amidst The Roses")])
     assert [chapter.title for chapter in mend_work(work, Mending()).chapters] == ["The Heart of a Stone Image", "Luther Burbank — A Saint Amidst the Roses"]
+
+
+def test_a_hyphen_at_the_end_of_a_verse_was_a_dash():
+    assert mended("And many a brightly smiling morn-\nBut still my soul") == "And many a brightly smiling morn—\nBut still my soul"
