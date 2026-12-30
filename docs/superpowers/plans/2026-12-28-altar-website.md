@@ -12,7 +12,7 @@
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. The author picks at `npm run pick`. | The author has picked 366. |
 | 6 | **The altar site.** Today's line, read or heard, day pages with share cards, the year, saving. | Every date has a page and a voice, and saves survive a reload. |
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
-| 8 | **Launch.** | The author has said go, and the live short links are tested. The book and the four altar portraits were cleared by the author on 2026-12-29. |
+| 8 | **Launch.** | The author has said go, and the old short links are gone. The book and the four altar portraits were cleared by the author on 2026-12-29. |
 
 **Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, 30.6 minutes, with the names matched to how the author says them in their own episodes, and waits for the author's ear. The author has heard it and cleared the book on 2026-12-29, so the other 47 chapters are being recorded the same way: about 21 hours, two and a half days of the Mac mini's time. Then decide where the sound lives: at 64 kbps the whole book, about 22 hours, is about 640 MB, which fits beside the site's files (25 MiB a file, so the longest chapters are made at 48), or it goes to R2, where a part of a file can be sent without reading all of it.
 
@@ -24,7 +24,7 @@
 
 ## The live short links
 
-Read from the live database on 2026-12-29: `100`, `austin`, `autobiography`, `ay`, `chants`, `daily`, `dallas`, `meditation`, `pilgrim`, `pranaba` and `radio`. No page may take one of these names, and none does.
+Read from the live database on 2026-12-29: `100`, `austin`, `autobiography`, `ay`, `chants`, `daily`, `dallas`, `meditation`, `pilgrim`, `pranaba` and `radio`. No page takes one of these names. They belong to an old project, and the author said on 2026-12-29 that they can go. That is part of launching: take the short-link code out of the Worker, then the table. The `/d/` links to Temple of Joy are a separate matter, to ask about then.
 
 ## Needed from the author
 
