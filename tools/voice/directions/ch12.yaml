@@ -1,0 +1,218 @@
+# Chapter 12, Years in My Master's Hermitage.
+# The longest chapter: ten years told as small scenes. Sri Yukteswar is dry, exact and unhurried, never angry even when
+# he is severe, and very funny. The narrator's love for him is under every line and hardly ever said. Between scenes
+# there is real silence, so the listener can rest. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 0: { note: "cool", after: breath } }
+2: { 0: { note: "humble" } }
+3: { note: "cool" }
+4: { note: "earnest" }
+5: { note: "softening" }
+6: { note: "earnest" }
+7: { note: "even" }
+8: { 0: { note: "meek" }, 1: { note: "dryly amused" }, 2: { note: "dryly amused" }, 3: { note: "dryly amused" } }
+9: { note: "foretelling", 1: { after: beat } }
+11: { note: "even" }
+12: { note: "earnest", 1: { after: breath } }
+13: { note: "even" }
+14: { note: "earnest, bold", 0: { after: beat } }
+15: { note: "dryly amused", 4: { after: breath } }
+16: { 0: { note: "even" }, 1: { after: breath } }
+17: { note: "with great compassion", 0: { after: held } }
+18: { note: "peaceful", 1: { after: beat } }
+
+# The house.
+19: { break: true, 0: { note: "even" } }
+20: { note: "in wonder", 0: { after: beat } }
+21: { 0: { note: "reverent" }, 1: { note: "reverent" }, 2: { note: "reverent", after: breath } }
+22: { note: "reverent" }
+23: { note: "warm" }
+25: { 2: { note: "peaceful", after: breath } }
+26: { note: "even, simple", 5: { note: "reverent" }, 7: { note: "smiling", after: breath } }
+27: { note: "smiling" }
+29: { 0: { note: "twinkling" }, 2: { note: "dryly amused" }, 3: { note: "dryly amused" }, 4: { note: "dryly amused", after: breath }, 5: { note: "certain", after: beat } }
+30: { note: "dryly amused", 2: { after: breath }, 3: { note: "certain", after: beat } }
+31: { note: "dryly amused", 3: { after: breath }, 4: { note: "certain" }, 5: { note: "certain", after: breath } }
+32: { note: "peaceful", 0: { after: breath }, 2: { after: beat } }
+
+# The initiation, and home.
+33: { break: true, note: "reverent", 1: { after: breath }, 2: { note: "in wonder", after: beat }, 3: { note: "blissful", after: breath } }
+35: { 1: { note: "tender" }, 2: { note: "tender", after: beat } }
+36: { note: "tender, grateful", 2: { after: breath }, 5: { after: beat } }
+38: { note: "dryly amused" }
+
+# A day at the ashram.
+39: { break: true, note: "warm", 3: { note: "with a chuckle held back", after: breath }, 5: { note: "peaceful", after: beat } }
+40: { note: "remembering", 1: { note: "with love" }, 2: { note: "with love", after: beat } }
+41: { note: "warm" }
+43: { note: "warm", 3: { after: breath } }
+45: { 4: { note: "dry" }, 5: { note: "dry" } }
+46: { note: "reverent", 3: { after: breath }, 5: { after: breath }, 7: { after: beat } }
+47: { note: "reverent", 2: { after: breath }, 4: { note: "certain", after: breath } }
+48: { note: "tender" }
+49: { note: "warm", 2: { note: "with quiet joy" }, 3: { note: "with quiet joy", after: beat } }
+
+# How to outwit a mosquito.
+50: { break: true, note: "mock-solemn" }
+51: { note: "amused" }
+52: { note: "mock-solemn" }
+53: { note: "mock-solemn" }
+54: { 1: { after: breath }, 2: { note: "uneasy", after: breath } }
+55: { note: "uneasy", 3: { after: breath }, 4: { after: beat } }
+56: { 0: { note: "amused, dry", after: breath }, 1: { note: "amused, dry" }, 2: { note: "amused, dry" }, 4: { note: "amused, dry" }, 5: { note: "amused, dry" }, 6: { note: "certain", after: beat } }
+57: { note: "meek", 1: { after: breath } }
+58: { note: "reflective" }
+59: { break: true, note: "peaceful", 4: { note: "mock-solemn" }, 5: { note: "mock-solemn" }, 6: { note: "mock-solemn" } }
+60: { note: "dry", 0: { after: breath } }
+61: { note: "startled" }
+62: { note: "certain", 0: { after: beat } }
+64: { 0: { note: "gentle, teaching", after: breath }, 2: { note: "gentle, teaching" }, 3: { note: "gentle, teaching" }, 4: { note: "gentle, teaching" }, 5: { note: "gentle, teaching" }, 6: { note: "gentle, teaching" }, 7: { note: "gentle, teaching", after: beat } }
+66: { note: "gentle, teaching" }
+67: { note: "dryly amused" }
+
+# The cobra.
+68: { break: true }
+69: { note: "low, even", 2: { after: breath }, 3: { after: breath }, 7: { after: breath }, 8: { after: beat } }
+70: { note: "in wonder", 1: { after: beat } }
+
+# Too thin.
+71: { break: true }
+72: { note: "cool" }
+73: { note: "rueful" }
+74: { note: "certain", 0: { after: breath }, 1: { after: beat } }
+76: { note: "with quiet joy", 0: { after: breath }, 1: { after: breath } }
+77: { note: "dryly amused" }
+78: { note: "plaintive" }
+79: { note: "sly, kind" }
+81: { note: "sly, kind" }
+83: { note: "sly, kind", 0: { after: breath } }
+84: { note: "earnest" }
+85: { note: "sly, kind" }
+87: { note: "plaintive" }
+88: { 1: { note: "sly, kind" }, 2: { note: "sly, kind" } }
+89: { note: "exasperated" }
+90: { note: "gentle, teaching", 0: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+91: { note: "in awe", 0: { after: breath } }
+92: { 0: { note: "certain", after: held } }
+93: { note: "in wonder", 1: { after: breath } }
+94: { 0: { note: "startled" }, 1: { note: "startled" }, 2: { note: "startled" } }
+96: { note: "reverent", 1: { after: beat } }
+97: { note: "gentle, teaching" }
+
+# Three buildings in the mind.
+98: { break: true }
+99: { 0: { note: "cool", after: breath } }
+100: { 0: { note: "protesting" }, 2: { note: "protesting" } }
+101: { note: "even", 2: { after: beat } }
+103: { note: "helpless, amused" }
+104: { note: "even", 4: { after: breath } }
+105: { note: "with love" }
+106: { note: "foretelling", 0: { after: breath }, 1: { note: "dry", after: beat } }
+107: { note: "in wonder", 3: { after: beat } }
+
+# What he was like.
+109: { break: true, note: "warm", 2: { after: breath }, 4: { note: "dry" }, 5: { note: "dry" } }
+111: { 0: { note: "even" }, 1: { note: "even" }, 2: { note: "even" }, 3: { note: "even", after: breath } }
+112: { 2: { note: "amused" }, 3: { note: "amused", after: breath } }
+113: { note: "reverent", 5: { after: breath } }
+114: { note: "reverent", 4: { after: breath } }
+116: { note: "with love", 2: { after: breath }, 3: { after: breath } }
+117: { 0: { note: "quiet, calling them in" }, 1: { note: "quiet, calling them in", after: beat } }
+118: { note: "with great compassion", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: held } }
+119: { note: "warm" }
+122: { 4: { note: "amused", after: breath } }
+124: { note: "gentle, teaching" }
+
+# The hammer.
+127: { break: true, note: "wry" }
+128: { note: "even, dry", 2: { after: breath } }
+129: { note: "wry" }
+132: { note: "even, dry", 1: { after: breath }, 3: { after: breath } }
+133: { note: "wry" }
+134: { note: "even", 2: { after: breath } }
+135: { note: "grateful", 0: { after: breath }, 3: { after: breath } }
+136: { 2: { note: "gentle, teaching", after: breath } }
+138: { note: "even", 2: { after: breath }, 3: { note: "kindly", after: breath }, 5: { note: "kindly", after: breath }, 7: { note: "foretelling" }, 8: { note: "foretelling", after: breath }, 9: { note: "rueful, smiling" } }
+139: { note: "reverent", 1: { after: beat } }
+140: { break: true, note: "amused", 5: { note: "between tears and laughter" } }
+142: { note: "amused" }
+143: { note: "hurt" }
+144: { 0: { note: "meek", after: beat } }
+145: { note: "with love", 1: { after: breath } }
+146: { note: "wry" }
+147: { 0: { note: "even, dry" } }
+149: { 0: { note: "wry" }, 2: { note: "wry", after: breath }, 3: { note: "reverent" } }
+150: { note: "level" }
+152: { 2: { note: "reverent" }, 3: { note: "reverent", after: breath } }
+153: { note: "with love", 3: { after: breath }, 4: { after: breath } }
+155: { note: "with love", 1: { after: breath }, 2: { after: beat } }
+
+# Kumar.
+156: { break: true }
+157: { 0: { note: "even" }, 2: { note: "even" } }
+159: { 0: { note: "even" }, 1: { note: "even" } }
+161: { 0: { note: "aggrieved" }, 1: { note: "aggrieved" } }
+162: { 0: { note: "cool", after: breath }, 2: { note: "cool" }, 3: { note: "cool" }, 4: { note: "cool", after: breath } }
+163: { note: "reflective" }
+165: { 0: { note: "stung" } }
+167: { 0: { note: "cool", after: breath } }
+168: { note: "sorrowful, quiet", 4: { after: breath } }
+170: { note: "with feeling held back", 0: { after: beat }, 1: { after: breath }, 3: { after: beat } }
+171: { note: "sorrowful, quiet" }
+172: { note: "even", 1: { after: breath } }
+
+# Men and women.
+173: { break: true }
+174: { note: "gentle, teaching", 2: { after: beat } }
+176: { note: "very dry", 1: { after: breath } }
+177: { 1: { note: "level" }, 2: { note: "level" }, 3: { note: "level" }, 4: { note: "level" } }
+179: { note: "gentle, teaching" }
+180: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 4: { note: "dry, kind", after: breath } }
+181: { note: "peaceful", 1: { after: beat } }
+
+# His mother.
+182: { break: true, note: "warm" }
+183: { note: "motherly, stubborn" }
+184: { note: "tender", 3: { after: beat } }
+185: { note: "reverent", 3: { note: "in wonder", after: breath } }
+187: { 4: { note: "certain", after: breath } }
+188: { note: "warm", 5: { note: "dry" }, 6: { note: "certain, tender", after: held } }
+
+# Visitors.
+190: { break: true, 2: { note: "dryly amused" } }
+192: { 0: { note: "stern, dry" }, 2: { note: "stern, dry", after: breath }, 3: { note: "stern, dry", after: breath }, 4: { note: "stern, dry", after: beat } }
+193: { note: "dryly amused" }
+194: { 0: { note: "polite, very dry", after: beat } }
+195: { 0: { note: "polite, very dry" }, 1: { note: "with a chuckle held back" }, 2: { note: "level" }, 3: { note: "level" }, 4: { note: "level" }, 5: { note: "level", after: beat } }
+196: { 0: { note: "defeated" }, 2: { note: "defeated", after: breath } }
+197: { note: "dryly amused", 0: { after: breath } }
+198: { note: "dry" }
+200: { note: "gentle, teaching", 0: { after: breath } }
+
+# One passage of the Gita.
+201: { break: true, note: "peaceful" }
+202: { note: "peaceful", 2: { after: beat }, 3: { after: breath }, 5: { after: beat } }
+203: { note: "quiet", 0: { after: breath } }
+205: { 0: { note: "quiet" }, 1: { note: "quiet", after: beat }, 2: { note: "peaceful", after: beat } }
+206: { note: "quiet" }
+207: { note: "humble" }
+208: { 0: { note: "with quiet joy" }, 2: { note: "with quiet joy", after: beat } }
+210: { note: "certain", 1: { after: breath }, 2: { after: beat } }
+211: { note: "wry" }
+
+# The magistrate, the deputy, and the last word.
+212: { break: true, note: "dryly amused" }
+214: { 0: { note: "blustering" }, 1: { note: "blustering" }, 2: { note: "dryly amused" } }
+215: { note: "level", 1: { after: breath }, 4: { note: "very dry", after: beat } }
+217: { 0: { note: "with a chuckle held back" }, 1: { note: "dryly amused" } }
+221: { 0: { note: "insolent" } }
+222: { 0: { note: "stung" } }
+223: { 0: { note: "stung" }, 2: { note: "stung" } }
+224: { 0: { after: breath }, 1: { note: "calm, kindly" }, 2: { note: "calm, kindly", after: beat } }
+226: { note: "reverent", 0: { after: breath }, 1: { after: held } }
+227: { 3: { note: "dry", after: breath } }
+228: { note: "reverent", 1: { after: beat } }
+229: { note: "with love", 0: { after: breath }, 1: { after: beat } }

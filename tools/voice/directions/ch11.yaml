@@ -1,0 +1,98 @@
+# Chapter 11, Two Penniless Boys in Brindaban.
+# A bet between brothers, and the happiest chapter in the book. Two boys, no money, and thirty courses for lunch. The
+# fun is in how calmly it is told. It turns still when the stranger kneels, and again at the gate. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 0: { note: "scolding, weary" }, 1: { note: "scolding, weary" }, 2: { note: "dryly amused" } }
+2: { note: "dryly amused" }
+3: { note: "calm, certain" }
+4: { note: "worldly, dry", 1: { after: breath }, 2: { after: breath } }
+5: { note: "calm, certain", 1: { after: breath }, 2: { after: beat } }
+6: { note: "remembering", 1: { note: "with feeling held back", after: beat } }
+7: { 0: { note: "worldly, dry" } }
+8: { note: "glad" }
+9: { note: "dryly amused" }
+10: { note: "worldly, dry" }
+13: { 0: { note: "wary, amused" }, 2: { note: "wary, amused", after: breath } }
+
+# The bet.
+14: { break: true }
+15: { 0: { note: "innocent" } }
+16: { note: "calm, certain" }
+17: { note: "scolding, weary" }
+18: { note: "calm, certain" }
+19: { note: "worldly, dry" }
+20: { note: "calm, certain" }
+21: { 0: { note: "worldly, dry" }, 1: { after: beat } }
+22: { note: "slow, exact", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+23: { 0: { note: "calm, certain", after: breath }, 2: { note: "grateful" }, 3: { note: "grateful" }, 4: { note: "grateful", after: breath }, 5: { note: "certain", after: breath } }
+24: { 0: { note: "worldly, dry" }, 3: { note: "worldly, dry", after: breath } }
+26: { 1: { note: "pleading" }, 2: { note: "pleading" } }
+27: { 0: { note: "stern" }, 2: { note: "stern" } }
+28: { 0: { note: "wistful" } }
+29: { 0: { note: "softened" }, 3: { note: "softened", after: beat } }
+
+# The train.
+31: { break: true, note: "dryly amused" }
+32: { note: "gloomy" }
+33: { note: "serene" }
+34: { note: "gloomy" }
+35: { note: "serene", 2: { note: "with quiet joy", after: breath } }
+37: { 0: { note: "kindly" } }
+38: { 0: { note: "blunt" } }
+39: { note: "kindly", 0: { after: breath } }
+40: { note: "polite" }
+
+# Lunch.
+42: { break: true }
+43: { 0: { note: "courteous" }, 2: { note: "courteous" }, 3: { note: "courteous" }, 4: { note: "courteous" } }
+44: { 0: { note: "courteous" }, 2: { note: "courteous" } }
+45: { 0: { note: "motherly" }, 2: { note: "motherly" }, 3: { note: "motherly" }, 4: { note: "motherly", after: beat } }
+46: { note: "with a chuckle held back" }
+47: { note: "savoring it" }
+48: { note: "with a chuckle held back" }
+49: { note: "serene, amused", 0: { after: beat } }
+50: { note: "savoring it" }
+51: { note: "grateful" }
+52: { note: "wry", 0: { after: breath } }
+
+# The tree outside.
+53: { break: true }
+54: { note: "gloomy" }
+55: { 0: { note: "serene" }, 2: { note: "reflective" }, 3: { note: "reflective", after: breath } }
+56: { note: "gloomy" }
+57: { note: "serene", 1: { after: beat } }
+59: { note: "gentle" }
+60: { note: "dryly amused" }
+61: { 0: { note: "startled" } }
+62: { note: "dry", 0: { after: breath } }
+63: { 0: { note: "with trembling joy", after: beat }, 1: { note: "with trembling joy" }, 2: { note: "in wonder" }, 3: { note: "in wonder" }, 4: { note: "in wonder", after: breath }, 5: { note: "with trembling joy" }, 6: { note: "with trembling joy", after: beat } }
+64: { 0: { note: "moved" }, 1: { note: "moved", after: held }, 2: { note: "moved", after: breath } }
+67: { note: "gentle" }
+70: { 0: { note: "gentle", after: breath } }
+71: { note: "reverent", 1: { after: beat } }
+
+# The initiation.
+72: { break: true }
+73: { note: "gentle, teaching", 1: { after: breath } }
+74: { 1: { note: "gentle, teaching" }, 2: { note: "gentle, teaching" }, 3: { note: "gentle, teaching", after: breath }, 4: { note: "gentle, teaching" }, 5: { note: "gentle, teaching", after: breath }, 6: { note: "gentle, teaching", after: beat } }
+75: { 0: { note: "with quiet joy" }, 2: { note: "with quiet joy" }, 3: { note: "with quiet joy", after: breath } }
+76: { note: "with quiet joy", 0: { after: breath }, 3: { note: "tender" }, 4: { note: "tender", after: breath } }
+77: { note: "ashamed", 1: { after: breath }, 2: { after: beat } }
+
+# Midnight.
+78: { break: true, note: "dryly amused", 2: { after: breath }, 3: { after: beat } }
+79: { 0: { note: "teasing" }, 2: { note: "teasing" } }
+80: { 0: { after: breath } }
+81: { 0: { note: "humbled" }, 2: { note: "humbled", after: beat } }
+82: { note: "wry" }
+
+# The Taj, and home to his guru.
+83: { break: true, note: "warm" }
+84: { note: "smiling" }
+85: { note: "in wonder", 1: { after: breath }, 5: { after: beat } }
+86: { note: "longing" }
+88: { note: "wry" }
+89: { break: true, note: "remembering", 0: { after: breath }, 1: { note: "with love", after: beat }, 2: { after: breath }, 3: { note: "reverent", after: held } }
