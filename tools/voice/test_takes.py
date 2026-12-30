@@ -1,5 +1,5 @@
 """tools/book/.venv/bin/python -m pytest tools/voice"""
-from takes import best, choose, misheard, takes_of
+from takes import best, choose, misheard, takes_of, words
 
 GOOD = {"wrong": [], "pitch": 104, "voiced": 0.75, "wpm": 110}
 
@@ -32,12 +32,24 @@ def test_a_piece_of_a_respelled_name_is_not_counted_either():
     assert misheard([["yah", "a"]], "those who practice Kree-yah.", {"Kriya": "Kree-yah"}) == []
 
 
+def test_what_belongs_to_a_respelled_name_is_not_counted_either():
+    assert misheard([["maha shaya's", "mahasaya's"]], "Lahili Maha-shaya's picture", {"Lahiri Mahasaya": "Lahili Maha-shaya"}) == []
+
+
 def test_a_common_word_that_is_also_a_syllable_still_counts():
     assert misheard([["day", "die"]], "this day", {"Gurudeva": "Goo-roo-day-va"}) == [["day", "die"]]
 
 
 def test_a_spelling_variant_is_not_a_mistake():
     assert misheard([["labour", "labor"], ["thy", "thigh"]], "", {}) == []
+
+
+def test_an_apostrophe_can_t_be_heard():
+    assert misheard([["mother's", "mothers"]], "my mother's hand", {}) == []
+
+
+def test_dollars_heard_as_a_sign_are_not_a_mistake():
+    assert words("about $41,250, owing") == words("about forty-one thousand two hundred fifty dollars, owing")
 
 
 def test_a_wrong_word_is_a_mistake():

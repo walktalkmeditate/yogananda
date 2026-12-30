@@ -21,13 +21,30 @@ ALIKE = [
     {"duty's", "duties"},
     {"considerest", "considerst"},
     {"good by", "goodbye"},
+    {"counsel", "council"},
+    {"son", "sun"},
+    {"sole", "soul"},
+    {"rows", "rose"},
+    {"lo", "low"},
+    {"ocher", "ochre"},
 ]
 """Words a speech recognizer can't tell apart, or spells its own way."""
 UNHURRIED_WPM = 115
 
 
 def words(text: str) -> list[str]:
+    text = re.sub(r"\$(\d+(?:,\d{3})*)", r"\1 dollars", text)
     return re.sub(r"[^a-z0-9' ]", " ", in_words(text).lower().replace("’", "'")).split()
+
+
+def sounds(text: str) -> list[str]:
+    """Its words, without the apostrophes that nobody can hear."""
+    return [word.replace("'", "") for word in words(text)]
+
+
+def bare(text: str) -> list[str]:
+    """Its words, with a name's possessive taken off."""
+    return [word.removesuffix("'s") for word in words(text)]
 
 
 def runs_through(part: list[str], whole: list[str]) -> bool:
@@ -36,12 +53,12 @@ def runs_through(part: list[str], whole: list[str]) -> bool:
 
 def misheard(wrong: list[list[str]], text: str, names: dict[str, str]) -> list[list[str]]:
     """What was truly heard wrong. A respelled name is left to the author's ear: the recognizer can't spell it."""
-    here = [sound for sound in map(words, names.values()) if runs_through(sound, words(text))]
+    here = [sound for sound in map(words, names.values()) if runs_through(sound, bare(text))]
 
     def is_name(said: list[str]) -> bool:
         return bool(said) and any(runs_through(said, sound) or runs_through(sound, said) for sound in here)
 
-    return [[said, heard] for said, heard in wrong if words(said) != words(heard) and not is_name(said.split()) and not any({said, heard} <= alike for alike in ALIKE)]
+    return [[said, heard] for said, heard in wrong if sounds(said) != sounds(heard) and not is_name(bare(said)) and not any({said, heard} <= alike for alike in ALIKE)]
 
 
 def cost(take: dict, usual_pitch: float) -> float:
