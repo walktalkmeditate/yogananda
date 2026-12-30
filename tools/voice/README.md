@@ -16,9 +16,13 @@ To write only some, give a name and the ones you want: `script.py 10 again 007 1
 
 ## Recording
 
-1. On the mini: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …`, about 45 at a time. That Mac stops a program that takes too much memory, and a stopped batch starts again from its first line.
-2. Copy the rendered folder back and run `collect.py private/voice/ch10.reading.json FOLDER ch10`, or `… lines` for the daily lines. It files each take in `private/voice/render-ch10/`, and one recorded again gets new numbers.
-3. `HEAR tools/voice/hear.py ch10` compares each take with its words.
+1. `PY tools/voice/script.py 10 --batches` writes whatever isn't recorded yet to `private/voice/queue/`, about 45 phrases at a time.
+2. On the mini, `sh ~/altar-voice/record.sh` (a copy of `record.sh`) records whatever is in its queue, batch after batch. It can be stopped and started again, and loses at most the batch it was on.
+3. `VOICE_MAC=user@address sh tools/voice/take-in.sh` sends it the new batches, brings back the finished ones, and listens to them. Each take is filed in `private/voice/render-ch10/`, and one recorded again gets new numbers.
+
+`PY tools/voice/standing.py` says where every chapter stands. If a name is spelled another way, it also says which phrases need recording again.
+
+The daily lines still go by hand: `clone_tts.py --ref ~/altar-voice/refs/breath.wav --cfg 2.6 --takes 3 --file … --direction … --slug …` on the mini, then `collect.py private/voice/lines.reading.json FOLDER lines` and `HEAR tools/voice/hear.py lines`.
 
 ## Finishing
 

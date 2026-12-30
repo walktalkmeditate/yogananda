@@ -1,0 +1,65 @@
+# Chapter 8, India's Great Scientist, J. C. Bose.
+# The driest chapter so far, and it must not sound like a lecture. Bose is a dreamer who measures things. His speech is
+# quiet conviction, and the experiments are watched with held breath: a fern, and a piece of tin. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "matter-of-fact" }
+2: { note: "wry" }
+4: { 1: { note: "matter-of-fact" }, 2: { note: "matter-of-fact" }, 3: { note: "matter-of-fact" }, 4: { note: "matter-of-fact" } }
+6: { note: "respectful", 4: { after: breath } }
+7: { note: "precise, quietly proud", 2: { after: breath }, 4: { after: breath } }
+9: { note: "precise, quietly proud", 1: { after: breath }, 3: { after: breath }, 5: { note: "in wonder", after: beat } }
+10: { note: "warm", 1: { after: breath }, 2: { note: "tender" }, 3: { note: "tender", after: beat } }
+11: { note: "kindly", 0: { after: breath } }
+
+# The Institute opens.
+13: { break: true, note: "warm", 6: { after: breath } }
+14: { note: "reverent" }
+15: { 0: { note: "solemn, simple", after: beat }, 2: { note: "solemn, simple" }, 3: { note: "in wonder" }, 4: { note: "in wonder", after: breath } }
+16: { note: "in wonder", 1: { after: breath }, 3: { note: "dry" }, 4: { note: "dry", after: breath } }
+17: { note: "solemn, simple", 1: { after: breath }, 3: { after: beat } }
+18: { note: "solemn, simple", 1: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+20: { note: "solemn, simple", 0: { after: breath }, 3: { after: beat } }
+21: { note: "solemn, simple", 3: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+22: { note: "warm" }
+23: { note: "solemn, simple", 2: { after: held } }
+24: { note: "moved", 0: { after: breath }, 1: { after: beat } }
+
+# The fern and the tin.
+25: { break: true }
+26: { note: "smiling" }
+27: { note: "watching closely", 1: { after: breath }, 3: { after: breath } }
+28: { note: "gentle", 0: { after: breath } }
+29: { note: "watching closely", 0: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+30: { 0: { note: "quietly proud" }, 1: { note: "quietly proud" }, 3: { note: "precise" }, 4: { note: "precise" }, 5: { note: "precise" }, 6: { note: "in wonder", after: breath }, 7: { note: "in wonder", after: beat } }
+32: { note: "gentle" }
+33: { note: "watching closely", 1: { after: breath }, 2: { after: breath }, 4: { after: beat } }
+34: { note: "precise" }
+36: { note: "earnest" }
+37: { note: "peaceful", 0: { after: breath }, 2: { after: beat } }
+38: { note: "respectful" }
+
+# Years later.
+39: { break: true }
+40: { note: "precise", 1: { note: "in wonder", after: breath } }
+42: { note: "plain" }
+43: { note: "plain" }
+44: { note: "in wonder", 0: { after: beat } }
+
+# Tagore's lines to him.
+45: { break: true }
+46:
+  note: "solemn, simple"
+  0: { runs_on: true }
+  1: { after: breath }
+  3: { after: breath }
+  6: { after: breath }
+  8: { after: breath }
+  10: { note: "tender" }
+  11: { note: "tender", runs_on: true }
+  12: { note: "tender", runs_on: true }
+  13: { note: "tender", after: breath }
+  14: { note: "tender", runs_on: true }
+  15: { note: "tender", after: held }
