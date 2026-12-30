@@ -1,0 +1,124 @@
+# Chapter 42, Last Days with My Guru.
+# "Yogananda, I love you always" comes at the very beginning, and everything after it is goodbye, though he will not see it.
+# The fair and its saints are read warmly, as things one looks at so as not to look elsewhere. From the telegram on, very
+# quiet, with nothing pressed. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm", 2: { note: "smiling" } }
+2: { note: "smiling" }
+3: { note: "humble, with deep feeling held back", 0: { after: breath }, 1: { after: beat } }
+4: { note: "level", 0: { after: breath }, 1: { after: beat } }
+5: { note: "pleading" }
+6: { note: "tender, almost shy", 0: { after: breath }, 1: { after: breath }, 2: { after: beat }, 3: { after: beat }, 4: { note: "with complete love", after: held } }
+7: { note: "with love", 0: { after: beat }, 4: { after: beat } }
+8: { note: "warm" }
+9: { note: "warm" }
+
+# The winter festival.
+10: { break: true, note: "warm", 2: { after: breath } }
+11: { note: "smiling" }
+12: { note: "grateful" }
+13: { note: "peaceful" }
+14: { note: "even", 0: { after: breath } }
+15: { note: "reverent" }
+16: { note: "level", 1: { note: "amused" } }
+17: { note: "peaceful", 0: { after: beat }, 2: { note: "low, even", after: beat } }
+18: { note: "level", 1: { after: breath }, 2: { note: "with love", after: beat } }
+19: { note: "with deep feeling held back", 0: { after: beat } }
+20: { note: "even" }
+21: { note: "low, even", 2: { after: breath }, 3: { note: "sorrowful, quiet", after: beat } }
+22: { note: "gentle, teaching" }
+23: { note: "pleading, close to tears" }
+24: { note: "peaceful" }
+25: { note: "with love" }
+26: { note: "easy, unconcerned" }
+27: { note: "quiet", 0: { after: beat } }
+28: { note: "easy, unconcerned" }
+29: { 0: { note: "quiet", after: beat }, 1: { note: "sorrowful, quiet", after: beat } }
+30: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+
+# The Kumbha Mela.
+31: { break: true, note: "in wonder" }
+32: { note: "in wonder" }
+33: { note: "peaceful" }
+34: { note: "peaceful", 4: { note: "reverent", after: beat } }
+35: { note: "reverent" }
+36: { note: "warm", 3: { note: "smiling" } }
+37: { note: "warm" }
+38: { note: "even" }
+39: { note: "reverent" }
+40: { note: "peaceful" }
+41: { note: "reverent" }
+42: { note: "even" }
+43: { note: "peaceful", 0: { after: breath } }
+44: { note: "even" }
+45: { note: "peaceful", 0: { after: breath } }
+46: { note: "even" }
+47: { note: "peaceful", 0: { after: held } }
+48: { note: "tender" }
+49: { note: "sorrowful, quiet", 0: { after: beat } }
+51: { note: "level" }
+52: { note: "smiling" }
+53: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+54: { note: "smiling" }
+
+# Keshabananda.
+55: { break: true, note: "peaceful" }
+56: { note: "even" }
+57: { note: "humble" }
+58: { note: "even" }
+59: { note: "warm" }
+60: { note: "earnest" }
+61: { note: "humble", 4: { note: "dryly amused" }, 5: { note: "dryly amused" }, 6: { note: "dryly amused" } }
+63: { note: "dryly amused" }
+64: { note: "warm" }
+65: { note: "smiling" }
+66: { note: "reverent" }
+67: { note: "rueful" }
+69: { note: "level", 0: { after: breath }, 1: { after: beat } }
+71: { note: "remembering" }
+72: { note: "in awe, very even", 0: { note: "with love", after: beat }, 2: { after: breath } }
+73: { note: "tender" }
+74: { note: "level, with love", 2: { after: breath }, 3: { after: beat } }
+75: { note: "tender", 1: { after: beat } }
+76: { note: "peaceful" }
+77: { note: "reverent" }
+78: { note: "peaceful", 0: { runs_on: true }, 1: { after: beat } }
+79: { note: "amused" }
+80: { note: "dryly amused" }
+81: { note: "warm" }
+
+# Puri.
+82: { break: true, note: "low, even" }
+83: { 0: { note: "level", after: beat }, 1: { note: "low, even" }, 2: { note: "with deep feeling held back" }, 3: { note: "low, even" } }
+84: { note: "very tender, far away", 0: { after: beat }, 1: { after: held } }
+85: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat } }
+86: { note: "low, even", 1: { after: breath }, 3: { after: beat } }
+87: { note: "sorrowful, quiet", 0: { after: beat } }
+88: { note: "low, even", 0: { after: beat } }
+89: { note: "low, even" }
+90: { note: "low, even", 0: { after: beat } }
+91: { note: "sorrowful, quiet", 1: { after: breath }, 2: { after: breath }, 3: { note: "very tender, far away", after: beat }, 4: { note: "very tender, far away", after: beat } }
+92: { note: "reverent, very quiet", 0: { after: beat }, 1: { after: breath }, 2: { after: beat }, 3: { after: breath }, 4: { after: beat } }
+93: { note: "sorrowful, quiet", 0: { after: held } }
+94: { note: "low, even" }
+
+# What the newspaper said.
+95: { break: true, note: "even" }
+96: { note: "even" }
+97: { note: "even" }
+98: { note: "reverent", 0: { after: beat }, 1: { after: beat } }
+
+# After him.
+99: { break: true, note: "sorrowful, quiet" }
+100: { note: "sorrowful, quiet" }
+101: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat }, 3: { after: beat } }
+102: { note: "heavy" }
+103: { note: "with deep feeling held back", 0: { after: beat } }
+104: { note: "low, even", 0: { after: beat } }
+105: { note: "level" }
+106: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat } }
+107: { note: "even" }
+108: { 0: { note: "heavy", after: breath }, 1: { note: "sorrowful, quiet", after: breath }, 2: { note: "sorrowful, quiet", after: held } }

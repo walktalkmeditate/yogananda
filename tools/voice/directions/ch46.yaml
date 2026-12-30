@@ -1,0 +1,108 @@
+# Chapter 46, The Woman Yogi Who Never Eats.
+# A day's hard driving through mangoes and mud, told as a comic adventure, to a small old woman on a verandah. With her
+# the voice drops almost to nothing: she is shy, plain and motherly, and answers in few words. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "smiling" }
+2: { note: "smiling" }
+3: { note: "smiling" }
+4: { note: "peaceful" }
+5: { note: "earnest" }
+6: { note: "warm" }
+7: { note: "even" }
+8: { note: "reflective" }
+9: { note: "even" }
+10: { note: "warm" }
+11: { note: "mock-solemn" }
+12: { note: "smiling" }
+13: { note: "genial" }
+14: { note: "level" }
+15: { note: "level", 0: { after: breath } }
+16: { note: "smiling" }
+17: { note: "warm" }
+
+# The road, and the mangoes.
+18: { break: true, note: "warm" }
+19: { note: "peaceful" }
+20: { note: "smiling" }
+21: { note: "smiling" }
+22: { note: "mock-solemn" }
+23: { note: "smiling" }
+24: { note: "savoring it" }
+25: { note: "smiling" }
+26: { note: "smiling" }
+27: { note: "smiling" }
+28: { note: "warm" }
+29: { note: "peaceful" }
+30: { note: "smiling" }
+31: { note: "rueful" }
+32: { note: "mock-solemn" }
+33: { note: "rueful" }
+34: { note: "smiling" }
+35: { note: "wry" }
+36: { note: "peaceful" }
+37: { note: "wry" }
+38: { note: "warm" }
+39: { note: "wry" }
+40: { note: "smiling" }
+41: { note: "relieved" }
+42: { note: "reverent" }
+43: { note: "reverent", 0: { after: beat } }
+44: { note: "tender", 5: { after: beat } }
+
+# On the verandah.
+45: { break: true, note: "reverent" }
+46: { note: "tender" }
+47: { note: "tender" }
+48: { note: "simple" }
+49: { note: "tender" }
+50: { note: "peaceful" }
+51: { note: "simple" }
+52: { note: "gentle, teaching" }
+53: { note: "humble" }
+54: { note: "simple" }
+55: { note: "tender" }
+56: { note: "simple", 0: { after: breath } }
+57: { note: "smiling" }
+58: { note: "humble", 0: { after: beat } }
+59: { note: "simple", 0: { after: beat }, 2: { after: beat } }
+60: { note: "humble" }
+61: { note: "simple", 0: { after: breath }, 1: { note: "reverent" } }
+62: { note: "puzzled, sincere" }
+63: { note: "smiling" }
+64: { note: "gentle, teaching" }
+65: { note: "simple" }
+66: { note: "tender" }
+67: { note: "peaceful" }
+
+# Her story.
+68: { break: true, note: "simple" }
+69: { note: "simple" }
+70: { note: "simple" }
+71: { note: "stung", 0: { after: beat } }
+72: { note: "cool" }
+73: { note: "simple" }
+74: { note: "humble, with deep feeling held back", 0: { after: beat } }
+75: { note: "peaceful" }
+76: { note: "simple" }
+77: { note: "kindly" }
+78: { note: "simple", 2: { note: "in awe, very even", after: beat } }
+79: { note: "with great compassion", 0: { after: beat }, 1: { note: "smiling" }, 2: { after: held } }
+80: { note: "peaceful", 0: { after: breath } }
+81: { note: "simple" }
+82: { note: "even" }
+83: { note: "simple", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: breath }, 6: { after: breath }, 7: { after: breath }, 8: { note: "with quiet joy", after: beat } }
+84: { note: "earnest" }
+85: { note: "rueful" }
+86: { note: "simple", 0: { after: breath }, 6: { note: "level", after: beat } }
+87: { note: "tender", 0: { after: beat } }
+88: { note: "simple", 0: { after: held }, 1: { after: breath }, 2: { after: beat } }
+89: { note: "reverent", 2: { after: breath }, 3: { after: beat } }
+
+# Dark.
+90: { break: true, note: "peaceful" }
+91: { note: "tender" }
+92: { note: "peaceful" }
+93: { note: "reverent", 0: { after: held } }

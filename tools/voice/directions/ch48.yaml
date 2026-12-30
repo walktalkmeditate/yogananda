@@ -1,0 +1,68 @@
+# Chapter 48, At Encinitas in California.
+# The last chapter: a house by the sea, war and the end of it, and a monk who finds he has a family. Contented, a little
+# amazed, and very peaceful. The last line is the book's, so it gets the longest silence before it. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "in wonder" }
+3: { note: "peaceful" }
+4: { note: "peaceful", 2: { after: beat } }
+5: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+6: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+7: { note: "grateful" }
+8: { note: "grateful", 1: { after: beat } }
+9: { note: "reverent", 2: { note: "peaceful", after: beat }, 3: { note: "with quiet joy", after: breath }, 4: { note: "with quiet joy", after: held } }
+10: { note: "warm" }
+
+# "O God Beautiful."
+11: { break: true, note: "warm" }
+12: { note: "warm" }
+13: { note: "cool" }
+14: { note: "smiling" }
+15: { note: "with quiet joy", 0: { note: "smiling" }, 1: { after: breath }, 3: { after: beat } }
+16: { note: "even" }
+17: { note: "even" }
+18: { note: "grateful" }
+19: { note: "warm" }
+20: { note: "smiling" }
+
+# War.
+21: { break: true, note: "low, even" }
+22: { note: "level" }
+23: { note: "low, even" }
+24: { note: "tender" }
+25: { note: "tender", 1: { after: beat } }
+26: { note: "level", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+27: { note: "peaceful" }
+28: { note: "peaceful" }
+
+# "Has it been worth it?"
+29: { break: true, note: "peaceful" }
+30: { note: "peaceful, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { note: "with love", after: held } }
+31: { note: "warm" }
+32: { note: "earnest" }
+33: { note: "level, with love", 0: { note: "smiling" }, 1: { note: "smiling" }, 2: { after: beat }, 3: { after: held }, 4: { after: beat } }
+34: { note: "humble", 0: { after: beat } }
+35: { note: "even" }
+36: { note: "level", 0: { runs_on: true }, 1: { after: breath }, 3: { after: beat } }
+37: { note: "level", 1: { after: breath }, 3: { after: beat } }
+
+# A colony by the lotus pool.
+38: { break: true, note: "peaceful" }
+39: { note: "warm" }
+40: { note: "warm" }
+41: { note: "warm" }
+42: { note: "warm" }
+43: { note: "gentle, teaching" }
+44: { note: "peaceful" }
+45: { note: "peaceful" }
+46: { note: "warm" }
+47: { note: "level, with love", 2: { after: beat } }
+48: { note: "gentle, teaching", 3: { after: breath } }
+
+# Peace.
+49: { break: true, note: "reverent", 0: { after: beat }, 1: { after: beat }, 3: { after: breath }, 4: { after: beat } }
+50: { note: "peaceful", 0: { after: breath }, 1: { after: beat } }
+51: { break: true, note: "with complete love", 0: { after: held } }

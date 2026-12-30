@@ -1,4 +1,4 @@
-from script import as_read, phrases, quiet, unbroken
+from script import as_read, phrases, quiet, said, unbroken
 
 SLOW = {"every": "very slow"}
 
@@ -99,3 +99,11 @@ def test_a_title_or_an_initial_does_not_end_a_line():
 def test_an_answer_or_an_hour_ends_its_line():
     apart = ["No.", "It is I.", "I rose at 5:00 A.M.", "Answer C or D.", "In Washington, D.C.", "Good."]
     assert unbroken(apart) == apart
+
+
+def test_a_name_inside_the_sound_of_another_is_left_alone():
+    assert said("the Rana Mahal, and Ma", {"Rana Mahal": "Rah-na Ma-hahl", "Ma": "Mah"}) == "the Rah-na Ma-hahl, and Mah"
+
+
+def test_a_shouted_name_keeps_its_ending_quiet():
+    assert quiet("MAHATMA GANDHI’S HANDWRITING") == "Mahatma Gandhi's Handwriting"

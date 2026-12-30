@@ -58,3 +58,7 @@ def test_a_title_that_runs_into_a_year_is_said_after_a_rest():
 
 def test_the_first_of_two_wars_is_said_as_one_but_i_stay_myself():
     assert in_words("World War I. I had Group I, and I left") == "World War One. I had Group One, and I left"
+
+
+def test_a_war_numbered_in_brackets_is_said_like_the_other():
+    assert in_words("the Great War (I) failed") == "the Great War One failed"

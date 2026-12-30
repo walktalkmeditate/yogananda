@@ -1,0 +1,128 @@
+# Chapter 44, With Mahatma Gandhi at Wardha.
+# A small, merry, very exact man among cows and spinning wheels. The visit is warm and full of plain things. Then his
+# teaching of nonviolence, which is read as level as he would say it, and never as a speech. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "warm", 1: { note: "smiling" } }
+3: { note: "smiling" }
+4: { note: "warm" }
+5: { note: "reverent" }
+6: { note: "warm" }
+7: { note: "peaceful" }
+8: { note: "even" }
+9: { note: "level", 0: { after: breath }, 1: { after: beat } }
+10: { note: "even" }
+11: { note: "peaceful" }
+12: { note: "smiling" }
+13: { note: "reverent" }
+
+# Mirabai.
+14: { break: true, note: "warm" }
+15: { note: "warm" }
+16: { note: "reverent" }
+17: { note: "tender", 1: { after: breath } }
+18: { note: "warm" }
+19: { note: "peaceful" }
+20: { note: "even" }
+
+# On the roof.
+21: { break: true, note: "peaceful", 3: { after: breath }, 4: { after: beat } }
+22: { note: "reverent", 3: { after: beat } }
+23: { note: "peaceful" }
+24: { note: "warm", 0: { after: breath } }
+25: { note: "gentle, teaching", 0: { after: breath }, 2: { after: beat } }
+26: { note: "warm" }
+27: { note: "even" }
+28: { note: "smiling" }
+29: { note: "smiling", 0: { after: beat } }
+
+# Cows, and other debts.
+30: { break: true, note: "warm" }
+31: { note: "peaceful" }
+32: { note: "tender", 0: { after: breath }, 5: { after: breath }, 8: { after: beat } }
+33: { note: "gentle, teaching" }
+34: { note: "gentle, teaching" }
+35: { note: "smiling" }
+36: { note: "even" }
+37: { note: "warm" }
+38: { note: "dryly amused", 0: { after: breath }, 2: { after: beat } }
+39: { note: "reverent" }
+
+# Kasturabai.
+40: { break: true, note: "reverent" }
+41: { note: "tender", 0: { after: breath }, 1: { after: breath }, 2: { after: breath } }
+42: { note: "tender", 0: { after: breath } }
+43: { note: "tender", 1: { after: breath }, 2: { after: beat } }
+44: { note: "smiling" }
+45: { note: "smiling" }
+46: { note: "smiling" }
+47: { note: "stung" }
+48: { note: "smiling" }
+49: { note: "reverent", 3: { note: "humble", after: beat } }
+
+# The cobra.
+50: { break: true, note: "warm" }
+51: { note: "earnest" }
+52: { note: "level", 0: { after: held } }
+53: { note: "earnest" }
+54: { note: "level", 0: { after: breath }, 1: { after: breath }, 2: { after: beat }, 3: { note: "smiling" } }
+55: { note: "even" }
+56: { note: "even" }
+57: { note: "warm" }
+58: { note: "warm" }
+59: { note: "warm" }
+60: { note: "even" }
+61: { note: "even" }
+62: { note: "even" }
+63: { note: "reverent" }
+64: { note: "even" }
+65: { note: "warm" }
+66: { note: "reverent" }
+
+# What he believes.
+67: { break: true, note: "even" }
+68: { note: "level", 0: { after: breath } }
+69: { note: "level", 4: { after: breath }, 6: { note: "tender" }, 7: { note: "tender", after: beat } }
+70: { note: "level", 4: { after: beat } }
+71: { note: "reverent" }
+72: { note: "peaceful" }
+73: { note: "peaceful" }
+74: { 0: { note: "with love", after: breath }, 2: { note: "with love", after: beat } }
+
+# Nonviolence.
+75: { break: true, note: "level" }
+76: { note: "level", 0: { after: held }, 1: { after: breath }, 2: { after: breath } }
+77: { note: "level", 1: { after: breath }, 2: { after: beat } }
+78: { note: "level" }
+79: { note: "level" }
+80: { note: "level", 2: { after: beat } }
+81: { note: "low, even", 5: { after: beat } }
+82: { note: "level", 0: { after: beat } }
+83: { note: "level", 0: { after: breath }, 1: { after: beat } }
+84: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 5: { after: beat } }
+85: { note: "level" }
+86: { note: "reverent", 1: { after: beat } }
+87: { note: "level", 1: { after: beat } }
+88: { note: "level", 0: { after: breath }, 3: { after: breath } }
+89: { note: "level", 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+90: { note: "even" }
+91: { note: "even", 4: { note: "tender", after: beat } }
+92: { note: "reverent", 0: { after: breath }, 5: { note: "level", after: beat } }
+93: { note: "cool" }
+94: { note: "humble", 0: { after: breath }, 4: { after: breath }, 5: { after: beat }, 10: { after: beat } }
+95: { note: "even", 4: { after: breath } }
+96: { note: "level" }
+97: { note: "level", 0: { after: breath }, 1: { after: beat } }
+98: { note: "level", 0: { after: breath } }
+99: { note: "reverent" }
+100: { note: "reverent", 0: { after: held } }
+101: { note: "low, even", 1: { after: beat } }
+
+# In his own hand.
+102: { break: true, note: "even" }
+103: { note: "even" }
+104: { note: "even" }
+105: { note: "peaceful", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }

@@ -1,9 +1,13 @@
 """Writes the batches that are still waiting again, after a name or a direction has changed. take-in.sh then sends them.
 
-    tools/book/.venv/bin/python tools/voice/refresh.py ch01-077     the batch the mini is on now, which is left alone
+    VOICE_MAC=user@address tools/book/.venv/bin/python tools/voice/refresh.py
+
+A batch the mini has begun is left alone, or what it recorded couldn't be filed.
 """
 import json
-import sys
+import os
+import subprocess
+from pathlib import Path
 
 from script import ROOT, directed, write
 
@@ -18,11 +22,12 @@ def still_wanted(old: list[dict], reading: list[dict]) -> list[dict]:
 
 
 def main() -> None:
-    now = set(sys.argv[1:])
+    there = subprocess.run(["ssh", os.environ["VOICE_MAC"], "ls altar-voice/queue"], check=True, capture_output=True, text=True).stdout.split()
+    begun = {Path(file).stem for file in there if file.endswith(".log")}
     chapters: dict[str, list[dict]] = {}
     for sent in sorted(QUEUE.glob("ch*.sent")):
         name = sent.stem
-        if name in now or (QUEUE / f"{name}.taken").exists():
+        if name in begun or (QUEUE / f"{name}.taken").exists():
             continue
         chapter = name.split("-")[0]
         if chapter not in chapters:

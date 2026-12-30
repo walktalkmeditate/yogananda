@@ -44,9 +44,8 @@ def spoken(text: str) -> str:
 
 
 def said(line: str, names: dict[str, str]) -> str:
-    for name, sound in names.items():
-        line = re.sub(rf"\b{name}\b", sound, line)
-    return line
+    longest_first = sorted(names, key=len, reverse=True)
+    return re.sub(rf"\b(?:{'|'.join(map(re.escape, longest_first))})\b", lambda name: names[name[0]], line) if names else line
 
 
 def quiet(text: str, run_on: bool = False) -> str:
@@ -63,7 +62,7 @@ def quiet(text: str, run_on: bool = False) -> str:
     text = re.sub(r"!(?=—)", "", text)
     text = re.sub(r"(?<=\bO)!|!(?=\s+[a-z])", ",", text).replace("!", ".")
     text = in_words(text)
-    text = re.sub(r"\b[A-Z]{2,}\b", lambda word: word[0].capitalize(), text)
+    text = re.sub(r"\b[A-Z]{2,}(?:'S)?\b", lambda word: word[0].capitalize(), text)
     text = re.sub(r"(?<=\w)\n", "\n" if run_on else ",\n", text)
     text = re.sub(r"[,;:]?—\s*|[;:]\s+", "... ", text)
     text = re.sub(r"(?:\s*\.){3,}", "...", re.sub(r"\s+", " ", text))
@@ -146,8 +145,7 @@ def queued(name: str) -> set[str]:
 
 
 def names_as_said() -> dict[str, str]:
-    names = yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
-    return dict(sorted(names.items(), key=lambda pair: -len(pair[0])))
+    return yaml.safe_load((ROOT / "tools/voice/names.yaml").read_text("utf-8"))
 
 
 def unbroken(sentences: list[str]) -> list[str]:
