@@ -1,5 +1,8 @@
 const FRAMES = 30;
-const COMFORTABLE_MS = 24;
+/** How long a frame may take on most screens, and on one that has shown it can go twice as fast. */
+const [COMFORTABLE_MS, QUICK_MS] = [24, 11.5];
+/** Two frames this close together are only seen on a quick screen. Closer still, and one of them was late. */
+const [QUICKEST_MS, QUICK_SCREEN_MS] = [6, 10.5];
 const LOWEST = 0.5;
 
 /**
@@ -9,7 +12,8 @@ const LOWEST = 0.5;
  */
 export function keepDetail(): (took: number) => number {
   let detail = 1;
-  let accepted = COMFORTABLE_MS;
+  let accepted: number | undefined;
+  let isQuick = false;
   let lowered: { from: number; pace: number } | undefined;
   let warm = false;
   let total = 0;
@@ -17,6 +21,7 @@ export function keepDetail(): (took: number) => number {
 
   return (took) => {
     if (took > 1000) return detail;
+    if (warm && took > QUICKEST_MS && took < QUICK_SCREEN_MS) isQuick = true;
     total += took;
     count += 1;
     if (count < FRAMES) return detail;
@@ -32,7 +37,7 @@ export function keepDetail(): (took: number) => number {
       detail = lowered.from;
       accepted = pace * 1.25;
       lowered = undefined;
-    } else if (pace > accepted && detail > LOWEST) {
+    } else if (pace > (accepted ?? (isQuick ? QUICK_MS : COMFORTABLE_MS)) && detail > LOWEST) {
       lowered = { from: detail, pace };
       detail = Math.max(LOWEST, detail * 0.8);
     } else {

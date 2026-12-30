@@ -1,14 +1,16 @@
-import { Hanging, type Point } from "@yogananda/core";
-import { Group, Mesh, Shape, ShapeGeometry } from "three";
+import { dayNumber, Hanging, type Point } from "@yogananda/core";
+import { Group, Mesh } from "three";
 import { room } from "../scenes/room.ts";
-import { archEdge, carvedStone, ledgeStone, slab } from "./stone.ts";
+import { carvedStone, ledgeStone, slab } from "./stone.ts";
 import { FRAME, Shrine } from "./altar-stone.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
-import { across, middle, type Pane, paneOf, tall, type Window } from "./layout.ts";
+import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
+import { Garland } from "./garland.ts";
 import { formingEye, show } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
-import type { Stand, Stepped } from "./stand.ts";
+import { archFace, Portrait } from "./portrait.ts";
+import type { Stand, Stepped, Tip } from "./stand.ts";
 import { stuff } from "./stuff.ts";
 import type { Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
@@ -32,13 +34,6 @@ export interface OneAltar {
 /** The dark glass of the last altar. It shows the flame before it, and nothing else. */
 const darkGlass = () => stuff({ surface: "albedo = vec3(0.0025, 0.003, 0.004); gloss = 0.5; open = 0.12;" });
 
-/** What a picture's frame goes around, filled. */
-function archFace(): ShapeGeometry {
-  const shape = new Shape();
-  archEdge(1, 14 / 11).forEach(({ at: [x, y] }, i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
-  return new ShapeGeometry(shape);
-}
-
 /** One picture on a ledge of stone, with a lamp of its own beside it. */
 export class StandOfOne implements Stand {
   readonly group = new Group();
@@ -55,7 +50,10 @@ export class StandOfOne implements Stand {
   private readonly flames = new Flames(1);
   private readonly forming = formingEye();
   private wick: Omit<Wick, "lit"> | undefined;
-  private tip: Point | undefined;
+  private tip: Tip | undefined;
+  private readonly portrait: Portrait | undefined;
+  private readonly garland: Garland | undefined;
+  shed?: (at: Point, pace: Point) => void;
   private wide = 1;
   private floor = 0;
   private window: Window = { wide: 1, high: 1 };
@@ -75,7 +73,15 @@ export class StandOfOne implements Stand {
       const pane = new Mesh(archFace(), darkGlass());
       pane.position.z = 0.004;
       this.shrine.group.add(pane);
+    } else {
+      this.portrait = new Portrait(section.querySelector<HTMLImageElement>(".picture img")!);
+      this.garland = new Garland(flower, dayNumber(new Date()) * 31 + 7, (at, pace) => this.shed?.(at, pace));
+      this.group.add(this.portrait.mesh, this.garland.group);
     }
+  }
+
+  async ready(): Promise<void> {
+    await this.portrait?.ready();
   }
 
   private pane(what: string): Pane | undefined {
@@ -91,6 +97,8 @@ export class StandOfOne implements Stand {
     if (!picture || !front || !lamp) return;
     const top = seenAt({ x: 0, y: front.top }, LEDGE, eye).y;
     this.shrine.stand(picture);
+    this.portrait?.stand(picture);
+    this.garland?.hang(picture, this.wide);
     this.ledge.scale.set(this.wide + 1, 0.6, DEEP);
     this.ledge.position.set(0, top - 0.6, LEDGE);
     this.front.uniforms["uTall"]!.value = 0.082;
@@ -123,7 +131,7 @@ export class StandOfOne implements Stand {
       this.stick.stand(high, 0.1);
       this.stick.burns = true;
       const end = seenFrom({ x: foot.x + foot.scale * high * 0.1, y: foot.y + foot.scale * (high + 0.06), z: foot.z }, eye);
-      this.tip = [end.x + this.wide / 2, 0.5 - end.y];
+      this.tip = { at: [end.x + this.wide / 2, 0.5 - end.y], z: foot.z };
     }
     this.floor = 0.5 - front.top - 0.02;
     this.forming.position.set(middle(picture), picture.bottom + tall(picture) * 0.55, 0.02);
@@ -153,6 +161,13 @@ export class StandOfOne implements Stand {
     this.letter.be(telling.mood("letter"));
     this.stick.be(telling.mood("incense"));
     show(this.forming, telling.glass);
+    this.garland?.step(this.eye, this.wide, passed);
+    const { held, plate } = telling;
+    this.portrait?.be({
+      dim: 0,
+      hand: held && { ...onWindow(held, this.window), near: 0.5 },
+      ...(plate && { blank: plate.blank, asked: { ...onWindow(plate, this.window), far: plate.asked } }),
+    });
     return { burning: this.burn(telling, passed), tip: this.tip, floor: this.floor };
   }
 

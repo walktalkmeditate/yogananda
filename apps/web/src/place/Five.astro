@@ -10,22 +10,21 @@ interface Props {
 }
 const { masters, here = false } = Astro.props;
 
-const five = ONE_ALTAR.map((id) => {
+const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   const master = masters.find((one) => one.id === id);
   if (!master) throw new Error(`No master called ${id}`);
-  return { ...master, image: pictureNamed(master.picture.file) };
-});
+  return { ...master, image: await pictureNamed(master.picture.file, 640) };
+}));
 ---
 
 <section class="place five" id="altar" data-place data-title="The altar" data-here={here || undefined} aria-label="All five on one altar">
   <div class="icons">
     {
       five.map((master) => (
-        <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id}>
+        <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id} data-flower={master.flower}>
           <a href={`/${master.id}/`}>
             <div class="picture">
               <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} draggable="false" />
-              <canvas class="garland" data-flower={master.flower} aria-hidden="true" />
             </div>
             <span class="name">{master.name}</span>
           </a>

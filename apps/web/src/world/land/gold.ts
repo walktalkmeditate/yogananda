@@ -1,7 +1,7 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial, Vector3 } from "three";
 import { air, FIRES } from "../air.ts";
 import shared from "../glsl/air.glsl?raw";
-import { dice } from "./rough.ts";
+import { dice } from "./dice.ts";
 
 type Roll = () => number;
 

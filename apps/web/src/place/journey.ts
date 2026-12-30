@@ -1,14 +1,11 @@
 import { placeBeside } from "@yogananda/core";
 import { paneOf, type Window } from "../world/layout.ts";
 import type { Crossing, Stage } from "../world/stage.ts";
-import { between, type Drift } from "../world/window-camera.ts";
+import { between } from "../world/window-camera.ts";
 import { less, smooth } from "./clock.ts";
 
 /** In seconds: how long it takes to go in to a master or back out, and to go from one to the next. */
-const [GOES_IN_S, GOES_BESIDE_S] = [2.1, 1.5];
-/** When the land changes on the way in, as shares of it, and when the page's own pictures change places. */
-const LAND_CHANGES = { from: 0.3, to: 0.86 };
-const PAGE_CHANGES = 0.6;
+const [GOES_IN_S, GOES_BESIDE_S] = [1.25, 0.95];
 /** A swipe: at least this far across, in window widths, and this quick. */
 const SWIPE = { across: 0.13, within: 700 };
 
@@ -20,7 +17,9 @@ interface Given {
   unreachable(place: string): void;
   /** The visitor sets out, and has arrived. */
   leaves(from: string, to: string, seconds: number): void;
-  arrives(at: string): void;
+  arrives(at: string, from: string): void;
+  /** Whether Escape has something else to end first. */
+  isBusy(): boolean;
 }
 
 const sections = new Map([...document.querySelectorAll<HTMLElement>("[data-place]")].map((one) => [one.id, one]));
@@ -55,7 +54,14 @@ export class Journey {
       if (event.key === "ArrowRight") this.step(1);
       else if (event.key === "ArrowLeft") this.step(-1);
     });
+    /* Escape goes home, unless something else is open. That is asked before whatever is open hears of it. */
+    addEventListener("keydown", (event) => event.key === "Escape" && !document.querySelector("dialog[open]") && !this.given.isBusy() && this.home(), { capture: true });
     this.swipes();
+  }
+
+  private home(): void {
+    if (sections.has("altar")) void this.go("altar");
+    else location.assign("/");
   }
 
   private swipes(): void {
@@ -103,70 +109,62 @@ export class Journey {
   private async travel(to: string): Promise<void> {
     const [from, first, second] = [this.here, sections.get(this.here)!, sections.get(to)!];
     const window_: Window = { wide: innerWidth, high: innerHeight };
-    const inward = from === "altar" || to === "altar";
-    const [icon, own] = from === "altar" ? [first.querySelector(`[data-icon="${to}"] .picture`), second.querySelector(".picture")] : [second.querySelector(`[data-icon="${from}"] .picture`), first.querySelector(".picture")];
-    const seconds = less.matches ? 0 : inward ? GOES_IN_S : GOES_BESIDE_S;
-    this.given.leaves(from, to, seconds);
+    const [inTo, outOf] = [from === "altar", to === "altar"];
+    const [outer, inner, master] = inTo ? [first, second, to] : [second, first, from];
+    const { stage } = this.given;
+    const seconds = less.matches || !stage ? 0 : inTo || outOf ? GOES_IN_S : GOES_BESIDE_S;
 
     const middleOf = (picture: Element) => {
       const pane = paneOf(picture.getBoundingClientRect(), window_);
       return { x: (pane.left + pane.right) / 2, y: (pane.top + pane.bottom) / 2, wide: pane.right - pane.left };
     };
     /* The last altar has no picture among the five. The way to it is in through the mirror. */
-    const door = icon ?? (from === "altar" ? first : second).querySelector("[data-thing=mirror]");
-    const [small, large] = [door && middleOf(door), own && middleOf(own)];
+    const door = inTo || outOf ? (outer.querySelector(`[data-icon="${master}"] .picture`) ?? outer.querySelector("[data-thing=mirror]")) : null;
+    const picture = inner.querySelector(".picture");
+    const [small, large] = [door && middleOf(door), picture && middleOf(picture)];
     const wide = innerWidth / innerHeight;
     const way = this.sideOf(from, to);
-
     const at = (along: number): Crossing => {
       const eased = smooth(along);
-      if (inward && small && large) {
-        const inTo = from === "altar";
-        const { first: outer, second: inner } = between(small, large, inTo ? eased : 1 - eased);
-        const over = Math.min(1, Math.max(0, (along - LAND_CHANGES.from) / (LAND_CHANGES.to - LAND_CHANGES.from)));
-        const middle = inTo ? { x: small.x * outer.scale + outer.x, y: small.y * outer.scale + outer.y } : { x: large.x * inner.scale + inner.x, y: large.y * inner.scale + inner.y };
-        return { to, first: inTo ? outer : inner, second: inTo ? inner : outer, over, from: 0, middle };
+      if (small && large) {
+        const { first: ofOuter, second: ofInner } = between(small, large, inTo ? eased : 1 - eased);
+        const [lies, comes] = inTo ? [ofOuter, ofInner] : [ofInner, ofOuter];
+        return { lies, comes, over: smooth(along * 1.25), from: 0, middle: { x: large.x * ofInner.scale + ofInner.x, y: large.y * ofInner.scale + ofInner.y } };
       }
-      return { to, first: { scale: 1, x: -way * wide * eased, y: 0 }, second: { scale: 1, x: way * wide * (1 - eased), y: 0 }, over: eased, from: way, middle: { x: 0, y: 0 } };
+      return { lies: { scale: 1, x: -way * wide * 0.5 * eased, y: 0 }, comes: { scale: 1, x: way * wide * 0.5 * (1 - eased), y: 0 }, over: eased, from: way, middle: { x: 0, y: 0 } };
     };
 
-    const began = performance.now();
-    await new Promise<void>((done) => {
-      const step = (now: number) => {
-        const along = seconds ? Math.min(1, Math.max(0, (now - began) / 1000 / seconds)) : 1;
-        const crossing = at(along);
-        if (this.given.stage) this.given.stage.crossing = crossing;
-        this.move(first, crossing.first);
-        this.move(second, crossing.second);
-        const changed = inward ? along >= PAGE_CHANGES : along > 0;
-        second.toggleAttribute("data-here", changed);
-        first.toggleAttribute("data-here", inward ? !changed : true);
-        if (along < 1) requestAnimationFrame(step);
-        else done();
-      };
-      requestAnimationFrame(step);
-    });
+    this.given.leaves(from, to, seconds);
+    /* Both the page and the picture behind it change here, and what was seen last is left behind. */
+    if (seconds) document.documentElement.dataset["going"] = "";
+    if (stage) {
+      if (seconds) stage.leave();
+      stage.here = to;
+      if (seconds) stage.crossing = at(0);
+    }
     first.removeAttribute("data-here");
-    for (const section of [first, second]) section.style.transform = "";
+    second.setAttribute("data-here", "");
     this.here = to;
     document.title = this.titles.get(to)!;
-    const { stage } = this.given;
-    if (stage) {
-      stage.here = to;
-      stage.crossing = undefined;
-      stage.remeasure();
+    if (seconds) {
+      const began = performance.now();
+      await new Promise<void>((done) => {
+        const step = (now: number) => {
+          const along = Math.min(1, Math.max(0, (now - began) / 1000 / seconds));
+          stage!.crossing = at(along);
+          if (along < 1) requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      });
     }
-    this.given.arrives(to);
+    stage?.settle();
+    delete document.documentElement.dataset["going"];
+    this.given.arrives(to, from);
   }
 
   private sideOf(from: string, to: string): 1 | -1 {
     const order = [...sections.keys()];
     return order.indexOf(to) > order.indexOf(from) ? 1 : -1;
-  }
-
-  /** The page's own pictures move with the view. */
-  private move(section: HTMLElement, { scale, x, y }: Drift): void {
-    const [wide, high] = [innerWidth, innerHeight];
-    section.style.transform = `matrix(${scale}, 0, 0, ${scale}, ${(wide / 2) * (1 - scale) + x * high}, ${(high / 2) * (1 - scale) - y * high})`;
   }
 }

@@ -1,12 +1,16 @@
-/** In seconds: how long to be still before color comes, how long it takes, and how long it takes to leave someone who moves. */
-const [WAITS, COMES, GOES] = [4, 26, 14];
+/** In seconds: how long the world is seen in black and white, as it was photographed, and how long color takes to come. */
+const [WAITS, COMES] = [1, 7];
 
-/** The world is black and white until someone sits still. Then color comes into it. */
+/** The world is black and white when someone arrives, and then color comes into it and stays. */
 export class Coloring {
-  /** How far it is here, 0 to 1. */
-  here = 0;
+  private since = 0;
 
-  step(still: number, seconds: number): void {
-    this.here = Math.min(1, Math.max(0, this.here + (still > WAITS ? seconds / COMES : still < 1 ? -seconds / GOES : 0)));
+  step(seconds: number): void {
+    this.since += seconds;
+  }
+
+  /** How far color has come, 0 to 1. */
+  get here(): number {
+    return Math.min(1, Math.max(0, (this.since - WAITS) / COMES));
   }
 }

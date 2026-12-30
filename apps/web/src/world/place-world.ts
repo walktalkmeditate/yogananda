@@ -48,13 +48,14 @@ export class PlaceWorld {
     readonly land: Land,
   ) {
     this.loose = new Loose({ petal: stand.petal, snow: land.snow ?? false, blaze: land.blaze !== undefined });
+    stand.shed = (at, pace) => this.loose.shed(at, pace);
     this.scene.add(makeSky(), land.group, stand.group, this.loose.group, this.fires.mesh);
   }
 
   setOut(window: Window): void {
     this.wide = window.wide / window.high;
     this.base.far = this.wide < 0.8 ? FAR_UPRIGHT : FAR;
-    this.base.y = this.land.fit(this.wide);
+    this.base.y = this.land.fit(this.wide, this.base.far);
     this.stand.setOut(window, this.base);
   }
 
@@ -84,8 +85,8 @@ export class PlaceWorld {
     this.land.step?.(now);
     const { burning, tip, floor } = this.stand.step(telling, passed);
     const blaze = this.land.blaze?.();
-    const fire = blaze && this.fromCorner(seenFrom(blaze, this.now));
-    this.loose.step({ tip, blaze: fire, floor, glimmers: this.land.glimmers?.(now) ?? [] }, this.wide, passed);
+    const fire = blaze && this.fromCorner(seenFrom(blaze, this.base));
+    this.loose.step({ tip, blaze: fire && { at: fire, z: blaze.z }, floor, glimmers: this.land.glimmers?.(now) ?? [] }, this.wide, this.base, passed);
     if (fire && passed) room.warm(fire[0] * room.high, (fire[1] - 0.03) * room.high, 0.5, passed);
     this.burning = [...burning, ...(this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [])];
     if (telling.held) this.burning.push(this.held(telling.held, time));

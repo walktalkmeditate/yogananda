@@ -162,7 +162,7 @@ export class Altar {
       this.lampsLitAt.clear();
       delete this.section.dataset["lit"];
       this.nameOffering();
-      if (this.waits) this.say(WAITING);
+      if (this.waits) this.say(WAITING, true);
       else this.kindle();
       this.shown.refresh();
     }, less.matches ? 0 : BURN_OUT_MS);
@@ -233,12 +233,13 @@ export class Altar {
     return lampsAt(this.offerings, this.id, Date.now());
   }
 
-  say(words: string): void {
+  /** Some words wear off after a while. Others stay until something else is said. */
+  say(words: string, stays = false): void {
     const said = find(this.section, "[data-said]");
     clearTimeout(this.quietens);
     said.textContent = words;
     said.toggleAttribute("data-fresh", words !== "");
-    if (words) this.quietens = window.setTimeout(() => said.removeAttribute("data-fresh"), WORDS_STAY_MS);
+    if (words && !stays) this.quietens = window.setTimeout(() => said.removeAttribute("data-fresh"), WORDS_STAY_MS);
   }
 
   /** Sets a lamp where the visitor let the flame go, or in a place of its own. */

@@ -3,14 +3,16 @@ import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Group, InstancedBuff
 import { room } from "../scenes/room.ts";
 import { air, FIRES } from "./air.ts";
 import shared from "./glsl/air.glsl?raw";
+import type { Tip } from "./stand.ts";
+import { type Eye, seenAt } from "./window-camera.ts";
 
 export type { Afloat };
 
 const [PUFFS, SPECKS] = [220, 460];
 /** How long a still picture's smoke has been rising. */
 const SMOKE_ALREADY_S = 5;
-/** Loose things are in the air just before the altar. */
-const [SMOKE_AT, SPECKS_AT] = [0.11, 0.13];
+/** Petals and snow are in the air just before the altar. */
+const SPECKS_AT = 0.13;
 
 /** A thread of smoke as a ribbon that faces the visitor. */
 class Thread {
@@ -60,7 +62,8 @@ void main() {
     this.mesh.renderOrder = 12;
   }
 
-  draw(wideWindow: number): void {
+  /** The smoke rises where the thing that burns stands, `z` before the pictures. */
+  draw(wideWindow: number, z: number, eye: Eye): void {
     const { points } = this.smoke;
     const many = Math.min(PUFFS, points.length);
     const from = points.length - many;
@@ -75,7 +78,8 @@ void main() {
       const thick = Math.min(0.62, (this.smoke.thickness(nth) * this.dense * 0.5) / (1 + here.age * 0.55));
       for (const side of [-1, 1] as const) {
         const at = i * 2 + (side > 0 ? 1 : 0);
-        this.at.setXYZ(at, here.x + ox * side - wideWindow / 2, 0.5 - here.y - oy * side, SMOKE_AT);
+        const { x, y } = seenAt({ x: here.x + ox * side - wideWindow / 2, y: 0.5 - here.y - oy * side }, z, eye);
+        this.at.setXYZ(at, x, y, z);
         this.look.setXY(at, side, thick);
       }
     }
@@ -162,11 +166,12 @@ void main() {
     this.mesh.renderOrder = 11;
   }
 
-  draw(specks: Speck[], wideWindow: number): void {
+  draw(specks: Speck[], wideWindow: number, eye: Eye): void {
     const many = Math.min(SPECKS, specks.length);
     for (let i = 0; i < many; i += 1) {
       const { x, y, size, turn = 0, flat = 1, kind, shown, near = 0 } = specks[i]!;
-      this.at.setXYZW(i, x - wideWindow / 2, 0.5 - y, SPECKS_AT + near, size);
+      const at = seenAt({ x: x - wideWindow / 2, y: 0.5 - y }, SPECKS_AT + near, eye);
+      this.at.setXYZW(i, at.x, at.y, SPECKS_AT + near, size);
       this.look.setXYZW(i, turn, flat, kind, shown);
     }
     this.at.needsUpdate = this.look.needsUpdate = true;
@@ -192,9 +197,9 @@ export interface Has {
 
 /** Where things begin just now, in window heights from the upper left corner. */
 export interface From {
-  /** The burning tip of the incense, if it burns. */
-  tip: Point | undefined;
-  blaze?: Point | undefined;
+  /** The burning tip of the incense, if it burns, and an open fire. */
+  tip: Tip | undefined;
+  blaze?: Tip | undefined;
   /** Where petals come to rest. */
   floor: number;
   /** Small lights in the air, such as fireflies. */
@@ -205,11 +210,13 @@ export interface From {
 export class Loose {
   readonly group = new Group();
   private readonly petals = new Petals();
-  private readonly threads: Thread[];
+  readonly threads: Thread[];
   private readonly specks: Specks;
   private flakes: Flakes | undefined;
   private readonly embers: Embers | undefined;
   private shape = 0;
+  /** Where the incense stands, or last stood. */
+  private burnsAt = 0;
 
   constructor(private readonly has: Has) {
     this.threads = [new Thread(1, 1, 0.95), new Thread(0.8, 1.5, 0.5), ...(has.blaze ? [new Thread(1.5, 4.6, 0.34)] : [])];
@@ -222,23 +229,24 @@ export class Loose {
     this.petals.shed(at, pace);
   }
 
-  step({ tip, blaze, floor, glimmers }: From, wideWindow: number, seconds: number): void {
+  step({ tip, blaze, floor, glimmers }: From, wideWindow: number, eye: Eye, seconds: number): void {
     const blowing = room.from(0, 0);
     if (this.has.snow && Math.abs(wideWindow - this.shape) > 0.05) {
       this.shape = wideWindow;
       this.flakes = new Flakes(Math.round(Math.min(300, 90 + 130 * wideWindow)), wideWindow, 34);
     }
     const waft = (passed: number) =>
-      this.threads.forEach(({ smoke }, i) => smoke.step(blowing, i < 2 ? tip && [tip[0] + 0.0006 * i, tip[1]] : blaze, passed));
+      this.threads.forEach(({ smoke }, i) => smoke.step(blowing, i < 2 ? tip && [tip.at[0] + 0.0006 * i, tip.at[1]] : blaze?.at, passed));
     if (seconds) {
       waft(seconds);
       this.flakes?.step(blowing, seconds);
-      if (blaze) this.embers?.step(blowing, blaze, seconds);
+      if (blaze) this.embers?.step(blowing, blaze.at, seconds);
       this.petals.step(blowing, floor, seconds);
     } else if (!this.threads[0]!.smoke.points.length) {
       for (let i = 0; i < SMOKE_ALREADY_S * 60; i += 1) waft(1 / 60);
     }
-    this.threads.forEach((thread) => thread.draw(wideWindow));
+    if (tip) this.burnsAt = tip.z;
+    this.threads.forEach((thread, i) => thread.draw(wideWindow, i < 2 ? this.burnsAt : (blaze?.z ?? 0), eye));
     this.specks.draw(
       [
         ...this.petals.all.map((petal): Speck => ({ x: petal.x, y: petal.y, size: 0.0072, turn: petal.turn, flat: 0.25 + 0.6 * Math.abs(Math.cos(petal.turn * 1.7)), kind: 1, shown: Petals.fade(petal) })),
@@ -247,6 +255,7 @@ export class Loose {
         ...glimmers.map(({ x, y, size, shown }): Speck => ({ x, y, size, kind: 2, shown })),
       ],
       wideWindow,
+      eye,
     );
   }
 }

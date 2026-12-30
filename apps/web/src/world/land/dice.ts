@@ -21,27 +21,3 @@ export function noise(x: number, y: number): number {
   const bottom = hash(i, j + 1) + (hash(i + 1, j + 1) - hash(i, j + 1)) * u;
   return top + (bottom - top) * v;
 }
-
-/** Rolling ground: broad noise with finer noise on it. */
-export function rolling(x: number, y: number, octaves = 5): number {
-  let [sum, share] = [0, 0.5];
-  for (let i = 0; i < octaves; i += 1) {
-    sum += share * noise(x, y);
-    [x, y] = [x * 1.62 + y * 1.18 + 17, y * 1.62 - x * 1.18 + 9.2];
-    share *= 0.5;
-  }
-  return sum;
-}
-
-/** Mountains: sharp crests, with finer crests on their flanks and smooth ground between them. */
-export function ridged(x: number, y: number, octaves = 7): number {
-  let [sum, share, held] = [0, 0.5, 1];
-  for (let i = 0; i < octaves; i += 1) {
-    const crest = (1 - Math.abs(noise(x, y) * 2 - 1)) ** 2;
-    sum += crest * share * held;
-    held = Math.min(1, Math.max(0, crest * 1.9));
-    [x, y] = [x * 1.6 + y * 1.2 + 31.4, y * 1.6 - x * 1.2 + 7.7];
-    share *= 0.5;
-  }
-  return sum;
-}

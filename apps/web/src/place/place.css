@@ -17,7 +17,7 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.6s;
+  transition: opacity 0.9s;
 }
 .world[data-drawn] {
   opacity: 1;
@@ -42,13 +42,6 @@
 .place:not([data-here]) {
   visibility: hidden;
 }
-/* The canvas comes up out of the dark, and the pictures with it. */
-.window:not(:has([data-drawn])) .place {
-  opacity: 0;
-}
-.window .place {
-  transition: opacity 1.6s;
-}
 .heard {
   position: absolute;
   width: 1px;
@@ -70,40 +63,10 @@
   object-fit: cover;
   border-radius: var(--arch);
 }
-/* The light a picture has lost: to a lamp not lit yet, or to the dark that a lifted flame shines in. */
-.picture::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--arch);
-  background: radial-gradient(
-    circle calc(var(--c, 20vh) * 1.15) at var(--hand-x, 0) var(--hand-y, 0),
-    rgb(0 0 0 / calc(1 - var(--hand, 0))),
-    rgb(0 0 0 / calc(1 - 0.72 * var(--hand, 0))) 38%,
-    #000
-  );
-  opacity: var(--dim, 0);
-  pointer-events: none;
-}
-/* The light of a flame carried near. The picture itself stays black and white. */
-.picture::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border-radius: var(--arch);
-  background: radial-gradient(circle at var(--hand-x, 0) var(--hand-y, 0), #fff, rgb(255 255 255 / 0.35) 32%, transparent 68%);
-  mix-blend-mode: soft-light;
-  opacity: var(--hand, 0);
-  pointer-events: none;
-}
-.garland {
-  position: absolute;
-  inset: 0 -20% -10%;
-  z-index: 1;
-  width: 140%;
-  height: 110%;
-  pointer-events: none;
+/* The pictures are here before anything is drawn. Then the place comes up around them, with its own in the same spots. */
+.window:has([data-drawn]):not([data-flat] *) .picture img {
+  opacity: 0;
+  transition: opacity 0s 0.9s;
 }
 .lamp {
   position: relative;
@@ -352,42 +315,6 @@
 }
 #within .lamp {
   cursor: pointer;
-}
-
-/* A plate that the camera left blank. Light gathers under the hand that asks, and then the picture comes up out of the silver. */
-.place[data-plate] .picture::after {
-  --clear: 0%;
-  background:
-    radial-gradient(circle 7rem at var(--ask-x, 50%) var(--ask-y, 50%), rgb(255 214 150 / calc(0.95 * var(--asked, 0))), transparent),
-    radial-gradient(circle at 30% 80%, #8d8b86, transparent 60%), radial-gradient(circle at 75% 20%, #a5a39d, transparent 55%), #97958f;
-  opacity: 1;
-}
-.place[data-plate="developing"] .picture::after {
-  animation: develop 7s 0.2s ease-in-out both;
-  mask-image: radial-gradient(
-    ellipse at 50% 38%,
-    transparent calc(var(--clear) - 45%),
-    rgb(0 0 0 / 0.75) calc(var(--clear) - 18%),
-    black var(--clear)
-  );
-}
-@keyframes develop {
-  from {
-    --clear: 0%;
-    opacity: 1;
-  }
-  70% {
-    opacity: 0.85;
-  }
-  to {
-    --clear: 190%;
-    opacity: 0;
-  }
-}
-@property --clear {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
 }
 
 /* The story behind a picture, and the stories in the land. */
@@ -663,8 +590,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .world,
-  .window .place {
-    transition: none;
+  .picture img {
+    transition: none !important;
   }
   .spot::before {
     opacity: 0.6;
@@ -709,6 +636,12 @@
 }
 [data-standing="shown"] .standing-said {
   opacity: 1;
+}
+
+/* On the way from one place to another, only the places themselves are seen. */
+[data-going] :is(.spots, .beside, .said, .name) {
+  opacity: 0 !important;
+  transition: none;
 }
 
 /* One minute: everything steps back but the picture and the flame. */

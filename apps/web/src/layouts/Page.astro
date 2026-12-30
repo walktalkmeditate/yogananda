@@ -6,8 +6,10 @@ interface Props {
   description: string;
   /** The picture shown when the page is shared, 1200 by 630. */
   card?: string;
+  /** Files that its scripts will ask for. */
+  needs?: string[];
 }
-const { title, description, card } = Astro.props;
+const { title, description, card, needs = [] } = Astro.props;
 const here = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -37,6 +39,7 @@ const here = new URL(Astro.url.pathname, Astro.site);
         </>
       )
     }
+    {needs.map((file) => <link rel="preload" as="fetch" crossorigin="anonymous" href={file} />)}
     <title>{title}</title>
   </head>
   <body>

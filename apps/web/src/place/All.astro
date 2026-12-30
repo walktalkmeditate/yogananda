@@ -2,6 +2,7 @@
 /* All seven places on one page, with one of them in front. */
 import { loadContent } from "@yogananda/content";
 import LookControl from "../altar/LookControl.astro";
+import { SHEETS_OF } from "../lands/of.ts";
 import Page from "../layouts/Page.astro";
 import Five from "./Five.astro";
 import One from "./One.astro";
@@ -15,10 +16,12 @@ interface Props {
 const { here, title, description } = Astro.props;
 const { masters, lines, stories, sources } = loadContent();
 for (const { id, name } of masters) if (!lines.some(({ master }) => master === id)) throw new Error(`${name} has no lines`);
+const files = import.meta.glob<string>("../lands/*.webp", { eager: true, query: "?url", import: "default" });
+const needs = SHEETS_OF[here]!.map((name) => files[`../lands/${name}.webp`]!);
 const storiesOf = (place: string) => stories.filter(({ master }) => master === place);
 ---
 
-<Page title={title} description={description} card="/card/altar.jpg">
+<Page title={title} description={description} card="/card/altar.jpg" needs={needs}>
   <h1 class="heard">{title}</h1>
   <Places content={{ masters, sources }} lines={lines}>
     <Five masters={masters} here={here === "altar"} />

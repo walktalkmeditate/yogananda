@@ -1,6 +1,6 @@
 import { BufferGeometry, CircleGeometry, CylinderGeometry, Float32BufferAttribute, Group, IcosahedronGeometry, Mesh, type ShaderMaterial, SphereGeometry, TorusGeometry } from "three";
 import { metal, oil, turned } from "./brass.ts";
-import { noise } from "./land/rough.ts";
+import { noise } from "./land/dice.ts";
 import { stuff } from "./stuff.ts";
 
 /** What holds a flame. The flame stands at 0 and is a unit tall, and the vessel stands on `foot`, or hangs from above. */

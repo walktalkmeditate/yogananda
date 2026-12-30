@@ -5,10 +5,16 @@ import type { Window } from "./layout.ts";
 import type { Telling } from "./telling.ts";
 import type { Eye } from "./window-camera.ts";
 
+/** The burning end of a stick of incense: where the window shows it, from its upper left corner, and how far before the pictures it is. */
+export interface Tip {
+  at: Point;
+  z: number;
+}
+
 /** What an altar gives back after each step: its flames, where its incense smokes, and where petals come to rest. */
 export interface Stepped {
   burning: Burning[];
-  tip: Point | undefined;
+  tip: Tip | undefined;
   floor: number;
 }
 
@@ -23,4 +29,8 @@ export interface Stand {
   step(telling: Telling, passed: number): Stepped;
   flame(i: number): Flame;
   flare(): void;
+  /** Waits for its pictures. */
+  ready(): Promise<void>;
+  /** A petal comes loose from a garland. */
+  shed?: (at: Point, pace: Point) => void;
 }

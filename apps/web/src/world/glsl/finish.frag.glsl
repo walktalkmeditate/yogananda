@@ -5,8 +5,10 @@ uniform vec2 uSize;
 uniform float uSeconds;
 uniform float uBlooms;
 uniform float uDim;
-/* Another place that comes over this one: how far, from which side, and where its picture is. */
-uniform sampler2D uNext;
+/* The place that is being left, as it was last seen: its picture and its glow, how it lies now (scale, across, up), how far the new one has come over it, from which side, and around what. */
+uniform sampler2D uLeft;
+uniform sampler2D uLeftBloom;
+uniform vec3 uLies;
 uniform vec4 uComing;
 /* How far everything has melted into light, 0 to 1. */
 uniform float uMelt;
@@ -63,26 +65,36 @@ vec3 film(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 
+/* Light as film keeps it. A master's picture isn't filmed: it is shown as it is, and only the glow of a flame before it falls over it. */
+vec3 kept(vec4 seen, vec3 glow, float darker) {
+  vec3 filmed = pow(film((max(seen.rgb, 0.0) + glow) * darker), vec3(1.0 / 2.2));
+  vec3 shone = pow(film(glow * 0.6), vec3(1.0 / 2.2));
+  vec3 own = seen.rgb + shone * shone * (1.0 - clamp(seen.rgb, 0.0, 1.0));
+  return mix(own, filmed, clamp(seen.a, 0.0, 1.0));
+}
+
 void main() {
-  vec3 c = uMelt > 0.0 ? melting(uMelt) : texture2D(uPicture, vUv).rgb;
-  if (uComing.x > 0.0) {
-    float wide = uSize.x / uSize.y;
-    float t;
-    if (uComing.y == 0.0) {
-      float away = length((vUv - uComing.zw) * vec2(wide, 1.0));
-      float drifts = 0.12 * sin(vUv.x * 9.0 + vUv.y * 4.0) + 0.08 * sin(vUv.y * 13.0 - vUv.x * 3.0);
-      t = smoothstep(0.0, 0.55, uComing.x * (1.65 + 0.4 * wide) - away - drifts - 0.1);
-    } else {
-      float x = uComing.y > 0.0 ? 1.0 - vUv.x : vUv.x;
-      t = smoothstep(-0.16, 0.16, uComing.x * 1.32 - 0.16 - x);
-    }
-    c = mix(c, texture2D(uNext, vUv).rgb, t);
-  }
-  c += texture2D(uBloom, vUv).rgb * uBlooms;
+  vec4 here = uMelt > 0.0 ? vec4(melting(uMelt), 1.0) : texture2D(uPicture, vUv);
   vec2 edge = vUv - 0.5;
   edge.x *= min(1.0, uSize.x / uSize.y * 0.8);
-  c *= 1.0 - 0.62 * dot(edge, edge) * 1.5;
-  c = pow(film(c * uDim), vec3(1.0 / 2.2));
+  float darker = (1.0 - 0.93 * dot(edge, edge)) * uDim;
+  vec3 c = kept(here, texture2D(uBloom, vUv).rgb * uBlooms, darker);
+  if (uLies.x > 0.0) {
+    vec2 wide = vec2(uSize.x / uSize.y, 1.0);
+    vec2 at = (((vUv - 0.5) * wide - uLies.yz) / uLies.x) / wide + 0.5;
+    vec2 beyond = max(vec2(0.0), abs(at - 0.5) - 0.5);
+    vec3 before = kept(texture2D(uLeft, at), texture2D(uLeftBloom, at).rgb * 0.24, 1.0 - 0.93 * dot(edge, edge));
+    float t;
+    if (uComing.y == 0.0) {
+      float away = length((vUv - uComing.zw) * wide);
+      t = smoothstep(0.0, 1.0, uComing.x * 1.7 - 0.7 * smoothstep(0.1, 1.1, away));
+    } else {
+      float x = uComing.y > 0.0 ? 1.0 - vUv.x : vUv.x;
+      t = smoothstep(-0.2, 0.2, uComing.x * 1.4 - 0.2 - x);
+    }
+    t = max(t, smoothstep(0.0, 0.01, max(beyond.x, beyond.y)));
+    c = mix(before, c, t);
+  }
   float speck = grain(floor(gl_FragCoord.xy / max(1.0, uSize.y / 1000.0)) + floor(mod(uSeconds * 12.0, 97.0)) * 3.7) - 0.5;
   gl_FragColor = vec4(c + speck * 0.022, 1.0);
 }

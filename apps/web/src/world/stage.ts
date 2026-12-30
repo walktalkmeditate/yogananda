@@ -3,25 +3,19 @@ import { keepDetail } from "../scenes/detail.ts";
 import { room } from "../scenes/room.ts";
 import { air } from "./air.ts";
 import type { Window } from "./layout.ts";
-import { type Coming, Picture } from "./picture.ts";
+import { type Leaving, Picture } from "./picture.ts";
 import type { Moment, PlaceWorld } from "./place-world.ts";
 import type { Telling } from "./telling.ts";
 import type { Drift } from "./window-camera.ts";
 
-/** The most of the screen's own points that are drawn for each of the page's. */
-const FINEST = 2;
+/** The most of the screen's own points that are drawn for each of the page's, and the most in all. */
+const [FINEST, MOST_POINTS] = [2, 3_500_000];
 /** The hour's own time begins here, so that smoke and clouds are already under way. */
 const OPENING_TIME = 40;
 
-/** The view on its way from the place in front to another. */
-export interface Crossing {
-  to: string;
-  first: Drift;
-  second: Drift;
-  /** How far the second has come over the first, 0 to 1, from which side, and around what. */
-  over: number;
-  from: Coming["from"];
-  middle: { x: number; y: number };
+/** The view on its way: how the place in front lies while it comes, and how the one that was left does. */
+export interface Crossing extends Leaving {
+  comes: Drift;
 }
 
 export interface Given {
@@ -58,7 +52,20 @@ export class Stage {
     this.worlds.set(id, world);
     this.fitWindow();
     this.measure(id);
-    await this.picture.warm(world.scene);
+    await world.stand.ready();
+    world.step(this.given.telling(id), this.given.moment(), 0);
+    await this.picture.warm(world.seen());
+  }
+
+  /** Keeps the place in front as it was last drawn, for another to come over it. */
+  leave(): void {
+    this.picture.hold();
+  }
+
+  /** The view has come to rest. */
+  settle(): void {
+    this.crossing = undefined;
+    this.picture.release();
   }
 
   /** How far color has come. */
@@ -76,7 +83,7 @@ export class Stage {
 
   private fitWindow(): void {
     const [wide, high] = [this.canvas.clientWidth, this.canvas.clientHeight];
-    const ratio = Math.min(devicePixelRatio, FINEST) * this.detail;
+    const ratio = Math.min(devicePixelRatio, FINEST, Math.max(1, Math.sqrt(MOST_POINTS / (wide * high)))) * this.detail;
     if (wide === this.size.wide && high === this.size.high && ratio === this.drawnRatio) return;
     if (wide !== this.size.wide || high !== this.size.high) this.measured.clear();
     this.size = { wide, high };
@@ -104,7 +111,7 @@ export class Stage {
     this.fitWindow();
     air.uTime.value = OPENING_TIME + (still ? 0 : (now - this.began) / 1000);
     const moment = this.given.moment();
-    this.coloring.step(moment.still, passed);
+    this.coloring.step(passed);
     air.uColor.value = this.given.color() ?? (still ? 1 : this.coloring.here);
     air.uCalm.value = still ? 1 : room.calm;
     room.breathe(now);
@@ -114,23 +121,16 @@ export class Stage {
 
   private draw(moment: Moment, passed: number): void {
     const { here, crossing } = this;
-    const first = this.worlds.get(here);
-    if (!first) return;
+    const world = this.worlds.get(here);
+    if (!world) return;
     this.measure(here);
     const telling = this.given.telling(here);
-    first.step(telling, moment, passed);
-    this.picture.last.uniforms["uDim"]!.value = 1 + 0.75 * telling.risen;
-    this.picture.last.uniforms["uBlooms"]!.value = 0.24 + 0.3 * telling.risen;
-    this.picture.last.uniforms["uMelt"]!.value = crossing ? 0 : first.melted;
-    const second = crossing && this.worlds.get(crossing.to);
-    if (!crossing || !second) this.picture.draw(first.seen(crossing?.first));
-    else {
-      this.measure(crossing.to);
-      second.step(this.given.telling(crossing.to), moment, passed);
-      if (crossing.over <= 0) this.picture.draw(first.seen(crossing.first));
-      else if (crossing.over >= 1) this.picture.draw(second.seen(crossing.second));
-      else this.picture.draw(first.seen(crossing.first), { seen: second.seen(crossing.second), along: crossing.over, from: crossing.from, middle: crossing.middle });
-    }
+    world.step(telling, moment, passed);
+    const { uDim, uBlooms, uMelt } = this.picture.last.uniforms as { uDim: { value: number }; uBlooms: { value: number }; uMelt: { value: number } };
+    uDim.value = 1 + 0.75 * telling.risen;
+    uBlooms.value = 0.24 + 0.3 * telling.risen;
+    uMelt.value = crossing ? 0 : world.melted;
+    this.picture.draw(world.seen(crossing?.comes), crossing);
     this.canvas.dataset["drawn"] = "";
   }
 

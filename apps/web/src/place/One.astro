@@ -18,7 +18,7 @@ interface Props {
 }
 const { id, name, master, masters, stories, here = false, among = true } = Astro.props;
 
-const image = master && pictureNamed(master.picture.file);
+const image = master && (await pictureNamed(master.picture.file, 1100));
 const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
 const nameOf = (place: string) => masters.find((one) => one.id === place)?.name ?? (place === "within" ? "The altar within" : "All five");
 const [before, after] = among ? [placeBeside(id, -1), placeBeside(id, 1)] : [];
@@ -42,7 +42,6 @@ const SECRETS: Record<string, string> = {
   <div class="shelf">
     <div class="picture">
       {image && <img src={image.src} width={image.width} height={image.height} alt={master!.picture.alt} draggable="false" />}
-      {master && <canvas class="garland" data-flower={master.flower} aria-hidden="true" />}
       {told.some(({ at }) => at === "picture") && <button class="behind" type="button" data-story="picture"><span class="name">{told.find(({ at }) => at === "picture")!.title}</span></button>}
     </div>
     <div class="beside-picture">

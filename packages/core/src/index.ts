@@ -1,6 +1,6 @@
 export * from "./air.ts";
 export * from "./answers.ts";
-export * from "./asking.ts";
+export * from "./plate.ts";
 export * from "./backup.ts";
 export * from "./blessing.ts";
 export * from "./book.ts";

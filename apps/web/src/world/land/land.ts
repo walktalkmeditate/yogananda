@@ -37,8 +37,8 @@ export interface Land {
   readonly weather: Weather;
   readonly moon: { turned: number; high: number };
   readonly snow?: boolean;
-  /** Moves its parts to suit the window's shape, and says how high in the window its horizon is, from -0.5 to 0.5. */
-  fit(wide: number): number;
+  /** Moves its parts to suit the window's shape and how far the eye is from it, and says how high in the window its horizon is, from -0.5 to 0.5. */
+  fit(wide: number, far: number): number;
   step?(now: Now): void;
   /** Fires of its own, and the lamps this visitor has set here, as they burn just now. */
   burning?(now: Now, offered: Afloat[]): Burning[];

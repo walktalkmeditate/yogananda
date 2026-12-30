@@ -18,6 +18,13 @@ describe("keepDetail", () => {
   it("stays sharp when the device itself holds frames to 30 a second", () => {
     expect(play(600, () => 33.3)).toBe(1);
   });
+  it("draws less on a screen that could show 120 a second, if that is what it takes", () => {
+    let nth = 0;
+    expect(play(900, (detail) => (detail < 0.9 ? 8.3 : 8.3 + (nth++ % 5 ? 8.3 : 0)))).toBeLessThan(1);
+  });
+  it("draws in full when 60 a second is all the screen can show", () => {
+    expect(play(900, () => 16.7)).toBe(1);
+  });
   it("forgives a slow first moment while the scene loads", () => {
     const next = keepDetail();
     let detail = 1;

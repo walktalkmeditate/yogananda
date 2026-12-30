@@ -5,12 +5,14 @@ import {
   LinearFilter,
   Mesh,
   NoToneMapping,
+  type Object3D,
   LinearSRGBColorSpace,
   OrthographicCamera,
   PerspectiveCamera,
   type Scene,
   ShaderMaterial,
   Vector2,
+  Vector3,
   Vector4,
   WebGLRenderer,
   WebGLRenderTarget,
@@ -18,7 +20,7 @@ import {
 import { air } from "./air.ts";
 import finish from "./glsl/finish.frag.glsl?raw";
 import screen from "./glsl/screen.vert.glsl?raw";
-import { AT_REST, type Drift, drifted, type Eye, type Frame, throughWindow } from "./window-camera.ts";
+import { AT_REST, type Drift, drifted, type Eye, type Frame, throughWindow, wholeWindow } from "./window-camera.ts";
 import type { Water } from "./water.ts";
 
 const [NEAR, FAR] = [0.08, 1600];
@@ -31,7 +33,8 @@ uniform sampler2D uFrom;
 uniform vec2 uStep;
 uniform float uFirst;
 void main() {
-  vec3 c = texture2D(uFrom, vUv).rgb * 4.0;
+  vec4 middle = texture2D(uFrom, vUv);
+  vec3 c = middle.rgb * 4.0;
   c += texture2D(uFrom, vUv + uStep * vec2(1.0, 1.0)).rgb + texture2D(uFrom, vUv + uStep * vec2(-1.0, 1.0)).rgb;
   c += texture2D(uFrom, vUv + uStep * vec2(1.0, -1.0)).rgb + texture2D(uFrom, vUv + uStep * vec2(-1.0, -1.0)).rgb;
   c /= 8.0;
@@ -39,7 +42,7 @@ void main() {
     float bright = max(c.r, max(c.g, c.b));
     c *= smoothstep(0.7, 2.6, bright);
     /* One broken point would spread over the whole window. */
-    c = bright < 1e4 ? min(max(c, 0.0), vec3(14.0)) : vec3(0.0);
+    c = bright < 1e4 ? min(max(c, 0.0), vec3(14.0)) * middle.a : vec3(0.0);
   }
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -72,10 +75,12 @@ export interface Seen {
   prepare(): void;
 }
 
-/** A second place that comes over the first: how far, 0 to 1, and whether it comes from the right (1), the left (-1), or out of the middle (0). */
-export interface Coming {
-  seen: Seen;
-  along: number;
+/** The view on its way from one place to another. The one that is left lies as it was last seen, and the other comes over it. */
+export interface Leaving {
+  /** How the one that is left lies now. */
+  lies: Drift;
+  /** How far the other has come, 0 to 1, and whether it comes from the right (1), the left (-1), or out of the middle (0). */
+  over: number;
   from: -1 | 0 | 1;
   middle: { x: number; y: number };
 }
@@ -85,8 +90,9 @@ export class Picture {
   readonly renderer: WebGLRenderer;
   private readonly camera = new PerspectiveCamera();
   private readonly flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private readonly whole = target(4, true);
-  private other: WebGLRenderTarget | undefined;
+  private whole = target(4, true);
+  /** The place that is being left, and its glow. */
+  private left: { whole: WebGLRenderTarget; bloom: WebGLRenderTarget } | undefined;
   private readonly mirror = target(0, true);
   private readonly downs = Array.from({ length: BLOOMS }, () => target());
   private readonly ups = Array.from({ length: BLOOMS - 1 }, () => target());
@@ -101,7 +107,9 @@ export class Picture {
     uBlooms: { value: 0.24 },
     uDim: { value: 1 },
     uMelt: { value: 0 },
-    uNext: { value: null },
+    uLeft: { value: null },
+    uLeftBloom: { value: null },
+    uLies: { value: new Vector3(0, 0, 0) },
     uComing: { value: new Vector4(0, 0, 0, 0) },
   });
   private wide = 1;
@@ -171,25 +179,63 @@ export class Picture {
     renderer.render(scene, camera);
   }
 
-  /** Gets the graphics card ready for a place before it is first seen. */
-  async warm(scene: Scene): Promise<void> {
-    await this.renderer.compileAsync(scene, this.camera);
+  /**
+   * Gets the graphics card ready for a place before it is first seen: every material of it, those of hidden things too,
+   * and then one small drawing, which sends over its shapes and its pictures.
+   */
+  async warm(seen: Seen): Promise<void> {
+    const hidden: Object3D[] = [];
+    const show = () =>
+      seen.scene.traverse((one) => {
+        if (one.visible) return;
+        hidden.push(one);
+        one.visible = true;
+      });
+    const hide = () => hidden.splice(0).forEach((one) => (one.visible = false));
+    show();
+    const ready = this.renderer.compileAsync(seen.scene, this.camera);
+    hide();
+    await ready;
+    show();
+    const small = target();
+    this.aim(seen.eye, wholeWindow(this.wide));
+    seen.prepare();
+    this.renderer.setRenderTarget(small);
+    this.renderer.render(seen.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    small.dispose();
+    hide();
   }
 
-  draw(seen: Seen, coming?: Coming): void {
+  /** Keeps the place just as it was last drawn, to be left behind while another comes over it. */
+  hold(): void {
+    this.release();
+    this.left = { whole: this.whole, bloom: this.ups[0]! };
+    this.whole = target(4, true);
+    this.whole.setSize(this.left.whole.width, this.left.whole.height);
+    this.ups[0] = target();
+    this.ups[0].setSize(this.left.bloom.width, this.left.bloom.height);
+    this.last.uniforms["uPicture"]!.value = this.whole.texture;
+    this.last.uniforms["uBloom"]!.value = this.ups[0].texture;
+    this.last.uniforms["uLeft"]!.value = this.left.whole.texture;
+    this.last.uniforms["uLeftBloom"]!.value = this.left.bloom.texture;
+  }
+
+  /** Lets go of the place that was left. */
+  release(): void {
+    this.left?.whole.dispose();
+    this.left?.bloom.dispose();
+    this.left = undefined;
+    this.last.uniforms["uLies"]!.value.set(0, 0, 0);
+    this.last.uniforms["uLeft"]!.value = this.last.uniforms["uLeftBloom"]!.value = null;
+  }
+
+  draw(seen: Seen, leaving?: Leaving): void {
     this.take(seen, this.whole);
-    const { uNext, uComing } = this.last.uniforms as { uNext: { value: unknown }; uComing: { value: Vector4 } };
-    if (coming) {
-      this.other ??= target(4, true);
-      this.other.setSize(this.whole.width, this.whole.height);
-      this.take(coming.seen, this.other);
-      uNext.value = this.other.texture;
-      uComing.value.set(coming.along, coming.from, coming.middle.x / this.wide + 0.5, coming.middle.y + 0.5);
-    } else if (this.other) {
-      this.other.dispose();
-      this.other = undefined;
-      uNext.value = null;
-      uComing.value.set(0, 0, 0, 0);
+    if (leaving && this.left) {
+      const { lies, over, from, middle } = leaving;
+      this.last.uniforms["uLies"]!.value.set(lies.scale, lies.x, lies.y);
+      this.last.uniforms["uComing"]!.value.set(over, from, middle.x / this.wide + 0.5, middle.y + 0.5);
     }
 
     this.downs.forEach((one, i) => {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { Asking } from "../src/asking.ts";
 import { Answers } from "../src/answers.ts";
 import { Cobra } from "../src/cobra.ts";
 import { meltingAt } from "../src/melting.ts";
@@ -67,25 +66,6 @@ describe("the answers in the mountains", () => {
     const lights = answers.at(3);
     expect(lights.length).toBeLessThanOrEqual(12);
     expect(lights.at(-1)!.at).toEqual([29, 0]);
-  });
-});
-
-describe("asking for the photograph", () => {
-  it("takes a moment of holding still", () => {
-    const asking = new Asking();
-    run(1, (dt) => asking.step(true, dt));
-    expect(asking.asked).toBe(false);
-    run(2, (dt) => asking.step(true, dt));
-    expect(asking.asked).toBe(true);
-  });
-
-  it("begins again if the hand is taken away", () => {
-    const asking = new Asking();
-    run(1.5, (dt) => asking.step(true, dt));
-    run(2, (dt) => asking.step(false, dt));
-    expect(asking.far).toBe(0);
-    run(1.5, (dt) => asking.step(true, dt));
-    expect(asking.asked).toBe(false);
   });
 });
 

@@ -95,20 +95,22 @@ void main() {
   vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82);
   c += night(d) * uStars * (1.0 - moonCovers) + lune;
 
-  /* Clouds on a sheet high over the land, lit from the side the sun is on. */
+  /* Clouds on a sheet high over the land. They billow, and are lit from the side the sun is on. */
   if (d.y > 0.0) {
-    vec2 p = d.xz / (d.y + 0.1) * 0.62 + vec2(uTime * 0.0028, uTime * 0.0009);
-    float drawn = cloud(p * vec2(0.8, 1.7));
-    float thick = smoothstep(0.62 - uCloud * 0.42, 1.02 - uCloud * 0.3, drawn + 0.2 * cloud(p * 3.4 + 9.0));
-    thick *= smoothstep(0.0, 0.1, d.y);
+    vec2 p = d.xz / (d.y + 0.17) * 0.8 + vec2(uTime * 0.0034, uTime * 0.0011);
+    vec2 billows = vec2(noise(p * 1.9 + 3.0), noise(p * 1.9 + 11.0)) - 0.5;
+    float drawn = cloud(p * vec2(1.0, 1.35) + billows * 0.85);
+    float torn = cloud(p * 5.3 + billows * 2.0);
+    float body_ = drawn + 0.2 * (torn - 0.5);
+    float thick = smoothstep(0.66 - uCloud * 0.36, 0.86 - uCloud * 0.2, body_) * smoothstep(0.0, 0.09, d.y);
     if (thick > 0.0) {
-      vec2 toSun = normalize(uSun.xz + 1e-4) * 0.16;
-      float shaded = clamp((cloud((p + toSun) * vec2(0.8, 1.7)) - drawn) * 3.0 + 0.5, 0.0, 1.0);
-      vec3 body = mix(uHorizon, uZenith, 0.35) * 0.92 + uSunlight * 0.16 * (1.0 - shaded) + vec3(0.02, 0.024, 0.034) * uMoonlight;
+      vec2 toSun = normalize(uSun.xz + 1e-4) * 0.13;
+      float shaded = clamp((cloud((p + toSun) * vec2(1.0, 1.35) + billows * 0.85) - drawn) * 4.2 + 0.42 + 0.5 * (body_ - 0.6), 0.0, 1.0);
+      vec3 body = mix(uHorizon, uZenith, 0.3) * mix(1.25, 0.62, shaded) + uSunlight * 0.27 * (1.0 - shaded) + vec3(0.02, 0.024, 0.034) * uMoonlight;
       float near = pow(max(dot(d, uSun), 0.0), 5.0);
       float rim = (1.0 - thick) * near;
-      c = mix(c, body, thick * 0.82);
-      gold = gold * (1.0 - 0.55 * thick) + uGlow * thick * (1.0 - shaded) * (0.32 + 1.1 * near) * exp(-d.y * 2.6) * uLow + uGlow * rim * thick * 1.4;
+      c = mix(c, body, thick * 0.88);
+      gold = gold * (1.0 - 0.6 * thick) + uGlow * thick * (1.0 - shaded) * (0.36 + 1.1 * near) * exp(-d.y * 2.2) * uLow + uGlow * rim * thick * 1.6;
     }
   }
   float disc = smoothstep(0.99975, 0.99988, dot(d, uSun)) * smoothstep(-0.02, 0.01, d.y);

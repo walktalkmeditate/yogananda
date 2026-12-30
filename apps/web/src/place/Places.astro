@@ -36,8 +36,6 @@ const { content, lines, day } = Astro.props;
 <Letter />
 <Story />
 <script type="application/json" data-lines set:html={json(spokenLines(lines, content))} />
-<noscript><style>.window .place { opacity: 1 !important; }</style></noscript>
-
 <script>
   import "../icons/names.ts";
   import "./run.ts";

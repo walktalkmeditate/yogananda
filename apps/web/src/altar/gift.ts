@@ -1,6 +1,5 @@
 import { drawBlossom, KINDS, SHEET } from "./blossom.ts";
 import { rename } from "../icons/names.ts";
-import type { FlowerLight } from "./garland.ts";
 
 const MOVED_PX = 6;
 /** How far outside a picture a flower may be let go and still be laid before it, as a share of its width. */
@@ -8,6 +7,12 @@ const NEAR = 0.3;
 /** How wide it is before a picture, as a share of the picture. */
 const LAID = 0.52;
 const FULL_LIGHT = "rgb(255,142,30)";
+
+/** What lights the flower: the day, and the lamp beside it, each 0 to 1. */
+export interface FlowerLight {
+  day: number;
+  lamp: number;
+}
 
 interface Given {
   /** Which of the flowers it is today, and a number of its own that settles how its petals lie. */

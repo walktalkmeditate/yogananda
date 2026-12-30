@@ -72,7 +72,7 @@ const footShadow = (wide: number, deep: number): Mesh => {
 
 const PAPER = `
   float fiber = noise3(vOwn * vec3(40.0, 40.0, 9.0)) * 0.6 + noise3(vOwn * 120.0) * 0.4;
-  albedo = vec3(0.78, 0.71, 0.58) * (0.82 + 0.24 * fiber);
+  albedo = vec3(0.5, 0.43, 0.32) * (0.8 + 0.26 * fiber);
   glows = lightThrough(albedo, n, vAt) * 0.5;`;
 
 /** A sheet folded over, with its fold on top. */

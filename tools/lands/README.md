@@ -1,0 +1,22 @@
+# The lands behind the altars
+
+Each master stands before a real photograph of a place in his life, or as near to it as the collection has. They are photochroms, black-and-white photographs of the 1890s that were printed in color by hand, from the Library of Congress, which knows of no restrictions on publishing them.
+
+| Altar | Photograph | Library of Congress |
+| --- | --- | --- |
+| All five | Darjeeling, Kanchenjunga and the snow from Beechwood Park | [2017657605](https://www.loc.gov/item/2017657605/) |
+| Jesus | Fisherman's boat on the lake, Tiberias | [2002725060](https://www.loc.gov/item/2002725060/) |
+| Babaji | Darjeeling, Kanchenjunga and the snows from Kutcherry Hill | [2017657606](https://www.loc.gov/item/2017657606/) |
+| Lahiri Mahasaya | Benares, Rajah Potia Temple | [2017658166](https://www.loc.gov/item/2017658166/) |
+| Sri Yukteswar | Calcutta, Nirmahal Ghat, on the river his ashram at Serampore stood by | [2017658180](https://www.loc.gov/item/2017658180/) |
+| Yogananda | Point Loma, San Diego, down the coast from Encinitas | [2008678112](https://www.loc.gov/item/2008678112/) |
+
+`make.py` takes each one apart into sheets: the hills without their sky, a boat by itself, the trees in front. What was behind a boat is filled in. The page then stands the sheets up at their own distances, with a live sky, water, mist, lamps and birds among them (`apps/web/src/world/land/photograph.ts`).
+
+## Making them again
+
+1. Put the masters in `private/lands/` as `NUMBER.tif`, with the numbers above. The link for each is `https://tile.loc.gov/storage-services/master/pnp/…u.tif`, from "Download" on its page.
+2. Put `lama_fp32.onnx` from [Carve/LaMa-ONNX](https://huggingface.co/Carve/LaMa-ONNX) there too. The other two models, SAM 2.1 and Depth Anything V2 Small, come by themselves the first time. All three are under the Apache 2.0 license.
+3. `HF_HUB_CACHE=$PWD/private/lands/hub LANDS=$PWD/private/lands HEAR tools/lands/make.py benares galilee hooghly snows valley surf`, with the Python that `tools/voice/README.md` calls `HEAR`.
+
+The sheets go to `apps/web/src/lands/`. When a new one is added, name it in `of.ts` there, so that the page asks for it early.

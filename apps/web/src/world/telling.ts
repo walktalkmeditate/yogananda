@@ -29,6 +29,8 @@ export interface Telling {
   mood(thing: string): Mood;
   incense?: StickNow | undefined;
   offered: Afloat[];
+  /** His photograph: how far it has gone blank under a hand, and where and how far it has been asked for, in the page's pixels. */
+  plate?: { blank: number; x: number; y: number; asked: number } | undefined;
   /** The flame in the visitor's hand, in the page's pixels. */
   held?: { x: number; y: number; size: number } | undefined;
   feast: boolean;
