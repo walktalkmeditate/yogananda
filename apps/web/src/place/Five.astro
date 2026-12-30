@@ -1,0 +1,46 @@
+---
+import type { Content } from "@yogananda/content";
+import { ONE_ALTAR } from "@yogananda/core";
+import { pictureNamed } from "../altar/picture.ts";
+import "./place.css";
+
+interface Props {
+  masters: Content["masters"];
+}
+const { masters } = Astro.props;
+
+const five = ONE_ALTAR.map((id) => {
+  const master = masters.find((one) => one.id === id);
+  if (!master) throw new Error(`No master called ${id}`);
+  return { ...master, image: pictureNamed(master.picture.file) };
+});
+---
+
+<section class="place five" id="altar" data-place="altar" aria-label="All five on one altar">
+  <div class="icons">
+    {
+      five.map((master) => (
+        <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id}>
+          <a href={`/${master.id}/`}>
+            <div class="picture">
+              <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} />
+              <canvas class="garland" data-flower={master.flower} aria-hidden="true" />
+            </div>
+            <span class="name">{master.name}</span>
+          </a>
+          <div class="lamp" data-lamp />
+        </div>
+      ))
+    }
+  </div>
+  <div class="things">
+    <a class="thing" data-thing="bowl" href="/year/"></a>
+    <a class="thing" data-thing="book" href="/book/"></a>
+    <button class="thing" type="button" data-thing="conch"></button>
+    <div class="thing lamp" data-thing="offering" data-lamp></div>
+    <a class="thing" data-thing="mala" href="/mala/"></a>
+    <a class="thing" data-thing="chest" href="/saved/"></a>
+    <a class="thing" data-thing="mirror" href="/within/"></a>
+  </div>
+  <div class="front"></div>
+</section>

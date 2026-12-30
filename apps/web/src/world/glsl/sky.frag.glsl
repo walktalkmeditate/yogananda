@@ -1,0 +1,96 @@
+varying vec3 vWay;
+
+/* The dark seas of the moon's near side, as they lie seen from the northern half of the earth. */
+float seas(vec2 p) {
+  vec2 a = p + 0.05 * (vec2(noise(p * 5.0), noise(p * 5.0 + 7.0)) - 0.5);
+  float dark = 0.95 * exp(-dot(a - vec2(-0.3, 0.48), a - vec2(-0.3, 0.48)) * 13.0);
+  dark += 0.9 * exp(-dot(a - vec2(0.24, 0.43), a - vec2(0.24, 0.43)) * 26.0);
+  dark += 0.95 * exp(-dot(a - vec2(0.42, 0.12), a - vec2(0.42, 0.12)) * 20.0);
+  dark += 0.8 * exp(-dot(a - vec2(0.73, 0.28), a - vec2(0.73, 0.28)) * 80.0);
+  dark += 0.75 * exp(-dot((a - vec2(0.66, -0.08)) * vec2(1.4, 1.0), a - vec2(0.66, -0.08)) * 32.0);
+  dark += 0.7 * exp(-dot((a - vec2(-0.62, 0.12)) * vec2(1.2, 0.5), a - vec2(-0.62, 0.12)) * 10.0);
+  dark += 0.7 * exp(-dot(a - vec2(-0.22, -0.3), a - vec2(-0.22, -0.3)) * 15.0);
+  dark += 0.7 * exp(-dot(a - vec2(-0.56, -0.4), a - vec2(-0.56, -0.4)) * 60.0);
+  return min(1.0, dark);
+}
+
+/* A round body lit from one side. The lit side leans down toward the sun below the horizon, and the rest is there by the earth's own light. */
+vec3 moon(vec3 d, out float covers) {
+  vec3 at = uMoon.xyz;
+  vec3 right = normalize(cross(at, vec3(0.0, 1.0, 0.0)));
+  vec2 p = vec2(dot(d, right), dot(d, cross(right, at))) / uMoonSize;
+  float r = length(p);
+  covers = 0.0;
+  if (dot(d, at) < 0.0) return vec3(0.0);
+  float full = 0.5 - 0.5 * cos(2.0 * PI * uMoon.w);
+  vec3 halo = vec3(0.6, 0.72, 1.0) * (0.03 * exp(-r * 0.34) + 0.012 * exp(-r * 0.09)) * (0.2 + 0.8 * full);
+  if (r > 1.05) return halo;
+  float lean = uMoon.w < 0.5 ? -0.38 : 0.38;
+  vec2 q = vec2(cos(lean) * p.x + sin(lean) * p.y, cos(lean) * p.y - sin(lean) * p.x);
+  vec3 face = vec3(q, sqrt(max(0.0, 1.0 - dot(q, q))));
+  float lit = smoothstep(-0.03, 0.42, dot(face, vec3(sin(2.0 * PI * uMoon.w), 0.0, -cos(2.0 * PI * uMoon.w))));
+  float tone = 0.93 - 0.4 * seas(p) + 0.1 * (noise(p * 13.0) - 0.5) + 0.06 * exp(-dot(p - vec2(-0.1, -0.7), p - vec2(-0.1, -0.7)) * 30.0);
+  covers = smoothstep(1.03, 0.95, r);
+  return halo + covers * vec3(1.0, 0.95, 0.86) * tone * (lit * 1.5 + 0.02);
+}
+
+/* The sky turns around its pole, a good deal faster than the real one, and still too slowly to catch at it. */
+vec3 turned(vec3 d) {
+  vec3 pole = normalize(vec3(0.18, 0.62, -0.76));
+  float t = uTime * 0.0011;
+  return d * cos(t) + cross(pole, d) * sin(t) + pole * dot(pole, d) * (1.0 - cos(t));
+}
+
+float starsAt(vec3 d, float fine, float few) {
+  vec3 q = d * fine;
+  vec3 cell = floor(q);
+  float seed = hash3(cell + 3.0);
+  if (seed < few) return 0.0;
+  vec3 at = normalize(cell + 0.5 + 0.55 * (vec3(hash3(cell + 7.0), hash3(cell + 13.0), hash3(cell + 23.0)) - 0.5)) * fine;
+  float bright = (seed - few) / (1.0 - few);
+  float twinkle = 0.75 + 0.25 * sin(uTime * (0.7 + bright * 2.0) + seed * 700.0);
+  return smoothstep(0.26, 0.0, length(q - at)) * twinkle * (0.12 + 1.9 * pow(bright, 7.0));
+}
+
+vec3 night(vec3 d) {
+  vec3 s = turned(d);
+  vec3 across = normalize(vec3(0.78, 0.38, 0.5));
+  float off = dot(s, across);
+  vec2 along = vec2(atan(s.x, -s.z) * 3.0, off * 9.0);
+  float band = exp(-sq(off / 0.2));
+  float dust = smoothstep(0.42, 0.7, cloud(along * vec2(1.1, 1.5) + 5.0)) * exp(-sq((off + 0.015) / 0.1));
+  float milky = band * (0.15 + 1.2 * sq(cloud(along * 1.4 + 2.0))) * (1.0 - 0.8 * dust);
+  vec3 c = vec3(0.55, 0.62, 0.8) * milky * 0.07;
+  c += vec3(0.86, 0.92, 1.0) * (starsAt(s, 150.0, 0.955) + starsAt(s, 260.0, 0.94) * (0.2 + 1.1 * band) * 0.6);
+  return c * smoothstep(-0.01, 0.22, d.y);
+}
+
+void main() {
+  vec3 d = normalize(vWay);
+  vec3 gold;
+  vec3 c = clearSky(d, gold);
+  float moonCovers;
+  vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82);
+  c += night(d) * uStars * (1.0 - moonCovers) + lune;
+
+  /* Clouds on a sheet high over the land, lit from the side the sun is on. */
+  if (d.y > 0.0) {
+    vec2 p = d.xz / (d.y + 0.1) * 0.62 + vec2(uTime * 0.0028, uTime * 0.0009);
+    float drawn = cloud(p * vec2(0.8, 1.7));
+    float thick = smoothstep(0.62 - uCloud * 0.42, 1.02 - uCloud * 0.3, drawn + 0.2 * cloud(p * 3.4 + 9.0));
+    thick *= smoothstep(0.0, 0.1, d.y);
+    if (thick > 0.0) {
+      vec2 toSun = normalize(uSun.xz + 1e-4) * 0.16;
+      float shaded = clamp((cloud((p + toSun) * vec2(0.8, 1.7)) - drawn) * 3.0 + 0.5, 0.0, 1.0);
+      vec3 body = mix(uHorizon, uZenith, 0.35) * 0.92 + uSunlight * 0.16 * (1.0 - shaded) + vec3(0.02, 0.024, 0.034) * uMoonlight;
+      float near = pow(max(dot(d, uSun), 0.0), 5.0);
+      float rim = (1.0 - thick) * near;
+      c = mix(c, body, thick * 0.82);
+      gold = gold * (1.0 - 0.55 * thick) + uGlow * thick * (1.0 - shaded) * (0.32 + 1.1 * near) * exp(-d.y * 2.6) * uLow + uGlow * rim * thick * 1.4;
+    }
+  }
+  float disc = smoothstep(0.99975, 0.99988, dot(d, uSun)) * smoothstep(-0.02, 0.01, d.y);
+  gold += mix(vec3(1.0, 0.9, 0.75), normalize(uGlow + 1e-4) * 1.5, uLow) * disc * 9.0;
+  vec3 seen = silver(c) + golden(gold);
+  gl_FragColor = vec4(mix(seen, haze(d), exp(-max(d.y, 0.0) * 34.0) * 0.9), 1.0);
+}
