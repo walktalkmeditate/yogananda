@@ -1,0 +1,42 @@
+# Chapter 28, Kashi, Reborn and Rediscovered.
+# A short chapter with a promise in it. The prophecy escapes him and he is sorry; the search is patient, and a little funny
+# to those who watch. No line is loud, not even his anger. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "even" }
+2: { note: "wry" }
+3: { note: "peaceful" }
+4: { note: "earnest" }
+5: { note: "foretelling" }
+7: { note: "warm" }
+8: { note: "earnest" }
+9: { 0: { note: "low, even", after: held } }
+10: { note: "ashamed" }
+12: { note: "with trembling, very tender", 0: { after: beat } }
+13: { note: "uneasy" }
+14: { note: "tender", 0: { after: breath }, 1: { after: beat } }
+15: { note: "uneasy" }
+16: { note: "sorrowful, quiet" }
+17: { note: "uneasy", 3: { after: beat } }
+18: { note: "with deep feeling held back" }
+19: { note: "sorrowful, quiet", 1: { after: beat } }
+
+# The search.
+20: { break: true, note: "with love", 0: { after: breath }, 2: { after: beat } }
+21: { note: "peaceful", 1: { after: breath } }
+22: { note: "peaceful" }
+23: { note: "peaceful" }
+24: { note: "in wonder", 0: { note: "peaceful" }, 1: { note: "peaceful", after: breath }, 2: { after: breath }, 4: { note: "very tender, far away", after: held } }
+25: { note: "with quiet joy" }
+26: { note: "with quiet joy" }
+27: { note: "smiling" }
+28: { note: "in wonder" }
+29: { note: "in wonder", 0: { after: breath }, 4: { after: beat } }
+30: { note: "wry" }
+31: { note: "humble" }
+32: { 0: { note: "puzzled", after: breath } }
+34: { note: "foretelling" }
+35: { note: "tender", 2: { after: beat } }
+36: { note: "peaceful", 0: { after: breath }, 2: { after: held } }

@@ -1,0 +1,64 @@
+# Chapter 17, Sasi and the Three Sapphires.
+# Two men are warned. One is proud and one is charming, and Sri Yukteswar heals them both, crossly, because somebody who
+# loves them asked. Then examinations, played as light comedy. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 0: { note: "cool" }, 2: { note: "wry" } }
+2: { note: "wry" }
+4: { 0: { note: "level", after: breath } }
+5: { note: "startled" }
+6: { note: "level", 0: { after: beat } }
+7: { note: "pleading" }
+8: { 0: { note: "even", after: breath }, 2: { note: "foretelling" }, 3: { note: "foretelling" }, 4: { note: "foretelling" }, 5: { note: "foretelling", after: breath }, 6: { note: "dryly amused" }, 7: { note: "dryly amused" } }
+10: { note: "foretelling", 1: { after: beat } }
+12: { 0: { note: "blustering" }, 1: { note: "blustering" } }
+13: { note: "wry" }
+14: { note: "certain" }
+16: { note: "in wonder" }
+18: { 0: { note: "blustering" }, 1: { note: "blustering" } }
+19: { 0: { after: breath }, 1: { note: "sorrowful, quiet", after: beat } }
+20: { note: "reverent", 0: { after: breath }, 2: { after: beat } }
+
+# Sasi.
+21: { break: true, note: "warm" }
+22: { note: "warm" }
+23: { 0: { note: "foretelling", after: breath }, 1: { note: "affectionate" }, 2: { note: "dry" } }
+24: { note: "smiling" }
+25: { note: "even" }
+26: { note: "easy, unconcerned" }
+27: { note: "foretelling", 0: { after: breath }, 1: { after: beat } }
+28: { note: "smiling" }
+
+29: { break: true, 2: { note: "low, even", after: beat } }
+30: { note: "stern, level", 1: { after: breath }, 2: { after: beat } }
+32: { note: "earnest" }
+34: { note: "with feeling held back", 1: { after: beat } }
+35: { note: "pleading, close to tears" }
+36: { 0: { note: "stern, level" }, 1: { note: "stern, level", after: beat }, 2: { note: "low, even", after: beat } }
+37: { note: "peaceful" }
+38: { note: "kindly", 0: { note: "dry", after: breath }, 3: { note: "with great compassion", after: held } }
+39: { note: "tender" }
+40: { note: "kindly", 2: { note: "certain", after: beat }, 3: { note: "dryly amused", after: beat } }
+41: { note: "uneasy" }
+42: { note: "sorrowful, quiet" }
+43: { note: "cool", 1: { after: beat } }
+44: { note: "in awe", 1: { after: beat } }
+45: { note: "in wonder", 1: { after: beat } }
+46: { note: "in wonder" }
+47: { note: "wry", 1: { after: breath } }
+48: { note: "wry", 0: { after: beat } }
+
+# Examinations.
+49: { break: true, note: "wry" }
+51: { note: "wry" }
+52: { 0: { note: "warm" }, 1: { note: "kindly", after: breath }, 2: { note: "certain" } }
+53: { note: "wry", 2: { after: breath }, 4: { note: "mock-solemn", after: breath } }
+54: { note: "wry" }
+55: { 1: { note: "warm" }, 2: { note: "warm" } }
+56: { note: "puzzled, sincere" }
+57: { note: "sly, kind" }
+58: { note: "in wonder" }
+59: { note: "with love" }
+60: { note: "mock-solemn", 2: { after: breath }, 3: { note: "with love", after: held } }

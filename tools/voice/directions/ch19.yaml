@@ -1,0 +1,36 @@
+# Chapter 19, My Master, in Calcutta, Appears in Serampore.
+# A small, exact miracle on a weekday morning. The detail of the shoes is what makes it true, so it is told plainly, and
+# the friend who doubts is treated kindly. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reflective", 0: { after: breath }, 2: { after: beat } }
+3: { note: "certain" }
+4: { note: "peaceful", 1: { after: breath }, 2: { after: breath } }
+5: { note: "warm" }
+8: { 1: { note: "even" }, 2: { note: "even" } }
+9: { note: "attention caught", 0: { after: beat } }
+11: { note: "dry" }
+12: { note: "wry" }
+
+# In the window.
+13: { break: true, note: "in wonder", 0: { note: "peaceful" }, 1: { after: breath }, 2: { after: beat } }
+14: { note: "in awe, very even", 1: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+15: { note: "calm, kindly" }
+16: { note: "calm, kindly", 0: { after: breath }, 1: { after: breath } }
+17: { note: "in awe, very even", 0: { note: "reverent", after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat }, 4: { note: "with love", after: held }, 5: { after: beat } }
+18: { note: "puzzled" }
+19: { 0: { note: "cool" } }
+
+# Ten o'clock.
+20: { break: true, 0: { note: "with certainty" } }
+21: { 0: { note: "with quiet joy" }, 1: { note: "with quiet joy" } }
+22: { 0: { note: "cool" } }
+23: { 0: { note: "with certainty", after: breath }, 2: { note: "in wonder" }, 3: { note: "in wonder", after: beat } }
+24: { note: "in awe", 0: { after: breath }, 1: { after: held } }
+26: { note: "kindly", 0: { after: breath } }
+28: { note: "stung" }
+29: { 0: { note: "dry" } }
+30: { 1: { note: "rueful" }, 2: { note: "rueful" } }
+32: { note: "humble", 0: { after: beat } }

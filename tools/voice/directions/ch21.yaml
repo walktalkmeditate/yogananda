@@ -1,0 +1,74 @@
+# Chapter 21, We Visit Kashmir.
+# A holiday, unhurried, full of water and flowers and one long joke about a cigaret. Then the illness, and the teaching it
+# carries: a master may take another's pain. The scenery is read for its peace, not as a list. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "warm" }
+3: { note: "even" }
+5: { note: "aggrieved" }
+6: { 1: { note: "foretelling" }, 2: { note: "foretelling" }, 3: { note: "foretelling" }, 4: { note: "foretelling", after: beat } }
+7: { note: "remembering" }
+8: { 1: { note: "in wonder" }, 3: { note: "in wonder", after: breath }, 4: { note: "in wonder", after: beat } }
+
+# Auddy and the cigaret.
+9: { break: true, note: "peaceful" }
+11: { note: "warm" }
+12: { note: "dryly amused" }
+13: { note: "earnest" }
+14: { note: "with a chuckle held back" }
+15: { note: "mock-solemn" }
+16: { note: "dry", 0: { after: breath } }
+17: { note: "dryly amused" }
+18: { note: "rueful" }
+19: { note: "wry" }
+
+# The valley.
+20: { break: true, note: "peaceful" }
+21: { note: "peaceful" }
+22: { note: "in awe, very even", 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+23: { note: "flowing" }
+24: { note: "in wonder", 0: { after: breath }, 1: { after: breath } }
+25: { note: "peaceful" }
+26: { note: "peaceful" }
+27: { note: "wry" }
+28: { note: "amused" }
+29: { note: "peaceful" }
+30: { note: "peaceful", 1: { after: breath } }
+31: { note: "peaceful" }
+32: { note: "in wonder" }
+33: { note: "in wonder" }
+34: { note: "even" }
+
+# Before he left.
+35: { break: true, 2: { note: "low, even", after: beat } }
+36: { note: "uneasy" }
+37: { note: "level", 0: { after: beat } }
+38: { note: "pleading" }
+39: { note: "with love", 1: { after: beat } }
+40: { 0: { note: "low, even", after: beat } }
+41: { note: "pleading, close to tears" }
+42: { 0: { note: "with love", after: held } }
+43: { note: "sorrowful, quiet", 1: { after: beat } }
+
+# What he had taken on himself.
+44: { break: true, note: "reverent", 0: { after: breath }, 3: { after: beat } }
+45: { note: "gentle, teaching" }
+46: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath } }
+47: { note: "gentle, teaching" }
+48: { note: "reverent", 0: { after: breath }, 3: { after: beat } }
+49: { note: "gentle, teaching" }
+50: { note: "gentle, teaching" }
+51: { note: "reverent", 2: { after: breath }, 3: { note: "humble, with deep feeling held back", after: held }, 4: { after: breath } }
+52: { note: "in wonder", 0: { after: breath }, 2: { after: beat } }
+53: { note: "even", 3: { after: breath } }
+54: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath } }
+55: { note: "gentle, teaching", 1: { after: breath }, 3: { note: "certain", after: held } }
+56: { note: "gentle, teaching" }
+57: { note: "gentle, teaching", 0: { after: beat } }
+58: { note: "reverent", 2: { after: beat } }
+59: { note: "warm" }
+60: { note: "smiling" }
+61: { note: "smiling", 0: { after: held } }

@@ -1,0 +1,64 @@
+# Chapter 23, I Receive My University Degree.
+# The lightest chapter so far. The student is sure he will fail and his guru is sure he won't, and is rather offhand
+# about it. Read it smiling. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "cool" }
+3: { note: "wry" }
+4: { note: "wry" }
+5: { note: "mock-solemn" }
+7: { note: "cool" }
+8: { note: "easy, unconcerned" }
+9: { note: "wry" }
+10: { note: "blustering", 1: { note: "dryly amused" } }
+11: { note: "rueful" }
+12: { note: "wry" }
+13: { note: "with love", 5: { after: beat } }
+
+# Five days before.
+14: { break: true }
+15: { note: "even" }
+16: { note: "easy, unconcerned" }
+17: { note: "even", 0: { after: beat } }
+18: { note: "uneasy" }
+19: { 1: { note: "firm", after: breath }, 3: { note: "even" }, 4: { note: "even" } }
+20: { note: "aggrieved" }
+21: { note: "plaintive", 2: { note: "stubborn", after: beat } }
+22: { note: "mock-solemn" }
+23: { note: "kindly", 0: { after: beat } }
+24: { note: "with love", 1: { after: breath } }
+25: { note: "tender", 0: { after: breath }, 1: { note: "reverent", after: held } }
+26: { note: "peaceful" }
+29: { note: "even" }
+31: { note: "even", 1: { after: breath }, 2: { after: beat } }
+33: { 0: { note: "genial" } }
+34: { note: "genial" }
+36: { note: "cool" }
+37: { note: "grateful" }
+38: { note: "smiling" }
+39: { note: "in wonder" }
+40: { note: "wry" }
+
+# Thirty-three points.
+41: { break: true, note: "rueful" }
+42: { note: "ashamed" }
+43: { 0: { note: "kindly", after: breath }, 2: { after: breath }, 3: { note: "certain, smiling", after: beat } }
+44: { note: "amused" }
+46: { note: "amused" }
+47: { note: "genial" }
+48: { note: "with quiet joy", 0: { after: beat } }
+49: { note: "reverent" }
+50: { note: "exasperated" }
+52: { note: "genial" }
+53: { note: "grateful" }
+54: { note: "with love", 1: { after: breath }, 2: { note: "smiling", after: beat } }
+
+# A graduate.
+55: { break: true, note: "wry" }
+56: { note: "warm" }
+57: { note: "warm" }
+58: { note: "wry" }
+59: { note: "reverent", 0: { after: beat } }
+60: { note: "smiling", 0: { after: breath }, 1: { after: held } }

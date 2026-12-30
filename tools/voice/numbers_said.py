@@ -42,4 +42,5 @@ def in_words(text: str) -> str:
     text = re.sub(r"\b\d{4}(?=-)", lambda m: halves(m[0]).replace(" ", "-"), text)
     text = re.sub(r"\b\d{4}\b(?!,\d)", lambda m: halves(m[0]), text)
     text = re.sub(r"\b\d{1,3}(?:,\d{3})+\b|\b\d+\b", lambda m: cardinal(int(m[0].replace(",", ""))), text)
+    text = re.sub(r"(?<=\bWar )I\b|(?<=\bGroup )I\b", "One", text)
     return re.sub(rf"\b(?:{'|'.join(NUMERALS)})\b", lambda m: NUMERALS[m[0]], text)

@@ -54,3 +54,7 @@ def test_a_number_heard_as_digits_is_the_number_that_was_said():
 
 def test_a_title_that_runs_into_a_year_is_said_after_a_rest():
     assert in_words("written in 1929-Whispers") == "written in nineteen twenty-nine... Whispers"
+
+
+def test_the_first_of_two_wars_is_said_as_one_but_i_stay_myself():
+    assert in_words("World War I. I had Group I, and I left") == "World War One. I had Group One, and I left"

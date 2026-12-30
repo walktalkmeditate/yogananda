@@ -163,7 +163,8 @@ def unbroken(sentences: list[str]) -> list[str]:
 
 def verses(units: list[str]) -> list[str]:
     """A poem's lines. One that ends without a mark still has a small rest, unless the direction says that it runs on."""
-    return [re.sub(r"(?<=\w)$", ",", spoken(unit)) for unit in units]
+    *lines, last = [spoken(unit) for unit in units]
+    return [re.sub(r"(?<=\w)$", ",", line) for line in lines] + [re.sub(r"(?<=\w),?$", ".", last)]
 
 
 def lines_of(number: int) -> list[list[str]]:

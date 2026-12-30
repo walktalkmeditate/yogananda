@@ -1,0 +1,64 @@
+# Chapter 22, The Heart of a Stone Image.
+# A sister's plea, a mocking husband, and six hours before a statue. The vision is still and clear, like the one in
+# chapter fourteen; the quarrel around it is comic. The deaths at the end are told as gently as they came. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "tender", 0: { after: breath }, 4: { after: beat } }
+2: { note: "with love" }
+3: { note: "with love" }
+4: { note: "peaceful" }
+5: { note: "with certainty", 0: { after: breath } }
+6: { 3: { note: "sorrowful, quiet", after: beat } }
+7: { note: "tender" }
+8: { note: "dry" }
+9: { note: "amused" }
+10: { note: "dry" }
+11: { note: "dry" }
+12: { note: "level" }
+13: { note: "cool" }
+
+# The pillared hall.
+14: { break: true, note: "peaceful" }
+15: { note: "reverent", 0: { after: breath }, 2: { after: beat } }
+16: { note: "pleading, with deep feeling held back", 0: { after: beat } }
+17: { note: "reverent", 0: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+18: { note: "plain" }
+19: { note: "plaintive", 0: { after: breath }, 1: { after: beat } }
+
+# She opens the door.
+20: { break: true, note: "in awe, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat }, 4: { note: "blissful, very even", after: beat }, 5: { after: beat } }
+21: { note: "in awe, very even", 0: { after: breath } }
+22: { note: "in awe, very even" }
+23: { note: "in awe, very even", 0: { after: beat }, 1: { after: breath }, 2: { after: beat } }
+24: { note: "in awe, very even" }
+25: { note: "peaceful" }
+26: { note: "humble, with deep feeling held back", 0: { after: beat } }
+27: { note: "with great compassion", 0: { after: held } }
+28: { note: "with quiet joy", 1: { note: "wry" }, 2: { note: "wry" } }
+29: { 0: { note: "peaceful", after: breath }, 3: { note: "wry" }, 5: { after: beat } }
+30: { note: "exasperated" }
+31: { note: "with certainty" }
+32: { note: "exasperated" }
+33: { note: "low, even" }
+34: { note: "kindly", 2: { after: beat } }
+35: { note: "tender", 3: { after: breath }, 5: { after: beat } }
+
+# The next day.
+36: { break: true, note: "warm" }
+37: { note: "with quiet joy" }
+38: { note: "humble", 1: { after: breath }, 5: { note: "humble, with deep feeling held back", after: held } }
+
+# Years later.
+39: { break: true, note: "peaceful" }
+40: { note: "low, even" }
+41: { note: "simple, warm", 1: { after: breath }, 2: { after: beat } }
+42: { note: "sorrowful, quiet" }
+43: { note: "tender" }
+44: { 0: { note: "puzzled" } }
+45: { 0: { note: "simple, warm", after: beat } }
+46: { 0: { note: "tender", after: breath }, 1: { note: "tender", after: breath }, 2: { note: "peaceful", after: held } }
+47: { note: "sorrowful, quiet" }
+48: { note: "with love", 0: { after: breath }, 3: { after: beat } }
+50: { note: "reverent", 0: { after: held } }

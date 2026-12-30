@@ -1,0 +1,55 @@
+# Chapter 24, I Become a Monk of the Swami Order.
+# A quiet ceremony on a balcony, with one piece of silk and one new name. After it comes a plain account of what a swami and
+# a yogi are, read as a teacher would to a friend. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "earnest", 5: { note: "warm", after: breath } }
+2: { note: "tender", 0: { after: beat }, 2: { note: "reverent", after: beat } }
+3: { note: "with love" }
+4: { note: "reflective", 0: { note: "even", after: breath } }
+5: { note: "reverent", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+
+# The silk.
+6: { break: true, note: "peaceful", 3: { note: "reverent", after: beat } }
+7: { note: "foretelling" }
+9: { note: "even" }
+10: { note: "even" }
+11: { note: "smiling" }
+12: { 0: { note: "with quiet joy", after: held }, 1: { note: "peaceful", after: beat } }
+13: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+14: { note: "grateful", 0: { after: breath }, 1: { after: breath } }
+15:
+  note: "peaceful, very even"
+  0: { after: breath }
+  1: { after: breath }
+  2: { note: "blissful, very even", after: beat }
+  4: { after: breath }
+  5: { note: "blissful, very even", after: beat }
+  7: { after: breath }
+  8: { after: breath }
+  9: { note: "blissful, very even", after: held }
+
+# The order, and the science.
+16: { break: true, note: "even" }
+17: { note: "even" }
+18: { note: "peaceful" }
+19: { note: "gentle, teaching", 3: { note: "peaceful", after: breath } }
+20: { note: "gentle, teaching", 5: { note: "reverent", after: beat } }
+21: { note: "gentle, teaching", 3: { after: breath } }
+22: { note: "gentle, teaching", 0: { after: breath } }
+23: { note: "gentle, teaching" }
+24: { note: "gentle, teaching" }
+25: { note: "gentle, teaching" }
+26: { note: "gentle, teaching", 0: { after: breath }, 1: { after: beat } }
+27: { note: "gentle, teaching" }
+28: { note: "gentle, teaching" }
+29: { note: "gentle, teaching" }
+
+30: { break: true, note: "even" }
+31: { note: "even" }
+32: { note: "even" }
+33: { note: "even" }
+34: { note: "even" }
+35: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { note: "level", after: held } }
