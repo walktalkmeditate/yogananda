@@ -1,0 +1,95 @@
+# Chapter 36, Babaji's Interest in the West.
+# Sri Yukteswar by starlight, telling of three meetings, and of how he once sulked at a saint. Then the passing of Lahiri
+# Mahasaya, who comes back to say that he has not gone. Joyful underneath, all the way. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "earnest" }
+2: { note: "peaceful" }
+3: { 0: { note: "reverent", after: breath }, 1: { note: "reverent" }, 2: { note: "reverent" }, 3: { note: "reverent" } }
+4: { note: "warm" }
+5: { note: "remembering" }
+6: { note: "cool" }
+8: { note: "even" }
+10: { note: "even" }
+11: { note: "remembering" }
+12: { note: "with love", 0: { after: breath } }
+13: { note: "firm" }
+14: { note: "level", 0: { after: beat }, 1: { note: "reverent" }, 2: { note: "reverent" } }
+15: { note: "remembering" }
+16: { note: "easy, unconcerned" }
+17: { note: "wry" }
+18: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+20: { note: "earnest" }
+21: { note: "with love" }
+22: { note: "gentle, teaching", 0: { after: breath } }
+23: { note: "foretelling", 0: { after: breath }, 1: { after: beat }, 2: { after: breath }, 3: { after: beat } }
+
+# "You are the disciple."
+24: { break: true, note: "peaceful", 0: { after: beat } }
+25: { note: "with complete love", 0: { after: held } }
+26: { note: "humble" }
+27: { note: "remembering" }
+28: { note: "level" }
+29: { note: "humble" }
+30: { note: "smiling", 2: { note: "gentle, teaching", after: breath }, 3: { note: "gentle, teaching", after: beat } }
+31: { note: "humble" }
+32: { note: "warm" }
+33: { note: "warm" }
+35: { note: "smiling", 0: { after: breath }, 3: { note: "reverent", after: beat } }
+36: { note: "in wonder", 0: { after: breath }, 2: { after: breath }, 3: { after: breath } }
+37: { note: "calm, kindly" }
+
+# The message.
+38: { break: true, note: "level", 1: { after: beat } }
+39: { note: "low, even", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+40: { note: "low, even", 0: { after: beat }, 1: { note: "peaceful" }, 2: { note: "peaceful" } }
+41: { note: "reverent", 2: { note: "with love", after: beat } }
+42: { note: "gentle, teaching" }
+
+# The banyan.
+43: { break: true, note: "peaceful" }
+44: { note: "peaceful" }
+45: { note: "peaceful", 1: { after: breath }, 3: { after: breath }, 5: { note: "in wonder", after: beat } }
+46: { note: "with love" }
+47: { note: "humble" }
+48: { note: "easy, unconcerned" }
+49: { note: "earnest" }
+50: { note: "sorrowful, quiet" }
+51: { note: "stubborn", 0: { note: "rueful" }, 3: { note: "smiling", after: beat } }
+53: { note: "easy, unconcerned" }
+54: { note: "startled" }
+55: { 0: { note: "even", after: breath }, 1: { note: "in awe, very even", after: beat } }
+56: { note: "stubborn", 0: { after: breath } }
+57: { 1: { note: "tender", after: breath } }
+58: { note: "stubborn" }
+59: { note: "smiling" }
+60: { note: "rueful" }
+61: { note: "tender", 0: { after: beat }, 1: { after: breath }, 2: { note: "in awe, very even", after: beat } }
+
+# "I am going home."
+62: { break: true, note: "reverent" }
+63: { note: "peaceful", 0: { after: beat } }
+64: { note: "peaceful", 0: { after: beat }, 1: { note: "with love", after: beat } }
+65: { note: "reverent" }
+66: { note: "remembering" }
+67: { note: "level", 0: { after: breath } }
+68: { note: "reverent" }
+69: { note: "peaceful", 0: { after: held } }
+70: { note: "sorrowful, quiet" }
+71: { 0: { note: "with great compassion", after: held }, 1: { note: "reverent", after: beat } }
+72: { note: "in awe, very even", 0: { note: "reverent", after: breath }, 1: { after: breath }, 2: { after: breath } }
+73: { note: "tender, certain", 0: { after: beat }, 1: { after: breath }, 2: { after: breath } }
+74: { note: "peaceful" }
+75: { note: "reverent", 1: { after: breath } }
+76: { note: "reverent" }
+77: { note: "warm" }
+78: { note: "in wonder", 0: { after: beat } }
+79: { note: "reverent" }
+80: { note: "remembering" }
+81: { note: "smiling", 0: { after: breath }, 2: { after: beat } }
+82: { note: "sorrowful, quiet" }
+83: { 0: { note: "tender" }, 1: { note: "tender", after: breath }, 2: { note: "tender", after: breath }, 3: { note: "with complete love", after: held } }
+84: { note: "reverent" }
+85: { note: "reverent, very even", 0: { after: beat }, 1: { after: breath }, 2: { after: held } }
