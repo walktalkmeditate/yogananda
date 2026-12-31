@@ -34,13 +34,14 @@ export async function makeGalilee(): Promise<Land> {
   const water = new Water({ at: WATER, waves: { apart: 1.7, steep: BROKEN, toward: 0.35 }, deep: "#123c42", shallow: "#4f8f8c", swells: 7.5 });
   const storm = new Storm();
   const hillsAway = () => HILLS_AWAY;
-  const [hills, onward, stones, boat] = await Promise.all([
+  const [hills, leftward, rightward, stones, boat] = await Promise.all([
     Sheet.of("galilee-hills", { away: hillsAway, order: 1 }),
     Sheet.of("galilee-hills", { away: hillsAway, mirrored: 49, order: 1 }),
+    Sheet.of("galilee-hills", { away: hillsAway, mirrored: 1454, order: 1 }),
     Sheet.of("galilee-stones", { away: (column, row, placed) => placed.onLevel(footOf(column, row), WATER), steps: [40, 24], order: 4 }),
     Sheet.of("galilee-boat", { away: (_, __, placed) => placed.onLevel(BOAT.row, WATER), pivot: [BOAT.column, BOAT.row], order: 3 }),
   ]);
-  const photograph = together([hills, onward, boat, stones]);
+  const photograph = together([hills, leftward, rightward, boat, stones]);
   const town = new NightLights([{ from: [1090, 575], to: [1290, 597], many: 12 }, { from: [720, 552], to: [760, 560], many: 1 }], { away: hillsAway, size: 0.008 });
   const fishes = fish();
   const gulls = flock(5, { y: 3.4, z: -26, wide: 20, size: 0.34, pace: 1.1 });

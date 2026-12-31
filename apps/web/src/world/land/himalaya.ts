@@ -65,7 +65,12 @@ export async function makeHimalaya(): Promise<Land> {
     size: 0.1,
     reach: 0.9,
     power: 0.8,
-    places: () => shares.map(([across, row]) => place(36 + 1440 * across, Math.max(row, CREST(36 + 1440 * across) + 8))),
+    /* On a phone only the end of the hill is seen beside his picture. */
+    places: ({ wide }) =>
+      shares.map(([across, row]) => {
+        const column = wide < 0.8 ? 1050 + 110 * across : 36 + 1440 * across;
+        return place(column, Math.max(row, CREST(column) + 8));
+      }),
     at: ([column, row]) => place(column, row),
   });
   group.add(range.group, farMist, midMist, nearMist, hill.mesh, huts.points, eagles.group, palace.points, lamps.group);
@@ -109,7 +114,8 @@ export async function makeHimalaya(): Promise<Land> {
       const scale = upright ? 1150 : 1440 / (wide + 0.2);
       placed = new Placed({ eye, far, horizon: HORIZON, scale, column: upright ? 640 : MIDDLE, at: 0 });
       /* The hill is brought up to where the ledge leaves it in sight. */
-      nearby = new Placed({ eye, far, horizon: 1000 - (eye + (upright ? 0.12 : 0.2)) * scale, scale, column: upright ? 980 : MIDDLE, at: 0 });
+      const [under, large] = upright ? [0.145, 800] : [0.2, scale];
+      nearby = new Placed({ eye, far, horizon: 1000 - (eye + under) * large, scale: large, column: upright ? 980 : MIDDLE, at: 0 });
       range.place(placed);
       hill.place(nearby);
       huts.place(nearby);

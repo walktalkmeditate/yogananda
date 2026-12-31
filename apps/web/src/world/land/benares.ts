@@ -24,12 +24,13 @@ export async function makeBenares(): Promise<Land> {
   const water = new Water({ at: WATER, waves: { apart: 1.3, steep: 0.045, toward: 1.1 }, deep: "#1b2a24", shallow: "#5d705c" });
   /* The city climbs away from the river. */
   const away = (column: number, row: number, placed: Placed) => placed.onLevel(shore(column), WATER) * (1 + 0.0011 * Math.max(0, shore(column) - row));
-  const [city, farther, boat] = await Promise.all([
+  const [city, farther, onward, boat] = await Promise.all([
     Sheet.of("benares-city", { away, steps: [48, 12], order: 2 }),
     Sheet.of("benares-city", { away: (column, row, placed) => 2.2 * away(44 - column, row, placed), steps: [48, 12], mirrored: 22, order: 1 }),
+    Sheet.of("benares-city", { away: (column, row, placed) => away(2948 - column, row, placed), part: [1200, 40, 1474, 950], steps: [12, 12], mirrored: 1474, order: 2 }),
     Sheet.of("benares-boat", { away: (_, __, placed) => placed.onLevel(BOAT.row, WATER), pivot: [BOAT.column, BOAT.row], order: 3 }),
   ]);
-  const photograph = together([farther, city, boat]);
+  const photograph = together([farther, onward, city, boat]);
   const windows = new NightLights(
     [
       { from: [205, 440], to: [640, 480], many: 9 },

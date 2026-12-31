@@ -1,6 +1,6 @@
 import { type Afloat, ONE_ALTAR } from "@yogananda/core";
 import { parse } from "yaml";
-import { ImageBitmapLoader } from "three";
+import { type BufferGeometry, ImageBitmapLoader, type Mesh, type ShaderMaterial, Vector3 } from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import written from "../../../../content/stories.yaml?raw";
 import { makeBenares } from "../../src/world/land/benares.ts";
@@ -74,5 +74,34 @@ describe("a lamp let go in Babaji's mountains", () => {
   });
   it("is never behind the ledge", async () => {
     expect((await leaning(0.5, -0.45)).y).toBeGreaterThan(-0.26);
+  });
+});
+
+describe("the photographs in a land", () => {
+  /** How far the eye goes to a side and up, as a hand moves or a phone is tilted. What is far goes along with it. */
+  const LEANS = { x: 0.082, y: 0.04 };
+  /** The first point over the ledge, as the pages lay it out. */
+  const LEDGE = { [DESK]: -0.25, [PHONE]: -0.23 };
+  const covers = async (master: string, wide: number, side: number, up: number) => {
+    const { land, now } = await seen(master, wide);
+    const eye = { ...now.eye, x: side * LEANS.x, y: now.eye.y + up * LEANS.y };
+    const points: { x: number; y: number }[] = [];
+    land.group.traverse((one) => {
+      const { material, geometry } = one as Mesh<BufferGeometry, ShaderMaterial>;
+      if (!material?.uniforms?.["uSheet"]) return;
+      const at = geometry.getAttribute("position");
+      for (let i = 0; i < at.count; i += 1) points.push(seenFrom(one.localToWorld(new Vector3().fromBufferAttribute(at, i)), eye));
+    });
+    return { left: Math.min(...points.map(({ x }) => x)), right: Math.max(...points.map(({ x }) => x)), low: Math.min(...points.map(({ y }) => y)) };
+  };
+  const shapes = ONE_ALTAR.flatMap((master) => [DESK, PHONE].map((wide) => ({ master, wide })));
+  it.each(shapes)("reach the right edge for $master, in a window $wide as wide as it is high", async ({ master, wide }) => {
+    expect((await covers(master, wide, -1, 0)).right).toBeGreaterThan(wide / 2);
+  });
+  it.each(ONE_ALTAR)("reach the left edge of a phone for %s", async (master) => {
+    expect((await covers(master, PHONE, 1, 0)).left).toBeLessThan(-PHONE / 2);
+  });
+  it.each([DESK, PHONE])("go down behind Babaji's ledge, in a window %d as wide as it is high", async (wide) => {
+    expect((await covers("babaji", wide, 0, 1)).low).toBeLessThan(LEDGE[wide]!);
   });
 });
