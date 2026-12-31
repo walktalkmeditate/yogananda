@@ -116,6 +116,10 @@ void main() {
     }
   }
 
+  discard(): void {
+    this.texture.dispose();
+  }
+
   /** Works out which part of the picture fills the frame. */
   private take(): void {
     this.mesh.visible = true;

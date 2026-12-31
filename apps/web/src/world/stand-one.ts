@@ -270,4 +270,8 @@ export class StandOfOne implements Stand {
   flare(): void {
     this.flames.flare();
   }
+
+  discard(): void {
+    this.portrait?.discard();
+  }
 }

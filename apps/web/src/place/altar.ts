@@ -5,7 +5,7 @@ import { keep, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
-import { alwaysLit, find, less, smooth, today } from "./clock.ts";
+import { alwaysLit, find, isAnotherDay, less, smooth, today } from "./clock.ts";
 
 const KINDLING_S = 1.7;
 /** The flame that waits on the altar of five goes to Jesus's lamp first, and then down the line. */
@@ -13,7 +13,7 @@ const LIT_IN_ORDER = ["jesus", "babaji", "lahiri-mahasaya", "sri-yukteswar", "yo
 const [NEXT_LAMP_MS, CATCHES_MS] = [620, 1540];
 const FIRST_CATCHES_MS = 700;
 const BURN_OUT_MS = 6000;
-export const WAITING = "The lamps are waiting. Touch one to light them.";
+const WAITING = "The lamps are waiting. Touch one to light them.";
 const WORDS_STAY_MS = 9000;
 const FLAME_LEAVES_MS = 500;
 /** How much a lamp gains when the voice is at its strongest. */
@@ -162,7 +162,7 @@ export class Altar {
       this.lampsLitAt.clear();
       delete this.section.dataset["lit"];
       this.nameOffering();
-      if (this.waits) this.say(WAITING, true);
+      if (this.waits) this.sayItWaits();
       else this.kindle();
       this.shown.refresh();
     }, less.matches ? 0 : BURN_OUT_MS);
@@ -221,7 +221,18 @@ export class Altar {
 
   /** What is kept at this altar today. */
   get occasion(): Occasion | undefined {
-    return occasionAt(this.id, today());
+    const kept = occasionAt(this.id, today());
+    /* The sky shows the moon as it is now, whatever day a page is about. */
+    return kept?.id === "full-moon" && isAnotherDay() ? undefined : kept;
+  }
+
+  /** What there is to say about today, if anything is kept. */
+  get keeps(): string | undefined {
+    return isAnotherDay() ? undefined : this.occasion?.says;
+  }
+
+  sayItWaits(): void {
+    this.say(this.keeps ? `${this.keeps} ${WAITING}` : WAITING, true);
   }
 
   get feast(): boolean {

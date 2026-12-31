@@ -14,7 +14,7 @@ import { room } from "../scenes/room.ts";
 import { makePlace } from "../world/places.ts";
 import { Stage } from "../world/stage.ts";
 import type { Telling } from "../world/telling.ts";
-import { Altar, WAITING } from "./altar.ts";
+import { Altar } from "./altar.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
 import { FINGER, placeGlints } from "./glints.ts";
 import { Journey } from "./journey.ts";
@@ -301,8 +301,8 @@ const THEN_GREETS_MS = 7000;
 const greeted = new Set<string>();
 function arrived(at: string): void {
   const altar = altars.get(at)!;
-  const kept = altar.occasion?.says;
-  if (altar.waits) return altar.say(kept ? `${kept} ${WAITING}` : WAITING, true);
+  const kept = altar.keeps;
+  if (altar.waits) return altar.sayItWaits();
   if (greeted.has(at)) return;
   greeted.add(at);
   const greet = () => {
@@ -556,7 +556,7 @@ async function dressAgain(): Promise<void> {
       madeReady.delete(id);
       await ready(id);
       if (occasion) greeted.delete(id);
-      if (occasion && journey.here === id) arrived(id);
+      if (journey.here === id && (occasion || altars.get(id)!.waits)) arrived(id);
       refresh();
     }
   } finally {

@@ -6,7 +6,8 @@ import type { Eye } from "./window-camera.ts";
 
 /** How far apart its loops are tied, how low each hangs, how large its flowers are, and how long the tassel at each tie is, in window heights. */
 const [LOOP, SAGS, SIZE, TASSEL] = [0.15, 0.034, 0.0098, 0.05];
-const MOST = 420;
+/** Enough for the widest screens there are, 32 by 9. */
+const [MOST, MOST_LEAVES] = [900, 300];
 /** How far down it reaches from the line it is tied to: the loop, and a leaf below that. */
 export const REACHES = SAGS + 2.7 * SIZE;
 
@@ -24,7 +25,7 @@ export class Toran {
 
   constructor(flower: string, leaf: string | undefined, seed: number) {
     this.flowers = new Strung(flower, seed, MOST);
-    this.leaves = leaf ? new Strung(leaf, seed + 1, MOST / 4) : undefined;
+    this.leaves = leaf ? new Strung(leaf, seed + 1, MOST_LEAVES) : undefined;
     this.group.add(this.flowers.mesh, ...(this.leaves ? [this.leaves.mesh] : []));
   }
 

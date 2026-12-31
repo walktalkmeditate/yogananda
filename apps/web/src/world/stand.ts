@@ -31,6 +31,8 @@ export interface Stand {
   flare(): void;
   /** Waits for its pictures. */
   ready(): Promise<void>;
+  /** Gives back what only this altar has. */
+  discard(): void;
   /** A petal comes loose from a garland. */
   shed?: (at: Point, pace: Point) => void;
 }

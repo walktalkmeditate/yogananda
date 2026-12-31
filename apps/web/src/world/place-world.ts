@@ -1,4 +1,4 @@
-import { type BufferGeometry, type Material, type Mesh, Scene } from "three";
+import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene } from "three";
 import { noise, type Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { air, setHour } from "./air.ts";
@@ -141,9 +141,11 @@ export class PlaceWorld {
     this.loose.shed(at, pace);
   }
 
-  /** Gives back what the graphics card holds for it. The photographs stay, for whatever comes after. */
+  /** Gives back what the graphics card holds for it. The photographs that others share stay. */
   discard(): void {
+    this.stand.discard();
     this.scene.traverse((one) => {
+      if (one instanceof InstancedMesh) one.dispose();
       const { geometry, material } = one as Mesh<BufferGeometry, Material>;
       geometry?.dispose();
       if (material) for (const part of [material].flat()) part.dispose();

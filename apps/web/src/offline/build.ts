@@ -7,7 +7,7 @@ import { whatTheyNeed } from "./needs.ts";
 /** What opens with no signal after one visit to the altar. */
 const PAGES = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
-const ASKED_FOR = ["/signs.json"];
+const ASKED_FOR = ["/signs.json", "/favicon.svg"];
 const IS_TEXT = /\.(?:css|js)$/;
 
 /** Writes the service worker once the site is built, when the names of its files are known. */

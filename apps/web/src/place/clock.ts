@@ -1,8 +1,12 @@
-import { placeOfZone, skyHour } from "@yogananda/core";
+import { dayKey, placeOfZone, skyHour } from "@yogananda/core";
 
 const query = new URLSearchParams(location.search);
 /** A day page shows its own day. Anywhere else, ?day= shows any other for a look. */
-const askedDay = document.querySelector<HTMLElement>("[data-day]")?.dataset["day"] ?? query.get("day");
+const pageDay = document.querySelector<HTMLElement>("[data-day]")?.dataset["day"];
+const askedDay = pageDay ?? query.get("day");
+
+/** Whether this is a page about another day than the one it is, on which nothing may be called today's. */
+export const isAnotherDay = (): boolean => pageDay !== undefined && pageDay !== dayKey(new Date());
 
 export const today = (): Date => {
   const now = new Date();

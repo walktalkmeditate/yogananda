@@ -251,4 +251,8 @@ export class StandOfFive implements Stand {
   flare(): void {
     this.flames.flare();
   }
+
+  discard(): void {
+    for (const portrait of this.portraits) portrait.discard();
+  }
 }

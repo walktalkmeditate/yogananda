@@ -1,4 +1,5 @@
 ---
+import { ABOUT } from "../about/words.ts";
 import type { Content } from "@yogananda/content";
 import { ONE_ALTAR } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
@@ -17,7 +18,7 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
 }));
 ---
 
-<section class="place five" id="altar" data-place data-title="The altar" data-here={here || undefined} aria-label="All five on one altar">
+<section class="place five" id="altar" data-place data-title={ABOUT["altar"]!.title} data-here={here || undefined} aria-label="All five on one altar">
   <div class="icons">
     {
       five.map((master) => (

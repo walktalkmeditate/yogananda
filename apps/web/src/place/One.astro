@@ -1,5 +1,6 @@
 ---
 /* One master's place: his picture on a ledge, his lamp, and today's letter from him. The last one holds dark glass. */
+import { ABOUT } from "../about/words.ts";
 import { SURENESS, type Master, type Story } from "@yogananda/content";
 import { KEEPSAKES, placeBeside } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
@@ -36,7 +37,7 @@ const SECRETS: Record<string, string> = {
 };
 ---
 
-<section class="place one" id={id} data-place data-title={name} data-here={here || undefined} aria-label={name}>
+<section class="place one" id={id} data-place data-title={ABOUT[id]!.title} data-here={here || undefined} aria-label={name}>
   <h2 class="heard">{name}</h2>
   <div class="spots">
     {told.filter(({ at }) => at !== "picture").map((story) => <button class="spot" type="button" data-story={story.at} hidden><span>{story.title}</span></button>)}
