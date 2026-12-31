@@ -63,7 +63,11 @@ export class Incense {
     row.append(this.canvas);
     new ResizeObserver(() => this.lay(line.offsetWidth - GRIP)).observe(line);
     /* The page can be light or dark, and the listening room is always dark. */
-    new MutationObserver(() => this.lay(this.long)).observe(document.documentElement, { attributeFilter: ["data-page", "data-listening"] });
+    new MutationObserver(() => this.smoke !== this.smokeNow() && this.lay(this.long)).observe(document.documentElement, { attributeFilter: ["data-page", "data-listening"] });
+  }
+
+  private smokeNow(): string {
+    return getComputedStyle(this.row).getPropertyValue("--smoke");
   }
 
   /** Cuts a stick of this length, and the ash that it will leave. */
@@ -71,7 +75,7 @@ export class Incense {
     if (long <= 0) return;
     this.long = long;
     this.drawnAt = NaN;
-    this.smoke = getComputedStyle(this.row).getPropertyValue("--smoke");
+    this.smoke = this.smokeNow();
     const wide = long + BAMBOO + GRIP;
     for (const [canvas, high] of [[this.canvas, ROW + SMOKE + GLOW], [this.stick, 8], [this.ash, 8]] as const) {
       canvas.width = Math.round(wide * this.sharp);

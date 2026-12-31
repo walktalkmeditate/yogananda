@@ -43,7 +43,8 @@ export class ListeningRoom {
   private heardAt = 0;
   private calls = 0;
   private isMaking = false;
-  private failedAt = -Infinity;
+  /** When a place that didn't load was last asked for. */
+  private readonly failed = new Map<LandName, number>();
   /** How far the place that is told of has come, 0 to 1, if it wasn't ready in time. */
   private came = 0;
   private hides = 0;
@@ -120,7 +121,7 @@ export class ListeningRoom {
   }
 
   private showBar(): void {
-    document.documentElement.dataset["listening"] = "";
+    if (document.documentElement.dataset["listening"] !== "") document.documentElement.dataset["listening"] = "";
     clearTimeout(this.hides);
     this.hides = window.setTimeout(() => {
       if (document.querySelector(".bar .choice[open]")) return this.showBar();
@@ -131,8 +132,8 @@ export class ListeningRoom {
   /** The first place is made at once, because the lamp stands before it, and each other one while the voice is on its way there. */
   private async makePlaces(): Promise<void> {
     const wanted = placesFrom(this.cues, this.heard.time, AHEAD_S) as LandName[];
-    const missing = wanted.find((land) => !this.stage?.has(land));
-    if (!missing || this.isMaking || performance.now() - this.failedAt < AGAIN_MS) return;
+    const missing = wanted.find((land) => !this.stage?.has(land) && performance.now() - (this.failed.get(land) ?? -Infinity) > AGAIN_MS);
+    if (!missing || this.isMaking) return;
     this.isMaking = true;
     try {
       const [{ Stage }, { makeRoom }] = await drawing();
@@ -140,13 +141,13 @@ export class ListeningRoom {
       const { stage } = this;
       const spare = stage.places.filter((land) => land !== stage.here && !wanted.includes(land as LandName));
       spare.slice(0, Math.max(0, stage.places.length + 1 - MOST_UP)).forEach((land) => stage.remove(land));
-      stage.here ||= missing;
       await stage.add(missing, makeRoom(missing, this.section));
+      stage.here ||= missing;
       await stage.warm(missing);
     } catch (error) {
       /* Without it there are still the words, the faces and the dark. */
       console.error(error);
-      this.failedAt = performance.now();
+      this.failed.set(missing, performance.now());
     } finally {
       this.isMaking = false;
     }

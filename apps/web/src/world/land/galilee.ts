@@ -64,6 +64,8 @@ export async function makeGalilee(): Promise<Land> {
   let heldAt = { x: 0, z: 0 };
   let rings = 0;
   let words: string | undefined;
+  /** How rough the lake is in the story that is told. Without one, it has the storm that waits for a hand. */
+  let told: number | undefined;
 
   const onHisNight = remembered(40, (i, { wide, eye }) => {
     const z = -2.2 - 12 * chance(i) ** 1.2;
@@ -76,8 +78,8 @@ export async function makeGalilee(): Promise<Land> {
       rings = now.time;
       water.touch(heldAt.x, heldAt.z, 0.1 + 0.12 * storm.rough);
     }
-    if (storm.step(hand, now.passed)) words = FOUND.jesus;
-    const rough = now.passed ? smooth(0, 1, storm.rough) : 0;
+    if (told === undefined && storm.step(hand, now.passed)) words = FOUND.jesus;
+    const rough = told ?? (now.passed ? smooth(0, 1, storm.rough) : 0);
     water.steep = LIKE_GLASS + (BROKEN - LIKE_GLASS) * rough;
     water.swell = SWELL * rough;
     weather.cloud = 0.16 + 0.72 * rough;
@@ -89,6 +91,9 @@ export async function makeGalilee(): Promise<Land> {
     water,
     weather,
     facing: { rises: 0.045, sets: 0.53 },
+    tell({ clouds }) {
+      told = clouds;
+    },
     moon: { wide: [0.53, 0.14], upright: [0.3, 0.1] },
     fit(wide, far) {
       const upright = wide < 0.8;

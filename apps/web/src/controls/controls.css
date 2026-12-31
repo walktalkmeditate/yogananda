@@ -65,6 +65,10 @@
     --burnt 0.55s cubic-bezier(0.22, 0.7, 0.3, 1),
     color 0.3s;
 }
+/* Where words are laid out side by side with something, their box is only as tall as their line. */
+:is(.choices label, .turn a, .group > summary, .step > summary) > .wick {
+  --under: calc(0.5lh - 0.575em);
+}
 /* A button of words alone has room around it for a finger, and its line stays under the words. */
 button.wick {
   /* Its box is as tall as the line of words, not as the typeface. */
