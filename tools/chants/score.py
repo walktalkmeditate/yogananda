@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 LENGTHS = {"s": 0.25, "e": 0.5, "q": 1.0, "h": 2.0, "w": 4.0}
+NAMES_OF_LENGTHS = {beats * (1.5 if dot else 1): name + dot for name, beats in LENGTHS.items() for dot in ("", ".")}
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 NOTE = re.compile(r"(?:\[(?P<chord>[^\]]+)\])?(?P<on>~)?(?P<step>[A-G])(?P<bent>[#b]?)(?P<octave>\d)(?::(?P<long>[sehqw]\.?|[\d.]+))?(?P<held>\^)?")
 
@@ -40,6 +41,10 @@ class Line:
 
 def pitch(step: str, bent: str, octave: int) -> int:
     return 12 * (octave + 1) + STEPS[step] + {"": 0, "#": 1, "b": -1}[bent]
+
+
+def name_of(midi: int) -> str:
+    return f"{'C C# D D# E F F# G G# A A# B'.split()[midi % 12]}{midi // 12 - 1}"
 
 
 def _length(said: str | None) -> float:

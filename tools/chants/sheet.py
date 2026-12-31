@@ -111,15 +111,18 @@ def read(page) -> Sheet:
 
     accidentals = [c for c in music if c[0] in "#bn" and c not in signs]
     holds = [c for c in music if c[0] in "Uu"]
+    # Smaller notes are ones that the page leaves open.
+    wide = sorted(c[2] - c[1] for c in music if c[0] == "œ")
+    usual = wide[len(wide) // 2] if wide else 0
     notes: list[Note] = []
-    for glyph, x0, x1, y, _, size in music:
+    for glyph, x0, x1, y, _, _size in music:
         i = staff_of(y)
         if glyph in RESTS:
             notes.append(Note(x0, y, i, 0, RESTS[glyph], rest=True))
             continue
         if glyph not in HEADS or any(b.x0 < x0 and x1 < b.x1 and b.y0 < y < b.y1 + 2 for b in boxes):
             continue
-        if x1 - x0 < 5.4 and size > 18:
+        if x1 - x0 < 0.93 * usual:
             continue
         up = round((staves[i][1] - y) / (space / 2))
         step, octave = (2 + up) % 7, 4 + (2 + up) // 7

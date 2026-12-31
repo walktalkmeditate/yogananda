@@ -5,11 +5,8 @@ from pathlib import Path
 
 import pymupdf
 
-from score import load
+from score import load, name_of
 from sheet import read
-
-NAMES = "C C# D D# E F F# G G# A A# B".split()
-
 
 def printed(book, page: int) -> list[tuple[int, float]]:
     out: list[tuple[int, float]] = []
@@ -28,7 +25,7 @@ def missing(line: list[tuple[int, float]], page: list[tuple[int, float]]) -> str
         same = difflib.SequenceMatcher(None, page[start : start + len(line) + 4], line, False)
         lost = [n for tag, _, _, k, l in same.get_opcodes() if tag != "equal" for n in line[k:l]]
         best = lost if best is None or len(lost) < len(best) else best
-    return " ".join(f"{NAMES[m % 12]}{m // 12 - 1}:{b:g}" for m, b in best or [])
+    return " ".join(f"{name_of(m)}:{b:g}" for m, b in best or [])
 
 
 if __name__ == "__main__":
