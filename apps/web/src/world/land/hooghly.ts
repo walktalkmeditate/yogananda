@@ -16,8 +16,11 @@ const SAND = WATER + 0.02;
 const HORIZON = 470;
 const BANK_AWAY = 45;
 const STARS_AT = -58;
-/** Where the cobra comes up, and how large it is there. */
-const [NEST, SNAKE] = [{ column: 1095, row: 925 }, 0.5];
+/** Where the cobra comes up and how large it is there. On an upright phone it is right of his lamp, on the sand that his picture leaves free. */
+const NEST = { column: 1095, row: 925, size: 0.5 };
+const nestOnPhone = (wide: number) => ({ column: 900 + 1290 * 0.365 * wide, row: 925, size: 0.38 });
+/** The row where the water stops and the sand begins. */
+const SHORE = 852;
 const MAN = { column: 1358, row: 868 };
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -58,17 +61,17 @@ export async function makeHooghly(): Promise<Land> {
   const stars = ownStars();
   group.add(water.mesh, photograph.group, lanterns.points, river, birds.group, snake, stars.group);
   let placed = new Placed({ eye: 0, far: 1.5, horizon: HORIZON, scale: 1180, column: 0, at: 0 });
-  let nestColumn = NEST.column;
+  let nestIn = NEST;
   let words: string | undefined;
   let rose = 0;
 
   /* A line of lamps where the water stops. */
   const onHisNight = remembered(36, (i) => {
     const column = 40 + 40 * i;
-    const row = 852 + 12 * chance(i);
+    const row = SHORE + 12 * chance(i);
     return { ...placed.at(column, row, placed.onLevel(row, SAND)), size: 0.1 };
   });
-  const nest = () => placed.at(nestColumn, NEST.row, placed.onLevel(NEST.row, SAND));
+  const nest = () => placed.at(nestIn.column, nestIn.row, placed.onLevel(nestIn.row, SAND));
 
   /** Where in the sky a lamp hangs: where it was let go, or right of his picture, or on a phone anywhere over it. */
   const starAt = ({ where, slot }: Afloat, { wide, eye }: Now): Spot3 => {
@@ -87,7 +90,7 @@ export async function makeHooghly(): Promise<Land> {
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.24 : 0.2;
-      nestColumn = upright ? 960 : NEST.column;
+      nestIn = upright ? nestOnPhone(wide) : NEST;
       placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 1290, column: 900, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1410, wide), column: 1476, at: wide / 2 + 0.05 });
       photograph.place(placed);
       lanterns.place(placed);
@@ -105,7 +108,7 @@ export async function makeHooghly(): Promise<Land> {
         else pose(1, 1, 0);
         const { x, y, z } = nest();
         const slides = smooth(0, 1, cobra.gone);
-        snake.scale.setScalar(SNAKE);
+        snake.scale.setScalar(nestIn.size);
         snake.position.set(x + slides * 1.7, y - 0.05 * smooth(0.6, 1, slides), z + slides * 0.3);
         if (cobra.gone > 0.3 && rose === 1) {
           rose = 2;
@@ -137,12 +140,10 @@ export async function makeHooghly(): Promise<Land> {
     },
     landing: ({ x, y }): Point | undefined => (y > 0.22 ? [x, y] : undefined),
     touch(at) {
-      const { x, y, z } = nest();
-      const reach = at.eye.far / (at.eye.far - z);
-      const near = Math.hypot(at.eye.x + (x - at.eye.x) * reach - at.x, at.eye.y + (y - at.eye.y) * reach - at.y) < 0.13;
+      const isSand = placed.touched(at, (column, row) => placed.onLevel(footOf(column, row), SAND)).row > SHORE;
       if (at.kind === "tap" || at.kind === "down") {
         if (cobra.isHere) cobra.clap();
-        else if (near) land.secret!();
+        else if (isSand) land.secret!();
       }
       const on = onLevel(at, WATER);
       if (!on || on.z > -2.4 || on.z < -30) return false;

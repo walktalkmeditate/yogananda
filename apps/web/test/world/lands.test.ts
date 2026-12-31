@@ -60,6 +60,26 @@ describe("the stories told in a land", () => {
   });
 });
 
+describe("the cobra in the sand", () => {
+  it("comes up beside his picture on a phone, and not behind it", async () => {
+    const { land, now } = await seen("sri-yukteswar", PHONE);
+    const { x } = seenFrom(land.spots!(now)["sand"]!, now.eye);
+    expect(x).toBeGreaterThan(0.13);
+    expect(x).toBeLessThan(PHONE / 2 - 0.03);
+  });
+  const SAND_AND_WATER = [
+    { wide: DESK, place: "the sand far from it", x: -0.1, y: -0.22, comes: true },
+    { wide: PHONE, place: "the sand under his lamp", x: 0.13, y: -0.2, comes: true },
+    { wide: DESK, place: "the river", x: 0.3, y: 0.05, comes: false },
+  ];
+  it.each(SAND_AND_WATER)("comes ($comes) for a tap on $place, in a window $wide as wide as it is high", async ({ wide, x, y, comes }) => {
+    const { land, now } = await seen("sri-yukteswar", wide);
+    land.touch!({ eye: now.eye, x, y, kind: "tap" });
+    land.step!(now);
+    expect(/cobra/.test(land.says!() ?? "")).toBe(comes);
+  });
+});
+
 describe("a lamp let go in Babaji's mountains", () => {
   const leaning = async (x: number, y: number) => {
     const { land, now } = await seen("babaji", DESK);

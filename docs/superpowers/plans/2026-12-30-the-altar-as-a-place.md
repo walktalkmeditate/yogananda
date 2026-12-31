@@ -118,7 +118,7 @@ The same day the author liked the lands, and asked why the flames came out of th
 | Sri Yukteswar | Mangoes, and a bangle of silver and lead | The bangle turns, and shines | Chapter 16 |
 | Yogananda | The silver amulet | It vanishes in light, and comes back | Chapter 2 |
 
-Another fresh review found six things, and all are fixed: a wonder touched twice jumped back to its start, one stayed forever where less motion is asked for, a cloth that didn't load took the whole place with it, and on a phone two names and a lamp lay over each other. Two more came out of looking: at noon the marble and the pale cloths burned out to white, and on a wide window Benares showed where its photograph is mirrored.
+Another fresh review found six things, and all are fixed: a wonder touched twice jumped back to its start, one stayed forever where less motion is asked for, a cloth that didn't load took the whole place with it, and on a phone two names and a lamp lay over each other. Three more came out of looking: at noon the marble and the pale cloths burned out to white, on a wide window Benares showed where its photograph is mirrored, and on an upright phone the cobra came up behind Sri Yukteswar's picture, where nobody could see it. Now any tap on the sand brings it, beside his lamp.
 
 ## Dreamed up, not agreed yet
 
