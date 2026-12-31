@@ -87,7 +87,7 @@ export async function makeBenares(): Promise<Land> {
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.17 : -0.12;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 2250, column: 1010, at: 0 } : { eye, far, horizon: HORIZON, scale: Math.min(1190, 1476 / (0.7 * wide)), column: 1476, at: wide / 2 + 0.09 });
+      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(2250, 580 / (wide / 2 + 0.02)), column: 1010 - 300 * Math.max(0, wide - 0.5), at: 0 } : { eye, far, horizon: HORIZON, scale: Math.min(1190, 1476 / (0.7 * wide)), column: 1476, at: wide / 2 + 0.09 });
       photograph.place(placed);
       windows.place(placed);
       return eye;
@@ -98,7 +98,7 @@ export async function makeBenares(): Promise<Land> {
       boat.mesh.rotation.z = 0.012 * Math.sin(now.time * 0.7);
       const { t, nth } = surfacing(now.still - SHY_AFTER_S, 15, 1.9);
       const at = { x: (now.wide < 0.8 ? -0.5 : 0.5) + 1.6 * chance(nth + 2), y: WATER, z: -3.2 - 1.4 * chance(nth + 8) };
-      leap(river, t, at, { long: 0.6, reach: 0.6, high: 0.07, facing: nth % 2 ? 1 : -1, rolls: 0.5 });
+      leap(river, t, at, { long: 0.4, reach: 0.45, high: 0.05, facing: nth % 2 ? 1 : -1, rolls: 0.5 });
       if (river.visible && t > 0.4 && t < 0.4 + now.passed) water.touch(at.x, at.z, 0.22);
       kites.step(now.time, now.day > 0.35);
     },

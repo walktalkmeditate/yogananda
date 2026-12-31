@@ -2,7 +2,7 @@ import { type Point, Rope } from "@yogananda/core";
 import { Color, DynamicDrawUsage, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import { room } from "../scenes/room.ts";
 import { seeded } from "../scenes/drawing.ts";
-import { BLOOMS, grown } from "./blooms.ts";
+import { type Bloom, BLOOMS, grown } from "./blooms.ts";
 import { across, middle, type Pane, tall } from "./layout.ts";
 import { stuff } from "./stuff.ts";
 import { type Eye, seenAt } from "./window-camera.ts";
@@ -10,6 +10,8 @@ import { type Eye, seenAt } from "./window-camera.ts";
 /** How large a flower is and how far before the picture it hangs, as shares of the picture's width. */
 const [SIZE, BEFORE] = [0.054, 0.085];
 const MOST = 110;
+/** How far it swings goes by its size: a picture this wide, in window heights, has one that swings as far as the air takes it. */
+const SWINGS_FREELY = 0.5;
 /** A flower that swings faster than this now and then loses a petal, in window heights a second. */
 const [FALLS_AT, FALLS_OFTEN] = [0.42, 0.5];
 
@@ -33,7 +35,7 @@ interface Flower {
   tint: Color;
 }
 
-function strung(points: Point[], size: number, apart: number, lies: boolean, random: () => number): Flower[] {
+function strung(points: Point[], size: number, { apart, lies = false, varied = false }: Bloom, random: () => number): Flower[] {
   const flowers: Flower[] = [];
   let walked = size;
   for (let i = 1; i < points.length; i += 1) {
@@ -47,7 +49,7 @@ function strung(points: Point[], size: number, apart: number, lies: boolean, ran
       at: [x + drift(), y + drift()],
       size: size * (0.92 + 0.24 * random()),
       turn: new Quaternion().setFromEuler(new Euler(0.6 * (random() - 0.5), 0.6 * (random() - 0.5), lies ? along + 0.5 * (random() - 0.5) : random() * 6.28, "XYZ")),
-      tint: new Color().setScalar(0.82 + 0.34 * random()).multiply(new Color(1, 0.86 + 0.3 * random(), 1)),
+      tint: new Color().setScalar(0.86 + 0.28 * random()).multiply(new Color(1, varied ? 0.8 + 0.5 * random() : 1, 1)),
     });
   }
   return flowers;
@@ -57,7 +59,7 @@ function strung(points: Point[], size: number, apart: number, lies: boolean, ran
 export class Garland {
   readonly group = new Group();
   private readonly mesh: InstancedMesh;
-  private strings: { flowers: Flower[]; rope: Rope }[] = [];
+  private strings: { flowers: Flower[]; home: Point[]; rope: Rope }[] = [];
   private hung = "";
 
   constructor(
@@ -75,7 +77,7 @@ export class Garland {
   albedo *= mix(0.3, 1.1, deep);
   open = mix(0.2, 1.0, deep);
   sunny = deep;
-  glows = albedo * uSunlight * 0.1 * uColor + lightThrough(albedo, n, vAt) * 0.35;`,
+  glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.55 + uSunlight * 0.09)) * deep + lightThrough(albedo, n, vAt) * 0.35;`,
     });
     this.mesh = new InstancedMesh(grown(flower, seed), material, MOST);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
@@ -89,32 +91,35 @@ export class Garland {
     if (as === this.hung) return;
     this.hung = as;
     const [unit, random] = [across(pane), seeded(this.seed)];
-    const { apart, lies = false } = BLOOMS[this.flower] ?? BLOOMS["marigold"]!;
+    const bloom = BLOOMS[this.flower] ?? BLOOMS["marigold"]!;
     this.strings = strands(tall(pane) / unit).map(({ points, size }, i) => {
-      const flowers = strung(points, size, apart, lies, random);
+      const flowers = strung(points, size, bloom, random);
       /* The air is measured from the window's upper left corner, with down as more. */
       const home = flowers.map(({ at: [x, y] }): Point => [middle(pane) + x * unit + wide / 2, 0.5 - pane.bottom - y * unit]);
       flowers.forEach((one) => (one.size *= unit));
-      return { flowers, rope: new Rope(home, i < 2 ? [0] : [0, flowers.length - 1]) };
+      return { flowers, home, rope: new Rope(home, i < 2 ? [0] : [0, flowers.length - 1]) };
     });
     let nth = 0;
     for (const { flowers } of this.strings) for (const { tint } of flowers) if (nth < MOST) this.mesh.setColorAt(nth++, tint);
     this.mesh.count = nth;
     this.mesh.instanceColor!.needsUpdate = true;
     this.at = unit * BEFORE;
+    this.loose = Math.min(1, unit / SWINGS_FREELY);
   }
 
   private at = 0;
+  private loose = 1;
 
   step(eye: Eye, wide: number, seconds: number): void {
     const blowing = room.from(0, 0);
     const [matrix, place, size] = [new Matrix4(), new Vector3(), new Vector3()];
     let nth = 0;
-    for (const { rope, flowers } of this.strings) {
+    for (const { rope, home, flowers } of this.strings) {
       if (seconds) rope.step(blowing, seconds);
       flowers.forEach((flower, i) => {
         if (nth >= MOST) return;
-        const [x, y] = rope.at(i);
+        const [[hx, hy], [mx, my]] = [home[i]!, rope.at(i)];
+        const [x, y] = [hx + (mx - hx) * this.loose, hy + (my - hy) * this.loose];
         const { x: ax, y: ay } = seenAt({ x: x - wide / 2, y: 0.5 - y }, this.at, eye);
         matrix.compose(place.set(ax, ay, this.at), flower.turn, size.setScalar(flower.size));
         this.mesh.setMatrixAt(nth++, matrix);

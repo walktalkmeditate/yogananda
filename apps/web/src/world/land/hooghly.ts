@@ -88,7 +88,7 @@ export async function makeHooghly(): Promise<Land> {
       const upright = wide < 0.8;
       const eye = upright ? 0.24 : 0.2;
       nestColumn = upright ? 960 : NEST.column;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 1700, column: 900, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1410, wide), column: 1476, at: wide / 2 + 0.05 });
+      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 1290, column: 900, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1410, wide), column: 1476, at: wide / 2 + 0.05 });
       photograph.place(placed);
       lanterns.place(placed);
       return eye;
@@ -114,7 +114,7 @@ export async function makeHooghly(): Promise<Land> {
       }
       const { t, nth } = surfacing(now.still - SHY_AFTER_S, 15, 1.9);
       const at = { x: (now.wide < 0.8 ? -0.5 : 0.3) + 2.2 * chance(nth + 2), y: WATER, z: -5 - 2 * chance(nth + 8) };
-      leap(river, t, at, { long: 0.6, reach: 0.6, high: 0.07, facing: nth % 2 ? 1 : -1, rolls: 0.5 });
+      leap(river, t, at, { long: 0.4, reach: 0.45, high: 0.05, facing: nth % 2 ? 1 : -1, rolls: 0.5 });
       if (river.visible && t > 0.4 && t < 0.4 + now.passed) water.touch(at.x, at.z, 0.22);
       birds.step(now.time, now.day > 0.3);
     },

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from parts import K, Cutter, Photograph, bled, filled, sky_behind, to_edges, without_sky
 
@@ -47,6 +47,13 @@ def above(photo: Photograph, line: list[tuple[float, float]], soft: float = 2) -
     """What is over a line drawn from point to point across the photograph, such as where the water begins."""
     level = np.interp(columns(photo)[0], [x for x, _ in line], [y for _, y in line])[None, :]
     return np.clip((level - rows(photo)) / soft + 0.5, 0, 1)
+
+
+def outlined(photo: Photograph, points: list[tuple[float, float]]) -> np.ndarray:
+    """What is inside a line drawn by hand, for a thing whose parts are too unlike each other to be found by themselves."""
+    mask = Image.new("L", photo.shape[::-1])
+    ImageDraw.Draw(mask).polygon([(x * K, y * K) for x, y in points], fill=255)
+    return np.asarray(mask, "f4") / 255
 
 
 def galilee() -> None:
@@ -109,8 +116,10 @@ def hooghly() -> None:
         "far": cutter.cut(photo, (590, 490, 760, 545), [(670, 521)], [(600, 500)]),
     }
     afloat = np.max(list(boats.values()), 0)
-    red = np.maximum(boats["red"], boats["waders"])
-    for name, mask, box in [("red", red, (24, 530, 660, 868)), ("wood", boats["wood"], (590, 600, 1100, 764)), ("ferry", np.maximum(boats["ferry"], boats["far"]), (400, 490, 770, 662)), ("right", boats["right"], (1200, 545, 1476, 780))]:
+    hull = outlined(photo, [(42, 655), (70, 700), (110, 735), (170, 757), (250, 766), (350, 771), (470, 770), (540, 760), (590, 735), (628, 692), (560, 697), (420, 688), (300, 690), (180, 680), (80, 660)])
+    load = outlined(photo, [(614, 644), (650, 641), (700, 633), (745, 631), (778, 648), (800, 655), (846, 640), (852, 613), (865, 613), (869, 640), (905, 665), (962, 708), (1078, 722), (1080, 731), (1000, 744), (850, 741), (720, 729), (652, 700)])
+    red = np.max([boats["red"], boats["waders"] * (x > 340) * (x < 470), hull], 0)
+    for name, mask, box in [("red", red, (24, 530, 660, 868)), ("wood", np.maximum(boats["wood"], load), (590, 600, 1100, 764)), ("ferry", np.maximum(boats["ferry"], boats["far"]), (400, 490, 770, 662)), ("right", boats["right"], (1200, 545, 1476, 780))]:
         keep(f"hooghly-{name}", photo, photo.color, to_edges(photo, mask, 3) * inside, box, 1.4)
     behind = filled(filled(photo.color, np.maximum(afloat, 0), (0, 430, 600, 1030)), np.maximum(afloat, 0), (560, 380, 1130, 950))
     sure = inside & (near < 0.02) & (y < 400)
@@ -124,7 +133,8 @@ def hooghly() -> None:
         ((650, 720, 750, 800), [(680, 755), (715, 765)], [(660, 795)]),
         ((1200, 700, 1260, 790), [(1226, 740)], [(1210, 780)]),
     ]]
-    shore = np.max([(1 - river) * (y > 800), *people], 0)
+    bank_top = above(photo, [(0, 838), (250, 838), (480, 843), (700, 840), (800, 838), (1000, 838), (1120, 812), (1300, 806), (1500, 826)])
+    shore = np.max([(1 - river) * (1 - bank_top), *people], 0)
     keep("hooghly-shore", photo, photo.color, to_edges(photo, shore, 3) * inside, (24, 700, 1476, 1112), 1.4)
 
 

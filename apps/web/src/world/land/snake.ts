@@ -26,9 +26,9 @@ export function makeCobra(): { mesh: Mesh; pose(up: number, hood: number, sways:
     surface: `
   float scales = 0.86 + 0.2 * step(0.5, fract(vUv.x * 150.0 + step(0.5, fract(vUv.y * 24.0)) * 0.5));
   float bands = smoothstep(0.35, 0.65, abs(fract(vUv.x * 11.0) - 0.5) * 2.0);
-  albedo = mix(vec3(0.1, 0.075, 0.045), vec3(0.32, 0.25, 0.14), bands * 0.6 + 0.4 * step(0.0, n.z)) * scales;
+  albedo = mix(vec3(0.05, 0.036, 0.02), vec3(0.17, 0.12, 0.06), bands * 0.6 + 0.4 * step(0.0, n.z)) * scales;
   vec2 mark = vec2(vUv.y - 0.25, (vUv.x - 0.86) * 5.0) * 7.0;
-  albedo = mix(albedo, vec3(0.7, 0.62, 0.42), smoothstep(0.28, 0.12, abs(length(mark) - 0.55)) * step(0.0, n.z) * 0.8);
+  albedo = mix(albedo, vec3(0.42, 0.36, 0.22), smoothstep(0.28, 0.12, abs(length(mark) - 0.55)) * step(0.0, n.z) * 0.8);
   gloss = 0.35;`,
   });
   const mesh = new Mesh(shape, skin);

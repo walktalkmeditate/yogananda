@@ -174,7 +174,10 @@ find("[data-choose]").addEventListener("click", () => {
 });
 addEventListener("keydown", (event) => {
   if (bar.hidden || event.target === speedIs || document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.key === "Escape") putDown();
+  if (event.key === "Escape") {
+    event.preventDefault();
+    putDown();
+  }
   if (event.key === "ArrowRight") step(1);
   if (event.key === "ArrowLeft") step(-1);
 });

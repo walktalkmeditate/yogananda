@@ -14,7 +14,7 @@ const smooth = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 /** The valley comes toward the eye from the foot of the snows. */
-const valleyAway = (_: number, row: number) => (row < 650 ? SNOWS_AWAY : 60 / (1 + 5 * smooth(650, 1100, row)));
+const valleyAway = (_: number, row: number) => SNOWS_AWAY / (1 + 13 * smooth(600, 1100, row));
 
 /** The snows over a valley, seen from between great trees around 1890, near where Yogananda's family went for the summer. All five stand before it. */
 export async function makeCountry(): Promise<Land> {
@@ -59,7 +59,7 @@ export async function makeCountry(): Promise<Land> {
       placed = new Placed({ eye, far, horizon: HORIZON, scale, column: MIDDLE, at: 0 });
       photograph.place(placed);
       village.place(placed);
-      ([[high, 80, 640, 0.13], [low, 22, 800, 0.24]] as const).forEach(([bank, off, row, tall]) => {
+      ([[high, 110, 628, 0.15], [low, 34, 800, 0.26]] as const).forEach(([bank, off, row, tall]) => {
         const { x, y, z } = placed.at(MIDDLE, row, off);
         bank.position.set(x, y, z);
         bank.scale.set((Math.max(wide, 1) + 0.5) * (off / far), tall * (off / far), 1);

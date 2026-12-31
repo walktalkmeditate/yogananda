@@ -44,7 +44,7 @@ function fin(points: [number, number, number][]): BufferGeometry {
 }
 
 const hide = (back: string, belly: string): ShaderMaterial =>
-  stuff({ bothSides: true, surface: `albedo = mix(${belly}, ${back}, smoothstep(-0.5, 0.35, n.y)) * (0.85 + 0.25 * noise3(vOwn * 20.0)); gloss = 0.55;` });
+  stuff({ bothSides: true, surface: `albedo = mix(${belly}, ${back}, smoothstep(-0.5, 0.35, n.y)) * (0.85 + 0.25 * noise3(vOwn * 20.0)); gloss = 0.16; open = 0.6;` });
 
 const swim = (nose: number, thick: number, at: number): Body => (t) => {
   const full = Math.sin(Math.PI * Math.min(1, t ** at)) ** 0.8 * (1 - 0.5 * smooth((t - 0.55) / 0.45)) + 0.05 * (1 - t);

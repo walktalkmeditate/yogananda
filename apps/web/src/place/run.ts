@@ -4,6 +4,7 @@ import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
 import { DayFlower } from "../altar/gift.ts";
 import { innerLight } from "../altar/inner.ts";
+import { readyTheFlame } from "../altar/held.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { letItStand } from "../altar/stand.ts";
 import { Incense } from "../altar/stick.ts";
@@ -236,7 +237,7 @@ const journey: Journey = new Journey({
   },
   ready,
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
-  isBusy: () => sitting !== undefined || reading.isOpen || "standing" in root.dataset,
+  isBusy: () => sitting !== undefined || reading.isOpen || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
     const [first, second] = [altars.get(from)!, altars.get(to)!];
     rise(false);
@@ -399,9 +400,10 @@ if (photograph) {
   const follow = ({ clientX: x, clientY: y }: PointerEvent) => Object.assign(plateHand, { x, y });
   photograph.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || less.matches || !stage) return;
-    heldAt = performance.now();
-    photograph.setPointerCapture(event.pointerId);
+    const since = (heldAt = performance.now());
     follow(event);
+    /* Only a hand that stays has the photograph to itself. A quick one opens its story. */
+    setTimeout(() => heldAt === since && photograph.setPointerCapture(event.pointerId), HELD_MS);
   });
   photograph.addEventListener("pointermove", (event) => heldAt !== undefined && follow(event));
   let hasAsked = false;
@@ -569,12 +571,12 @@ async function open(): Promise<void> {
   refresh();
   if (ownDay) openLetter(first);
   await pause(REST_AFTER_FIRST_MS);
+  readyTheFlame();
   for (const id of PLACES) {
     if (!altars.has(id) || madeReady.has(id)) continue;
     await ready(id).catch((error: unknown) => console.error(error));
     await pause(BETWEEN_PLACES_MS);
   }
-  carrying.warm();
 }
 
 const sizes = new ResizeObserver(() => {

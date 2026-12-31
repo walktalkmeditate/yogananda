@@ -83,6 +83,8 @@ interface Making {
   pivot?: [column: number, row: number];
   /** Mirrors it across this column, to go on where the photograph ends. */
   mirrored?: number;
+  /** Mirrors it across this row, to go on below it. */
+  flipped?: number;
   /** GLSL that moves `uv`, that changes what is `seen`, and that changes `albedo`, `n` and `glows`. */
   moves?: string;
   seen?: string;
@@ -106,7 +108,7 @@ export class Sheet {
     for (let j = 0; j <= down; j += 1) {
       for (let i = 0; i <= across; i += 1) {
         const [column, row] = [left + ((right - left) * i) / across, top + ((bottom - top) * j) / down];
-        this.spots.push([how.mirrored === undefined ? column : 2 * how.mirrored - column, row]);
+        this.spots.push([how.mirrored === undefined ? column : 2 * how.mirrored - column, how.flipped === undefined ? row : 2 * how.flipped - row]);
         uv!.push((column - wholeLeft) / (wholeRight - wholeLeft), (row - wholeTop) / (wholeBottom - wholeTop));
         photo!.push(column, row);
         const at = j * (across + 1) + i;

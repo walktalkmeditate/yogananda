@@ -39,16 +39,19 @@ export async function makeEncinitas(): Promise<Land> {
   float late = fract(early + 0.5);
   vec2 pull = runs / vec2(1444.0, 390.0) * 0.8;
   seen = mix(texture2D(uSheet, uv - pull * (early - 0.5)), texture2D(uSheet, uv - pull * (late - 0.5)), abs(2.0 * early - 1.0));`,
-    /* The print has yellowed. The sea in it is blue-green again, and deep where it is dark. */
+    /* The print has yellowed, and its ink has no blue left. The sea is tinted again by how light and dark it is. */
     surface: `
   float bare = smoothstep(402.0, 408.0, vPhoto.y);
-  albedo = mix(albedo, pow(max(albedo, 0.0), vec3(1.5, 1.3, 1.16)) * vec3(1.0, 1.2, 1.95), bare);
+  float light_ = luma(albedo);
+  vec3 sea = mix(vec3(0.004, 0.035, 0.052), vec3(0.045, 0.2, 0.225), smoothstep(0.0, 0.24, light_));
+  sea = mix(sea, vec3(0.82, 0.87, 0.85), smoothstep(0.16, 0.68, light_));
+  albedo = mix(albedo, mix(sea, albedo, 0.14), bare);
   vec3 way = normalize(vAt - cameraPosition);
   float path = exp(-sq((atan(way.x, -way.z) - atan(uSun.x, -uSun.z)) / 0.16)) * open_;
   float glints = pow(noise(vec2(vPhoto.x * 0.35, vPhoto.y * 1.1) + vec2(uTime * 0.7, -uTime * 0.4)) * noise(vec2(vPhoto.x * 0.8, vPhoto.y * 2.3) - uTime * 0.9), 3.0);
   glows += golden(uSunlight + uGlow) * path * (glints * 5.0 + 0.09) * uLow + silver(vec3(0.7, 0.8, 1.0)) * uMoonlight * glints * open_ * 0.5;`,
   };
-  const parts = await Promise.all([Sheet.of("surf", breaking), Sheet.of("surf", { ...breaking, mirrored: 27 }), Sheet.of("surf", { ...breaking, mirrored: 1469 })]);
+  const parts = await Promise.all([Sheet.of("surf", breaking), Sheet.of("surf", { ...breaking, mirrored: 27 }), Sheet.of("surf", { ...breaking, mirrored: 1469 }), Sheet.of("surf", { ...breaking, part: [26, 420, 1470, 715], flipped: 715, mirrored: 748 })]);
   const photograph = together(parts);
   const house = new NightLights([{ from: [1338, 329], to: [1352, 333], many: 3 }], { away, size: 0.012 });
   const boat = sailboat();
@@ -85,7 +88,7 @@ export async function makeEncinitas(): Promise<Land> {
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.22 : 0;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 1500, column: 1010, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1444, wide), column: 1470, at: wide / 2 + 0.03 });
+      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(1230, 440 / (wide / 2 + 0.03)), column: 1010, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1444, wide), column: 1470, at: wide / 2 + 0.03 });
       photograph.place(placed);
       house.place(placed);
       sails = { ...placed.at(upright ? 900 : SAIL.column, HORIZON, SAIL.away), y: WATER };

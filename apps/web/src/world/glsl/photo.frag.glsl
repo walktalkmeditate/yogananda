@@ -10,7 +10,7 @@ vec3 inThisLight(vec3 albedo, vec3 n, vec3 at) {
   float toSun = 0.5 + 0.5 * dot(n, uSun);
   vec3 sky = mix(uHorizon, uZenith, 0.45);
   vec3 c = silver(albedo * sky * 0.95) + inSunlight(albedo, 0.42 * mix(0.55, 1.1, toSun));
-  vec3 night = vec3(0.022, 0.031, 0.056) + vec3(0.075, 0.095, 0.15) * uMoonlight * (0.4 + 0.6 * max(0.0, dot(n, uMoon.xyz)));
+  vec3 night = vec3(0.034, 0.047, 0.084) + vec3(0.1, 0.125, 0.19) * uMoonlight * (0.4 + 0.6 * max(0.0, dot(n, uMoon.xyz)));
   c += silver(albedo * night) * uStars;
   vec3 warm = vec3(0.0);
   for (int i = 0; i < FIRES; i++) {

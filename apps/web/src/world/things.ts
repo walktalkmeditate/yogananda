@@ -46,7 +46,7 @@ class Warmth {
       ...more,
       uniforms: { uNear: this.near, ...more.uniforms },
       alsoSurface: `uniform float uNear;\n${more.alsoSurface ?? ""}`,
-      surface: `${surface}\n  glows += (albedo * 0.9 + 0.03) * mix(FIRE, CORE, 0.35) * uNear * (0.35 + 0.65 * clamp(n.y * 0.5 + 0.6, 0.0, 1.0)) * mix(0.35, 0.8, uLamps);`,
+      surface: `${surface}\n  glows += albedo * mix(FIRE, CORE, 0.6) * uNear * (0.12 + 0.75 * pow(clamp(dot(n, normalize(vec3(-0.35, 0.8, 0.5))), 0.0, 1.0), 1.6)) * mix(0.5, 0.85, uLamps);`,
     });
     this.made.push(material);
     return material;
@@ -55,7 +55,7 @@ class Warmth {
   brass(color = "#d9a44e", gloss = 0.86): ShaderMaterial {
     const base = metal(color, gloss);
     base.uniforms["uNear"] = this.near;
-    base.fragmentShader = base.fragmentShader.replace("vec3 c = shade(", "glows += albedo * FIRE * uNear * 0.9;\n  vec3 c = shade(").replace("void main() {", "uniform float uNear;\nvoid main() {");
+    base.fragmentShader = base.fragmentShader.replace("vec3 c = shade(", "glows += albedo * mix(FIRE, CORE, 0.6) * uNear * (0.1 + 0.8 * pow(clamp(dot(n, normalize(vec3(-0.35, 0.8, 0.5))), 0.0, 1.0), 2.0));\n  vec3 c = shade(").replace("void main() {", "uniform float uNear;\nvoid main() {");
     return base;
   }
 }

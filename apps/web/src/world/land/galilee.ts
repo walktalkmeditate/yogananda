@@ -92,7 +92,7 @@ export async function makeGalilee(): Promise<Land> {
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.21 : 0.07;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 2150, column: 930, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1408, wide), column: 1456, at: wide / 2 + 0.09 });
+      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(2150, 526 / (wide / 2 + 0.015)), column: 930, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1408, wide), column: 1456, at: wide / 2 + 0.09 });
       photograph.place(placed);
       town.place(placed);
       return eye;

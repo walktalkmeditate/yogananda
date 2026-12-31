@@ -47,6 +47,15 @@ const here = new URL(Astro.url.pathname, Astro.site);
   </body>
 </html>
 
+<script>
+  /* Escape goes home from every page, unless it had something else to close or put down. The altars see to it themselves. */
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || document.querySelector("dialog[open], [data-place]")) return;
+    /* Whatever hears of the key after this may still have a use for it. */
+    setTimeout(() => event.defaultPrevented || (event.target as Element).closest("input, textarea, select") || location.assign("/"));
+  });
+</script>
+
 <style is:global>
   :root {
     --black: #141413;

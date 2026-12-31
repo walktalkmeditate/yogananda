@@ -140,6 +140,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 at, float gloss, float open, float sunny) {
   sky *= mix(0.5, 1.12, 0.5 + 0.5 * dot(n, uSun));
   vec3 c = silver(albedo * sky * open) + inSunlight(albedo, facing * sunny);
   float moonFacing = max(dot(n, uMoon.xyz), 0.0);
+  c += silver(albedo * vec3(0.034, 0.045, 0.074)) * uStars * open * (0.6 + 0.4 * n.y);
   c += silver(albedo * vec3(0.5, 0.62, 0.9)) * moonFacing * uMoonlight * sunny * 0.35;
 
   vec3 r = reflect(-v, n);

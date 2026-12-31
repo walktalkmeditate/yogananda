@@ -75,11 +75,13 @@ class Growing {
 
 const LEAF = color(0.05, 0.1, 0.03);
 
-interface Bloom {
+export interface Bloom {
   grow(on: Growing): Growing;
   /** How far one is from the next, in radii, and whether it lies along the string instead of facing out. */
   apart: number;
   lies?: boolean;
+  /** Whether some are yellower than others. */
+  varied?: boolean;
 }
 
 const bell = (pink: Color): Ring[] => [
@@ -89,6 +91,7 @@ const bell = (pink: Color): Ring[] => [
 export const BLOOMS: Record<string, Bloom> = {
   marigold: {
     apart: 1.24,
+    varied: true,
     grow: (on) =>
       on.rings([
         { many: 12, from: 0.3, long: 0.7, wide: 0.44, rises: -0.12, bends: -0.3, color: color(0.82, 0.25, 0.008) },
@@ -112,8 +115,8 @@ export const BLOOMS: Record<string, Bloom> = {
     apart: 1.05,
     grow: (on) =>
       on.rings([
-        { many: 6, from: 0.08, long: 0.92, wide: 0.4, rises: 0.3, bends: -0.5, color: color(0.86, 0.83, 0.7), pointed: 0.75 },
-        { many: 5, from: 0.05, long: 0.5, wide: 0.28, rises: 0.75, bends: -0.4, high: 0.06, color: color(0.9, 0.87, 0.74), pointed: 0.6 },
+        { many: 6, from: 0.08, long: 0.92, wide: 0.4, rises: 0.3, bends: -0.5, color: color(0.95, 0.93, 0.84), pointed: 0.75 },
+        { many: 5, from: 0.05, long: 0.5, wide: 0.28, rises: 0.75, bends: -0.4, high: 0.06, color: color(1, 0.98, 0.88), pointed: 0.6 },
         { many: 3, from: 0.01, long: 0.16, wide: 0.12, rises: 1.3, bends: 0, high: 0.1, color: color(0.7, 0.5, 0.1) },
       ]),
   },
