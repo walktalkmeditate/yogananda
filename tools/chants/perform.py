@@ -85,8 +85,9 @@ def pitch_class(name: str) -> int:
 
 
 def triad(chord: str) -> tuple[int, int, int]:
-    root, minor, open_ = re.match(r"([A-G][#b]?)(m(?!aj))?(sus4|4)?", chord).groups()
-    third = 5 if open_ else 3 if minor else 4
+    """Its root, third and fifth. An open chord such as C5 has its root again for a third."""
+    root, minor, kind = re.match(r"([A-G][#b]?)(m(?!aj))?(sus4|4|5)?", chord).groups()
+    third = 0 if kind == "5" else 5 if kind else 3 if minor else 4
     return tuple((pitch_class(root) + step) % 12 for step in (0, third, 7))
 
 

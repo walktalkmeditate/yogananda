@@ -83,7 +83,12 @@ def written(notes: list[Note], sung: set[int] | None, bars: list[float]) -> str:
 def one_note(notes: list[Note]) -> list[Note]:
     """Tied notes are one, and a rest only makes the note before it longer."""
     out: list[Note] = []
+    waiting = None
     for n in notes:
+        if n.rest:
+            waiting = n.chord or waiting
+        else:
+            n.chord, waiting = n.chord or waiting, None
         if out and (n.rest or (n.tied and n.midi == out[-1].midi)):
             out[-1].beats += n.beats
         elif not n.rest:

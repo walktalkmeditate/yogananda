@@ -113,6 +113,7 @@ class Score:
         return Score(id, said["title"], said["by"], said["beat"], said.get("up", 0), tuple(said["drone"].split()), said["pages"], lines, **parts, **own)
 
 
-def load(folder: Path) -> list[Score]:
-    order = yaml.safe_load((folder / "order.yaml").read_text("utf-8"))
-    return [Score.of(yaml.safe_load((folder / f"{id}.yaml").read_text("utf-8")), id) for id in order]
+def load(scores: Path) -> list[Score]:
+    """The chants of a folder's order.yaml, or of another list in it."""
+    listed = scores / "order.yaml" if scores.is_dir() else scores
+    return [Score.of(yaml.safe_load((listed.parent / f"{id}.yaml").read_text("utf-8")), id) for id in yaml.safe_load(listed.read_text("utf-8"))]

@@ -55,3 +55,7 @@ def test_a_chord_becomes_its_notes():
 def test_the_drone_is_tuned_low_to_the_chants_own_note():
     assert tonic_strings(("C", "G"), 0) == (43, 48, 48, 36)
     assert tonic_strings(("E", "B"), 2) == (49, 54, 54, 42)
+
+
+def test_an_open_chord_has_only_its_root_and_fifth():
+    assert set(triad("C5")) == {0, 7}

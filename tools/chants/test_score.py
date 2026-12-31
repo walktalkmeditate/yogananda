@@ -1,6 +1,6 @@
 import pytest
 
-from score import Score, line_of
+from score import Score, line_of, load
 
 
 def test_reads_a_note_and_its_length():
@@ -47,3 +47,13 @@ def test_shows_whole_words_with_when_each_is_sung():
 def test_every_line_of_the_form_is_in_the_score():
     with pytest.raises(ValueError, match="no line b"):
         Score.of({"title": "x", "by": "y", "beat": 1, "drone": "C G", "pages": [1], "lines": {"a": ["O", "E4"]}, "together": "a b", "softer": "a", "within": "a"}, "x")
+
+
+def test_loads_the_chants_of_another_list(tmp_path):
+    said = "{title: x, by: y, beat: 1, drone: C G, pages: [1], lines: {a: [O, E4]}, together: a, softer: a, within: a}"
+    for id in ("one", "two"):
+        (tmp_path / f"{id}.yaml").write_text(said)
+    (tmp_path / "order.yaml").write_text("- one")
+    (tmp_path / "rest.yaml").write_text("- two")
+    assert [s.id for s in load(tmp_path)] == ["one"]
+    assert [s.id for s in load(tmp_path / "rest.yaml")] == ["two"]

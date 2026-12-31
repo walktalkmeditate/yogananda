@@ -8,7 +8,9 @@ from dataclasses import dataclass, field
 STEPS = [0, 2, 4, 5, 7, 9, 11]
 HEADS = {"œ": 1.0, "˙": 2.0, "w": 4.0}
 RESTS = {"Œ": 1.0, "‰": 0.5, "Ó": 2.0, "∑": 4.0, "≈": 0.25}
-FLAGS = {"j": 1, "J": 1, "r": 2, "R": 2}
+FLAGS = {"j": 1, "J": 1, "˚": 1, "r": 2, "R": 2}
+BEYOND_A_FLAG = 8.3
+"""How far to the right of a note its dot may be."""
 CHORD = re.compile(r"^\(?([A-G][#b]?)(m|7|m7|9|6|maj7|sus4|sus|dim|add9|2|4)*\)?(/[A-G][#b]?)?\)?$")
 
 
@@ -71,6 +73,12 @@ def _staves(lines) -> list[tuple[float, float, float, float]]:
     return found
 
 
+def _key(fifths: int) -> dict[int, int]:
+    """The steps that a key bends, and which way."""
+    order = [3, 0, 4, 1, 5, 2, 6] if fifths > 0 else [6, 2, 5, 1, 4, 0, 3]
+    return {step: (1 if fifths > 0 else -1) for step in order[: abs(fifths)]}
+
+
 def read(page) -> Sheet:
     drawings = page.get_drawings()
     strokes = [d["rect"] for d in drawings if d["type"] == "s" and d["items"][0][0] == "l"]
@@ -88,10 +96,9 @@ def read(page) -> Sheet:
     space = (staves[0][1] - staves[0][0]) / 4
 
     first_head = {i: min((c[1] for c in music if c[0] in HEADS and staff_of(c[3]) == i), default=0) for i in range(len(staves))}
-    signs = [c for c in music if c[0] in "#b" and staff_of(c[3]) == 0 and c[1] < staves[0][2] + 75 and c[1] < first_head[0] - 6]
-    fifths = len(signs) * (1 if signs and signs[0][0] == "#" else -1)
-    order = [3, 0, 4, 1, 5, 2, 6] if fifths > 0 else [6, 2, 5, 1, 4, 0, 3]
-    key = {step: (1 if fifths > 0 else -1) for step in order[: abs(fifths)]}
+    signs = {i: [c for c in music if c[0] in "#b" and staff_of(c[3]) == i and c[1] < staves[i][2] + 75 and c[1] < first_head[i] - 6] for i in range(len(staves))}
+    fifths = {i: len(own) * (1 if own and own[0][0] == "#" else -1) for i, own in signs.items()}
+    keys = {i: _key(many) for i, many in fifths.items()}
     time = "".join(c[0] for c in sorted((c for c in music if c[0].isdigit() and c[1] < staves[0][2] + 80 and staff_of(c[3]) == 0), key=lambda c: c[3]))
 
     uprights = [r for r in strokes if abs(r.x1 - r.x0) < 0.2 and r.y1 - r.y0 > 6]
@@ -109,7 +116,7 @@ def read(page) -> Sheet:
     is_bar = {(round(b.x, 1), b.staff) for b in bars}
     stems = [r for r in uprights if (round(r.x0, 1), staff_of((r.y0 + r.y1) / 2)) not in is_bar]
 
-    accidentals = [c for c in music if c[0] in "#bn" and c not in signs]
+    accidentals = [c for c in music if c[0] in "#bn" and c not in signs[staff_of(c[3])]]
     holds = [c for c in music if c[0] in "Uu"]
     # Smaller notes are ones that the page leaves open.
     wide = sorted(c[2] - c[1] for c in music if c[0] == "œ")
@@ -127,7 +134,7 @@ def read(page) -> Sheet:
         up = round((staves[i][1] - y) / (space / 2))
         step, octave = (2 + up) % 7, 4 + (2 + up) // 7
         bent = [a for a in accidentals if abs(a[3] - y) < 1.4 and -1 < x0 - a[2] < 9]
-        change = {"#": 1, "b": -1, "n": 0}[bent[0][0]] if bent else key.get(step, 0)
+        change = {"#": 1, "b": -1, "n": 0}[bent[0][0]] if bent else keys[i].get(step, 0)
         beats = HEADS[glyph]
         if glyph == "œ":
             stem = min((s for s in stems if (abs(s.x0 - x1) < 1.4 or abs(s.x0 - x0) < 1.4) and s.y0 - 2 < y < s.y1 + 2), key=lambda s: s.y1 - s.y0, default=None)
@@ -137,7 +144,7 @@ def read(page) -> Sheet:
                 halvings = sum(1 for b in beams if b.x0 - 1 <= stem.x0 <= b.x1 + 1 and b.y0 - 5.5 <= end <= b.y1 + 5.5)
                 halvings += sum(FLAGS[c[0]] for c in music if c[0] in FLAGS and abs(c[1] - stem.x0) < 2.2 and staff_of(c[3]) == i)
                 beats /= 2**halvings
-        if any(d not in paired and 0 < d[1] - x1 < 6.5 and abs(d[3] - y) < 3.4 for d in dots):
+        if any(d not in paired and 0 < d[1] - x1 < BEYOND_A_FLAG and abs(d[3] - y) < 3.4 for d in dots):
             beats *= 1.5
         held = any(abs((h[1] + h[2]) / 2 - (x0 + x1) / 2) < 8 and staff_of(h[3]) == i for h in holds)
         notes.append(Note(x0, y, i, 12 * (octave + 1) + STEPS[step] + change, beats, hold=held))
@@ -162,7 +169,7 @@ def read(page) -> Sheet:
             at = min((n for n in notes if n.staff == i), key=lambda n: abs(n.x - x), default=None)
             if at:
                 at.chord = w
-    return Sheet(notes, sorted(bars, key=lambda b: (b.staff, b.x)), staves, fifths, time)
+    return Sheet(notes, sorted(bars, key=lambda b: (b.staff, b.x)), staves, fifths[0], time)
 
 
 def _keep_accidentals(notes: list[Note], bars: list[Bar], accidentals) -> None:
