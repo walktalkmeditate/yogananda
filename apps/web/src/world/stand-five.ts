@@ -51,6 +51,7 @@ export class StandOfFive implements Stand {
   private readonly wreathed: number[];
   private readonly things: Record<string, Thing>;
   private readonly letter = new Letter();
+  readonly todays = this.letter.group;
   private readonly offering = new OfferingLamp();
   private readonly stick = new Stick();
   private readonly alive = new Alive();

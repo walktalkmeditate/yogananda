@@ -181,6 +181,21 @@ export class Stage {
     return true;
   }
 
+  /** Draws the place in front as it is on any day, for `take` to have a look at it, and then as it is again. */
+  drawForAnyDay(take: () => void): void {
+    const todays = this.worlds.get(this.here)?.stand.todays;
+    const draw = (): void => this.draw(this.given.moment(), 0);
+    if (!todays?.visible) {
+      draw();
+      return take();
+    }
+    todays.visible = false;
+    draw();
+    take();
+    todays.visible = true;
+    draw();
+  }
+
   private draw(moment: Moment, passed: number): void {
     const { here, crossing } = this;
     const world = this.worlds.get(here);

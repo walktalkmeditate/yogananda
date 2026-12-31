@@ -1,7 +1,7 @@
 ---
 /* The altar as a place. One of its places is in front, and the others wait behind it. run.ts brings them to life. */
 import type { Content } from "@yogananda/content";
-import type { Line } from "@yogananda/core";
+import { BEGINS_AT_HOUR, BURNS_FOR_MS, type Line } from "@yogananda/core";
 import Icon from "../icons/Icon.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 import { showLastLook } from "./last-look.ts";
@@ -27,6 +27,8 @@ ${here ? `(${showLastLook.toString()})(${JSON.stringify(here)}, {
   wide: innerWidth,
   high: innerHeight,
   search: location.search,
+  begins: ${BEGINS_AT_HOUR},
+  burns: ${BURNS_FOR_MS},
   show(picture) {
     document.querySelector("[data-last-look]").style.backgroundImage = "url(" + picture + ")";
     root.dataset.looked = "";

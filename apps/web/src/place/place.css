@@ -92,7 +92,6 @@
 /* The pictures wait for their altar, so that nothing stands there unfinished. If it is long in coming, they come without it, and it comes up around them, with its own in the same spots. */
 @media (scripting: enabled) {
   :root:not([data-flat], [data-alone]) .picture img,
-  :root:not([data-flat]) .window:has([data-drawn]) .picture img,
   [data-looked]:not([data-flat]) .picture img {
     opacity: 0;
   }
@@ -100,6 +99,9 @@
     opacity: 0;
     transition: none;
   }
+}
+:root:not([data-flat]) .window:has([data-drawn]) .picture img {
+  opacity: 0;
 }
 [data-alone] .picture img {
   transition: opacity 0.7s;

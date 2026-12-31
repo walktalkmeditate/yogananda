@@ -48,6 +48,7 @@ function browser(version: string, needs: string[]) {
     caches: shelves,
     fetch: (asked: string | { url: string }) => ask(typeof asked === "string" ? at(asked) : asked.url),
     location: { origin: SITE },
+    registration: { waiting: null as object | null },
     clients: { claim: async () => undefined },
   };
   keepTheAltar(scope as unknown as Parameters<typeof keepTheAltar>[0], { version, needs });
@@ -58,6 +59,8 @@ function browser(version: string, needs: string[]) {
     return { until, answer };
   };
   return {
+    /** A newer version has come, and waits until no page of this one is open. */
+    isFollowed: () => void (scope.registration.waiting = {}),
     start: async () => {
       for (const name of ["install", "activate"]) await Promise.all((await happen(name)).until);
     },
@@ -118,6 +121,15 @@ test("the altar opens at once, without waiting for the network", async () => {
   network = "slow";
   vi.useFakeTimers();
   expect(await phone.get("/")).toBe("the altar");
+});
+
+test("the altar comes from the network once a newer version of it is waiting", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  site["/"] = "the altar, mended";
+  expect(await phone.get("/")).toBe("the altar");
+  phone.isFollowed();
+  expect(await phone.get("/")).toBe("the altar, mended");
 });
 
 test("a chapter that was opened before is today's if there is a signal, and not the one that was kept", async () => {

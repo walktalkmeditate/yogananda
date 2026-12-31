@@ -12,7 +12,7 @@ export interface Offering {
 }
 
 export const OFFERED_AT_MOST = 8;
-const BURNS_FOR_MS = 12 * 3_600_000;
+export const BURNS_FOR_MS = 12 * 3_600_000;
 
 /** Sets one more lamp. On a full altar the oldest gives up its place. */
 export function setLamp(offerings: Offering[], master: string, now: number, where?: Point): Offering[] {

@@ -17,14 +17,12 @@ export const today = (): Date => {
 
 /** The sun rises here about when it does outside, going by the city the device's clock is set to. */
 const outside = placeOfZone(new Intl.DateTimeFormat().resolvedOptions().timeZone);
-const clockHour = () => {
-  const now = new Date();
-  return now.getHours() + now.getMinutes() / 60;
-};
+const clockHour = (now = new Date()): number => now.getHours() + now.getMinutes() / 60;
 let chosen = query.has("hour") ? Number(query.get("hour")) : undefined;
 
 /** The hour of the sky, in which the sun always rises at 6 and sets at 18. */
-export const hour = (): number => chosen ?? (outside ? skyHour(new Date(), outside) : clockHour());
+export const hourAt = (now: Date): number => (outside ? skyHour(now, outside) : clockHour(now));
+export const hour = (): number => chosen ?? hourAt(new Date());
 export const hourOfTheClock = (): number => chosen ?? clockHour();
 
 /** For the look test: another hour than it is. */

@@ -329,6 +329,7 @@ const journey: Journey = new Journey({
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
   isBusy: () => sitting !== undefined || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
+    putAwayTheLastLook();
     const [first, second] = [altars.get(from)!, altars.get(to)!];
     rise(false);
     carrying.drop();
@@ -645,8 +646,13 @@ let [stoodSince, isKept] = [Infinity, false];
 function rememberLook(now: number): void {
   if (!stage || isKept || !canBeKept || (now - stoodSince < LOOKS_LIKE_ITSELF_MS && !less.matches) || stoodSince === Infinity) return;
   isKept = true;
-  const { id, waits } = here();
-  if (id === first && !stage.crossing) keepLook(canvas, { place: id, waits, sky: hour(), clock: hourOfTheClock() });
+  const { id, waits, offered } = here();
+  if (id === first && !stage.crossing && !offered.length) stage.drawForAnyDay(() => keepLook(canvas, id, waits));
+}
+/** The altar itself is there, or another place is wanted. */
+function putAwayTheLastLook(): void {
+  delete root.dataset["looked"];
+  find(document, "[data-last-look]").removeAttribute("style");
 }
 
 /* Drawing. */
@@ -680,6 +686,8 @@ function drawStill(): void {
 }
 
 const first = here().id;
+/** After this long the altar has come up over its last look, as place.css has it. */
+const COVERED_MS = 1000;
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 async function open(): Promise<void> {
   let front = here();
@@ -705,6 +713,7 @@ async function open(): Promise<void> {
   show(front.id);
   requestAnimationFrame(frame);
   refresh();
+  setTimeout(putAwayTheLastLook, COVERED_MS);
   if (ownDay) openLetter(front);
   await pause(REST_AFTER_FIRST_MS);
   readyTheFlame();

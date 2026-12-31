@@ -1,5 +1,5 @@
 import type { Flame, Point } from "@yogananda/core";
-import type { Group } from "three";
+import type { Group, Object3D } from "three";
 import type { Burning } from "./fire.ts";
 import type { Window } from "./layout.ts";
 import type { Telling } from "./telling.ts";
@@ -26,6 +26,8 @@ export interface Stand {
   readonly hosts: boolean;
   /** Whether nothing stands before the land, so that all of it down to the window's lower edge is seen. */
   readonly bare?: boolean;
+  /** What stands somewhere else, or not at all, on another day. */
+  readonly todays?: Object3D;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;

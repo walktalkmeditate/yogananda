@@ -29,6 +29,13 @@ describe("a photograph on its way", () => {
     answering(answer);
     expect((await fetched("/silk.webp")).image).toBe(picture);
   });
+  it("keeps the color of its clear parts as it is, or the edges of trees and hills would be darkened twice", async () => {
+    answering(new Response(new Uint8Array([1, 2, 3])));
+    const made = vi.fn(async () => picture);
+    vi.stubGlobal("createImageBitmap", made);
+    await fetched("/trees.webp");
+    expect(made).toHaveBeenCalledWith(expect.anything(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  });
   it("hasn't come if the server had none", async () => {
     answering(new Response(new Uint8Array([1, 2, 3]), { status: 404 }));
     await expect(fetched("/silk.webp")).rejects.toThrow("404");

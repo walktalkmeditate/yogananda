@@ -31,7 +31,7 @@ export async function orPlain(photograph: Promise<Texture>, plain: Color): Promi
 async function pictureAt(url: string): Promise<ImageBitmap> {
   const answer = await fetch(url);
   if (!answer.ok) throw new Error(`${answer.status} for ${url}`);
-  return createImageBitmap(new Blob([await answer.arrayBuffer()]), { colorSpaceConversion: "none" });
+  return createImageBitmap(new Blob([await answer.arrayBuffer()]), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
 }
 
 /** The same, for whoever gives it back when they are done with it. */
