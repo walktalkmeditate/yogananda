@@ -1,6 +1,6 @@
 # The altar as a place
 
-**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. All seven steps are built, tried in a headless browser on phone, tablet and desktop shapes, and on this branch. The author saw it the same day and asked for better lands, no lag, and several repairs. All of that is built too: see [After the author's first look](#after-the-authors-first-look). It waits for a real phone, and for the author's eye.
+**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. All seven steps are built, tried in a headless browser on phone, tablet and desktop shapes, and on this branch. The author saw it the same day and asked for better lands, no lag, and several repairs. All of that is built too: see [After the author's first look](#after-the-authors-first-look). The author then asked for a finer table, and has approved the altars as they are now: see [After the second look](#after-the-second-look). It waits for a real phone.
 
 ## What changes
 
