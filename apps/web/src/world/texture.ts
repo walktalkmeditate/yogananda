@@ -1,4 +1,4 @@
-import { type Color, DataTexture, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from "three";
+import { type Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from "three";
 
 const loaded = new Map<string, Promise<Texture>>();
 
@@ -27,9 +27,16 @@ export async function orPlain(photograph: Promise<Texture>, plain: Color): Promi
   }
 }
 
+/** Not with Three's own loader, which reads a picture as a blob: Chrome fails at that whenever the picture's preload is still arriving, as it is on a slow line. */
+async function pictureAt(url: string): Promise<ImageBitmap> {
+  const answer = await fetch(url);
+  if (!answer.ok) throw new Error(`${answer.status} for ${url}`);
+  return createImageBitmap(new Blob([await answer.arrayBuffer()]), { colorSpaceConversion: "none" });
+}
+
 /** The same, for whoever gives it back when they are done with it. */
 export async function fetched(url: string): Promise<Texture> {
-  const texture = new Texture(await new ImageBitmapLoader().loadAsync(url));
+  const texture = new Texture(await pictureAt(url));
   texture.colorSpace = SRGBColorSpace;
   texture.flipY = false;
   texture.minFilter = LinearMipmapLinearFilter;

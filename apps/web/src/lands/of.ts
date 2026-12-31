@@ -10,3 +10,14 @@ export const SHEETS_OF: Record<string, (keyof typeof sheets)[]> = {
   yogananda: ["surf"],
   within: [],
 };
+
+/** Which land is behind each altar, by the name of its file in src/world/land. */
+export const LAND_OF: Record<string, string> = {
+  altar: "country",
+  jesus: "galilee",
+  babaji: "himalaya",
+  "lahiri-mahasaya": "benares",
+  "sri-yukteswar": "hooghly",
+  yogananda: "encinitas",
+  within: "within",
+};

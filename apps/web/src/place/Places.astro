@@ -4,6 +4,7 @@ import type { Content } from "@yogananda/content";
 import type { Line } from "@yogananda/core";
 import Icon from "../icons/Icon.astro";
 import { json, spokenLines } from "../line/spoken.ts";
+import { showLastLook } from "./last-look.ts";
 import Letter from "./Letter.astro";
 import Story from "./Story.astro";
 import "./place.css";
@@ -13,11 +14,30 @@ interface Props {
   lines: Line[];
   /** A day of the year, if the page is about one. */
   day?: string;
+  /** The place in front, if the page can show it as someone last saw it. */
+  here?: string;
 }
-const { content, lines, day } = Astro.props;
+const { content, lines, day, here } = Astro.props;
+/** Runs before anything is painted. Pictures that wait longer than this for their altar come without it. */
+const PATIENCE_MS = 1300;
+const first = `const root = document.documentElement;
+${here ? `(${showLastLook.toString()})(${JSON.stringify(here)}, {
+  recall: (key) => localStorage.getItem(key),
+  now: new Date(),
+  wide: innerWidth,
+  high: innerHeight,
+  search: location.search,
+  show(picture) {
+    document.querySelector("[data-last-look]").style.backgroundImage = "url(" + picture + ")";
+    root.dataset.looked = "";
+  },
+});` : ""}
+setTimeout(() => (root.dataset.alone = ""), ${PATIENCE_MS});`;
 ---
 
 <div class="window" data-window data-day={day}>
+  <div class="last-look" data-last-look aria-hidden="true"></div>
+  <script is:inline set:html={first} />
   <canvas class="world" aria-hidden="true" data-world></canvas>
   <main class="places"><slot /></main>
 </div>

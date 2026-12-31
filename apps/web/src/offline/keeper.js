@@ -48,9 +48,12 @@ export function keepTheAltar(here, { version, needs }) {
 
   /** @param {FetchEvent} event @param {string} path */
   const page = async (event, path) => {
+    /* The altars were kept together with all of their files, so they open at once. A new version brings its own, for the next visit. */
+    const whole = needs.includes(path) && (await (await caches.open(ours)).match(path));
+    if (whole) return whole;
     const asked = here.fetch(event.request);
     const kept = await caches.match(path);
-    if (!needs.includes(path)) event.waitUntil(asked.then((answer) => keep(path, answer.clone())).catch(() => undefined));
+    event.waitUntil(asked.then((answer) => keep(path, answer.clone())).catch(() => undefined));
     if (!kept) return asked.catch(async () => (await caches.match(NO_SIGNAL)) ?? Response.error());
     const answered = asked.then((answer) => (answer.status >= 500 ? kept : answer)).catch(() => kept);
     /** @type {Promise<Response>} */

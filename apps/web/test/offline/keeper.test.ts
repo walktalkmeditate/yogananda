@@ -112,21 +112,31 @@ test("an address with something after the question mark is the same page", async
   expect(await phone.get("/?hour=20")).toBe("the altar");
 });
 
-test("with a signal, the page is today's and not the one that was kept", async () => {
-  const phone = browser("1", ["/"]);
-  await phone.start();
-  site["/"] = "the altar, mended";
-  expect(await phone.get("/")).toBe("the altar, mended");
-});
-
-test("when the signal is too weak to answer, it opens anyway after a moment", async () => {
+test("the altar opens at once, without waiting for the network", async () => {
   const phone = browser("1", ["/"]);
   await phone.start();
   network = "slow";
   vi.useFakeTimers();
-  const opened = phone.get("/");
+  expect(await phone.get("/")).toBe("the altar");
+});
+
+test("a chapter that was opened before is today's if there is a signal, and not the one that was kept", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  await phone.get("/book/7/");
+  site["/book/7/"] = "chapter seven, mended";
+  expect(await phone.get("/book/7/")).toBe("chapter seven, mended");
+});
+
+test("when the signal is too weak to answer, a chapter opens anyway after a moment", async () => {
+  const phone = browser("1", ["/"]);
+  await phone.start();
+  await phone.get("/book/7/");
+  network = "slow";
+  vi.useFakeTimers();
+  const opened = phone.get("/book/7/");
   await vi.advanceTimersByTimeAsync(3000);
-  expect(await opened).toBe("the altar");
+  expect(await opened).toBe("chapter seven");
 });
 
 test("when the site itself is in trouble, the kept altar opens", async () => {

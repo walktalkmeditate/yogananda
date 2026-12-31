@@ -17,10 +17,36 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 0.9s;
+  transition: opacity 0.35s;
 }
 .world[data-drawn] {
   opacity: 1;
+}
+/* The altar as it was seen last, until it is there itself. */
+.last-look {
+  position: absolute;
+  inset: 0;
+  background: 50% 50% / 100% 100% no-repeat;
+}
+[data-looked] .world {
+  transition-duration: 0.7s;
+}
+[data-flat] .last-look {
+  display: none;
+}
+/* A first visit over a slow line begins in the dark, with only the light of a lamp that is on its way. */
+.window::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 75%;
+  background: radial-gradient(50% 60% at 50% 88%, rgb(242 150 62 / 0.2), rgb(242 150 62 / 0.06) 55%, transparent);
+  animation: comes 1.4s 0.35s backwards;
+}
+@keyframes comes {
+  from {
+    opacity: 0;
+  }
 }
 .places {
   /* A round arch: as tall as half its width, on pictures 11 wide and 14 tall. */
@@ -63,10 +89,23 @@
   object-fit: cover;
   border-radius: var(--arch);
 }
-/* The pictures are here before anything is drawn. Then the place comes up around them, with its own in the same spots. */
-.window:has([data-drawn]):not([data-flat] *) .picture img {
-  opacity: 0;
-  transition: opacity 0s 0.9s;
+/* The pictures wait for their altar, so that nothing stands there unfinished. If it is long in coming, they come without it, and it comes up around them, with its own in the same spots. */
+@media (scripting: enabled) {
+  :root:not([data-flat], [data-alone]) .picture img,
+  :root:not([data-flat]) .window:has([data-drawn]) .picture img,
+  [data-looked]:not([data-flat]) .picture img {
+    opacity: 0;
+  }
+  :root:not([data-flat], [data-alone], [data-looked], :has([data-drawn])) :is(.corner, .flower canvas) {
+    opacity: 0;
+    transition: none;
+  }
+}
+[data-alone] .picture img {
+  transition: opacity 0.7s;
+}
+[data-alone] .window:has([data-drawn]) .picture img {
+  transition: opacity 0s 0.35s;
 }
 .lamp {
   position: relative;
@@ -296,6 +335,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: opacity 0.35s;
   transform-origin: 62% 90%;
   /* It breathes with everything else on the altar. */
   animation: breathes 11s ease-in-out infinite;

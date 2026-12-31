@@ -21,6 +21,7 @@ import { Altar } from "./altar.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
 import { FINGER, placeGlints } from "./glints.ts";
 import { Journey } from "./journey.ts";
+import { keepLook } from "./keep-look.ts";
 import { Reading } from "./letter.ts";
 import { moved, stillness } from "./stillness.ts";
 
@@ -295,12 +296,19 @@ const moment = () => ({ hour: hour(), month: today().getMonth() + 1, still: stil
 
 /* Going from place to place. The flame goes along. */
 const madeReady = new Map<string, Promise<void>>();
+function bringPictures(section: HTMLElement): void {
+  for (const picture of section.querySelectorAll<HTMLImageElement>("img[data-src]")) {
+    picture.src = picture.dataset["src"]!;
+    delete picture.dataset["src"];
+  }
+}
 /** What each place that stands is dressed for. */
 const dressedFor = new Map<string, string | undefined>();
 const ready = (id: string): Promise<void> => {
   if (!stage) return Promise.resolve();
   const known = madeReady.get(id);
   if (known) return known;
+  bringPictures(altars.get(id)!.section);
   const { occasion } = altars.get(id)!;
   const making = stage.add(id, makePlace(id, document.getElementById(id)!, occasion)).then(() => void dressedFor.set(id, occasion?.id));
   madeReady.set(id, making);
@@ -630,6 +638,17 @@ addEventListener("altar:hour", (event) => {
   refresh();
 });
 
+/** How long an altar has stood when its look is kept: before color comes into it, just as it will stand again when someone comes back. */
+const LOOKS_LIKE_ITSELF_MS = 800;
+const canBeKept = !document.querySelector("[data-day]") && !location.search;
+let [stoodSince, isKept] = [Infinity, false];
+function rememberLook(now: number): void {
+  if (!stage || isKept || !canBeKept || (now - stoodSince < LOOKS_LIKE_ITSELF_MS && !less.matches) || stoodSince === Infinity) return;
+  isKept = true;
+  const { id, waits } = here();
+  if (id === first && !stage.crossing) keepLook(canvas, { place: id, waits, sky: hour(), clock: hourOfTheClock() });
+}
+
 /* Drawing. */
 let drawnAt = performance.now();
 const frame = (now: number) => {
@@ -642,6 +661,7 @@ const frame = (now: number) => {
   nears.forEach((near) => (near.now += (near.to - near.now) * (1 - Math.exp(-seconds / (near.to ? WARMS_S : COOLS_S)))));
   askForPhotograph(seconds);
   if (stage && !stage.step(now, drawnAt)) return;
+  rememberLook(now);
   const words = worldOf(here())?.land.says?.();
   if (words) here().say(words);
   glint();
@@ -653,38 +673,42 @@ function drawStill(): void {
   requestAnimationFrame((now) => {
     dimTheRoom(0);
     stage?.step(now, now);
+    rememberLook(now);
     glint();
     flower?.settle();
   });
 }
 
+const first = here().id;
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 async function open(): Promise<void> {
-  let first = here();
+  let front = here();
   try {
     stage = new Stage(canvas, { still: () => less.matches, moment, telling, color: () => askedColor });
     await document.fonts.ready;
     /* The visitor may have gone on while this was on its way. */
     do {
-      first = here();
-      stage.here = first.id;
-      await ready(first.id);
-    } while (first !== here());
+      front = here();
+      stage.here = front.id;
+      await ready(front.id);
+    } while (front !== here());
+    stoodSince = performance.now();
   } catch (error) {
     console.error(error);
     stage = undefined;
     root.dataset["flat"] = "";
+    altars.forEach(({ section }) => bringPictures(section));
     canvas.dataset["drawn"] = "";
   }
-  first.kindle();
-  arrived(first.id);
-  show(first.id);
+  front.kindle();
+  arrived(front.id);
+  show(front.id);
   requestAnimationFrame(frame);
   refresh();
-  if (ownDay) openLetter(first);
+  if (ownDay) openLetter(front);
   await pause(REST_AFTER_FIRST_MS);
   readyTheFlame();
-  await stage?.warm(first.id);
+  await stage?.warm(front.id);
   for (const id of PLACES) {
     if (!altars.has(id) || madeReady.has(id)) continue;
     await stage?.untilQuiet(id);

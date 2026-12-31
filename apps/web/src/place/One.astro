@@ -44,7 +44,8 @@ const SECRETS: Record<string, string> = {
   </div>
   <div class="shelf">
     <div class="picture">
-      {image && <img src={image.src} width={image.width} height={image.height} alt={master!.picture.alt} draggable="false" />}
+      {/* Another place's picture only comes once the one in front stands. */}
+      {image && <img src={here || !among ? image.src : undefined} data-src={here || !among ? undefined : image.src} width={image.width} height={image.height} alt={master!.picture.alt} draggable="false" />}
       {told.some(({ at }) => at === "picture") && <button class="behind" type="button" data-story="picture"><span class="name">{told.find(({ at }) => at === "picture")!.title}</span></button>}
     </div>
     <div class="beside-picture">

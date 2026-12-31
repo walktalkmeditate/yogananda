@@ -18,13 +18,13 @@ QUALITY = 74
 cutter = Cutter()
 
 
-def keep(name: str, photo: Photograph, color: np.ndarray, solid: np.ndarray, box: tuple, density: float = DENSITY) -> None:
+def keep(name: str, photo: Photograph, color: np.ndarray, solid: np.ndarray, box: tuple, density: float = DENSITY, quality: int = QUALITY) -> None:
     """Writes one sheet, and which part of the photograph it is."""
     left, top, right, bottom = (round(v * K) for v in box)
     size = (round((box[2] - box[0]) * density), round((box[3] - box[1]) * density))
     clean = bled(color, solid)[top:bottom, left:right]
     whole = np.dstack([clean, np.clip(solid, 0, 1)[top:bottom, left:right]])
-    Image.fromarray((np.clip(whole, 0, 1) * 255 + 0.5).astype("u1"), "RGBA").resize(size, Image.LANCZOS).save(OUT / f"{name}.webp", quality=QUALITY, alpha_quality=86, method=6, exact=True)
+    Image.fromarray((np.clip(whole, 0, 1) * 255 + 0.5).astype("u1"), "RGBA").resize(size, Image.LANCZOS).save(OUT / f"{name}.webp", quality=quality, alpha_quality=86 if quality == QUALITY else 70, method=6, exact=True)
     known = json.loads((OUT / "sheets.json").read_text("utf-8")) if (OUT / "sheets.json").exists() else {}
     known[name] = {"box": list(box)}
     (OUT / "sheets.json").write_text(json.dumps(dict(sorted(known.items())), indent=2) + "\n", "utf-8")
@@ -158,7 +158,7 @@ def valley() -> None:
     trees = np.clip((near - 1.05) / 0.5, 0, 1)
     solid, clean = skyless(photo, photo.color, sure, (near > 0.5).astype("f4"), 0.34, 10)
     high = 1 - np.clip((y - 470) / 60, 0, 1)
-    keep("valley-trees", photo, clean * high[..., None] + photo.color * (1 - high[..., None]), np.maximum(solid * high, to_edges(photo, trees, 4)) * inside, (26, 24, 1476, 1150), 1.05)
+    keep("valley-trees", photo, clean * high[..., None] + photo.color * (1 - high[..., None]), np.maximum(solid * high, to_edges(photo, trees, 4)) * inside, (26, 24, 1476, 1150), 1.05, 55)
     behind = bled(photo.color, 1 - np.clip(trees * 3, 0, 1))
     snow = 1 - above(photo, [(0, 562), (130, 556), (260, 552), (370, 520), (430, 512), (520, 528), (600, 512), (720, 488), (840, 540), (880, 512), (960, 535), (1050, 552), (1120, 530), (1200, 540), (1330, 600), (1500, 625)])
     solid, clean = skyless(photo, behind, sure, snow, 0.12, 8)

@@ -1,6 +1,6 @@
 import { type Afloat, ONE_ALTAR } from "@yogananda/core";
 import { parse } from "yaml";
-import { type BufferGeometry, ImageBitmapLoader, type Mesh, type ShaderMaterial, Vector3 } from "three";
+import { type BufferGeometry, type Mesh, type ShaderMaterial, Vector3 } from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import written from "../../../../content/stories.yaml?raw";
 import { makeBenares } from "../../src/world/land/benares.ts";
@@ -15,7 +15,8 @@ const LANDS: Record<string, () => Promise<Land>> = { jesus: makeGalilee, babaji:
 const [DESK, PHONE] = [1.6, 0.46];
 
 beforeAll(() => {
-  vi.spyOn(ImageBitmapLoader.prototype, "loadAsync").mockResolvedValue({ width: 1, height: 1 } as ImageBitmap);
+  vi.stubGlobal("fetch", async () => new Response(""));
+  vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1 }));
 });
 
 /** A land as it stands in a window of this shape, on an evening. */

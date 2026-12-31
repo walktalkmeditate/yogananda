@@ -102,6 +102,8 @@ Silver and near-black, and one gold that means fire.
 
 **The Arrival Rule.** A place is seen in black and white for a second, as it was photographed. Then color comes into it over seven, and stays. The portraits never change. Someone who asks for less motion gets the still world in full color.
 
+**The Whole-at-Once Rule.** An altar is seen whole or not yet. Its pictures, its frame, its land, its flower and the icons over it come together, in a third of a second. Until then the page is dark, with a lamp's light on its way. Someone who comes back sees the altar as it last stood, in the very first frame, and the living one takes its place without a seam. Only where an altar can't come soon (after 1.3 seconds) do the pictures come without it, and where it can't come at all, they stay.
+
 **The Fire Rule.** Gold is a light source or something lit by one. On a page of words it is never a background, a border or a decoration. On the altar it is a real thing, thread, brass or inlay, and as bright only as the lamps before it.
 
 **The One Blue Rule.** Blue is only inside the spiritual eye: in the minute, in the last altar's glass, and when the star opens.

@@ -28,7 +28,7 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
         <div class={`icon ${master.id}`} style={`grid-area: ${master.id}`} data-icon={master.id} data-flower={master.flower}>
           <a href={`/${master.id}/`}>
             <div class="picture">
-              <img src={master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} draggable="false" />
+              <img src={here ? master.image.src : undefined} data-src={here ? undefined : master.image.src} width={master.image.width} height={master.image.height} alt={master.picture.alt} draggable="false" />
             </div>
             <span class="name">{master.name}</span>
           </a>
