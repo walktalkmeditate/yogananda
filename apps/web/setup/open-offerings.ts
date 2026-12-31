@@ -12,9 +12,12 @@ import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 
 const [SITE, WIDGET, DATABASE] = ["yogananda.app", "yogananda.app offerings", "yogananda-db"];
+const BELL_AT = `https://${SITE}/api/telegram`;
 const TELEGRAM = process.env["TELEGRAM_API"] ?? "https://api.telegram.org";
 const WRANGLER = process.env["WRANGLER"] ?? "wrangler";
 const WAITS_FOR_START_S = 300;
+/** What Telegram answers when two programs ask for the same bot's messages. */
+const ANOTHER_ASKS = 409;
 
 /* Left to itself, readline shows what is typed even when the terminal has been told not to. */
 const asking = createInterface({ input: process.stdin, output: process.stdout, terminal: false });
@@ -46,14 +49,20 @@ function wrangler(args: string[], { input, isSeen = false }: { input?: string; i
   return { isOk: status === 0, out: stdout ?? "" };
 }
 
+/** A bot can tell only one program what is said to it. */
+const leaveItBe = (whose: string): never => stop(`${whose} listens to this bot, and only one can, so it would stop hearing its buttons and messages. Nothing was changed. Use a bot that nothing listens to: a new one takes a minute, with /newbot.`);
+
 async function telegram<T>(token: string, method: string, body: object = {}): Promise<T | undefined> {
+  let answer: { result?: T; error_code?: number };
   try {
-    const answer = await fetch(`${TELEGRAM}/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    return ((await answer.json()) as { ok: boolean; result?: T }).result;
+    const asked = await fetch(`${TELEGRAM}/bot${token}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    answer = (await asked.json()) as typeof answer;
   } catch {
     /* The address has the token in it, so nothing of the error is shown. */
     return undefined;
   }
+  if (answer.error_code === ANOTHER_ASKS) leaveItBe("Another program");
+  return answer.result;
 }
 
 interface Update {
@@ -98,11 +107,13 @@ function widget(): Widget {
 }
 
 say(`This gets ${SITE} ready to take what readers offer. Nothing on the site changes until it is next published.\n`);
-say("First, the bot. In Telegram, open @BotFather, send /newbot, and give it any name. It answers with a token.");
+say("First, the bot. In Telegram, open @BotFather. For a new one, send /newbot and give it any name. For one you have, send /mybots, choose it, then API Token. It must be one that no other program listens to.");
 const token = await askQuietly("Paste the token here (it won’t show): ");
 const bot = await telegram<{ username: string }>(token, "getMe");
 if (!bot) stop("Telegram doesn’t know that token. Copy it again from @BotFather.");
-await telegram(token, "deleteWebhook");
+const { url: heardAt } = (await telegram<{ url: string }>(token, "getWebhookInfo")) ?? stop("Telegram didn’t say whether anything listens to that bot. Run this again.");
+if (heardAt && heardAt !== BELL_AT) leaveItBe(new URL(heardAt).host);
+if (heardAt) await telegram(token, "deleteWebhook");
 say(`Now open https://t.me/${bot!.username} and press Start.`);
 const keeper = (await whoStarts(token)) ?? stop("Nobody pressed Start. Run this again when you’re ready.");
 
@@ -115,7 +126,7 @@ if (!wrangler(["secret", "bulk"], { input: JSON.stringify(values) }).isOk) stop(
 say("Making the table for offerings…");
 if (!wrangler(["d1", "migrations", "apply", DATABASE, "--remote"]).isOk) stop("The table couldn’t be made. The values are kept. Run this again.");
 say("Telling Telegram where to send your answers…");
-if (!(await telegram(token, "setWebhook", { url: `https://${SITE}/api/telegram`, secret_token: bell, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }))) stop("Telegram didn’t take the address. Run this again.");
+if (!(await telegram(token, "setWebhook", { url: BELL_AT, secret_token: bell, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }))) stop("Telegram didn’t take the address. Run this again.");
 await telegram(token, "sendMessage", { chat_id: keeper.id, text: "This is where offerings will come, each with two buttons: “Welcome it” and “Not this one”. They begin once the site is published." });
 say("\nIt’s ready. Your bot has sent you a message to show that it can.");
 asking.close();

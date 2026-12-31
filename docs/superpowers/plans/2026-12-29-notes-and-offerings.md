@@ -39,14 +39,14 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 
 ## Needed from the author
 
-- A Telegram bot, made with Telegram's BotFather, and one run of `npm run offerings:open`. (Step 5)
+- A Telegram bot that no other program listens to, and one run of `npm run offerings:open`. (Step 5)
 - A yes before anything is put online. (Step 5)
 
 ## Turning it on (step 5)
 
 The site takes no offerings until these five are set, and says “Offerings are resting”. The pages ask for offerings either way, so the table is made before the first deploy.
 
-In Telegram, open @BotFather and send `/newbot`. Then, in a terminal, `npm run offerings:open` does the rest: it asks for the bot's token without showing it, finds your number when you press Start, makes the Turnstile widget, sets the five values in Cloudflare, makes the table and tells Telegram where to send your answers. It publishes nothing. If Cloudflare needs a new sign-in for Turnstile, a browser window opens.
+In Telegram, open @BotFather and send `/newbot`, or use a bot you have. A bot can tell only one program which button was pressed, so if anything else listens to it, the setup says so, changes nothing and stops. Then, in a terminal, `npm run offerings:open` does the rest: it asks for the bot's token without showing it, finds your number when you press Start, makes the Turnstile widget, sets the five values in Cloudflare, makes the table and tells Telegram where to send your answers. It publishes nothing. If Cloudflare needs a new sign-in for Turnstile, a browser window opens.
 
 The five are `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET`, `TELEGRAM_TOKEN`, `TELEGRAM_SECRET` (made up on the spot, and given to Telegram as the webhook's `secret_token`) and `TELEGRAM_AUTHOR`.
 
