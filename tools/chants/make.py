@@ -65,7 +65,6 @@ if __name__ == "__main__":
     scores, samples, made = (Path(p) for p in sys.argv[1:4])
     made.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in load(scores) if not sys.argv[4:] or s.id in sys.argv[4:]]
-    (made / "order.json").write_text(json.dumps([s.id for s in load(scores)]))
     bell(samples, made)
     with ProcessPoolExecutor(3) as together:
         for said in together.map(make, wanted, [samples] * len(wanted), [made] * len(wanted)):

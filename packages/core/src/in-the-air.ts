@@ -201,7 +201,8 @@ export class Embers {
     this.roll = dice(seed);
   }
 
-  step(air: Blowing, fire: Point, seconds: number): void {
+  /** Without a fire, those that are in the air burn out. */
+  step(air: Blowing, fire: Point | undefined, seconds: number): void {
     const { roll } = this;
     for (const ember of this.all) {
       ember.age += seconds;
@@ -215,7 +216,7 @@ export class Embers {
     }
     this.all = this.all.filter((ember) => ember.age < ember.lasts);
     this.due -= seconds;
-    if (this.due <= 0) {
+    if (fire && this.due <= 0) {
       this.due = 0.1 + roll() ** 2 * 1.1;
       const pop = roll() < 0.12 ? 5 : 1;
       for (let i = 0; i < pop; i += 1) {

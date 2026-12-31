@@ -95,8 +95,10 @@ def read(page) -> Sheet:
     staff_of = lambda y: min(range(len(staves)), key=lambda i: abs(middle[i] - y))
     space = (staves[0][1] - staves[0][0]) / 4
 
+    heads = [c for c in music if c[0] in HEADS]
+    is_a_note_s = lambda sign: any(staff_of(head[3]) == staff_of(sign[3]) and abs(head[3] - sign[3]) < 1.4 and -1 < head[1] - sign[2] < 5 for head in heads)
     first_head = {i: min((c[1] for c in music if c[0] in HEADS and staff_of(c[3]) == i), default=0) for i in range(len(staves))}
-    signs = {i: [c for c in music if c[0] in "#b" and staff_of(c[3]) == i and c[1] < staves[i][2] + 75 and c[1] < first_head[i] - 6] for i in range(len(staves))}
+    signs = {i: [c for c in music if c[0] in "#b" and staff_of(c[3]) == i and c[1] < staves[i][2] + 75 and c[1] < first_head[i] - 6 and not is_a_note_s(c)] for i in range(len(staves))}
     fifths = {i: len(own) * (1 if own and own[0][0] == "#" else -1) for i, own in signs.items()}
     keys = {i: _key(many) for i, many in fifths.items()}
     time = "".join(c[0] for c in sorted((c for c in music if c[0].isdigit() and c[1] < staves[0][2] + 80 and staff_of(c[3]) == 0), key=lambda c: c[3]))

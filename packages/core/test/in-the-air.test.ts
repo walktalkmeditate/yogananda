@@ -149,6 +149,13 @@ describe("snow", () => {
 });
 
 describe("embers", () => {
+  it("burn out once their fire is gone", () => {
+    const embers = new Embers(3);
+    run(3, () => embers.step(wind(0), [0.5, 0.8], STEP));
+    expect(embers.all.length).toBeGreaterThan(0);
+    run(4, () => embers.step(wind(0), undefined, STEP));
+    expect(embers.all).toEqual([]);
+  });
   it("rise from the fire, cool and go out", () => {
     const embers = new Embers(3);
     run(6, () => embers.step(wind(0), [0.5, 0.6], STEP));

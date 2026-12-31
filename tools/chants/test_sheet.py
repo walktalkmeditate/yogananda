@@ -60,3 +60,12 @@ def test_each_staff_has_its_own_key():
 def test_a_chord_over_a_rest_belongs_to_the_next_note():
     rest, note = Note(10, 0, 0, 0, 1.0, chord="Em", rest=True), Note(20, 0, 0, 59, 1.0)
     assert one_note([rest, note])[0].chord == "Em"
+
+
+def test_a_sharp_before_the_first_note_of_a_staff_is_that_note_s_own():
+    page = Page(2)
+    page.quarter(200, 0, 1)
+    page.sign("#", 95, 1, 2)
+    page.quarter(103, 1, 2)
+    page.quarter(200, 1, 1)
+    assert [n.midi for n in read(page).notes] == [65, 68, 65]

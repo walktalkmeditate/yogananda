@@ -60,16 +60,24 @@ async function fetchWhole(address: string, came: (share: number) => void): Promi
 }
 
 /** Keeps a chapter on this device: its recording, its page and whatever that needs. */
-export async function keepChapter({ address, made }: Recording, came: (share: number) => void): Promise<void> {
+export async function keepChapter({ address, made }: Recording, page: string, came: (share: number) => void): Promise<void> {
   await untilAnswering();
   const [sound, levels] = [await fetchWhole(address, came), await fetch(levelsOf(address))];
   if (!levels.ok) throw new Error(`${levelsOf(address)}: ${levels.status}`);
   const read = await caches.open(READ);
-  await read.put(location.pathname, await fetch(location.pathname));
-  const files = new Set([...performance.getEntriesByType("resource").map(({ name }) => name), ...[...document.querySelectorAll("img")].map(({ src }) => src)].map((name) => new URL(name)).filter(({ origin, pathname }) => origin === location.origin && pathname.startsWith("/_astro/")).map(({ pathname }) => pathname));
+  await read.add(page);
+  /* What the page has loaded so far, its pictures, and the faces that wait for the listening room. */
+  const pictures = [document, ...[...document.querySelectorAll("template")].map(({ content }) => content)].flatMap((part) => [...part.querySelectorAll("img")].map(({ src }) => src));
+  const addresses = [...performance.getEntriesByType("resource").map(({ name }) => name), ...pictures].map((name) => new URL(name, location.origin));
+  const files = new Set(addresses.filter(({ origin, pathname }) => origin === location.origin && pathname.startsWith("/_astro/")).map(({ pathname }) => pathname));
   for (const file of files) if (!(await caches.match(file))) await read.add(file);
   const shelf = await caches.open(SHELF);
   await shelf.put(keptAddress(levelsOf(address)), levels);
   await shelf.put(keptAddress(address), new Response(sound, { headers: { "Accept-Ranges": "bytes", "Content-Type": "audio/mpeg", [MADE]: made } }));
+  /* A worker from before there was a shelf knows nothing of it. */
+  if (!(await fetch(keptAddress(levelsOf(address)))).ok) {
+    await letGo(address);
+    throw new Error("the worker doesn't answer from the shelf");
+  }
   void navigator.storage?.persist?.();
 }

@@ -241,7 +241,7 @@ export class Loose {
     if (seconds) {
       waft(seconds);
       this.flakes?.step(blowing, seconds);
-      if (blaze) this.embers?.step(blowing, blaze.at, seconds);
+      this.embers?.step(blowing, blaze?.at, seconds);
       this.petals.step(blowing, floor, seconds);
     } else if (!this.threads[0]!.smoke.points.length) {
       for (let i = 0; i < SMOKE_ALREADY_S * 60; i += 1) waft(1 / 60);

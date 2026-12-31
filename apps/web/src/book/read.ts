@@ -7,7 +7,7 @@ import { voice } from "../line/voice.ts";
 import { BELL } from "../sound/bell.ts";
 import { canKeep, isKept, keepChapter, keptAddress, letGo } from "./keeping.ts";
 import { behind, keepBehind, keepPlace, keepSpeed, place, speed } from "./kept.ts";
-import { fetchPage, leafOf, type Leaf, turnTo } from "./leaf.ts";
+import { fetchPage, leafOf, type Leaf, pageOf as pageAt, turnTo } from "./leaf.ts";
 import { letThemChooseTheLook } from "./look.ts";
 import { MarginLamp } from "./margin-lamp.ts";
 import { markNotes, markOthers } from "./marks.ts";
@@ -238,6 +238,7 @@ const fetchNext = (): Promise<Document | undefined> => fetchPage(leaf.next!).cat
 let isRinging = false;
 /** Whether the reader is moving the line along just now. */
 let isMoving = false;
+const LET_GO_MS = 200;
 /** How soon before the next sentence the voice stops, so that nothing of it is heard. */
 const HUSHED_BEFORE_S = 0.6;
 
@@ -261,6 +262,8 @@ along.addEventListener("input", () => {
   isMoving = true;
   showAlong();
 });
+/* A line that is let go where it was taken says nothing about it. */
+for (const over of ["pointerup", "pointercancel", "blur"]) along.addEventListener(over, () => setTimeout(() => (isMoving = false), LET_GO_MS));
 along.addEventListener("change", () => {
   isMoving = false;
   const sentence = leaf.sentences[Math.max(0, sentenceAt(leaf.starts, Number(along.value)))]!;
@@ -304,7 +307,7 @@ voice.onChange(() => {
   if (isSpeaking()) {
     wake();
     isRinging = false;
-  }
+  } else showDusk();
   showBehind();
   showWhole();
   listening.stayAwake(isListening());
@@ -340,10 +343,14 @@ function end(): void {
 }
 
 async function goOn(): Promise<void> {
+  showBar();
   if (!leaf.next) return leaveTheRoom();
   const page = (await coming) ?? (await fetchNext());
   coming = undefined;
-  if (!page) return say(DID_NOT_LOAD);
+  if (!page) {
+    leaveTheRoom();
+    return say(DID_NOT_LOAD);
+  }
   lamp.discard();
   await open(turnTo(leaf, page));
   if (listening.isOpen && ListeningRoom.has(leaf.main)) enterTheRoom();
@@ -416,20 +423,27 @@ door.addEventListener("click", () => (listening.isOpen ? leaveTheRoom() : enterT
 /* ---- A chapter for when there is no signal ---- */
 
 const SURE_WITHIN_MS = 6000;
-async function letThemKeep({ main, recording }: Leaf): Promise<void> {
+async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
   const button = main.querySelector<HTMLButtonElement>("[data-keep]");
   isHere = false;
   if (!button || !recording || !canKeep()) return;
   const offer = button.textContent!;
   let askedAt = -Infinity;
+  let kept = false;
   const show = (): void => {
-    button.textContent = isHere ? "Kept on this device" : offer;
-    button.setAttribute("aria-pressed", String(isHere));
+    button.textContent = kept ? "Kept on this device" : offer;
+    button.setAttribute("aria-pressed", String(kept));
+  };
+  /** The voice may have turned to another chapter by the time this one is kept. */
+  const tell = (now: boolean): void => {
+    kept = now;
+    if (leaf.recording === recording) isHere = now;
+    show();
   };
   button.hidden = false;
   button.addEventListener("click", async () => {
     if (button.ariaDisabled === "true") return;
-    if (isHere) {
+    if (kept) {
       if (performance.now() - askedAt > SURE_WITHIN_MS) {
         askedAt = performance.now();
         button.textContent = "Press again to let it go";
@@ -437,21 +451,18 @@ async function letThemKeep({ main, recording }: Leaf): Promise<void> {
         return;
       }
       await letGo(recording.address);
-      isHere = false;
-      return show();
+      return tell(false);
     }
     button.ariaDisabled = "true";
     try {
-      await keepChapter(recording, (share) => (button.textContent = `Keeping it, ${Math.round(share * 100)}%`));
-      isHere = leaf.recording === recording;
-      show();
+      await keepChapter(recording, pageAt(number), (share) => (button.textContent = `Keeping it, ${Math.round(share * 100)}%`));
+      tell(true);
     } catch {
       button.textContent = "It couldn’t be kept. Try again.";
     }
     button.ariaDisabled = "false";
   });
-  isHere = await isKept(recording);
-  show();
+  tell(await isKept(recording));
 }
 
 /* ---- Coming to a sentence, and coming back ---- */
