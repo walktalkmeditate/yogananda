@@ -50,7 +50,8 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 
 - **Name:** yogananda.app. Not affiliated with Self-Realization Fellowship, and it never uses their name, emblem or later photographs to suggest otherwise.
 - **The five pictures** are the ones on Ananda's altars, black and white, in Ananda's order. They are never altered, recolored or animated.
-- **Color comes from fire, and from stillness.** The world starts in black and white like the photographs, with gold only from fire and a low sun. Color comes into the land as the visitor sits still. The pictures themselves never change.
+- **Color comes from fire, and then into the world.** A place is seen in black and white first, like the photographs, and then color comes into the land and stays. The pictures themselves never change.
+- **The lands are real photographs** of the 1890s, from the Library of Congress, which knows of no restrictions on them. `tools/lands/README.md` names each one.
 - **The voice** is the author's own, cloned with their consent, quiet and very slow. It never imitates Yogananda.
 - **Words** are plain and few, in American English. A quote is exact and in quotation marks; anything else is labeled as a reflection. How sure a story is, is always said.
 

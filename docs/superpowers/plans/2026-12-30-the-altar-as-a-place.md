@@ -1,6 +1,6 @@
 # The altar as a place
 
-**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. All seven steps are built, tried in a headless browser on phone, tablet and desktop shapes, and on this branch. It waits for a real phone, and for the author's eye.
+**Status:** the author had the idea on 2026-12-30 ("came to me maybe in meditation"), and approved it the same day, all the masters included. All seven steps are built, tried in a headless browser on phone, tablet and desktop shapes, and on this branch. The author saw it the same day and asked for better lands, no lag, and several repairs. All of that is built too: see [After the author's first look](#after-the-authors-first-look). It waits for a real phone, and for the author's eye.
 
 ## What changes
 
@@ -40,8 +40,8 @@ Each place has one thing to find, from that master's own story, with its source:
 |---|---|
 | Jesus, Galilee | The lake is rough. Rest a hand on it and it goes still, until it holds the whole sky. "Peace, be still." (Mark 4:39) |
 | Babaji, the Himalaya | Touch anywhere in the dark mountains, and a light answers there. "Wherever you are, whenever you call me, I shall be with you instantly." (chapter 34) |
-| Lahiri Mahasaya, Benares | The photograph stays blank until the visitor asks, with hands held to it. (chapter 1) |
-| Sri Yukteswar, Puri | Clap for the cobra. It stops, lowers its hood and slides away. (chapter 12) |
+| Lahiri Mahasaya, Benares | Hold a hand to his photograph, and it goes blank, as the plates did. Go on holding, and it lets itself be taken. (chapter 1) |
+| Sri Yukteswar, the river by Serampore | Clap for the cobra. It stops, lowers its hood and slides away. (chapter 12) |
 | Yogananda, Encinitas | Hold still, and the house, the trees and the sea melt into "a luminescent sea", and come back. (chapter 14) |
 | You | Look into the glass and be still, and the light forms. Touch the lamp, and sit for one minute. |
 
@@ -49,17 +49,25 @@ What each altar already had stays: the lamp that becomes something else, the shy
 
 ## Color
 
-The world starts in black and white, like the photographs, with gold only from fire and sun. As the visitor sits still, color comes into it slowly. When they move, it leaves slowly. The portraits never change. This replaces the rule that color comes only from fire. Someone who asks for less motion gets the still scene in full color.
+Each place is seen in black and white first, like the photographs, with gold only from fire and sun. After a second color comes into it, over seven more, and stays. The portraits never change. This replaces the rule that color comes only from fire. (At first color came only to someone who sat still, and left when they moved, so most visits stayed gray.) Someone who asks for less motion gets the still scene in full color.
 
 ## How it is built
 
-- **Three.js, for true depth.** It adds about 140 KB compressed (measured with 0.188). Nothing is a stock model: every hill, boat and bead is made by our own code.
+- **Three.js, for true depth.** It adds about 140 KB compressed (measured with 0.188). Nothing is a stock model: every lamp, petal and bead is made by our own code, and every land is a real photograph.
 - **The window camera.** The altar stands exactly where the page's layout puts it, and the land behind it moves as a real view through a window does when the head moves. So the layout is still CSS, and everything that measures the page (carrying a flame, arati, incense, the garlands) keeps working.
-- **One canvas for all seven places**, and only the place in view is drawn.
+- **One canvas for all seven places**, and only the place in view is drawn. On the way from one to the next, the place that is left is one still picture.
+- **The pictures and garlands are drawn there too.** The page's own images show until the first drawing is ready, and give way to it. Without a graphics card they stay.
 - **What the apps can share stays in `packages/core`:** what stirs when, how color comes, the storm, the answers in the mountains, the cobra, the order of the places. Each with tests.
 - **An altar stands for hours,** so it draws less often when nothing moves, and less finely on a slow phone, as before.
 
-**Measured** on this Mac at a phone's size, 786 by 1704: 58 pictures a second, about 2 ms of the graphics card's time for each, and at most half a million triangles. The site's code is about 200 KB compressed, and all seven places open with no signal from 3.9 MB kept on the device.
+**Measured** on this Mac at the author's screen size, 1512 by 860 at twice the density, on the built site:
+
+| | Before | Now |
+|---|---|---|
+| First picture of the altar | 657 ms | about 250 ms |
+| Longest pause while going from place to place | 283 ms | 17 to 50 ms |
+
+The graphics card needs 3 to 4.5 ms for each frame, and under 2 ms at a phone's size. A frame may take 8.3 ms on a screen that shows 120 a second. The headless browser stops at 60, so 120 itself hasn't been seen.
 
 ## Steps
 
@@ -70,6 +78,19 @@ The world starts in black and white, like the photographs, with gold only from f
 5. The five places and the altar within, each with what there is to find.
 6. Day pages, an altar on its side, less motion, no graphics card, no signal, a phone's battery.
 7. The old scenes go. `DESIGN.md`, `PRODUCT.md` and the main spec say what is true now. A fresh review.
+
+## After the author's first look
+
+On 2026-12-30 the author said that the lands didn't look good at all and that the page lagged, and named several faults. What was done:
+
+- **The lands are real photographs now.** The drawn hills and cities went. Each altar stands before a photograph of the 1890s, taken apart into what is near and far, with a live sky, water, mist, lamps and animals. `tools/lands/README.md` names them. There was no photograph of Puri or of Encinitas to use, so Sri Yukteswar has the river his ashram at Serampore stood by, and Yogananda has the same coast a little to the south.
+- **Lahiri Mahasaya's picture always shows.** Blank, it looked broken. It goes blank only under a hand that is held to it.
+- **The garlands are whole,** and hang in front of the pictures as flowers with depth. Their old canvas ended at the frame.
+- **The picture, its frame and its garland arrive together.**
+- **The smoke rises from the stick.**
+- **Coming back to the five looks the same as leaving them,** and the flame comes home to light them.
+- **Escape goes home** from every page.
+- **It doesn't lag:** see the measurements above. Everything a place needs is made and drawn once, small and unseen, before anyone goes there.
 
 ## Dreamed up, not agreed yet
 

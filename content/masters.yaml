@@ -1,7 +1,7 @@
 # In altar order, with the portraits that stand on Ananda's altars. `guru` is who lit this lamp: the flame crosses from theirs.
 - id: jesus
   name: Jesus Christ
-  place: The Sea of Galilee before morning
+  place: The Sea of Galilee
   offering: on the lake
   flower: olive
   picture:
@@ -15,7 +15,7 @@
       and a faint light behind his head, looking down and to the side.
 - id: babaji
   name: Babaji
-  place: A Himalayan ledge near Ranikhet
+  place: The snows of the Himalaya
   offering: on the mountain
   flower: rhododendron
   picture:
@@ -40,7 +40,7 @@
       sacred thread over one shoulder, looking out through half-open eyes.
 - id: sri-yukteswar
   name: Sri Yukteswar
-  place: The Bay of Bengal at Puri
+  place: The Hooghly, by Serampore
   offering: in the sky
   flower: jasmine
   guru: lahiri-mahasaya

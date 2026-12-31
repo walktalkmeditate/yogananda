@@ -21,15 +21,15 @@ The altar is a way inward: from the pictures in front of you to the light they s
 - **Then each master in a place of his own,** gone into through his picture, or from one to the next in order: Jesus Christ, Babaji, Lahiri Mahasaya, Sri Yukteswar, Yogananda. Each stands in a carved shrine, with light behind the picture, incense, and a garland that is new each day: olive, rhododendron, marigold, jasmine, rose.
 - **Then you.** The flame passes from Yogananda to a last altar whose frame holds only dark glass, over still black water that holds all the stars. On a phone the glass shows the visitor their own face. No camera is used. Stay still and the spiritual eye forms in it; move and it goes.
 - **The picture is the one on the altar:** the head-and-shoulders portraits that stand on Ananda's altars, in black and white. Not recolored and not animated.
-- **The world behind it moves.** Each master has a place:
+- **The world behind it moves.** Each master has a place, which since 2026-12-30 is a real photograph of the 1890s standing in depth, with everything that moves in it live (`tools/lands/README.md` names each photograph):
 
 | Master | Place |
 |---|---|
-| Jesus | the Sea of Galilee before dawn |
-| Babaji | a Himalayan ledge, snow, a small fire |
+| Jesus | the Sea of Galilee, from Tiberias |
+| Babaji | the snows of the Himalaya, ridge behind ridge |
 | Lahiri Mahasaya | the Ganges at Benares, lamps on the water |
-| Sri Yukteswar | the sea at Puri |
-| Yogananda | the Pacific cliffs at Encinitas |
+| Sri Yukteswar | the Hooghly, the river his ashram at Serampore stood by |
+| Yogananda | the Pacific, down the coast from Encinitas |
 
 - **One air moves everything.** The window is filled with a thin sheet of simulated air. A hand stirs only what is near it, harder the faster it goes, and the swirls outlast it. Flames lean, shrink and spring back but never go out, and the stone dims with them. Incense stretches and tears. Light snow answers sooner than heavy. Garlands swing like ropes and drop petals. Water rings where it is touched. With no hand, a breeze still crosses the page and reaches one lamp before the next.
 - **Stillness is answered.** The scenes never get busy. When a visitor has been still for nine seconds, one shy thing comes, and it slips away when they move:
@@ -40,17 +40,17 @@ The altar is a way inward: from the pictures in front of you to the light they s
 | Jesus | a fish leaps from the lake |
 | Babaji | a line of travelers crosses the mountain, by lantern at night ("sometimes he goes on foot from peak to peak", chapter 33) |
 | Lahiri Mahasaya | the Ganges dolphin rolls at the surface |
-| Sri Yukteswar | by night a turtle comes up the sand from November to May; by day small red crabs run about on it |
+| Sri Yukteswar | a river dolphin rolls at the surface |
 | Yogananda | a gray whale breathes and dives from December to April, or dolphins in the other months |
 | You | the light, as before |
 
-- **The altar of five is open.** Since 2026-12-29 there is no wall behind it, only a carved arch, and through it one country made of all their places on one water: the snows highest behind Babaji, the steps of Benares, the boat on Galilee, the palms of Puri, and the house at Encinitas with its windows lit. The sun rises and sets behind the middle, and turns the snows gold.
+- **The altar of five is open.** There is no wall behind it, only a carved arch, and through it the snows over a deep valley, seen from between great trees. The sun rises and sets behind the middle, and turns the snows gold.
 - **The flame answers stillness.** The whole site is measured against a lamp in a dark room, so its flame is made with care: clear at its foot, a dim hollow around the wick, an ember at the wick's end, and trembling air above. When a visitor sits still, the breeze dies down over some twenty seconds and every flame stands upright and hardly moves. When they move, it wavers.
 - **The star opens.** After about a minute of stillness, night gathers around the altar of five, the carved star becomes light, and a ring of gold with a field of blue opens behind them. It closes at a movement, or by itself after three minutes, and comes back every ten, so that an altar that stands for hours still shows the sky. Someone who asks for less motion isn't shown it.
 - **Depth.** The scene slides a little behind the altar as a hand moves. The stars turn slowly around their pole, and now and then one falls.
 - **Light follows the sun outside:** dawn, day, dusk, night. No location is asked for. Sunrise and sunset are worked out for the main city of the time zone the visitor's clock is set to, so they fit the season, and are off by as much as an hour for someone far from that city. The moon's phase is the real one, to within an hour, as it looks from the northern half of the earth.
 - **The page is silent.** The author took the ambient sound and the bells out on 2026-12-28. Nothing sounds until a visitor asks: the day's line can be heard, read very softly in the author's voice, and so can the book.
-- **Color comes from fire, and from stillness.** The world starts in black and white, with gold only from fire and a low sun. While the visitor sits still, color comes slowly into all of it, and it goes when they move. The pictures never change. This replaced the rule that color comes only from fire, on 2026-12-30.
+- **Color comes from fire, and then into the world.** A place is seen in black and white for a second, with gold only from fire and a low sun. Then color comes into all of it over a few seconds, and stays. The pictures never change. This replaced the rule that color comes only from fire, on 2026-12-30.
 - **Reduced motion:** a still scene, equally finished, in full color. Only the place in front is drawn.
 - **The flame goes along.** Touch a master, and the flame of the altar goes with you through his arch and lights his lamp.
 - **Each lamp is its own.** A spouted clay lamp for Galilee, a hollowed stone with snow on it, a brass stand, a brass lamp hung on a chain that swings in the air, an alabaster lotus, and a plain clay cup at the last altar. No two stand in the same place.
@@ -72,7 +72,7 @@ The altar is a way inward: from the pictures in front of you to the light they s
 - **Incense.** A stick stands on the altar of five. Hold it and slide to break it to a length, from five minutes to an hour, and touch it to light it. It burns by the clock, whether or not the page is open. When it is out, the light on the altar rises for half a minute.
 - **The mala,** at `/mala/`: 108 beads and a guru bead, by the light of one lamp. Each pull of the thumb, anywhere on the screen, brings one bead, and its sign fills with light. Stay with a bead and its name appears; touch it for its story and the place where it is told. After the last bead the light rises, and the mala turns around. Today's round is kept on the device, and no number is ever shown.
 - **True stories.** A small glint in the scene opens one, with its source and how sure we are: from the Gospels, told by someone who was there, passed down and not confirmed, a sacred story, or on the record.
-- **The photograph that wouldn't take.** Each day, Lahiri Mahasaya's picture is blank until the visitor holds a hand to it and asks. Then it comes up out of the silver. The photograph itself is never altered.
+- **The photograph that wouldn't take.** Hold a hand to Lahiri Mahasaya's picture, and it goes blank, as the plates did in chapter 1. Go on holding, and it comes up out of the silver. The photograph itself is never altered.
 - **Nights that are different.** Lamps fill the land on December 25, March 7, March 9 and September 26 at that master's place, and everywhere on Guru Purnima, July's last full moon. The altar of five has them on each of these nights.
 - **One minute:** the flame leaves its lamp. The world goes dark, whirling light gathers, and it becomes "the opal-blue spiritual eye, ringed in gold and centered with a white pentagonal star", as Kashi Moni describes it in chapter 31. It breathes, slowly, until the flame comes home.
 - **Bedside altar,** with the apps: the lamp, the line and the clock on a charging phone.

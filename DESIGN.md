@@ -63,7 +63,7 @@ components:
 
 **Creative North Star: "A lamp in a dark room"**
 
-Everything begins in black and white, like the photographs, and the only color is what the flame touches. A screen is right when it looks as if someone lit one lamp in it. Then, as the visitor sits still, color comes slowly into the whole world. When they move, it goes.
+Every place begins in black and white, like the photographs, and the only color is what the flame touches. Then, over a few seconds, color comes into the whole world, and stays. A screen is right when it looks as if someone lit one lamp in it.
 
 The altar is a place, not a page. It has no menu and no words waiting on it. What it can do is there as things that belong on an altar, and a visitor finds out by touching them, as a child would.
 
@@ -74,7 +74,8 @@ The flame answers the visitor. When they sit still it stands upright, and when t
 **Key characteristics:**
 
 - Near-black and silver, with one gold that is always a source of light
-- Carved stone, brass, water and whole countries, made by our own code with Three.js, never stock photographs or models
+- Real photographs of the masters' own countries, from the 1890s, standing in true depth, with a live sky, water, mist and lamps among them
+- Carved stone, brass and flowers made by our own code with Three.js, never stock models
 - A place fills the screen, whatever its shape, and never scrolls. Only pages for reading scroll.
 - Words come when they are asked for, on paper
 - No sound, no counts, nothing that asks for attention
@@ -99,7 +100,7 @@ Silver and near-black, and one gold that means fire.
 
 ### Named rules
 
-**The Stillness Rule.** The world is in black and white until someone is still. Color comes into it over about a minute, and leaves over a few seconds. The portraits never change. Someone who asks for less motion gets the still world in full color.
+**The Arrival Rule.** A place is seen in black and white for a second, as it was photographed. Then color comes into it over seven, and stays. The portraits never change. Someone who asks for less motion gets the still world in full color.
 
 **The Fire Rule.** Gold is a light source or something lit by one. It is never a background, a border or a decoration.
 
@@ -122,13 +123,17 @@ Silver and near-black, and one gold that means fire.
 
 There are seven places, each one screen: the altar of five, one for each master, and the altar within. Touching a picture goes in through its arch, and a swipe, an arrow key or the edge of the screen goes to the next. On the altar of five the pictures stand in one row, or on an upright phone in two, with the things on the ledge below them. A single altar has the picture on the left and its country to the right, or on an upright phone above it.
 
-CSS decides where everything stands, and the drawn altar and its land follow it, so one layout serves the page, the hand and the drawing.
+CSS decides where everything stands, and the drawn altar and its land follow it, so one layout serves the page, the hand and the drawing. The pictures, their frames and their garlands are drawn together, so none of them arrives before the others and nothing is cut off at an edge.
+
+Escape goes home from everywhere, after closing or putting down whatever is open.
 
 Filling the screen, or a phone on its side, leaves the altar alone: the buttons in the corners go until it is touched.
 
 The book is one column of at most 37rem, with the lamp in its margin. Pages of words hold to 46rem. Everything keeps clear of a phone's notch and of the bar at its foot.
 
 ## Elevation & Depth
+
+**The land is a photograph, taken apart.** Each country is one photograph of the 1890s, cut into what is near and what is far, and stood up at its own distances. Whatever moves in life is live: the sky, the water, the mist, the lamps, the animals. A new land starts from a real photograph that anyone may use, and `tools/lands` says how.
 
 Depth comes from light, not from shadows. What is near the lamp is brighter, and what is far is lost in haze or dark. Words over a scene have a tight dark shadow so that they can be read, `0 1px 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.65)`. There are no raised cards.
 
