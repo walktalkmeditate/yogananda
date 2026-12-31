@@ -278,17 +278,18 @@ speedIs.addEventListener("change", () => {
 });
 
 /* The chants behind the voice, for whoever wants them. */
-const chants = sung ? new Behind(sung.split(" "), behind().at, (at) => keepBehind({ on: behind().on, at })) : undefined;
-const withChants = [...document.querySelectorAll<HTMLElement>("[data-behind]")];
+let withChants = behind();
+const chants = sung ? new Behind(sung.split(" "), withChants.at, (at) => keepBehind((withChants = { ...withChants, at }))) : undefined;
+const chantButtons = [...document.querySelectorAll<HTMLElement>("[data-behind]")];
 const showBehind = (): void => {
-  const { on } = behind();
-  for (const button of withChants) button.setAttribute("aria-pressed", String(on));
+  const { on } = withChants;
+  for (const button of chantButtons) button.setAttribute("aria-pressed", String(on));
   if (on && isSpeaking()) chants?.play();
   else chants?.rest();
 };
-for (const button of withChants)
+for (const button of chantButtons)
   button.addEventListener("click", () => {
-    keepBehind({ ...behind(), on: !behind().on });
+    keepBehind((withChants = { ...withChants, on: !withChants.on }));
     showBehind();
   });
 showBehind();

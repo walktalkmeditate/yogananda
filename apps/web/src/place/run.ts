@@ -182,7 +182,10 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
   const [words, stopIt] = [find(altar.section, "[data-sung]"), find<HTMLButtonElement>(document, "[data-stop-chant]")];
   const screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
   let line: SungLine | undefined;
+  const failed = (what: "chant" | "bell"): void =>
+    altar.say(what === "bell" ? "The silence is over. The bell didn’t load." : "The chant didn’t load. Check your connection and try again.");
   const chant = new Chanting(voice, {
+    failed,
     sung(now, sung) {
       if (now && now !== line) words.replaceChildren(...spaced(clausesOf(now).map((clause) => made("span", spaced(clause.map((word) => made("b", [word])))))));
       line = now;
@@ -208,14 +211,14 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
     if (altar.waits) altar.lightTheLamps();
     altar.say("");
     void chant.begin(id, minutes).then((sounds) => {
-      if (!sounds) return altar.say("The chant didn’t load. Check your connection and try again.");
+      if (!sounds) return failed("chant");
       follow();
       if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "The altar" });
     });
   });
   thing.addEventListener("click", () => (chant.stage ? chant.stop() : sheet.open()));
   stopIt.addEventListener("click", () => chant.stop());
-  addEventListener("keydown", (event) => event.key === "Escape" && chant.stop());
+  addEventListener("keydown", (event) => event.key === "Escape" && !document.querySelector("dialog[open]") && chant.stop());
   return chant;
 }
 

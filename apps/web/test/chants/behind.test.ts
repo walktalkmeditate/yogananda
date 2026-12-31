@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 class FakeAudio extends EventTarget {
   src = "";
   volume = 1;
+  error: object | null = null;
   currentTime = 0;
   paused = true;
   play = async (): Promise<void> => void (this.paused = false);
@@ -12,6 +13,7 @@ class FakeAudio extends EventTarget {
 let audio: FakeAudio;
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("Audio", class extends FakeAudio {
     constructor() {
       super();
@@ -69,10 +71,20 @@ describe("the chants behind the book", () => {
     vi.advanceTimersByTime(3000);
     expect(audio.paused).toBe(true);
   });
-  it("is quiet when a chant can't be loaded", async () => {
+  it("rests at once on a page that nobody sees, where a clock ticks slowly", async () => {
     const { behind: one } = await behind();
     one.play();
-    audio.dispatchEvent(new Event("error"));
+    vi.advanceTimersByTime(5000);
+    vi.stubGlobal("document", { hidden: true });
+    one.rest();
+    expect(audio.paused).toBe(true);
+  });
+  it("asks again for a chant that didn't load", async () => {
+    const { behind: one } = await behind();
+    one.play();
+    audio.src = "broken";
+    audio.error = {};
+    one.play();
     expect(audio.src).toBe("/voice/chant-door-behind.mp3");
   });
 });

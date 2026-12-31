@@ -1,4 +1,6 @@
-const [STEP_MS, RISES, FALLS] = [50, 0.03, 0.05];
+/** In seconds, how long they take to rise and to fall. */
+const [RISES_S, FALLS_S] = [1.7, 1];
+const STEP_MS = 50;
 
 /**
  * The chants, going on quietly behind the voice that reads the book, one after another. They are recorded as quiet as they
@@ -32,7 +34,7 @@ export class Behind {
   /** The book is no worse for a chant that doesn't load, so nothing is said about it. */
   play(): void {
     this.wanted = true;
-    if (!this.audio.src) this.load();
+    if (!this.audio.src || this.audio.error) this.load();
     this.audio.volume = this.loud;
     void this.audio.play().catch(() => undefined);
     this.fade();
@@ -43,14 +45,21 @@ export class Behind {
     this.fade();
   }
 
+  /** On a page that nobody sees a clock ticks only once a second, so there it is done at once. */
   private fade(): void {
     clearInterval(this.fading);
-    this.fading = setInterval(() => {
-      this.loud = Math.min(1, Math.max(0, this.loud + (this.wanted ? RISES : -FALLS)));
+    let before = performance.now();
+    const move = (): void => {
+      const now = performance.now();
+      const passed = document.hidden ? Infinity : (now - before) / 1000;
+      before = now;
+      this.loud = Math.min(1, Math.max(0, this.loud + (this.wanted ? passed / RISES_S : -passed / FALLS_S)));
       this.audio.volume = this.loud;
       if (this.loud > 0 && this.loud < 1) return;
       clearInterval(this.fading);
       if (!this.wanted) this.audio.pause();
-    }, STEP_MS);
+    };
+    this.fading = setInterval(move, STEP_MS);
+    if (document.hidden) move();
   }
 }

@@ -216,10 +216,15 @@
   color: #fff0d2;
 }
 /* As the chant goes inward, whatever could draw the eye away steps back. */
-[data-chanting] :is(.beside, .spots, .name),
+[data-chanting] :is(.beside, .spots),
 [data-chanting] .corner > :not([data-stop-chant]) {
   opacity: 0;
   visibility: hidden;
+}
+/* A name is still there for whoever hears the page or goes over it by key. */
+[data-chanting] :not(:focus-visible) > .name,
+.front:has(> .sung[data-shown]) > .said {
+  opacity: 0 !important;
 }
 [data-chanting="silence"] [data-stop-chant] {
   opacity: 0.35;
