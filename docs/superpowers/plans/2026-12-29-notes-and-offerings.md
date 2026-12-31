@@ -1,6 +1,6 @@
 # Notes and offerings: plan
 
-**Status:** approved by the author on 2026-12-29. Step 1 is done: the author approved all 108 signs on 2026-12-31. Steps 2 to 4, the notes, the Worker and offerings on the page, are built, and tried on this Mac with a stand-in for Telegram and Cloudflare's test keys. Step 5 needs the author.
+**Status:** approved by the author on 2026-12-29. Step 1 is done: the author approved all 108 signs on 2026-12-31. Steps 2 to 4, the notes, the Worker and offerings on the page, are built, and tried on this Mac with a stand-in for Telegram and Cloudflare's test keys. Step 5 is half done: the bot, the five values and the table have been in Cloudflare since 2026-12-31. The rest waits for the site to be published.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
@@ -39,7 +39,6 @@ A reader writes what a sentence means to them. The note is theirs, on their devi
 
 ## Needed from the author
 
-- A Telegram bot that no other program listens to, and one run of `npm run offerings:open`. (Step 5)
 - A yes before anything is put online. (Step 5)
 
 ## Turning it on (step 5)
