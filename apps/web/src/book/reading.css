@@ -59,6 +59,10 @@ body {
   font-size: 1.125rem;
 }
 
+/* The lamp's light reaches past the edge of a narrow screen, and the page must not follow it there. */
+:is(:root, body) {
+  overflow-x: clip;
+}
 main {
   max-width: calc(37rem + 2 * var(--margin));
   margin: 0 auto;
@@ -411,6 +415,10 @@ main[data-turned] {
   scale: 1.25;
   filter: drop-shadow(0 0 7px var(--flame)) drop-shadow(0 0 2px var(--lit));
 }
+.along input:focus-visible::-moz-range-thumb {
+  scale: 1.25;
+  filter: drop-shadow(0 0 7px var(--flame)) drop-shadow(0 0 2px var(--lit));
+}
 .along span {
   min-width: 9.2rem;
   font-variant-numeric: tabular-nums;
@@ -422,8 +430,12 @@ main[data-turned] {
     padding-inline: 0.5rem;
   }
   .hand .glyph:not(.first) {
-    width: 2.4rem;
-    min-width: 2.4rem;
+    /* With a voice that speaks there are eight of them, and the first. */
+    width: min(2.4rem, (100vw - 4.8rem) / 8);
+    min-width: 0;
+  }
+  .hand [data-speed-shown] {
+    font-size: 1rem;
   }
   .hand > div:first-child {
     margin-left: -0.1rem;

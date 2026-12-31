@@ -127,6 +127,9 @@
   font-size: 0.9375rem;
   color: var(--stone-ink-quiet);
 }
+.note-sheet .told:not(:empty) {
+  margin-bottom: 0.7rem;
+}
 .note-sheet fieldset {
   min-width: 0;
   margin: 0;

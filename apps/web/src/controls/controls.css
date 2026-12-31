@@ -106,7 +106,7 @@ button.wick {
   --burnt: var(--burns);
   --light: 0;
   width: 100%;
-  padding: 0.6rem 0.2rem 0.55rem;
+  padding: 0.6rem 0 0.55rem;
   font: inherit;
   /* Smaller, and an iPhone zooms in on it. */
   font-size: 1.125rem;
@@ -268,7 +268,9 @@ button.wick {
   display: grid;
   gap: 0.9rem;
   width: max-content;
+  max-height: calc(100dvh - 6.25rem);
   padding: 0.7rem 1.4rem 0.6rem 1rem;
+  overflow-y: auto;
   color: var(--stone-ink-quiet);
   text-shadow: none;
   background: var(--deep);
@@ -341,6 +343,11 @@ button.wick {
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0 4px rgb(242 162 74 / 0.75));
   animation: flickers 2.6s infinite ease-in-out;
+}
+@media (max-height: 26rem) {
+  .choices {
+    --tall: 2rem;
+  }
 }
 /* Side by side, with the flame over the one that holds. */
 .choices.across {

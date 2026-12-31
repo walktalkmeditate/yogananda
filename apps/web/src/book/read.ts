@@ -84,7 +84,10 @@ function showBar(): void {
   showNoted(writeIt, away ? undefined : savedWith(now));
   hearIt.hidden = !leaf.recording;
   showSpeaking(hearIt, isListening());
-  for (const one of bar.querySelectorAll<HTMLElement>("[data-while-speaking]")) one.hidden = !isListening();
+  for (const one of bar.querySelectorAll<HTMLElement>("[data-while-speaking]")) {
+    one.hidden = !isListening();
+    if (one.hidden) one.removeAttribute("open");
+  }
   bar.toggleAttribute("data-speaking", isListening());
   showSaved(saveIt, savedWith(now) ?? toBeSaved(now));
   door.hidden = !isListening() || !ListeningRoom.has(leaf.main);
@@ -190,7 +193,9 @@ const speedIs = new Choice(find("[data-choices=speed]"), (times) => {
 });
 function setSpeed(): void {
   voice.speed = Number(speedIs.value);
-  find("[data-speed-shown]").textContent = speedIs.words;
+  const shown = find("[data-speed-shown]");
+  shown.textContent = speedIs.words;
+  rename(shown.closest("summary")!, `How fast: ${speedIs.words}`);
 }
 speedIs.value = String(speed());
 setSpeed();
