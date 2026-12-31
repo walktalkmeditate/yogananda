@@ -6,6 +6,7 @@ import { chapterData } from "../../about/data.ts";
 import { aboutChapter } from "../../about/words.ts";
 import { recordingOf, SPEEDS, voiceOf } from "../../book/chapter.ts";
 import Notes from "../../book/Notes.astro";
+import Picture from "../../book/Picture.astro";
 import Icon from "../../icons/Icon.astro";
 import "../../book/reading.css";
 import Words from "../../book/Words.astro";
@@ -14,7 +15,7 @@ import Page from "../../layouts/Page.astro";
 import Ways from "../../layouts/Ways.astro";
 
 export const getStaticPaths = (() => {
-  const [book, { saints, sources }] = [loadBook(), loadContent()];
+  const [book, { saints, sources, pictures }] = [loadBook(), loadContent()];
   return book.map((chapter, i) => ({
     params: { chapter: String(chapter.number) },
     props: {
@@ -23,11 +24,12 @@ export const getStaticPaths = (() => {
       saint: saints.find((saint) => saint.chapter === chapter.number),
       before: book[i - 1],
       after: book[i + 1],
+      pictures: pictures.filter(({ before, after }) => (before ?? after)!.startsWith(`${chapter.id}.`)),
     },
   }));
 }) satisfies GetStaticPaths;
 
-const { chapter, title, saint, before, after } = Astro.props;
+const { chapter, title, saint, before, after, pictures } = Astro.props;
 const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
 const sung = recording ? chants().map(({ id }) => id) : [];
@@ -74,16 +76,20 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
       <canvas class="flame" data-flame aria-hidden="true"></canvas>
       {
         chapter.blocks.map((block) => (
-          <div class={block.type}>
-            <p>
-              {block.units.map(({ id, text }) => (
-                <Fragment>
-                  <span class="s" id={anchorOf(id)} data-starts={starts.get(id)}><Words text={text} /></span>{" "}
-                </Fragment>
-              ))}
-            </p>
-            {block.note && <Notes id={anchorOf(`${block.id}.note`)} note={block.note} />}
-          </div>
+          <Fragment>
+            {pictures.filter((picture) => picture.before === block.id).map((picture) => <Picture picture={picture} />)}
+            <div class={block.type}>
+              <p>
+                {block.units.map(({ id, text }) => (
+                  <Fragment>
+                    <span class="s" id={anchorOf(id)} data-starts={starts.get(id)}><Words text={text} /></span>{" "}
+                  </Fragment>
+                ))}
+              </p>
+              {block.note && <Notes id={anchorOf(`${block.id}.note`)} note={block.note} />}
+            </div>
+            {pictures.filter((picture) => picture.after === block.id).map((picture) => <Picture picture={picture} />)}
+          </Fragment>
         ))
       }
     </article>

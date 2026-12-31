@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { allDays, type Line } from "@yogananda/core";
-import { check, type Content, type Sign, type Story } from "../src/check.ts";
+import { check, type Content, type Picture, type Sign, type Story } from "../src/check.ts";
 
 const sentences = {
   s1: "He said, “Always remember that you belong to *no one*. Make the acquaintanceship of God now.”",
@@ -23,6 +23,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   stories: [],
   saints: [],
   signs: [],
+  pictures: [],
   ...more,
 });
 
@@ -220,3 +221,25 @@ describe("the pictures", () => {
   });
 });
 
+
+describe("check the book's pictures", () => {
+  const picture: Picture = { file: "uma.jpg", before: "aoay.1946.ch05.b68", words: "My sister Uma, as a young girl", alt: "A girl in a beaded headdress" };
+  const book = { "aoay.1946.ch05.b68.u1": "A sentence." };
+  const withPictures = (...pictures: Picture[]) => check(content({}, { pictures, sentences: { book: { ...sentences, ...book } } }));
+
+  it("accepts one that stands before a paragraph", () => {
+    expect(withPictures(picture)).toEqual([]);
+  });
+  it("accepts one that stands after a paragraph", () => {
+    expect(withPictures({ ...picture, before: undefined, after: "aoay.1946.ch05.b68" })).toEqual([]);
+  });
+  it("rejects a place that isn't in the book", () => {
+    expect(withPictures({ ...picture, before: "aoay.1946.ch05.b99" })).toEqual(["Picture uma.jpg: no paragraph aoay.1946.ch05.b99"]);
+  });
+  it("rejects one that doesn't say where it stands", () => {
+    expect(withPictures({ ...picture, before: undefined })).toEqual(["Picture uma.jpg: it stands before one paragraph, or after one"]);
+  });
+  it("rejects one that isn't described for whoever can't see it", () => {
+    expect(withPictures({ ...picture, alt: "" })).toEqual(["Picture uma.jpg: say what is seen in it"]);
+  });
+});

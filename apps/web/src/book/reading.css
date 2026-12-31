@@ -144,6 +144,38 @@ article {
   background: var(--wash);
 }
 
+/* The book's own pictures, as prints laid into it. */
+figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  margin: 2.2rem 0;
+}
+figure img {
+  max-width: 100%;
+  height: auto;
+  background: #cdc8bd;
+  border: 0.4rem solid #cdc8bd;
+  box-shadow: 0 0.2rem 1rem rgb(0 0 0 / 0.4);
+}
+[data-page="light"] figure img {
+  background: #f8f6f1;
+  border-color: #f8f6f1;
+  box-shadow: 0 0.1rem 0.7rem rgb(0 0 0 / 0.22);
+}
+figcaption {
+  max-width: 28rem;
+  font-size: 0.875em;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--stone-ink-quiet);
+}
+figcaption strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
 /* The lamp stands in the margin by the sentence, and its light falls on the page around it. */
 .flame {
   position: absolute;

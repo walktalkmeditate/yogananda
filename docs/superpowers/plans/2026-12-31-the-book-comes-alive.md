@@ -10,7 +10,7 @@ Reading has a page. Listening has had none: "Hear the chapter" played a voice ov
 
 ## 1. The pictures, and what an audiobook needs
 
-- **The book's own pictures** go back where the 1946 edition had them, with its captions. They come from an open library scan of the first printing, which is in the public domain. They stay in `private/`, as the text does.
+- **The book's own pictures** go back where the 1946 edition had them, with its captions. They come from Project Gutenberg's copy, which is small (about 250 pixels wide) but clearly in the public domain. They stay in `private/`, as the text does. The scan on archive.org that calls itself the 1946 printing is a later Indian one, with photographs from 1952 and 1958, so it isn't used. Better files from Ananda, who reprint the first edition, can take the place of these under the same names. Three paintings by B. K. Mitra are left out, because who may use them isn't known.
 - **The voice goes on to the next chapter** by itself, after a short rest.
 - **How much is left** of the chapter, and a line to move along it.
 - **A sleep timer.** The voice stops at the end of the chapter, or after some minutes, and the lamp goes down with it.

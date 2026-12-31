@@ -18,6 +18,7 @@ const files = {
   "content/lines/a.yaml": '- day: "01-01"\n  kind: quote\n  text: Hi.\n  source: book-1900\n  at: [s1]\n',
   "content/stories.yaml": "[]\n",
   "content/saints.yaml": "[]\n",
+  "content/pictures.yaml": "[]\n",
   "content/signs.yaml": "- id: kites\n  name: Kites\n- id: owl\n  name: Owl\n",
   "content/signs/kites.svg": "<svg/>\n",
   "private/book/book-1900.json": JSON.stringify({ chapters: [{ blocks: [{ units: [{ id: "s1", text: "Hi." }] }] }] }),

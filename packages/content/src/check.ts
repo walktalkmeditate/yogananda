@@ -34,6 +34,18 @@ export interface Saint {
   name: string;
 }
 
+/** One of the 1946 edition's own pictures, and the paragraph it stands before or after. */
+export interface Picture {
+  file: string;
+  before?: string | undefined;
+  after?: string | undefined;
+  /** Who or what it is, where its caption begins with that. */
+  name?: string;
+  words?: string;
+  /** What is seen, for whoever can't see it. */
+  alt: string;
+}
+
 /** A small drawing a reader can take as their own. Touching it opens the sentence where its story is, or the day whose line it's from. */
 export interface Sign {
   id: string;
@@ -72,6 +84,7 @@ export interface Content {
   stories: Story[];
   saints: Saint[];
   signs: Sign[];
+  pictures: Picture[];
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -108,7 +121,7 @@ function checkSource(id: string, source: Source): string[] {
   return problems;
 }
 
-function checkPictures({ masters }: Content): string[] {
+function checkPortraits({ masters }: Content): string[] {
   return masters
     .filter(({ picture }) => !BASES.includes(picture.basis))
     .map(({ name, picture }) => `The picture of ${name}: unknown basis "${picture.basis}"`);
@@ -162,6 +175,18 @@ function checkSaints({ saints, sentences }: Content): string[] {
   });
 }
 
+function checkPictures({ pictures, sentences }: Content): string[] {
+  const paragraphs = new Set(Object.values(sentences).flatMap((source) => Object.keys(source).map((id) => id.replace(/\.u\d+$/, ""))));
+  return pictures.flatMap(({ file, before, after, alt }) => {
+    const problems: string[] = [];
+    const at = before ?? after;
+    if (!before === !after) problems.push("it stands before one paragraph, or after one");
+    if (at && !paragraphs.has(at)) problems.push(`no paragraph ${at}`);
+    if (!alt) problems.push("say what is seen in it");
+    return problems.map((problem) => `Picture ${file}: ${problem}`);
+  });
+}
+
 function checkSigns({ signs, sentences, lines }: Content): string[] {
   const sources = Object.values(sentences);
   const whole = sources.map((source) => plain(Object.values(source).join(" ")));
@@ -203,12 +228,13 @@ export function check(content: Content, options: { release?: boolean } = {}): st
   const doubled = [...new Set(days.filter((day, i) => days.indexOf(day) !== i))];
   return [
     ...Object.entries(content.sources).flatMap(([id, source]) => checkSource(id, source)),
-    ...checkPictures(content),
+    ...checkPortraits(content),
     ...content.lines.flatMap((line) => checkLine(line, content)),
     ...doubled.map((day) => `${day} has two lines`),
     ...checkStories(content),
     ...checkSigns(content),
     ...checkSaints(content),
+    ...checkPictures(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }
