@@ -10,7 +10,7 @@ import Picture from "../../book/Picture.astro";
 import Icon from "../../icons/Icon.astro";
 import "../../book/reading.css";
 import Words from "../../book/Words.astro";
-import { chants } from "../../chants/made.ts";
+import { behindTheBook } from "../../chants/made.ts";
 import Page from "../../layouts/Page.astro";
 import Room from "../../listen/Room.astro";
 import Scenes from "../../listen/Scenes.astro";
@@ -35,7 +35,7 @@ export const getStaticPaths = (() => {
 const { chapter, title, saint, before, after, pictures, scenes } = Astro.props;
 const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
-const sung = recording ? chants().map(({ id }) => id) : [];
+const sung = recording ? behindTheBook() : [];
 const minutes = recording && Math.round(recording.seconds / 60);
 const anchorOf = (id: string) => placeIn(id)!.anchor;
 /** Its first sentences, without the marks of italics. */

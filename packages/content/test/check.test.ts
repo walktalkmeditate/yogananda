@@ -25,6 +25,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   signs: [],
   pictures: [],
   scenes: {},
+  chants: [],
   ...more,
 });
 
@@ -263,5 +264,14 @@ describe("check the scenes of a chapter", () => {
     ["someone without a picture", [{ from: "b1.u1", seen: "stranger" }], "Chapter 34, b1.u1: there is no picture of stranger"],
   ])("rejects %s", (_, scenes, problem) => {
     expect(withScenes(...scenes)).toEqual([problem]);
+  });
+});
+
+describe("check the chants", () => {
+  it("accepts each of them once", () => {
+    expect(check(content({}, { chants: [{ name: "His own", chants: ["a", "b"] }, { name: "Old ones", chants: ["c"] }] }))).toEqual([]);
+  });
+  it("rejects one that is in two groups", () => {
+    expect(check(content({}, { chants: [{ name: "His own", chants: ["a", "b"] }, { name: "Old ones", chants: ["b"] }] }))).toEqual(["The chant b is listed twice"]);
   });
 });

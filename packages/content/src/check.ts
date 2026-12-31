@@ -77,6 +77,12 @@ export interface Story {
   source: string;
 }
 
+/** Chants that belong together. */
+export interface ChantGroup {
+  name: string;
+  chants: string[];
+}
+
 export interface Content {
   masters: Master[];
   sources: Record<string, Source>;
@@ -89,6 +95,7 @@ export interface Content {
   pictures: Picture[];
   /** What is seen while a chapter is heard, by its number. */
   scenes: Record<number, Scene[]>;
+  chants: ChantGroup[];
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -208,6 +215,11 @@ function checkScenes({ scenes, sentences, masters, pictures }: Content): string[
   });
 }
 
+function checkChants({ chants }: Content): string[] {
+  const all = chants.flatMap((group) => group.chants);
+  return [...new Set(all.filter((id, i) => all.indexOf(id) !== i))].map((id) => `The chant ${id} is listed twice`);
+}
+
 function checkSigns({ signs, sentences, lines }: Content): string[] {
   const sources = Object.values(sentences);
   const whole = sources.map((source) => plain(Object.values(source).join(" ")));
@@ -257,6 +269,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...checkSaints(content),
     ...checkPictures(content),
     ...checkScenes(content),
+    ...checkChants(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }

@@ -1,12 +1,13 @@
 ---
 /* The chants there are, on a sheet of the letter's paper. sheet.ts brings it to life. */
-import { type ChantNamed, SILENCES, USUAL_SILENCE } from "@yogananda/core";
+import { SILENCES, USUAL_SILENCE } from "@yogananda/core";
 import "../place/letter.css";
+import type { Group } from "./made.ts";
 
 interface Props {
-  chants: ChantNamed[];
+  groups: Group[];
 }
-const { chants } = Astro.props;
+const { groups } = Astro.props;
 const minutes = (seconds: number) => `${Math.round(seconds / 60)} min`;
 const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "one minute" : `${silence} minutes`);
 ---
@@ -21,19 +22,24 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
           {SILENCES.map((silence) => <option value={silence} selected={silence === USUAL_SILENCE}>{lasts(silence)}</option>)}
         </select>
       </label>
-      <ul style={`--rows: ${Math.ceil(chants.length / 2)}`}>
-        {
-          chants.map(({ id, title, by, seconds }) => (
-            <li>
-              <button type="button" data-chant={id}>
-                <span>{title}</span>
-                <small>{by}</small>
-                <small class="long">{minutes(seconds)}</small>
-              </button>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        groups.map(({ name, chants }, i) => (
+          <details name="chants" open={i === 0}>
+            <summary><span>{name}</span> <small>{chants.length}</small></summary>
+            <ul style={`--rows: ${Math.ceil(chants.length / 2)}`}>
+              {chants.map(({ id, title, by, seconds }) => (
+                <li>
+                  <button type="button" data-chant={id}>
+                    <span>{title}</span>
+                    <small>{by}</small>
+                    <small class="long">{minutes(seconds)}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
     </div>
   </div>
   <form method="dialog"><button class="fold">Put it back</button></form>
@@ -57,6 +63,20 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
     margin-top: 0.35rem;
     line-height: 1.45;
     color: var(--ink-quiet);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    font-size: 1.25rem;
+    color: #7c3d06;
+    list-style: none;
+    border-top: 1px solid rgb(107 85 56 / 0.45);
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
   }
   ul {
     margin: 0;

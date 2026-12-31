@@ -1,14 +1,15 @@
 ---
 import { ABOUT } from "../about/words.ts";
 import type { Content } from "@yogananda/content";
-import { type ChantNamed, ONE_ALTAR } from "@yogananda/core";
+import { ONE_ALTAR } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
 import Chants from "../chants/Chants.astro";
+import type { Group } from "../chants/made.ts";
 import Icon from "../icons/Icon.astro";
 
 interface Props {
   masters: Content["masters"];
-  chants: ChantNamed[];
+  chants: Group[];
   here?: boolean;
 }
 const { masters, chants, here = false } = Astro.props;
@@ -54,4 +55,4 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   </div>
   <div class="front"><p class="said" role="status" data-said></p><p class="sung" aria-hidden="true" data-sung></p></div>
 </section>
-{chants.length > 0 && <Chants chants={chants} />}
+{chants.length > 0 && <Chants groups={chants} />}
