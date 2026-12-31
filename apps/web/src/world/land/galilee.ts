@@ -5,7 +5,7 @@ import { Water } from "../water.ts";
 import { chance, fish, flock, leap, SHY_AFTER_S, surfacing } from "./animals.ts";
 import { type Land, type Now, onLevel, type Spot3, type Touch } from "./land.ts";
 import { NightLights } from "./night-lights.ts";
-import { besidePicture, Placed, Sheet, together } from "./photograph.ts";
+import { acrossWindow, besidePicture, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
 
@@ -95,10 +95,10 @@ export async function makeGalilee(): Promise<Land> {
       told = clouds;
     },
     moon: { wide: [0.53, 0.14], upright: [0.3, 0.1] },
-    fit(wide, far) {
+    fit(wide, far, bare) {
       const upright = wide < 0.8;
-      const eye = upright ? 0.21 : 0.07;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(2150, 526 / (wide / 2 + 0.015)), column: 930, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1408, wide), column: 1456, at: wide / 2 + 0.09 });
+      const eye = upright ? 0.21 : bare ? 0.14 : 0.07;
+      placed = new Placed(bare && !upright ? { eye, far, horizon: HORIZON, scale: acrossWindow(1404, wide), column: 752, at: 0 } : upright ? { eye, far, horizon: HORIZON, scale: Math.min(2150, 526 / (wide / 2 + 0.015)), column: 930, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1408, wide), column: 1456, at: wide / 2 + 0.09 });
       photograph.place(placed);
       town.place(placed);
       return eye;

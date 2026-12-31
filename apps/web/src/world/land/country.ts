@@ -3,10 +3,12 @@ import { chance, flock, SHY_AFTER_S } from "./animals.ts";
 import type { Land } from "./land.ts";
 import { mist } from "./mist.ts";
 import { NightLights } from "./night-lights.ts";
-import { Placed, Sheet, together } from "./photograph.ts";
+import { grounded, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 
 const [HORIZON, MIDDLE] = [620, 750];
+/** The last row of the trees in front. */
+const TREES_END = 1150;
 const [SNOWS_AWAY, TREES_AWAY] = [140, 5];
 const GLIMMERS = 22;
 const smooth = (from: number, to: number, value: number) => {
@@ -51,11 +53,12 @@ export async function makeCountry(): Promise<Land> {
     facing: { rises: 0.012, sets: -0.012 },
     weather: { cloud: 0.34, fog: [0.0006, 0.002, 4], ground: -8 },
     moon: { wide: [0.27, 0.1], upright: [0.32, 0.075] },
-    fit(wide, far) {
+    fit(wide, far, bare) {
       const upright = wide < 0.8;
-      const scale = upright ? 1050 : Math.min(780, 1450 / (wide + 0.2));
+      const scale = upright ? (bare ? 790 : 1050) : Math.min(780, 1450 / (wide + 0.2));
       /* The highest snow is seen just over the pictures. */
-      const eye = (upright ? 0.4 : 0.3) - (HORIZON - 488) / scale;
+      const over = (upright ? 0.4 : 0.3) - (HORIZON - 488) / scale;
+      const eye = bare ? grounded(over, HORIZON, TREES_END, scale) : over;
       placed = new Placed({ eye, far, horizon: HORIZON, scale, column: MIDDLE, at: 0 });
       photograph.place(placed);
       village.place(placed);

@@ -5,13 +5,15 @@ import { VESSELS } from "../vessels.ts";
 import { chance, dolphin, flock, leap, SHY_AFTER_S, surfacing, whale } from "./animals.ts";
 import { type Land, type Now, onLevel, type Spot3 } from "./land.ts";
 import { NightLights } from "./night-lights.ts";
-import { besidePicture, Placed, Sheet, together } from "./photograph.ts";
+import { acrossWindow, besidePicture, grounded, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 import { sailboat } from "./sailboat.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
 
 const WATER = -0.69;
 const HORIZON = 404;
+/** The last row of the surf, with what goes on below the photograph. */
+const SEA_ENDS = 1010;
 /** The open sea right of the breaker, where whales are seen, and how far off. */
 const OPEN_SEA = { from: 1110, to: 1400, away: 34 };
 const SAIL = { column: 800, away: 100 };
@@ -85,10 +87,11 @@ export async function makeEncinitas(): Promise<Land> {
     facing: { rises: 0.46, sets: 0.045 },
     weather: { cloud: 0.42, fog: [0.0006, 0.0014, 1.2], ground: WATER },
     moon: { wide: [0.55, 0.16], upright: [0.36, 0.1] },
-    fit(wide, far) {
+    fit(wide, far, bare) {
       const upright = wide < 0.8;
-      const eye = upright ? 0.22 : 0;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(1230, 440 / (wide / 2 + 0.03)), column: 1010, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1444, wide), column: 1470, at: wide / 2 + 0.03 });
+      const scale = upright ? 900 : acrossWindow(1440, wide);
+      const eye = bare ? grounded(upright ? 0.15 : 0.1, HORIZON, SEA_ENDS, scale) : upright ? 0.22 : 0;
+      placed = new Placed(bare ? { eye, far, horizon: HORIZON, scale, column: upright ? 1010 : 748, at: 0 } : upright ? { eye, far, horizon: HORIZON, scale: Math.min(1230, 440 / (wide / 2 + 0.03)), column: 1010, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1444, wide), column: 1470, at: wide / 2 + 0.03 });
       photograph.place(placed);
       house.place(placed);
       sails = { ...placed.at(upright ? 900 : SAIL.column, HORIZON, SAIL.away), y: WATER };

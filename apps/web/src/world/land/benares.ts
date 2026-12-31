@@ -7,7 +7,7 @@ import { Water } from "../water.ts";
 import { chance, dolphin, flock, leap, SHY_AFTER_S, surfacing } from "./animals.ts";
 import { type Land, type Now, onLevel, type Spot3 } from "./land.ts";
 import { NightLights } from "./night-lights.ts";
-import { along, besidePicture, Placed, Sheet, together } from "./photograph.ts";
+import { acrossWindow, along, besidePicture, Placed, Sheet, together } from "./photograph.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
 
 const WATER = -0.56;
@@ -85,10 +85,10 @@ export async function makeBenares(): Promise<Land> {
     facing: { rises: 0.42, sets: 0.06 },
     weather: { cloud: 0.3, fog: [0.0016, 0.006, 0.4], ground: WATER },
     moon: { wide: [0.4, 0.1], upright: [0.46, 0.055] },
-    fit(wide, far) {
+    fit(wide, far, bare) {
       const upright = wide < 0.8;
-      const eye = upright ? 0.17 : -0.12;
-      placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: Math.min(2250, 580 / (wide / 2 + 0.02)), column: 1010 - 300 * Math.max(0, wide - 0.5), at: 0 } : { eye, far, horizon: HORIZON, scale: Math.min(1190, besidePicture(1454, wide)), column: 1476, at: wide / 2 + 0.09 });
+      const eye = upright ? 0.17 : bare ? -0.18 : -0.12;
+      placed = new Placed(bare && !upright ? { eye, far, horizon: HORIZON, scale: acrossWindow(1452, wide), column: 749, at: 0 } : upright ? { eye, far, horizon: HORIZON, scale: Math.min(2250, 580 / (wide / 2 + 0.02)), column: 1010 - 300 * Math.max(0, wide - 0.5), at: 0 } : { eye, far, horizon: HORIZON, scale: Math.min(1190, besidePicture(1454, wide)), column: 1476, at: wide / 2 + 0.09 });
       photograph.place(placed);
       windows.place(placed);
       return eye;

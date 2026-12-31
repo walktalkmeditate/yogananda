@@ -6,7 +6,7 @@ import { chance, dolphin, flock, leap, SHY_AFTER_S, surfacing } from "./animals.
 import { type Land, type Now, onLevel, type Spot3 } from "./land.ts";
 import { NightLights } from "./night-lights.ts";
 import { ownStars } from "./own-stars.ts";
-import { besidePicture, Placed, Sheet, together } from "./photograph.ts";
+import { acrossWindow, besidePicture, grounded, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 import { makeCobra } from "./snake.ts";
 
@@ -21,6 +21,8 @@ const NEST = { column: 1095, row: 925, size: 0.5 };
 const nestOnPhone = (wide: number) => ({ column: 900 + 1290 * 0.365 * wide, row: 925, size: 0.38 });
 /** The row where the water stops and the sand begins. */
 const SHORE = 852;
+/** The last row of the sand. */
+const SAND_ENDS = 1112;
 const MAN = { column: 1358, row: 868 };
 const smooth = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -87,8 +89,17 @@ export async function makeHooghly(): Promise<Land> {
     facing: { rises: 0.04, sets: 0.44 },
     weather: { cloud: 0.34, fog: [0.0012, 0.004, 0.6], ground: WATER },
     moon: { wide: [0.68, 0.13], upright: [0.4, 0.12] },
-    fit(wide, far) {
+    fit(wide, far, bare) {
       const upright = wide < 0.8;
+      if (bare) {
+        /* All of the bank is in sight then, so its lower edge has to be under the window. */
+        const scale = upright ? 880 : acrossWindow(1452, wide);
+        const eye = grounded(0.2, HORIZON, SAND_ENDS, scale);
+        placed = new Placed({ eye, far, horizon: HORIZON, scale, column: upright ? 900 : 750, at: 0 });
+        photograph.place(placed);
+        lanterns.place(placed);
+        return eye;
+      }
       const eye = upright ? 0.24 : 0.2;
       nestIn = upright ? nestOnPhone(wide) : NEST;
       placed = new Placed(upright ? { eye, far, horizon: HORIZON, scale: 1290, column: 900, at: 0 } : { eye, far, horizon: HORIZON, scale: besidePicture(1410, wide), column: 1476, at: wide / 2 + 0.05 });

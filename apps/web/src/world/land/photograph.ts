@@ -27,6 +27,12 @@ export interface Placing {
 /** How many of a photograph's pixels make a window height, if it is to reach from behind his picture's frame to the window's far side, on a window that is wider than it is high. */
 export const besidePicture = (columns: number, wide: number): number => columns / Math.max(1.05, 0.94 * wide - 0.31);
 
+/** The same behind the voice, where nothing hides its ends: it reaches just past the window on both sides. */
+export const acrossWindow = (columns: number, wide: number): number => columns / (wide + 0.12);
+
+/** How high the horizon is there: as high as this, but never so high that the photograph's last row comes into sight. */
+export const grounded = (eye: number, horizon: number, ends: number, scale: number): number => Math.min(eye, (ends - horizon) / scale - 0.52);
+
 /** A photograph set out in space. Seen by an eye that doesn't move, it is as it was taken. When the eye moves, the near moves before the far. */
 export class Placed {
   constructor(private readonly how: Placing) {}

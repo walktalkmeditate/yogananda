@@ -1,4 +1,4 @@
-import { Group, type Texture } from "three";
+import { Group, type Texture, Vector2 } from "three";
 import deep from "../../lands/deep.json";
 import sheets from "../../lands/sheets.json";
 import { fetched } from "../texture.ts";
@@ -7,7 +7,7 @@ import type { Facing } from "../air.ts";
 import type { Land } from "./land.ts";
 import { mist } from "./mist.ts";
 import { NightLights } from "./night-lights.ts";
-import { Placed, Sheet, together } from "./photograph.ts";
+import { acrossWindow, Placed, Sheet, together } from "./photograph.ts";
 
 const files = import.meta.glob<string>("../../lands/room-*.webp", { eager: true, query: "?url", import: "default" });
 /** The photograph, and where its water and leaves are. */
@@ -84,13 +84,12 @@ export async function makePhotoLand(name: PhotographName): Promise<Land> {
   const [left, top, right, bottom] = sheets[`room-${name}`].box as [number, number, number, number];
   const away = depthOf(name, farthest);
   const [seen, parts] = await Promise.all(filesOf(name).map(fetched)) as [Texture, Texture];
-  /* It is already half dark at its lower edge, and wholly so a little below. */
-  const lit = `smoothstep(${(bottom - UNDER / 2).toFixed(1)}, ${(bottom + UNDER / 2).toFixed(1)}, vPhoto.y)`;
+  const rows = { value: new Vector2(horizon, bottom) };
   const how = {
     away,
     order: 1,
-    uniforms: { uParts: { value: parts } },
-    also: "uniform sampler2D uParts;\nfloat wet;",
+    /* What differs between the photographs is given as values, so that one shader does for all of them, and none has to be made while someone listens. */
+    also: "uniform sampler2D uParts;\nuniform vec2 uRows;\nuniform float uUnder;\nfloat wet;",
     moves: `
   vec2 kinds = pow(texture2D(uParts, vUv).rg, vec2(0.4545));
   wet = kinds.r;
@@ -98,21 +97,28 @@ export async function makePhotoLand(name: PhotographName): Promise<Land> {
   float gust = 0.5 + 0.5 * sin(uTime * 0.31 + vPhoto.x * 0.002);
   uv.x += wind * (0.0010 * sin(uTime * 0.8 + vPhoto.x * 0.008 + vPhoto.y * 0.004) + 0.0012 * gust * (noise(vPhoto * 0.05 + vec2(uTime * 1.3, 0.0)) - 0.5));
   uv.y += wind * 0.0010 * gust * (noise(vPhoto.yx * 0.06 + vec2(uTime * 1.1, 9.0)) - 0.5);
-  float down = smoothstep(${horizon.toFixed(1)}, ${bottom.toFixed(1)}, vPhoto.y);
+  float down = smoothstep(uRows.x, uRows.y, vPhoto.y);
   uv.y += wet * (0.25 + 2.4 * down) * (sin(vPhoto.x * 0.013 - uTime * 0.7 + vPhoto.y * 0.11) + 0.7 * sin(vPhoto.x * 0.031 + uTime * 1.1 + vPhoto.y * 0.23)) / 1100.0;
   uv.x += wet * (0.2 + 1.6 * down) * sin(vPhoto.y * 0.17 - uTime * 1.3 + 2.0 * noise(vPhoto * 0.01)) / 1500.0;`,
+    seen: "if (uUnder > 0.5) seen = vec4(seen.rgb * seen.a, 1.0);",
+    /* It is already half dark at its lower edge, and wholly so a little below. */
     surface: `
   vec3 way = normalize(vAt - cameraPosition);
   float glints = pow(noise(vec2(vPhoto.x * 0.3, vPhoto.y * 1.0) + vec2(uTime * 0.6, -uTime * 0.4)) * noise(vec2(vPhoto.x * 0.7, vPhoto.y * 2.1) - uTime * 0.8), 3.0);
   float path = exp(-sq((atan(way.x, -way.z) - atan(uSun.x, -uSun.z)) / 0.2));
   float moonPath = exp(-sq((atan(way.x, -way.z) - atan(uMoon.x, -uMoon.z)) / 0.12));
-  glows += wet * (golden(uSunlight + uGlow) * path * (glints * 2.6 + 0.06) * uLow + silver(vec3(0.7, 0.8, 1.0)) * uMoonlight * moonPath * (glints * 3.0 + 0.03) + silver(mix(uHorizon, uZenith, 0.5)) * 0.05);`,
+  glows += wet * (golden(uSunlight + uGlow) * path * (glints * 2.6 + 0.06) * uLow + silver(vec3(0.7, 0.8, 1.0)) * uMoonlight * moonPath * (glints * 3.0 + 0.03) + silver(mix(uHorizon, uZenith, 0.5)) * 0.05);
+  float below = smoothstep(uRows.y - ${(UNDER / 2).toFixed(1)}, uRows.y + ${(UNDER / 2).toFixed(1)}, vPhoto.y);
+  float shown = mix(1.0 - below, below, uUnder);
+  albedo *= shown;
+  glows *= shown;`,
   };
+  const given = (under: number) => ({ uParts: { value: parts }, uRows: rows, uUnder: { value: under } });
   const steps: [number, number] = [ACROSS - 1, DOWN - 1];
   const photograph = together(
     await Promise.all([
-      Sheet.of(`room-${name}`, { ...how, steps, surface: `${how.surface}\n  albedo *= 1.0 - ${lit}; glows *= 1.0 - ${lit};` }, Promise.resolve(seen)),
-      Sheet.of(`room-${name}`, { ...how, steps: [ACROSS - 1, 1], part: [left, bottom - UNDER, right, bottom], flipped: bottom, seen: "seen = vec4(seen.rgb * seen.a, 1.0);", surface: `${how.surface}\n  albedo *= ${lit}; glows *= ${lit};` }, Promise.resolve(seen)),
+      Sheet.of(`room-${name}`, { ...how, uniforms: given(0), steps }, Promise.resolve(seen)),
+      Sheet.of(`room-${name}`, { ...how, uniforms: given(1), steps: [ACROSS - 1, 1], part: [left, bottom - UNDER, right, bottom], flipped: bottom }, Promise.resolve(seen)),
     ]),
   );
   const windows = new NightLights((deep[name].lamps as [number, number][]).map((spot) => ({ from: spot, to: spot, many: 1 })), { away: (column, row) => away(column, row) * 0.99, size: 0.0085 });
@@ -131,7 +137,7 @@ export async function makePhotoLand(name: PhotographName): Promise<Land> {
     fit(wide, far) {
       const upright = wide < 0.8;
       const ends = upright ? Math.min(NARROW.foot, foot + 0.2) : foot;
-      const covers = upright ? NARROW.scale : (right - left) / (wide + 0.12);
+      const covers = upright ? NARROW.scale : acrossWindow(right - left, wide);
       const scale = isUnderTree ? Math.min(covers, (bottom - top) / (0.54 - ends)) : covers;
       const eye = Math.min(highest, (bottom - horizon) / scale + ends);
       const reach = ((wide + 0.1) / 2) * scale;
