@@ -1,5 +1,7 @@
 ---
 import { loadBook, loadContent } from "@yogananda/content";
+import { bookData } from "../../about/data.ts";
+import { aboutBook } from "../../about/words.ts";
 import { recordingOf } from "../../book/chapter.ts";
 import Page from "../../layouts/Page.astro";
 import Ways from "../../layouts/Ways.astro";
@@ -13,7 +15,7 @@ const chapters = loadBook().map((chapter) => ({
 }));
 ---
 
-<Page title={title} description={`${title} by ${author}, whole, as it was first printed in 1946.`} card="/card/altar.jpg">
+<Page {...aboutBook(chapters.length, chapters.filter(({ heard }) => heard).length)} card="book" pictured={`Yogananda’s altar by the Pacific, and the words ${title}`} kind="book" data={bookData(chapters)}>
   <Ways here="book" altar />
   <header>
     <h1>{title}</h1>

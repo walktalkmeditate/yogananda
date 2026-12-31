@@ -16,4 +16,9 @@ describe("textSizeFor", () => {
   it("never goes smaller than can be read in a chat", () => {
     expect(textSizeFor("word ".repeat(400), room)).toBe(26);
   });
+  it("keeps the rows of a verse whole, if they can still be read", () => {
+    const verse = "“Sing songs that none have sung,\nThink thoughts that in brain have never rung,\nWalk in paths that none have trod.”";
+    const size = textSizeFor(verse, { width: 680, height: 372 });
+    expect(Math.max(...verse.split("\n").map((row) => row.length)) * size * 0.52).toBeLessThanOrEqual(680);
+  });
 });

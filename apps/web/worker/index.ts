@@ -40,10 +40,6 @@ export default {
 async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
 
-  if (url.pathname === "/favicon.ico") {
-    return new Response(null, { status: 204 });
-  }
-
   const offering = await answerOffering(request, env, ctx);
   if (offering) return offering;
 

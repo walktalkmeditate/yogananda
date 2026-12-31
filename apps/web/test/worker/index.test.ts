@@ -12,11 +12,6 @@ beforeEach(async () => {
   );
 });
 
-it("returns 204 for favicon.ico", async () => {
-  const res = await worker.fetch("https://yogananda.app/favicon.ico");
-  expect(res.status).toBe(204);
-});
-
 describe("worker routing — bot OG shell uses generated card", () => {
   beforeEach(async () => {
     await env.DB.prepare(

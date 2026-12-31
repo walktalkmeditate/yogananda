@@ -2,6 +2,8 @@
 import { loadBook, loadContent } from "@yogananda/content";
 import { placeIn } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
+import { chapterData } from "../../about/data.ts";
+import { aboutChapter } from "../../about/words.ts";
 import { recordingOf, SPEEDS, voiceOf } from "../../book/chapter.ts";
 import Notes from "../../book/Notes.astro";
 import Icon from "../../icons/Icon.astro";
@@ -29,9 +31,11 @@ const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
 const minutes = recording && Math.round(recording.seconds / 60);
 const anchorOf = (id: string) => placeIn(id)!.anchor;
+/** Its first sentences, without the marks of italics. */
+const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => text)).slice(0, 5).join(" ").replaceAll("*", "");
 ---
 
-<Page title={`${chapter.title}, ${title}`} description={`Chapter ${chapter.number} of ${title}, as it was first printed in 1946.`} card="/card/altar.jpg">
+<Page {...aboutChapter({ ...chapter, begins }, recording !== undefined)} card={`chapter-${chapter.number}`} pictured={`An altar, and the words Chapter ${chapter.number}, ${chapter.title}`} kind="article" data={chapterData(chapter, recording?.seconds)}>
   <script is:inline>
     /* Before the first paint, so that a light page doesn't open dark. */
     try {

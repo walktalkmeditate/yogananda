@@ -10,7 +10,7 @@ const names = Object.fromEntries(content.masters.map(({ id, name }) => [id, name
 const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, text, voice }) => [day, { text, voice }]));
 ---
 
-<Page title="Saved" description="The lines you saved, kept on this device.">
+<Page title="Saved" description="The lines you saved, kept on this device." card="altar" isPrivate>
   <Ways here="saved" altar />
   <header>
     <h1>Saved</h1>

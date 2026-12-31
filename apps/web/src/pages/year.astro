@@ -1,6 +1,7 @@
 ---
 import { loadContent } from "@yogananda/content";
 import { allDays, asSpoken, dayName, MONTHS } from "@yogananda/core";
+import { ABOUT } from "../about/words.ts";
 import Page from "../layouts/Page.astro";
 import Ways from "../layouts/Ways.astro";
 
@@ -16,7 +17,7 @@ const months = MONTHS.map((name, i) => ({
 }));
 ---
 
-<Page title="The year" description="A line for every day of the year, from five masters, as lamps on the steps to the river." card="/card/altar.jpg">
+<Page {...ABOUT["year"]!} card="year">
   <Ways here="year" altar />
   <header>
     <h1>The year</h1>

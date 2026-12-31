@@ -2,7 +2,10 @@
 import { loadContent } from "@yogananda/content";
 import { asSpoken, dayBeside, dayName } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
+import { dayData } from "../../about/data.ts";
+import { aboutDay } from "../../about/words.ts";
 import Page from "../../layouts/Page.astro";
+import { spokenLines } from "../../line/spoken.ts";
 import One from "../../place/One.astro";
 import Places from "../../place/Places.astro";
 
@@ -23,9 +26,10 @@ const { day } = line;
 const { masters } = content;
 const master = masters.find(({ id }) => id === line.master)!;
 const [before, after] = [dayBeside(day, -1), dayBeside(day, 1)];
+const spoken = spokenLines([line], content)[0]!;
 ---
 
-<Page title={`${dayName(day)}, ${master.name}`} description={asSpoken(line)} card={`/card/${day}.jpg`}>
+<Page {...aboutDay(dayName(day), master.name, asSpoken(line), spoken.from)} card={day} pictured={`The altar of ${master.name}, and the line for ${dayName(day)}`} kind="article" data={dayData(spoken)}>
   <Places content={content} lines={[line]} day={day}>
     <One id={master.id} name={master.name} master={master} masters={masters} stories={stories} among={false} here />
   </Places>

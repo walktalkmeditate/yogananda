@@ -1,5 +1,6 @@
 ---
 import { loadContent } from "@yogananda/content";
+import { ABOUT } from "../about/words.ts";
 import { pageOf } from "../book/chapter.ts";
 import { FLAME } from "../icons/drawings.ts";
 import Page from "../layouts/Page.astro";
@@ -16,7 +17,7 @@ const guru = {
 const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name, story, drawing, ...(at ? { page: pageOf(at) } : { page: `/day/${day}/` }) }))];
 ---
 
-<Page title="The mala" description="108 beads, each with its own story, to be told by one thumb in the dark.">
+<Page {...ABOUT["mala"]!} card="mala">
   <Ways here="mala" altar />
   <main data-mala>
     <h1>The mala</h1>

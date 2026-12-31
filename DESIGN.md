@@ -167,6 +167,14 @@ On a day that is kept, the altar is dressed, and says once what day it is. A bir
 
 One short sentence on a small dark label before the cloth, since no cloth is quiet enough to read on. It goes after a few seconds, and is never the only way to know something.
 
+### The site's own icon
+
+A still flame with the spiritual eye in it. It is in `brand/icon`, with every form that a phone, a tab or a store asks for. It is the same for the site and the apps, and nothing is ever added to it.
+
+### Cards
+
+The picture a page is shared with is a photograph of its own altar, taken from the site by `tools/cards`, with words in Eczar on the right where the land grows darker, and the site's name on the dark label the altars speak on. When the altars change, they are photographed again.
+
 ### Icons
 
 One family, drawn for the site on a 24 by 24 square: one line 1.6 wide, with round ends. A flame is the only thing ever filled, and only where fire is what the button is about. They are in `apps/web/src/icons/drawings.ts`.
