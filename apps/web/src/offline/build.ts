@@ -1,13 +1,15 @@
 import { PLACES } from "@yogananda/core";
 import type { AstroIntegration } from "astro";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { BELL } from "../sound/bell.ts";
 import { whatTheyNeed } from "./needs.ts";
 
 /** What opens with no signal after one visit to the altar. */
 const PAGES = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
-const ASKED_FOR = ["/signs.json", "/favicon.svg"];
+const ASKED_FOR = ["/signs.json", "/favicon.svg", BELL];
 const IS_TEXT = /\.(?:css|js)$/;
 
 /** Writes the service worker once the site is built, when the names of its files are known. */
@@ -20,8 +22,9 @@ export function offline(): AstroIntegration {
         const names = await readdir(inside("/_astro/"));
         const files = new Map(await Promise.all(names.map(async (name) => [name, IS_TEXT.test(name) ? await readFile(inside(`/_astro/${name}`), "utf8") : ""] as const)));
         const pages = await Promise.all(PAGES.map((path) => readFile(inside(`${path}index.html`), "utf8")));
-        const asked = await Promise.all(ASKED_FOR.map((path) => readFile(inside(path), "utf8")));
-        const needs = [...PAGES, ...ASKED_FOR, ...whatTheyNeed(pages, files).map((name) => `/_astro/${name}`)];
+        const askedFor = ASKED_FOR.filter((path) => existsSync(inside(path)));
+        const asked = await Promise.all(askedFor.map((path) => readFile(inside(path), "utf8")));
+        const needs = [...PAGES, ...askedFor, ...whatTheyNeed(pages, files).map((name) => `/_astro/${name}`)];
         const keeper = (await readFile(new URL("./keeper.js", import.meta.url), "utf8")).replace("export function", "function");
         const version = createHash("sha256").update([keeper, ...needs, ...pages, ...asked].join("\n")).digest("hex").slice(0, 12);
         await writeFile(inside("/sw.js"), `${keeper}\nkeepTheAltar(self, ${JSON.stringify({ version, needs })});\n`);

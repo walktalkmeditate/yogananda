@@ -4,6 +4,9 @@ const PATIENCE_MS = 3000;
 const ONCE_OPENED = /^\/(?:book|day)\//;
 const READ = "read";
 const NO_SIGNAL = "/no-signal/";
+/** Recordings that a visitor keeps for when there is no signal. src/book/keeping.ts puts them on this shelf, under these addresses. */
+const VOICE = "voice";
+const KEPT = "/kept";
 
 /**
  * Keeps the altar on the phone, so that it opens with no signal, and any other page once it has been opened. The build
@@ -21,10 +24,23 @@ export function keepTheAltar(here, { version, needs }) {
     if (answer.ok) await (await caches.open(READ)).put(address, answer);
   };
 
+  /** What was kept, or just the part of it that was asked for: a player takes nothing else. @param {Response} whole @param {string | null} range */
+  const partOf = async (whole, range) => {
+    const [, from, to] = /^bytes=(\d+)-(\d*)$/.exec(range ?? "") ?? [];
+    if (from === undefined) return whole;
+    const sound = await whole.blob();
+    const [start, end] = [Number(from), Math.min(to ? Number(to) : Infinity, sound.size - 1)];
+    const part = sound.slice(start, end + 1);
+    return new Response(part, {
+      status: 206,
+      headers: { "Accept-Ranges": "bytes", "Content-Length": String(part.size), "Content-Range": `bytes ${start}-${end}/${sound.size}`, "Content-Type": whole.headers.get("Content-Type") ?? "audio/mpeg" },
+    });
+  };
+
   /** Files whose names change whenever they do. @param {FetchEvent} event @param {string} path */
   const file = async (event, path) => {
     const kept = await caches.match(path);
-    if (kept) return kept;
+    if (kept) return partOf(kept, event.request.headers.get("Range"));
     const answer = await here.fetch(event.request);
     event.waitUntil(keep(path, answer.clone()));
     return answer;
@@ -42,11 +58,18 @@ export function keepTheAltar(here, { version, needs }) {
     return Promise.race([answered, waited]);
   };
 
+  /** A recording from the shelf, or from the site if it is no longer there. @param {FetchEvent} event @param {string} path */
+  const recording = async (event, path) => {
+    const { headers } = event.request;
+    const whole = await (await caches.open(VOICE)).match(path);
+    return whole ? partOf(whole, headers.get("Range")) : here.fetch(path.slice(KEPT.length), { headers });
+  };
+
   /** Lets go of the versions before this one, except for the files that a page opened under them still needs. */
   const tidy = async () => {
     const read = await caches.open(READ);
     for (const name of await caches.keys()) {
-      if (name === ours || name === READ) continue;
+      if ([ours, READ, VOICE].includes(name)) continue;
       const old = await caches.open(name);
       for (const { url } of await old.keys()) {
         const { pathname } = new URL(url);
@@ -77,7 +100,8 @@ export function keepTheAltar(here, { version, needs }) {
     const { method, mode, url } = event.request;
     const { origin, pathname } = new URL(url);
     if (method !== "GET" || origin !== here.location.origin) return;
-    if (pathname.startsWith("/_astro/") || (mode !== "navigate" && needs.includes(pathname))) event.respondWith(file(event, pathname));
+    if (pathname.startsWith(`${KEPT}/voice/`)) event.respondWith(recording(event, pathname));
+    else if (pathname.startsWith("/_astro/") || (mode !== "navigate" && needs.includes(pathname))) event.respondWith(file(event, pathname));
     else if (mode === "navigate" && (needs.includes(pathname) || ONCE_OPENED.test(pathname))) event.respondWith(page(event, pathname));
   });
 }

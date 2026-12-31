@@ -33,7 +33,7 @@ const chapters = loadBook().map((chapter) => ({
               <span class="number">{number}</span>
               <span class="title">{title}</span>
               {saint && <span class="saint" data-of={number}>A lamp for {saint}</span>}
-              {heard && <span class="heard">Read aloud</span>}
+              {heard && <span class="heard" data-heard={number}>Read aloud</span>}
             </a>
           </li>
         ))

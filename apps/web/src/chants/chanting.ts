@@ -1,4 +1,5 @@
 import { type Chant, inwardAt, type SungLine, sungAt } from "@yogananda/core";
+import { BELL } from "../sound/bell.ts";
 import type { voice } from "../line/voice.ts";
 
 /** What a chant needs of the page's one voice. */
@@ -14,7 +15,6 @@ interface Shown {
   failed(what: "chant" | "bell"): void;
 }
 
-const BELL = "/voice/bell.mp3";
 /** How long the light takes to come back after a chant, in seconds. */
 const COMES_BACK_S = 9;
 /** The bell is brought along when a chant begins: the signal may be gone by the time it is needed. */

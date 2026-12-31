@@ -14,6 +14,8 @@ let drawnAt = 0;
 export class SmallLamp {
   /** How strongly a voice sounds beside it, 0 to 1. */
   voiced = 0;
+  /** How far it has gone down for the night, 0 to 1. */
+  low = 0;
   /** Air of its own, such as it feels when it is carried, in window heights a second. */
   draft: [number, number] = [0, 0];
   private readonly flame = new Flame();
@@ -42,6 +44,11 @@ export class SmallLamp {
     this.draw(0);
   }
 
+  /** Its page is gone. */
+  discard(): void {
+    burning.delete(this);
+  }
+
   private measure(): void {
     const sharp = Math.min(2, devicePixelRatio);
     this.canvas.width = Math.round(this.canvas.clientWidth * sharp);
@@ -59,7 +66,7 @@ export class SmallLamp {
       this.flame.step([across + this.draft[0], down + this.draft[1]], seconds);
       this.light = Math.max(0, Math.min(1, this.light + ((this.lit ? 1 : -1) * seconds) / CATCHES_S));
     }
-    draw(this.canvas, wide, [{ x, y, size: this.size, light: this.light, lean: this.flame.lean, height: this.flame.height * (1 + 0.35 * this.voiced), saved: false }]);
+    draw(this.canvas, wide, [{ x, y, size: this.size, light: this.light * (1 - 0.45 * this.low), lean: this.flame.lean, height: this.flame.height * (1 + 0.35 * this.voiced) * (1 - 0.5 * this.low), saved: false }]);
   }
 }
 

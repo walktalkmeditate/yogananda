@@ -4,7 +4,7 @@ import { placeIn } from "@yogananda/core";
 import type { GetStaticPaths } from "astro";
 import { chapterData } from "../../about/data.ts";
 import { aboutChapter } from "../../about/words.ts";
-import { recordingOf, SPEEDS, voiceOf } from "../../book/chapter.ts";
+import { madeOf, megabytesOf, recordingOf, SPEEDS, UNTIL, voiceOf } from "../../book/chapter.ts";
 import Notes from "../../book/Notes.astro";
 import Picture from "../../book/Picture.astro";
 import Icon from "../../icons/Icon.astro";
@@ -58,7 +58,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
     </div>
   </details>
 
-  <main data-chapter={chapter.number} data-id={chapter.id} data-title={chapter.title} data-from={`${title}, chapter ${chapter.number}`} data-voice={recording && voiceOf(chapter.number)} data-chants={sung.join(" ") || undefined}>
+  <main data-chapter={chapter.number} data-id={chapter.id} data-title={chapter.title} data-from={`${title}, chapter ${chapter.number}`} data-voice={recording && voiceOf(chapter.number)} data-seconds={recording?.seconds} data-made={recording && madeOf(chapter.number)} data-next={after && recordingOf(after) && after.number} data-chants={sung.join(" ") || undefined}>
     <header>
       <p>Chapter {chapter.number}</p>
       <h1>{chapter.title}</h1>
@@ -66,6 +66,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
         {recording && <button type="button" data-whole>Hear the chapter</button>}
         {recording && <span>{minutes} minutes</span>}
         {sung.length > 0 && <button type="button" data-behind aria-pressed="false">With chants behind it</button>}
+        {recording && <button type="button" data-keep aria-pressed="false" hidden>Keep it for when there’s no signal ({megabytesOf(chapter.number)} MB)</button>}
         <a href="#" data-lamp-waits hidden>Go to where your lamp waits</a>
         <button type="button" class="by-key" data-choose>Choose a sentence with the arrow keys</button>
       </p>
@@ -116,11 +117,21 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
   <aside class="bar" data-bar aria-label="The sentence by your lamp" hidden>
     <p class="said" role="status" data-said></p>
     <p class="unseen" aria-live="polite" data-read-out></p>
+    <p class="along" data-while-speaking hidden>
+      <input type="range" min="0" step="15" aria-label="Where in the chapter" data-along />
+      <span data-left></span>
+    </p>
     <div>
       <button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
-      <select data-speed aria-label="Speed" hidden>
+      <select data-speed aria-label="Speed" data-while-speaking hidden>
         {SPEEDS.map((times) => <option value={times}>{times}×</option>)}
       </select>
+      <label class="glyph" aria-label="When to stop" data-while-speaking hidden>
+        <Icon name="night" />
+        <select data-until>
+          {UNTIL.map(([until, words]) => <option value={until}>{words}</option>)}
+        </select>
+      </label>
       {sung.length > 0 && <button type="button" class="glyph" data-behind aria-label="Chants behind the voice" aria-pressed="false" data-while-speaking hidden><Icon name="chant" /></button>}
       <button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
       <button type="button" class="glyph" data-write aria-label="Write what it means to you" hidden><Icon name="write" /></button>

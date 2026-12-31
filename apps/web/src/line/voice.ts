@@ -1,3 +1,5 @@
+import { BELL } from "../sound/bell.ts";
+
 const LEVELS_A_SECOND = 20;
 const [RISES_S, FALLS_S] = [0.06, 0.3];
 
@@ -18,7 +20,9 @@ class Voice {
   private readonly listeners = new Set<() => void>();
 
   constructor() {
-    for (const over of ["ended", "pause"]) this.audio.addEventListener(over, () => this.become(undefined));
+    this.audio.addEventListener("ended", () => this.become(undefined));
+    /* A browser says that a recording has stopped just before it says that it has ended. */
+    this.audio.addEventListener("pause", () => this.audio.ended || this.become(undefined));
     /* A phone's lock screen can start it again by itself. */
     this.audio.addEventListener("play", () => this.become(this.lately));
     this.audio.addEventListener("error", () => {
@@ -70,6 +74,15 @@ class Voice {
     this.audio.playbackRate = times;
   }
 
+  get speed(): number {
+    return this.audio.playbackRate;
+  }
+
+  /** How loud it is, 0 to 1. An iPhone doesn't let a page change that. */
+  set loud(much: number) {
+    this.audio.volume = much;
+  }
+
   /** How far into its recording it is, in seconds. */
   get time(): number {
     return this.audio.currentTime;
@@ -94,8 +107,9 @@ class Voice {
     this.watchers.forEach((watcher) => watcher());
   }
 
-  /** The flame can wait for this: the voice is heard with or without it. */
+  /** The flame can wait for this: the voice is heard with or without it. A bell has no such track. */
   private async follow(address: string): Promise<void> {
+    if (address === BELL) return;
     const track = await fetch(address.replace(/mp3$/, "json")).then((found) => found.json() as Promise<{ levels: number[] }>).catch(() => undefined);
     if (track && this.lately === address) this.levels = track.levels;
   }

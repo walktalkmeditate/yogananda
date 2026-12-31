@@ -98,6 +98,11 @@ h1 {
   color: var(--stone-ink-quiet);
 }
 
+/* On a line of its own, so that nothing below it moves when the words before it change. */
+.start [data-keep] {
+  flex-basis: 100%;
+}
+
 article {
   position: relative;
   isolation: isolate;
@@ -174,6 +179,29 @@ figcaption {
 figcaption strong {
   font-weight: 500;
   color: var(--ink);
+}
+
+/* Night falls over the page as the voice comes to the end of an evening. */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  background: #060505;
+  opacity: calc(var(--dusk, 0) * 0.86);
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+:root[data-night] body::after {
+  pointer-events: auto;
+}
+main[data-turned] {
+  animation: turned 1.6s;
+}
+@keyframes turned {
+  from {
+    opacity: 0;
+  }
 }
 
 /* The lamp stands in the margin by the sentence, and its light falls on the page around it. */
@@ -349,6 +377,55 @@ figcaption strong {
   display: flex;
   margin: 0 -0.8rem 0 auto;
 }
+.along {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.25rem;
+}
+.along input {
+  flex: 1;
+  min-width: 0;
+  height: 2.25rem;
+  margin: 0;
+  background: linear-gradient(90deg, var(--flame) calc(var(--at, 0) * 100%), var(--rule) 0) center / 100% 2px no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+.along input::-webkit-slider-thumb {
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--flame);
+  border-radius: 50%;
+  appearance: none;
+}
+.along input::-moz-range-thumb {
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--flame);
+  border: 0;
+  border-radius: 50%;
+}
+.along input::-moz-range-track {
+  background: none;
+}
+.along span {
+  min-width: 9.2rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--stone-ink-quiet);
+}
+/* The moon is what is seen. The list of the browser lies over it, to be touched. */
+.bar label select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.bar label:focus-within {
+  outline: 2px solid var(--flame);
+}
 .bar select {
   appearance: none;
   field-sizing: content;
@@ -375,5 +452,8 @@ figcaption strong {
 @media (prefers-reduced-motion: reduce) {
   .s {
     transition: none;
+  }
+  main[data-turned] {
+    animation: none;
   }
 }

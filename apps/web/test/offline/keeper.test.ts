@@ -46,7 +46,7 @@ function browser(version: string, needs: string[]) {
   const scope = {
     addEventListener: (name: string, listener: (event: unknown) => void) => (heard[name] = listener),
     caches: shelves,
-    fetch: (asked: { url: string }) => ask(asked.url),
+    fetch: (asked: string | { url: string }) => ask(typeof asked === "string" ? at(asked) : asked.url),
     location: { origin: SITE },
     clients: { claim: async () => undefined },
   };
@@ -61,9 +61,14 @@ function browser(version: string, needs: string[]) {
     start: async () => {
       for (const name of ["install", "activate"]) await Promise.all((await happen(name)).until);
     },
+    /** What a player gets when it asks for a part of a recording. */
+    hear: async (path: string, range?: string) => {
+      const { answer } = await happen("fetch", { request: { url: at(path), mode: "no-cors", method: "GET", headers: new Headers(range ? { Range: range } : {}) } });
+      return (await answer)!;
+    },
     /** What the worker answers, or nothing if it leaves the request to the browser. */
     get: async (path: string, mode = "navigate", method = "GET") => {
-      const { answer } = await happen("fetch", { request: { url: new URL(path, SITE).href, mode, method } });
+      const { answer } = await happen("fetch", { request: { url: new URL(path, SITE).href, mode, method, headers: new Headers() } });
       return answer && (await answer).text();
     },
   };
@@ -199,4 +204,50 @@ test("a chapter opened before the site changed still opens, with the files it wa
 test("files that no kept page needs any more are let go", async () => {
   await readThenUpdate();
   expect(await shelves.match("/_astro/run.1.js")).toBeUndefined();
+});
+
+const RECORDING = "/kept/voice/chapter-7.mp3";
+const keepRecording = async () => (await shelves.open("voice")).put(RECORDING, new Response("0123456789", { headers: { "Content-Type": "audio/mpeg" } }));
+
+test("a kept recording is heard with no signal", async () => {
+  const phone = browser("1", ["/"]);
+  await keepRecording();
+  network = "down";
+  const answer = await phone.hear(RECORDING);
+  expect([answer.status, await answer.text()]).toEqual([200, "0123456789"]);
+});
+
+test.each([
+  ["bytes=0-1", "bytes 0-1/10", "01"],
+  ["bytes=4-", "bytes 4-9/10", "456789"],
+  ["bytes=8-99", "bytes 8-9/10", "89"],
+])("a player that asks for %s gets just that", async (range, sent, words) => {
+  const phone = browser("1", ["/"]);
+  await keepRecording();
+  const answer = await phone.hear(RECORDING, range);
+  expect([answer.status, answer.headers.get("Content-Range"), answer.headers.get("Content-Length"), await answer.text()]).toEqual([206, sent, String(words.length), words]);
+});
+
+test("a recording that was let go is heard from the site", async () => {
+  site["/voice/chapter-7.mp3"] = "from the site";
+  const phone = browser("1", ["/"]);
+  expect(await (await phone.hear(RECORDING)).text()).toBe("from the site");
+});
+
+test("kept recordings stay when the site changes", async () => {
+  await browser("1", ["/"]).start();
+  await keepRecording();
+  const phone = browser("2", ["/"]);
+  await phone.start();
+  network = "down";
+  expect((await phone.hear(RECORDING)).status).toBe(200);
+});
+
+test("a player gets just the part it asks for of a sound that comes with the altar", async () => {
+  site["/voice/bell.mp3"] = "0123456789";
+  const phone = browser("1", ["/", "/voice/bell.mp3"]);
+  await phone.start();
+  network = "down";
+  const answer = await phone.hear("/voice/bell.mp3", "bytes=0-1");
+  expect([answer.status, await answer.text()]).toEqual([206, "01"]);
 });

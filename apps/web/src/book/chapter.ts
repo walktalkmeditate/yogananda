@@ -1,7 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { findRoot, loadBook } from "@yogananda/content";
-import { placeIn, type Chapter } from "@yogananda/core";
+import { placeIn, type Chapter, type Until } from "@yogananda/core";
 
 /** When each sentence of a recorded chapter begins, in seconds, with the hash of its words, and how loud the voice is, 20 times a second. */
 interface Recording {
@@ -31,10 +32,20 @@ export const recordedChapters = (): number[] => loadBook().filter(recordingOf).m
 export const soundOf = (chapter: number): Uint8Array<ArrayBuffer> => new Uint8Array(readFileSync(file(chapter, "mp3")));
 
 export const levelsOf = (chapter: number): string => JSON.stringify({ levels: read(chapter).levels });
+/** Something that changes whenever the recording does. */
+export const madeOf = (chapter: number): string => createHash("sha256").update(readFileSync(file(chapter, "json"))).digest("hex").slice(0, 16);
+export const megabytesOf = (chapter: number): number => Math.ceil(statSync(file(chapter, "mp3")).size / 1_000_000);
 export const voiceOf = (chapter: number): string => `/voice/chapter-${chapter}.mp3`;
 
 /** How fast the voice can read, for whoever finds it too slow. */
 export const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
+
+/** When the voice can stop by itself, for whoever falls asleep to it. */
+export const UNTIL: [Until, string][] = [
+  ["never", "Read on, chapter after chapter"],
+  ["chapter", "Stop after this chapter"],
+  ...[15, 30, 45, 60].map((minutes): [Until, string] => [minutes, `Stop in ${minutes} minutes`]),
+];
 
 /** Where a sentence can be read in the book, if it is from it. */
 export function pageOf(id: string): string | undefined {
