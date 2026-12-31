@@ -22,7 +22,7 @@
 
 **And the altar you carry,** also with [its own plan](2026-12-29-the-altar-you-carry.md), once the author has said yes to it: the phone, turned sideways, is an altar.
 
-**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too: `brand/icon/README.md`. After launch, the author gives Google the sitemap in Search Console. Google takes days to weeks to show a new icon.
+**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too, and the author approved it on 2026-12-31: `brand/icon/README.md`. After launch, the author gives Google the sitemap in Search Console. Google takes days to weeks to show a new icon.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 

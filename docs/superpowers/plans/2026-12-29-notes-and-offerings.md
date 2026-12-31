@@ -1,6 +1,6 @@
 # Notes and offerings: plan
 
-**Status:** approved by the author on 2026-12-29. Step 1 is drawn: the author liked the first eight signs and asked for 108, and the other hundred wait for their eye. Steps 2 to 4, the notes, the Worker and offerings on the page, are built, and tried on this Mac with a stand-in for Telegram and Cloudflare's test keys. Step 5 needs the author.
+**Status:** approved by the author on 2026-12-29. Step 1 is done: the author approved all 108 signs on 2026-12-31. Steps 2 to 4, the notes, the Worker and offerings on the page, are built, and tried on this Mac with a stand-in for Telegram and Cloudflare's test keys. Step 5 needs the author.
 **Main plan:** [`2026-12-28-altar-website.md`](2026-12-28-altar-website.md). This is to be ready for the launch.
 
 A reader writes what a sentence means to them. The note is theirs, on their device. If they choose, they offer it, the author reads it, and it stands beside the sentence for others. It's an offering left at an altar, not a comment: no likes, no replies, no counts.
