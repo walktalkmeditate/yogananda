@@ -19,7 +19,7 @@ function show(): void {
   if (!at) return;
   const goOn = document.querySelector<HTMLAnchorElement>("[data-go-on]")!;
   goOn.href = `/book/${at.chapter}/#${at.anchor}`;
-  goOn.textContent = `Go on reading in chapter ${at.chapter}`;
+  goOn.querySelector("[data-words]")!.textContent = `Go on reading in chapter ${at.chapter}`;
 }
 /** Without a signal, only these can be heard. */
 async function showKept(): Promise<void> {

@@ -29,7 +29,7 @@ const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name
       <p class="name" aria-live="polite" data-name></p>
       <div class="story" data-story hidden>
         <p data-text></p>
-        <a data-read>Read it</a>
+        <a data-read><span class="wick">Read it</span></a>
       </div>
     </div>
   </main>
@@ -123,13 +123,9 @@ const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name
     align-items: center;
     min-height: 2.75rem;
     color: var(--stone-ink);
-    text-decoration: underline #6f6c66;
-    text-underline-offset: 0.3em;
+    text-decoration: none;
     cursor: pointer;
     pointer-events: auto;
-  }
-  .story a:hover {
-    text-decoration-color: var(--flame);
   }
   /* The way out waits in the dark while the beads are told. */
   :global(.ways) {

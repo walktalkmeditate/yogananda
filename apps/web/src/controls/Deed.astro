@@ -1,0 +1,18 @@
+---
+/* What can be done: its icon, and words beside it. A `first` one is what the page is for. */
+import type { HTMLAttributes } from "astro/types";
+import type { IconName } from "../icons/drawings.ts";
+import Icon from "../icons/Icon.astro";
+
+interface Props extends HTMLAttributes<"button">, Pick<HTMLAttributes<"a">, "href"> {
+  /** Two of them are "hear" and "stop", and the one that fits is shown. */
+  icon: IconName | IconName[];
+  first?: boolean;
+  /** Something quiet under the words. */
+  more?: string | undefined;
+  as?: "a" | "button" | "label";
+}
+const { icon, first = false, more, href, as: Tag = href === undefined ? "button" : "a", ...rest } = Astro.props;
+---
+
+<Tag class:list={["deed", { first }]} href={href} type={Tag === "button" ? "button" : undefined} {...rest}><span class="icon" aria-hidden="true">{[icon].flat().map((name) => <Icon name={name} />)}</span><span><span class="wick bare" data-words><slot /></span>{more && <small>{more}</small>}</span><slot name="after" /></Tag>

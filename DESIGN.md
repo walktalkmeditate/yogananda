@@ -201,9 +201,17 @@ A reader's own sign, and a small pair of flames where others have left something
 
 Where a note is written, offered, and read. It rises from the foot of a phone and stands in the middle of a wider window, on the page's own color with one thin rule around it. The words it is about come first. What someone left is their sign, their words, and what to call them.
 
-### Links in words
+### Whatever can be touched
 
-Underlined quietly, 0.3em below the words, and the underline turns to flame when pointed at.
+One family for the whole site, in `apps/web/src/controls`, and one rule for it, **the Lit Rule**: light reaches what is touched, and nothing else happens to it. Nothing gets a box, a fill or a border, and nothing comes from the browser's own set of buttons and menus.
+
+- **Words** (`.wick`) have a quiet line under them. Pointed at or focused, the line burns from left to right like a wick, with a spark at its end. In a list, or beside an icon, the line is only there while it burns (`.bare`).
+- **What can be done** (`Deed.astro`) is its own icon with words beside it. The one thing a page is for (`first`) stands in a pool of lamplight, and there is one of those on a page.
+- **A choice among a few** (`Choices.astro`, `choice.ts`) rises out of the dark over the button that opened it, with no edge. A small flame stands by the one that holds, and moves to the one that is chosen before the dark closes. What lies behind steps back. Arrow keys try one after another, Enter ends it, and Escape closes only this.
+- **Where in a recording** is a wick with a flame moving along it. What has been heard is burnt.
+- **Somewhere to write** (`.field`) is a line to write on. It lights up from the left, and gives a little light to the words.
+
+On paper the same things burn in **Day flame**, and paper makes the room that dark makes elsewhere.
 
 ### The flame
 
@@ -233,3 +241,4 @@ Beads of dark, close wood, lit from below by one lamp, with their shadows on the
 - **Don't** put words where an icon and its name will do, or an icon where only words are clear.
 - **Don't** add sound, counts, streaks, badges or anything that asks to be looked at.
 - **Don't** put things in cards, or use small capitals above a heading.
+- **Don't** use the browser's own menus, or underline a link by hand. Use `apps/web/src/controls`.

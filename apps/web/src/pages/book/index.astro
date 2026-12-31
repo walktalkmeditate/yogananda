@@ -3,6 +3,7 @@ import { loadBook, loadContent } from "@yogananda/content";
 import { bookData } from "../../about/data.ts";
 import { aboutBook } from "../../about/words.ts";
 import { recordingOf } from "../../book/chapter.ts";
+import Deed from "../../controls/Deed.astro";
 import Page from "../../layouts/Page.astro";
 import Ways from "../../layouts/Ways.astro";
 
@@ -20,7 +21,7 @@ const chapters = loadBook().map((chapter) => ({
   <header>
     <h1>{title}</h1>
     <p>{author}, as it was first printed in 1946</p>
-    <p class="on"><a href="/book/1/" data-go-on>Begin the first chapter</a></p>
+    <Deed icon="book" first href="/book/1/" data-go-on>Begin the first chapter</Deed>
   </header>
 
   <main>
@@ -31,7 +32,7 @@ const chapters = loadBook().map((chapter) => ({
             {saint && <canvas data-lamp={number} aria-hidden="true" />}
             <a href={`/book/${number}/`}>
               <span class="number">{number}</span>
-              <span class="title">{title}</span>
+              <span class="title"><b class="wick bare">{title}</b></span>
               {saint && <span class="saint" data-of={number}>A lamp for {saint}</span>}
               {heard && <span class="heard" data-heard={number}>Read aloud</span>}
             </a>
@@ -79,13 +80,8 @@ const chapters = loadBook().map((chapter) => ({
     line-height: 1.45;
     color: var(--stone-ink-quiet);
   }
-  .on a {
-    display: inline-grid;
-    align-items: center;
-    min-height: 2.75rem;
-    color: var(--stone-ink);
-    text-decoration: underline var(--flame);
-    text-underline-offset: 0.3em;
+  header :global(.deed) {
+    margin-top: 0.9rem;
   }
   main {
     max-width: 58rem;
@@ -185,9 +181,8 @@ const chapters = loadBook().map((chapter) => ({
     line-height: 1.3;
     text-wrap: pretty;
   }
-  a:hover .title {
-    text-decoration: underline var(--flame);
-    text-underline-offset: 0.3em;
+  b {
+    font-weight: 400;
   }
   .saint,
   .heard {

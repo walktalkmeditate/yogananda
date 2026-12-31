@@ -31,14 +31,14 @@
   background: linear-gradient(transparent, rgb(5 4 4 / 0.62) 45%, rgb(5 4 4 / 0.8));
 }
 .room .lamp {
-  bottom: max(5.6rem, 11svh);
+  bottom: max(7.4rem, 14svh);
   left: 50%;
   width: 2.2rem;
   height: 2.9rem;
   translate: -50%;
 }
 .room .spoken {
-  inset: auto 0 calc(max(5.6rem, 11svh) + 4.9rem);
+  inset: auto 0 calc(max(7.4rem, 14svh) + 4.9rem);
   display: grid;
   align-items: end;
   justify-items: center;
@@ -147,6 +147,14 @@
   visibility: hidden;
 }
 :root[data-listening] .bar {
+  /* The room is dark, whatever the page is. */
+  --stone-ink: #e4e1da;
+  --stone-ink-quiet: #a9a69f;
+  --flame: #f2a24a;
+  --lit: #fff0d2;
+  --deep: #090807;
+  --rule: #4a463f;
+  --burning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3.9 -.2 7.8 10.3'%3E%3Cpath fill='%23f2a24a' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3Cpath fill='%23fff0d2' transform='translate(0 5) scale(.48)' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3C/svg%3E");
   z-index: 3;
   color: #efe6d4;
   background: linear-gradient(transparent, rgb(5 4 4 / 0.88) 40%);

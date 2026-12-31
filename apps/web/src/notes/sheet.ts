@@ -20,9 +20,9 @@ sheet.setAttribute("aria-label", "Your note");
 sheet.innerHTML = `
   <form method="dialog">
     <blockquote data-about tabindex="-1"></blockquote>
-    <p class="reach"><button type="button" data-more>Take in the next sentence</button><button type="button" data-fewer>Leave out the last one</button></p>
+    <p class="reach"><button class="wick" type="button" data-more>Take in the next sentence</button><button class="wick" type="button" data-fewer>Leave out the last one</button></p>
     <label for="note-words">What it means to you</label>
-    <textarea id="note-words" rows="5" maxlength="${NOTE.longest}"></textarea>
+    <textarea class="field" id="note-words" rows="5" maxlength="${NOTE.longest}"></textarea>
     <p class="told" role="status" data-told></p>
     <fieldset>
       <legend>A sign for it</legend>
@@ -30,7 +30,7 @@ sheet.innerHTML = `
       <p class="sign" aria-live="polite"><strong data-sign></strong> <span data-story></span></p>
     </fieldset>
     <p class="offered" role="status" data-offered></p>
-    <p class="ends"><button value="done">Done</button><button type="button" data-offer>Offer it to others</button><button type="button" data-take-back>Take it back</button><button type="button" data-away>Remove the note</button></p>
+    <p class="ends"><button class="wick" value="done">Done</button><button class="wick" type="button" data-offer>Offer it to others</button><button class="wick" type="button" data-take-back>Take it back</button><button class="wick" type="button" data-away>Remove the note</button></p>
   </form>`;
 document.body.append(sheet);
 closesFromOutside(sheet);

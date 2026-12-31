@@ -7,6 +7,6 @@ const notes = notesOf(note);
 ---
 
 <details class="note" id={id}>
-  <summary>{notes.length === 1 ? "Note" : `${notes.length} notes`}</summary>
+  <summary><span class="wick">{notes.length === 1 ? "Note" : `${notes.length} notes`}</span></summary>
   {notes.map((paragraphs) => <div>{paragraphs.map((text) => <p><Words text={text} /></p>)}</div>)}
 </details>

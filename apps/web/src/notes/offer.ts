@@ -17,12 +17,12 @@ sheet.innerHTML = `
     <blockquote data-about></blockquote>
     <div data-like-this></div>
     <label for="offer-name">What others can call you</label>
-    <input id="offer-name" maxlength="${LONGEST_NAME}" autocomplete="nickname" aria-describedby="offer-any" required>
+    <input class="field" id="offer-name" maxlength="${LONGEST_NAME}" autocomplete="nickname" aria-describedby="offer-any" required>
     <p id="offer-any" class="quiet">Any name will do.</p>
     <p class="quiet">${READS_FIRST}</p>
     <div data-check></div>
     <p class="told" role="status" data-told></p>
-    <p class="ends"><button data-give>Offer it</button><button type="button" data-not-now>Not now</button></p>
+    <p class="ends"><button class="wick" data-give>Offer it</button><button class="wick" type="button" data-not-now>Not now</button></p>
   </form>`;
 document.body.append(sheet);
 closesFromOutside(sheet);

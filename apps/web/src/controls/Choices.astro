@@ -1,0 +1,26 @@
+---
+/* A few to choose from, one of which holds. choice.ts moves its flame. */
+import { FLAME } from "../icons/drawings.ts";
+
+interface Props {
+  name: string;
+  legend: string;
+  /** What it stands for, its words, and what is said of it to someone who can't see it, if the words aren't enough. */
+  options: readonly (readonly [value: string | number, words: string, said?: string])[];
+  chosen: string | number;
+  /** Side by side. */
+  across?: boolean;
+  /** Whether what it is about is written beside it already. */
+  isTold?: boolean;
+}
+const { name, legend, options, chosen, across = false, isTold = false } = Astro.props;
+const at = options.findIndex(([value]) => value === chosen);
+---
+
+<fieldset class:list={["choices", { across }]} data-choices={name} style={`--at: ${at}`}>
+  <legend class:list={{ unseen: isTold }}>{legend}</legend>
+  <div class="all">
+    {options.map(([value, words, said], n) => <label style={`--n: ${n}`}><input type="radio" name={name} value={value} checked={value === chosen} aria-label={said} /><span class="wick bare" style={across ? `font-size: ${0.95 + n * 0.17}rem` : undefined}>{words}</span></label>)}
+    <svg class="here" viewBox="-6 -1 12 12" aria-hidden="true"><path d={FLAME} /></svg>
+  </div>
+</fieldset>

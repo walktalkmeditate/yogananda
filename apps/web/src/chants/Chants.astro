@@ -1,6 +1,7 @@
 ---
 /* The chants there are, on a sheet of the letter's paper. sheet.ts brings it to life. */
 import { SILENCES, USUAL_SILENCE } from "@yogananda/core";
+import Choices from "../controls/Choices.astro";
 import "../place/letter.css";
 import type { Group } from "./made.ts";
 
@@ -17,20 +18,19 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
     <div class="leaf" tabindex="-1" autofocus>
       <h2 id="chants-title">Chants</h2>
       <p class="how">Sing with the flute. It grows softer, and then the tune is silent, for you to go on singing within.</p>
-      <label>Silence afterwards
-        <select data-silence>
-          {SILENCES.map((silence) => <option value={silence} selected={silence === USUAL_SILENCE}>{lasts(silence)}</option>)}
-        </select>
-      </label>
+      <details class="choice below silence" data-opens="silence">
+        <summary>Silence afterwards <span class="wick" data-silence-shown>{lasts(USUAL_SILENCE)}</span></summary>
+        <div class="panel"><Choices name="silence" legend="Silence afterwards" isTold options={SILENCES.map((silence) => [silence, lasts(silence)] as const)} chosen={USUAL_SILENCE} /></div>
+      </details>
       {
         groups.map(({ name, chants }, i) => (
-          <details name="chants" open={i === 0}>
-            <summary><span>{name}</span> <small>{chants.length}</small></summary>
+          <details class="group" name="chants" open={i === 0}>
+            <summary><span class="wick bare">{name}</span> <small>{chants.length}</small></summary>
             <ul style={`--rows: ${Math.ceil(chants.length / 2)}`}>
               {chants.map(({ id, title, by, seconds }) => (
                 <li>
                   <button type="button" data-chant={id}>
-                    <span>{title}</span>
+                    <span><span class="wick bare" data-title>{title}</span></span>
                     <small>{by}</small>
                     <small class="long">{minutes(seconds)}</small>
                   </button>
@@ -42,7 +42,7 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
       }
     </div>
   </div>
-  <form method="dialog"><button class="fold">Put it back</button></form>
+  <form method="dialog"><button class="wick fold">Put it back</button></form>
 </dialog>
 
 <style>
@@ -64,7 +64,7 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
     line-height: 1.45;
     color: var(--ink-quiet);
   }
-  summary {
+  .group > summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -114,9 +114,6 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
     border: 0;
     cursor: pointer;
   }
-  li button:hover span {
-    color: #7c3d06;
-  }
   small {
     font-size: 1rem;
     line-height: 1.35;
@@ -125,19 +122,29 @@ const lasts = (silence: number) => (silence === 0 ? "none" : silence === 1 ? "on
   .long {
     grid-area: 1 / 2;
   }
-  label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 0.5rem;
-    margin-bottom: 0.4rem;
+  /* The paper makes room here, where elsewhere the dark does. */
+  .silence {
+    --deep: #f0dfba;
+    --flame: #b4590f;
+    --stone-ink-quiet: var(--ink-quiet);
+    width: fit-content;
+    margin-bottom: 0.5rem;
   }
-  select {
-    min-height: 2.75rem;
-    font: inherit;
+  .group {
+    transition: opacity 0.3s;
+  }
+  .silence[open] ~ .group {
+    opacity: 0.3;
+  }
+  .silence > summary {
+    padding-block: 0.7rem;
+    line-height: 1.35;
+  }
+  .silence .wick {
     color: #7c3d06;
-    background: none;
-    border: 0;
-    cursor: pointer;
+  }
+  .silence .panel {
+    top: 100%;
+    left: 6rem;
   }
 </style>

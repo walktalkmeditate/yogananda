@@ -42,9 +42,19 @@ export const SPEEDS = [1, 1.25, 1.5, 1.75, 2];
 
 /** When the voice can stop by itself, for whoever falls asleep to it. */
 export const UNTIL: [Until, string][] = [
-  ["never", "Read on, chapter after chapter"],
-  ["chapter", "Stop after this chapter"],
-  ...[15, 30, 45, 60].map((minutes): [Until, string] => [minutes, `Stop in ${minutes} minutes`]),
+  ["never", "Never, read on"],
+  ["chapter", "After this chapter"],
+  ...[15, 30, 45].map((minutes): [Until, string] => [minutes, `In ${minutes} minutes`]),
+  [60, "In an hour"],
+];
+
+/** How large the book's text can be. reading.css says how large that is. */
+export const TEXT_SIZES: [size: number, shown: string, said: string][] = [
+  [-1, "A", "Smaller"],
+  [0, "A", "As it is"],
+  [1, "A", "Larger"],
+  [2, "A", "Larger still"],
+  [3, "A", "Largest"],
 ];
 
 /** Where a sentence can be read in the book, if it is from it. */

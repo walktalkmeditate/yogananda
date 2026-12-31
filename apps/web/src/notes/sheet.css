@@ -36,18 +36,7 @@
   gap: 0 1.5rem;
 }
 .note-sheet button {
-  min-height: 2.75rem;
-  padding: 0;
-  font: inherit;
   color: var(--stone-ink-quiet);
-  text-decoration: underline #6f6c66;
-  text-underline-offset: 0.3em;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-.note-sheet button:hover {
-  text-decoration-color: var(--flame);
 }
 .note-sheet .ends button:first-child {
   color: var(--flame);
@@ -62,25 +51,11 @@
 }
 .note-sheet textarea {
   display: block;
-  width: 100%;
-  min-height: 7.5rem;
+  min-height: 6rem;
   max-height: 34dvh;
-  margin-top: 0.4rem;
-  padding: 0.7rem 0.85rem;
-  font: inherit;
-  /* Smaller, and an iPhone zooms in on it. */
-  font-size: 1.125rem;
   line-height: 1.5;
-  color: var(--stone-ink);
-  background: color-mix(in srgb, var(--stone-ink) 5%, transparent);
-  border: 1px solid var(--rule, #3b3733);
-  border-radius: 0.35rem;
-  resize: vertical;
+  resize: none;
   field-sizing: content;
-}
-.note-sheet textarea:focus {
-  border-color: var(--flame);
-  outline: none;
 }
 .note-sheet h2 {
   font-size: 1.25rem;
@@ -90,21 +65,9 @@
 .note-sheet h2 + blockquote {
   margin-top: 0.7rem;
 }
-.note-sheet input:not([type="radio"]) {
-  width: min(100%, 20rem);
+.note-sheet input.field {
+  max-width: 20rem;
   min-height: 2.75rem;
-  margin-top: 0.4rem;
-  padding: 0 0.85rem;
-  font: inherit;
-  font-size: 1.125rem;
-  color: var(--stone-ink);
-  background: color-mix(in srgb, var(--stone-ink) 5%, transparent);
-  border: 1px solid var(--rule, #3b3733);
-  border-radius: 0.35rem;
-}
-.note-sheet input:not([type="radio"]):focus {
-  border-color: var(--flame);
-  outline: none;
 }
 .note-sheet .quiet {
   margin-top: 0.3rem;
@@ -120,11 +83,6 @@
 }
 .note-sheet .offered:empty {
   display: none;
-}
-.note-sheet button:disabled {
-  color: var(--stone-ink-quiet);
-  text-decoration-color: transparent;
-  cursor: default;
 }
 
 /* What someone left: their sign, their words, and what to call them. */

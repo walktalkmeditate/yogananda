@@ -113,7 +113,10 @@ export class ListeningRoom {
   private showBar(): void {
     document.documentElement.dataset["listening"] = "";
     clearTimeout(this.hides);
-    this.hides = window.setTimeout(() => (document.documentElement.dataset["listening"] = "alone"), STAYS_MS);
+    this.hides = window.setTimeout(() => {
+      if (document.querySelector(".bar .choice[open]")) return this.showBar();
+      document.documentElement.dataset["listening"] = "alone";
+    }, STAYS_MS);
   }
 
   /** The first land is made at once, because the lamp stands before it, and each other one while the voice is on its way there. */

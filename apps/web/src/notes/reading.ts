@@ -12,7 +12,7 @@ sheet.innerHTML = `
   <form method="dialog">
     <div data-places></div>
     <p class="told" role="status" data-told></p>
-    <p class="ends"><button>Done</button></p>
+    <p class="ends"><button class="wick">Done</button></p>
   </form>`;
 document.body.append(sheet);
 closesFromOutside(sheet);
@@ -22,7 +22,7 @@ const [all, told] = [sheet.querySelector("[data-places]")!, sheet.querySelector(
 function reporting({ id, name }: Left): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "report";
+  button.className = "wick report";
   button.textContent = "Report";
   button.setAttribute("aria-label", `Report what ${name} left`);
   let isAsked = false;

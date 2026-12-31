@@ -1,0 +1,401 @@
+/* Everything that can be touched, on every page. Light reaches it, and nothing else happens to it. */
+@property --burnt {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --spark {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --light {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+:root {
+  /* The line under words that can be touched, the words once light has reached them, and the dark that choices rise from. */
+  --line: #6f6c66;
+  --lit: #fff0d2;
+  --deep: #0d0c0b;
+  scrollbar-color: #4a453e transparent;
+  caret-color: var(--flame);
+}
+::selection {
+  color: var(--lit);
+  background: rgb(242 162 74 / 0.34);
+}
+:is(button, summary, .deed, .glyph, .choice label) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* For whoever hears the page. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Words that can be touched. Their line is a wick: it burns from the left, with a spark at its end. */
+.wick {
+  --burns: 0%;
+  --burnt: var(--burns);
+  margin: 0;
+  padding: 0 0 0.14em;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  background:
+    radial-gradient(closest-side, rgb(255 240 210 / var(--spark)), rgb(242 162 74 / var(--spark)) 45%, transparent) var(--burnt) calc(100% + 2px) / 7px 6px no-repeat content-box,
+    linear-gradient(var(--flame), var(--flame)) 0 100% / var(--burnt) 1.5px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+  background-origin: padding-box;
+  background-clip: border-box;
+  border: 0;
+  cursor: pointer;
+  transition:
+    --burnt 0.55s cubic-bezier(0.22, 0.7, 0.3, 1),
+    color 0.3s;
+}
+/* A button of words alone has room around it for a finger, and its line stays under the words. */
+button.wick {
+  min-height: 2.75rem;
+  padding-block: 0.7rem;
+  line-height: 1.35;
+  background-origin: content-box;
+}
+/* Beside an icon, or in a list, words need no line until they are pointed at. */
+.bare {
+  --line: transparent;
+}
+:is(a, button, summary, label):is(:focus-visible, :active) .wick:not(.still),
+.wick:is(:focus-visible, :active) {
+  --burns: 100%;
+  color: var(--lit);
+}
+@media (hover: hover) {
+  :is(a, button, summary, label):hover .wick:not(.still),
+  .wick:hover {
+    --burns: 100%;
+    color: var(--lit);
+    animation: spark 0.55s;
+  }
+}
+.wick:disabled {
+  --burns: 0%;
+  --line: transparent;
+  color: var(--stone-ink-quiet);
+  cursor: default;
+}
+@keyframes spark {
+  12%,
+  70% {
+    --spark: 1;
+  }
+}
+
+/* Somewhere to write: no box, only a line to write on. Its wick burns while someone writes, and gives them light. */
+.field {
+  --burns: 0%;
+  --burnt: var(--burns);
+  --light: 0;
+  width: 100%;
+  padding: 0.6rem 0.2rem 0.55rem;
+  font: inherit;
+  /* Smaller, and an iPhone zooms in on it. */
+  font-size: 1.125rem;
+  color: var(--stone-ink);
+  background:
+    linear-gradient(var(--flame), var(--flame)) 0 100% / var(--burnt) 1.5px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat,
+    radial-gradient(50% 100% at 50% 100%, rgb(242 162 74 / var(--light)), transparent);
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  transition:
+    --burnt 0.9s cubic-bezier(0.22, 0.7, 0.3, 1),
+    --light 0.9s;
+}
+.field:focus {
+  --burns: 100%;
+  --light: 0.12;
+  outline: none;
+}
+
+/* What can be done: its icon, and words beside it. */
+.deed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  line-height: 1.3;
+  color: var(--stone-ink);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.deed[hidden] {
+  display: none;
+}
+.deed .icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  transition: scale 0.2s;
+}
+.deed .icon::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  background: radial-gradient(closest-side, rgb(242 162 74 / 0.34), transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transition:
+    opacity 0.35s,
+    scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.deed small {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--stone-ink-quiet);
+}
+.deed:is(:focus-visible, :active) .icon::before,
+.deed[aria-pressed="true"] .icon::before {
+  opacity: 1;
+}
+.deed:active .icon,
+.glyph:active svg {
+  scale: 0.93;
+}
+.deed[aria-pressed="true"] svg {
+  stroke: var(--flame);
+}
+.deed[aria-pressed="true"] {
+  color: var(--lit);
+}
+@media (hover: hover) {
+  .deed:hover .icon::before {
+    opacity: 1;
+  }
+}
+
+/* The one thing a page is for stands in lamplight. */
+.deed.first {
+  gap: 1rem;
+  margin-left: -0.6rem;
+  font-size: 1.3125rem;
+}
+.deed.first .icon {
+  width: 3.75rem;
+  height: 3.75rem;
+  color: var(--flame);
+}
+.first .icon::before,
+.glyph.first::before {
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(255 190 110 / 0.5), rgb(242 162 74 / 0.24) 46%, rgb(242 162 74 / 0.07) 74%, transparent);
+  opacity: 1;
+}
+.deed.first svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.deed.first:is(:focus-visible, :active) .icon::before,
+.glyph.first:is(:focus-visible, :active)::before {
+  scale: 1.22;
+}
+@media (hover: hover) {
+  .deed.first:hover .icon::before,
+  .glyph.first:hover::before {
+    scale: 1.22;
+  }
+}
+.glyph.first {
+  width: 3.5rem;
+  height: 3.5rem;
+  color: var(--flame);
+}
+.glyph.first svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+:is(.glyph, .deed, .wick):focus-visible {
+  outline-offset: 2px;
+  border-radius: 0.4rem;
+}
+.glyph:focus-visible {
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+/* A choice among a few. The dark makes room, the words rise out of it, and a flame stands by the one that holds. */
+.choice {
+  position: relative;
+}
+.choice > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.choice > summary::-webkit-details-marker {
+  display: none;
+}
+.choice[open] > summary {
+  color: var(--flame);
+}
+.choice[open] > summary::after {
+  display: none;
+}
+.choice .panel {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 0.9rem);
+  left: 0;
+  display: grid;
+  gap: 0.9rem;
+  width: max-content;
+  padding: 0.7rem 1.4rem 0.6rem 1rem;
+  color: var(--stone-ink-quiet);
+  text-shadow: none;
+  background: var(--deep);
+  border-radius: 1rem;
+  box-shadow: 0 0 1.4rem 0.9rem var(--deep);
+  animation: rises 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.choice.below .panel {
+  top: calc(100% + 0.7rem);
+  bottom: auto;
+}
+.choice.from-right .panel {
+  right: 0;
+  left: auto;
+}
+.choices {
+  --tall: 2.5rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  padding: 0 0 0.15rem;
+  font-size: 1rem;
+}
+.choices .all {
+  position: relative;
+  display: grid;
+}
+.choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--tall);
+  padding-left: 1.7rem;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: rises 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation-delay: calc(var(--n) * 34ms);
+}
+.choices label:has(:checked) {
+  color: var(--lit);
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.choices input:focus-visible + .wick {
+  --burns: 100%;
+  color: var(--lit);
+}
+.choices .here {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1rem;
+  height: var(--tall);
+  fill: var(--flame);
+  overflow: visible;
+  translate: 0 calc(var(--at) * var(--tall));
+  transition: translate 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
+  pointer-events: none;
+}
+.choices .here path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 4px rgb(242 162 74 / 0.75));
+  animation: flickers 2.6s infinite ease-in-out;
+}
+/* Side by side, with the flame over the one that holds. */
+.choices.across {
+  --wide: 2.6rem;
+}
+.choices.across .all {
+  grid-auto-columns: var(--wide);
+  grid-auto-flow: column;
+  padding-top: 1.1rem;
+}
+.choices.across label {
+  align-items: baseline;
+  justify-content: center;
+  padding: 0;
+}
+.choices.across .here {
+  width: var(--wide);
+  height: 1.15rem;
+  translate: calc(var(--at) * var(--wide)) 0;
+}
+@keyframes rises {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+    filter: blur(3px);
+  }
+}
+@keyframes flickers {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  31% {
+    transform: scale(0.94, 1.1) skewX(-2deg);
+  }
+  58% {
+    transform: scale(1.05, 0.93) skewX(2.5deg);
+  }
+  80% {
+    transform: scale(0.97, 1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wick,
+  .field,
+  .deed .icon,
+  .deed .icon::before,
+  .choices .here {
+    transition: none;
+  }
+  .wick:hover,
+  :is(a, button, summary, label):hover .wick,
+  .choice .panel,
+  .choices label,
+  .choices .here path {
+    animation: none !important;
+  }
+}

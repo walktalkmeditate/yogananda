@@ -2,6 +2,9 @@
 .letter {
   --ink: #2d2013;
   --ink-quiet: #6b5538;
+  /* By a lamp held over paper. */
+  --line: rgb(107 85 56 / 0.5);
+  --lit: #7c3d06;
   width: min(38rem, calc(100vw - 1.5rem));
   max-height: calc(100svh - 1rem);
   margin: auto;
@@ -81,18 +84,12 @@
   color: var(--ink-quiet);
   text-align: center;
 }
-.letter .from a {
-  display: inline-block;
-  padding: 0.6rem 0;
-  color: inherit;
-  text-decoration: none;
+.letter .from {
+  margin-bottom: 0.35rem;
 }
-.letter .from a[href] {
-  text-decoration: underline rgb(107 85 56 / 0.5);
-  text-underline-offset: 0.3em;
-}
-.letter .from a[href]:hover {
-  text-decoration-color: #7c3d06;
+.letter .from a:not([href]) {
+  --line: transparent;
+  cursor: auto;
 }
 .letter .occasion {
   color: var(--ink);
@@ -111,16 +108,12 @@
   justify-items: center;
 }
 .letter .fold {
-  min-height: 2.75rem;
+  --line: rgb(240 230 210 / 0.35);
+  --lit: #fff0d2;
   margin-top: 0.4rem;
-  padding: 0 1.25rem;
-  font: inherit;
   font-size: 1.0625rem;
   color: #f0e6d2;
   text-shadow: var(--over-scene);
-  background: none;
-  border: 0;
-  cursor: pointer;
 }
 .letter :is(.foot, form) {
   transition: opacity 0.35s;

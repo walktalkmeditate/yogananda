@@ -1,5 +1,6 @@
 import { Dusk, NOTE, onItsOwn, sentenceAt, sentenceToSave, timeLeft, unsave, type Saved, type Until } from "@yogananda/core";
 import { Behind } from "../chants/behind.ts";
+import { Choice, letItClose } from "../controls/choice.ts";
 import { rename } from "../icons/names.ts";
 import { type Heard, ListeningRoom } from "../listen/listening-room.ts";
 import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
@@ -20,6 +21,7 @@ let leaf = leafOf(find("main"));
 const idOf = (sentence: HTMLElement): string => `${leaf.id}.${sentence.id}`;
 const wordsOf = (sentence: HTMLElement): string => sentence.textContent!;
 const pageOf = (sentence: HTMLElement): string => `${location.pathname}#${sentence.id}`;
+const wordsIn = (deed: HTMLElement): HTMLElement => deed.querySelector("[data-words]")!;
 const say = (words: string): void => void (find("[data-said]").textContent = words);
 
 /** The sentence the lamp stands by. */
@@ -66,7 +68,6 @@ const saveIt = find<HTMLButtonElement>("[data-save]");
 const shareIt = find("[data-share]");
 const hearIt = find<HTMLButtonElement>("[data-hear]");
 const findIt = find("[data-find]");
-const speedIs = find<HTMLSelectElement>("[data-speed]");
 const writeIt = find<HTMLButtonElement>("[data-write]");
 const toBeSaved = (sentence: HTMLElement) => sentenceToSave({ id: idOf(sentence), text: wordsOf(sentence) }, leaf.from);
 /** What is saved of this sentence: alone, or among others that a note is about. One with a note comes first. */
@@ -129,13 +130,13 @@ find("[data-on]").addEventListener("click", () => step(1));
 find("[data-close]").addEventListener("click", putDown);
 addEventListener("keydown", (event) => {
   const at = event.target as Element;
-  if (bar.hidden || at.closest?.("select") || document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (bar.hidden || document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") {
     event.preventDefault();
     if (listening.isOpen) leaveTheRoom();
     else putDown();
   }
-  if (at === along) return;
+  if (at instanceof HTMLInputElement) return;
   if (event.key === "ArrowRight") step(1);
   if (event.key === "ArrowLeft") step(-1);
 });
@@ -181,20 +182,25 @@ hearIt.addEventListener("click", () => {
   if (!isInView(now)) goTo(now);
   void speakFrom(now);
 });
-speedIs.value = String(speed());
-if (!speedIs.value) speedIs.value = "1";
-voice.speed = Number(speedIs.value);
-speedIs.addEventListener("change", () => {
-  voice.speed = Number(speedIs.value);
-  keepSpeed(Number(speedIs.value));
+for (const panel of bar.querySelectorAll<HTMLDetailsElement>(".choice")) letItClose(panel);
+const speedIs = new Choice(find("[data-choices=speed]"), (times) => {
+  keepSpeed(Number(times));
+  setSpeed();
   showAlong();
 });
+function setSpeed(): void {
+  voice.speed = Number(speedIs.value);
+  find("[data-speed-shown]").textContent = speedIs.words;
+}
+speedIs.value = String(speed());
+setSpeed();
 
 /** The lamp waits partway, so that is where the voice goes on. After the last sentence there is nothing left to hear. */
 const isPartway = (): boolean => now !== leaf.sentences[0] && now !== leaf.sentences.at(-1);
 function showWhole(): void {
-  const whole = leaf.main.querySelector("[data-whole]");
-  if (whole) whole.textContent = isListening() ? "Stop" : isPartway() ? "Hear on from your lamp" : "Hear the chapter";
+  const whole = leaf.main.querySelector<HTMLElement>("[data-whole]");
+  whole?.toggleAttribute("data-speaking", isListening());
+  if (whole) wordsIn(whole).textContent = isListening() ? "Stop" : isPartway() ? "Hear on from your lamp" : "Hear the chapter";
 }
 function hearWhole(): void {
   if (isListening()) return voice.hush();
@@ -225,7 +231,10 @@ addEventListener("click", ({ target }) => {
 /* ---- How far along the voice is, and when it stops ---- */
 
 const along = find<HTMLInputElement>("[data-along]");
-const untilIs = find<HTMLSelectElement>("[data-until]");
+const [moon, untilIs] = [
+  find("[data-opens=until] summary"),
+  new Choice(find("[data-choices=until]"), (until) => setDusk(until === "never" || until === "chapter" ? until : Number(until))),
+];
 let dusk = new Dusk("never");
 let heardAt = 0;
 /** Whether the voice has stopped for the night, and the page is dark until it is touched. */
@@ -274,12 +283,11 @@ along.addEventListener("change", () => {
 function setDusk(until: Until): void {
   dusk = new Dusk(until);
   untilIs.value = String(until);
-  untilIs.parentElement!.toggleAttribute("data-speaking", until !== "never");
-  rename(untilIs.parentElement!, until === "never" ? "When to stop" : untilIs.selectedOptions[0]!.text);
+  moon.toggleAttribute("data-speaking", until !== "never");
+  rename(moon, until === "never" ? "When to stop" : `Stops ${untilIs.words.toLowerCase()}`);
   showDusk();
   showAlong();
 }
-untilIs.addEventListener("change", () => setDusk(untilIs.value === "never" || untilIs.value === "chapter" ? untilIs.value : Number(untilIs.value)));
 
 /** The lamp goes down before the voice stops, and the page with it. */
 const lowered = (): number => (isNight ? 1 : isSpeaking() ? dusk.lowered(leftHere()) : 0);
@@ -427,11 +435,13 @@ async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
   const button = main.querySelector<HTMLButtonElement>("[data-keep]");
   isHere = false;
   if (!button || !recording || !canKeep()) return;
-  const offer = button.textContent!;
+  const words = wordsIn(button);
+  const offer = words.textContent!;
   let askedAt = -Infinity;
   let kept = false;
   const show = (): void => {
-    button.textContent = kept ? "Kept on this device" : offer;
+    words.textContent = kept ? "Kept on this device" : offer;
+    words.removeAttribute("style");
     button.setAttribute("aria-pressed", String(kept));
   };
   /** The voice may have turned to another chapter by the time this one is kept. */
@@ -446,7 +456,7 @@ async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
     if (kept) {
       if (performance.now() - askedAt > SURE_WITHIN_MS) {
         askedAt = performance.now();
-        button.textContent = "Press again to let it go";
+        words.textContent = "Press again to let it go";
         setTimeout(show, SURE_WITHIN_MS);
         return;
       }
@@ -455,10 +465,14 @@ async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
     }
     button.ariaDisabled = "true";
     try {
-      await keepChapter(recording, pageAt(number), (share) => (button.textContent = `Keeping it, ${Math.round(share * 100)}%`));
+      await keepChapter(recording, pageAt(number), (share) => {
+        words.textContent = `Keeping it, ${Math.round(share * 100)}%`;
+        words.style.setProperty("--burns", `${share * 100}%`);
+      });
       tell(true);
     } catch {
-      button.textContent = "It couldn’t be kept. Try again.";
+      words.textContent = "It couldn’t be kept. Try again.";
+      words.removeAttribute("style");
     }
     button.ariaDisabled = "false";
   });
@@ -553,5 +567,6 @@ const burn = (at: number) => {
   if (isSpeaking()) follow();
   sayThere();
   lamp.burn(seconds, voice.level, lowered());
+  hearIt.style.setProperty("--voice", voice.level.toFixed(2));
 };
 requestAnimationFrame(burn);

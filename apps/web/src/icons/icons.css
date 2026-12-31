@@ -21,18 +21,26 @@
   display: none;
 }
 .glyph svg {
-  grid-area: 1 / 1;
   width: 1.625rem;
   height: 1.625rem;
+}
+:is(.glyph, .deed) svg {
+  grid-area: 1 / 1;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
-  transition: stroke 0.3s;
+  transition:
+    stroke 0.3s,
+    scale 0.2s;
 }
-.glyph .fire {
+.deed svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+:is(.glyph, .deed) .fire {
   fill: var(--flame);
   stroke: none;
 }
@@ -106,7 +114,7 @@
 }
 .glyph[data-inside] .icon-place,
 .glyph:not([data-inside]) .icon-book:not(:only-child),
-.glyph[data-speaking] .icon-hear,
-.glyph:not([data-speaking]) .icon-stop {
+:is(.glyph, .deed)[data-speaking] .icon-hear,
+:is(.glyph, .deed):not([data-speaking]) .icon-stop {
   display: none;
 }

@@ -1,4 +1,5 @@
 ---
+import Deed from "../controls/Deed.astro";
 import Page from "../layouts/Page.astro";
 import Ways from "../layouts/Ways.astro";
 ---
@@ -8,7 +9,7 @@ import Ways from "../layouts/Ways.astro";
   <main>
     <h1>No signal here</h1>
     <p>This page needs one the first time you open it. The altar, the year, what you saved and every chapter you have opened before are on this device.</p>
-    <p><a href="/">Go to the altar</a></p>
+    <Deed icon="altar" first href="/">Go to the altar</Deed>
   </main>
 </Page>
 
@@ -26,13 +27,5 @@ import Ways from "../layouts/Ways.astro";
     font-size: clamp(2rem, 6vw, 2.8rem);
     font-weight: 600;
     line-height: 1.2;
-  }
-  main a {
-    display: inline-grid;
-    place-items: center;
-    min-height: 2.75rem;
-    color: inherit;
-    text-decoration-color: var(--flame);
-    text-underline-offset: 0.3em;
   }
 </style>
