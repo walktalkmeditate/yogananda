@@ -8,7 +8,8 @@ import type { Spot3, Touch } from "./land.ts";
 
 export type SheetName = keyof typeof sheets;
 
-const files = import.meta.glob<string>("../../lands/*.webp", { eager: true, query: "?url", import: "default" });
+/* The listening room's own photographs are kept out of this, or every altar would fetch them for when there is no signal. */
+const files = import.meta.glob<string>(["../../lands/*.webp", "!../../lands/room-*.webp"], { eager: true, query: "?url", import: "default" });
 
 /** How a photograph stands in the window: the eye's own height there, and which part of the photograph is seen where. */
 export interface Placing {
@@ -134,8 +135,8 @@ void main() {
     this.mesh.renderOrder = how.order;
   }
 
-  static async of(name: SheetName, how: Making): Promise<Sheet> {
-    return new Sheet(name, await photographAt(files[`../../lands/${name}.webp`]!), how);
+  static async of(name: SheetName, how: Making, photograph = photographAt(files[`../../lands/${name}.webp`]!)): Promise<Sheet> {
+    return new Sheet(name, await photograph, how);
   }
 
   /** Stands it where the window's shape asks for it. */

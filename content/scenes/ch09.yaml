@@ -1,0 +1,67 @@
+# What is seen while chapter 9 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# Calcutta, late in the afternoon. A boy disturbs a saint at his prayers, and begs him to speak for him.
+- { from: b1.u1, place: dark, hour: 16.6 }
+- { from: b2.u2, seen: mmahasaya }
+- { from: b3.u1, seen: nobody, place: street }
+- { from: b3.u3, hour: 17.4, over: 60 }
+- { from: b8.u1, seen: mmahasaya }
+- { from: b10.u1, seen: nobody }
+
+# Down the long stairway, in the house where his mother died.
+- { from: b12.u2, seen: mother }
+
+# In the attic until ten o'clock, and what comes to him there.
+- { from: b13.u1, seen: nobody, hour: 22, over: 14 }
+- { from: b13.u2, inward: 0.8, over: 8 }
+- { from: b13.u3, inward: 1, light: 0.9, over: 7 }
+- { from: b16.u1, light: 0, over: 5 }
+
+# The next morning, hardly after sunrise.
+- { from: b17.u1, inward: 0, hour: 31, over: 9 }
+- { from: b22.u1, seen: mmahasaya }
+- { from: b25.u1, seen: nobody }
+
+# His small school, and the late afternoons with him.
+- { from: b25.u3, hour: 36, over: 50 }
+- { from: b27.u1, hour: 41, over: 15 }
+- { from: b28.u2, hour: 42, over: 14 }
+- { from: b28.u4, seen: mmahasaya }
+- { from: b30.u1, seen: nobody, hour: 47, over: 15 }
+
+# By boat to Dakshineswar in the morning, and the tamarisk grove.
+- { from: b31.u1, place: hooghly, hour: 54.4, over: 3 }
+- { from: b31.u2, hour: 56, over: 60 }
+- { from: b32.u4, inward: 0.7, over: 8 }
+- { from: b32.u5, inward: 1, light: 0.35, over: 6 }
+- { from: b33.u2, inward: 0, light: 0, hour: 57.5, over: 8 }
+- { from: b34.u1, seen: mmahasaya }
+- { from: b35.u1, seen: nobody }
+
+# An evening walk near his school, and the man who talks too much.
+- { from: b36.u1, place: street, hour: 65.4, over: 3 }
+- { from: b36.u2, hour: 66.2, over: 60 }
+
+# Another day, by the Howrah station.
+- { from: b39.u1, hour: 82, over: 12 }
+- { from: b40.u2, seen: mmahasaya }
+
+# The dull lecture, from which the lights are sent away.
+- { from: b42.u1, seen: nobody, hour: 88.2, over: 16 }
+- { from: b44.u1, place: dark }
+- { from: b45.u3, seen: mmahasaya }
+- { from: b47.u1, seen: nobody }
+
+# A soft blow over the heart. The city goes by without a sound, and then there is a light in all of it, until the second blow.
+- { from: b48.u1, place: street, hour: 88.8, over: 1 }
+- { from: b49.u6, color: 1, melts: 0.24, over: 14 }
+- { from: b51.u3, color: 0, melts: 0, over: 1.5 }
+- { from: b52.u1, seen: mmahasaya }
+
+# They walk away into the evening, and it is morning again.
+- { from: b53.u1, seen: nobody, hour: 90, over: 12 }
+- { from: b53.u2, hour: 92, over: 8 }
+- { from: b53.u3, hour: 102.4, over: 8 }
+- { from: b53.u4, seen: mmahasaya }
+- { from: b54.u1, place: dark }
+- { from: b54.u2, seen: nobody }

@@ -1,0 +1,77 @@
+# What is seen while chapter 32 is read. README.md says how scenes are written, and what each thing means.
+
+# A verse is read, and then it is a sunny morning on a balcony by the river.
+- { from: b1.u1, place: dark, hour: 8.4 }
+- { from: b1.u2, seen: jesus }
+- { from: b2.u1, seen: nobody, place: hooghly }
+- { from: b3.u1, hour: 9.8, over: 90 }
+- { from: b3.u2, seen: sri-yukteswar }
+- { from: b3.u6, seen: nobody }
+- { from: b5.u2, seen: sri-yukteswar }
+- { from: b6.u1, seen: nobody }
+
+# It grows dark for the story. "Midnight and dawn": both go by over Benares.
+- { from: b6.u2, place: dark }
+- { from: b7.u1, place: benares, hour: 24, over: 1 }
+- { from: b7.u2, hour: 29.6, over: 15 }
+- { from: b8.u1, hour: 32.5, over: 30 }
+- { from: b8.u5, seen: lahiri-mahasaya }
+- { from: b10.u1, seen: nobody, hour: 35, over: 40 }
+
+# Rama dies at noon.
+- { from: b14.u1, hour: 36, over: 35 }
+- { from: b15.u3, inward: 1, over: 7 }
+- { from: b16.u4, inward: 0, hour: 37, over: 5 }
+- { from: b17.u2, seen: lahiri-mahasaya }
+
+# The afternoon and the night, in unbroken silence.
+- { from: b19.u3, seen: nobody, hour: 53.4, over: 14 }
+- { from: b20.u2, seen: lahiri-mahasaya }
+
+# He points to a small oil lamp. There is nothing else to see but the one that burns here.
+- { from: b20.u4, seen: nobody, place: dark }
+- { from: b22.u3, place: benares, hour: 54.2, over: 1 }
+- { from: b23.u1, inward: 0.8, over: 5 }
+
+# The seventh drop. The colors of life come back with him.
+- { from: b24.u1, inward: 0, color: 1, hour: 55, over: 2.5 }
+- { from: b25.u1, seen: lahiri-mahasaya, moonlight: 1, over: 2 }
+- { from: b26.u1, seen: nobody, moonlight: 0, over: 5 }
+- { from: b27.u1, seen: lahiri-mahasaya }
+- { from: b29.u1, seen: nobody, hour: 57, over: 60 }
+
+# Back on the balcony.
+- { from: b32.u1, place: hooghly, hour: 58.4, color: 0, over: 2 }
+- { from: b34.u1, seen: sri-yukteswar }
+- { from: b35.u1, seen: nobody, hour: 60, over: 70 }
+- { from: b37.u1, seen: lahiri-mahasaya }
+- { from: b38.u1, seen: nobody }
+
+# The year 1945. The sun keeps its course, goes down, and leaves the sky to the stars.
+- { from: b39.u1, place: dark }
+- { from: b40.u1, place: sea, hour: 64.4, over: 1 }
+- { from: b40.u2, hour: 67.2, over: 26 }
+- { from: b41.u1, hour: 69, over: 40 }
+
+# A land that has outlived its neighbors: the old city, before the sun and after it.
+- { from: b42.u1, place: benares, hour: 76, over: 2 }
+- { from: b43.u1, hour: 78.8, over: 70 }
+- { from: b45.u1, place: dark, seen: lahiri-mahasaya }
+- { from: b46.u1, seen: nobody }
+
+# His childhood in a village of Bengal. The river takes the house as the day ends.
+- { from: b47.u1, place: village, hour: 77.8, over: 1 }
+- { from: b47.u3, hour: 81, over: 55 }
+- { from: b49.u1, hour: 90.6, over: 22 }
+- { from: b49.u3, place: dark }
+
+# The years in Benares.
+- { from: b50.u1, place: benares, hour: 102.2, over: 1 }
+- { from: b51.u1, hour: 106, over: 70 }
+- { from: b54.u1, hour: 115.4, over: 60 }
+
+# "The ash-hidden flame": the sun comes up over Babaji's mountains.
+- { from: b56.u1, place: himalaya, hour: 125.5, over: 2 }
+- { from: b56.u2, hour: 126.8, over: 20 }
+- { from: b56.u4, seen: babaji }
+- { from: b57.u2, seen: nobody, hour: 129, over: 36 }

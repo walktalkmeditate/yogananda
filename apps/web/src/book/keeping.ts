@@ -4,6 +4,8 @@ import type { Recording } from "./leaf.ts";
 const [SHELF, READ] = ["voice", "read"];
 const MADE = "X-Made";
 const WAITS_MS = 20_000;
+/** A page that turns to one chapter after another loads more than a browser remembers unasked. */
+performance.setResourceTimingBufferSize(2000);
 
 export const canKeep = (): boolean => import.meta.env.PROD && "serviceWorker" in navigator && "caches" in window;
 
@@ -59,16 +61,17 @@ async function fetchWhole(address: string, came: (share: number) => void): Promi
   return new Blob(pieces);
 }
 
-/** Keeps a chapter on this device: its recording, its page and whatever that needs. */
-export async function keepChapter({ address, made }: Recording, page: string, came: (share: number) => void): Promise<void> {
+/** Keeps a chapter on this device: its recording, its page and whatever that needs, with the `places` of its listening room. */
+export async function keepChapter({ address, made }: Recording, page: string, places: Promise<string[]>, came: (share: number) => void): Promise<void> {
   await untilAnswering();
   const [sound, levels] = [await fetchWhole(address, came), await fetch(levelsOf(address))];
   if (!levels.ok) throw new Error(`${levelsOf(address)}: ${levels.status}`);
   const read = await caches.open(READ);
   await read.add(page);
+  const seen = await places;
   /* What the page has loaded so far, its pictures, and the faces that wait for the listening room. */
   const pictures = [document, ...[...document.querySelectorAll("template")].map(({ content }) => content)].flatMap((part) => [...part.querySelectorAll("img")].map(({ src }) => src));
-  const addresses = [...performance.getEntriesByType("resource").map(({ name }) => name), ...pictures].map((name) => new URL(name, location.origin));
+  const addresses = [...performance.getEntriesByType("resource").map(({ name }) => name), ...pictures, ...seen].map((name) => new URL(name, location.origin));
   const files = new Set(addresses.filter(({ origin, pathname }) => origin === location.origin && pathname.startsWith("/_astro/")).map(({ pathname }) => pathname));
   for (const file of files) if (!(await caches.match(file))) await read.add(file);
   const shelf = await caches.open(SHELF);

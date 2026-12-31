@@ -1,0 +1,57 @@
+# What is seen while chapter 17 is read. README.md says what each thing means, and ch34.yaml is the example.
+# The doctor, his son and Sasi have no picture, so they are only heard.
+
+- { from: b1.u1, place: dark, hour: 17 }
+- { from: b1.u2, place: street }
+
+# The doctor's one visit to Serampore, and what was seen in him.
+- { from: b3.u1, place: hooghly, hour: 34, over: 3 }
+- { from: b4.u1, seen: sri-yukteswar }
+- { from: b7.u1, seen: nobody }
+- { from: b10.u1, seen: sri-yukteswar }
+
+# Calcutta. The weeks go by as they were foretold.
+- { from: b11.u1, seen: nobody, place: street, hour: 57, over: 3 }
+- { from: b13.u2, hour: 82, over: 14 }
+- { from: b15.u2, hour: 106, over: 7 }
+
+# Six months later he stops by in the evening, and he is well. The next morning he is dead.
+- { from: b17.u2, hour: 114, over: 8 }
+- { from: b19.u1, hour: 128, over: 6 }
+- { from: b20.u1, place: dark }
+- { from: b20.u2, seen: sri-yukteswar }
+
+# Sasi, who laughs at every warning, week after week.
+- { from: b21.u1, seen: nobody, place: hooghly, hour: 8, over: 1 }
+- { from: b23.u1, seen: sri-yukteswar }
+- { from: b24.u1, seen: nobody }
+- { from: b28.u1, hour: 41, over: 14 }
+
+# A year later, ten in the morning, in a house in Calcutta. An hour goes by in silence.
+- { from: b29.u1, place: street, hour: 58, over: 3 }
+- { from: b36.u1, seen: sri-yukteswar }
+- { from: b37.u1, seen: nobody, hour: 59, over: 12 }
+- { from: b38.u1, seen: sri-yukteswar }
+- { from: b39.u1, seen: nobody }
+
+# The evening he isn't expected to outlive. His guru is asked once more, and his eyes look into another world.
+- { from: b41.u2, hour: 90.3, over: 9 }
+- { from: b42.u3, place: dark, seen: sri-yukteswar }
+- { from: b44.u1, hour: 95 }
+
+# That same night Sasi sits up and drinks milk. Color comes back with his life, and then it is morning.
+- { from: b45.u1, seen: nobody, place: street }
+- { from: b45.u2, color: 1, over: 8 }
+- { from: b47.u1, hour: 103.5, over: 10 }
+- { from: b48.u1, color: 0, over: 10 }
+
+# The examinations are near. He flees to the sea, and comes back to his books for a week of days and nights.
+- { from: b51.u2, place: sea, hour: 113, over: 3 }
+- { from: b53.u1, place: street, hour: 140, over: 3 }
+- { from: b53.u5, hour: 178, over: 14 }
+
+# Serampore is to have its college.
+- { from: b55.u1, place: hooghly, hour: 185, over: 3 }
+- { from: b57.u1, seen: sri-yukteswar }
+- { from: b58.u1, seen: nobody, hour: 209, over: 11 }
+- { from: b60.u1, seen: sri-yukteswar }

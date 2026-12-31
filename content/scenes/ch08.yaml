@@ -1,0 +1,47 @@
+# What is seen while chapter 8 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 15 }
+- { from: b2.u1, place: street, hour: 15.2, over: 1 }
+- { from: b4.u1, hour: 16.6, over: 42 }
+
+# The next day, at the scientist's home.
+- { from: b6.u1, hour: 33.4, over: 9 }
+- { from: b6.u3, seen: bose }
+- { from: b7.u2, seen: nobody }
+- { from: b7.u3, hour: 35.6, over: 130 }
+
+# His institute opens. The day goes by with his speech.
+- { from: b13.u1, hour: 57.6, over: 10 }
+- { from: b14.u1, hour: 66.2, over: 430 }
+- { from: b15.u1, seen: bose }
+- { from: b15.u3, seen: nobody }
+- { from: b17.u3, seen: bose }
+- { from: b18.u1, seen: nobody }
+- { from: b20.u4, inward: 0.6, over: 6 }
+- { from: b21.u1, inward: 0, over: 6 }
+- { from: b23.u2, seen: bose }
+- { from: b24.u1, seen: nobody }
+- { from: b24.u2, hour: 81.6, over: 9 }
+
+# His laboratory, dark for the shadow of a fern.
+- { from: b26.u1, place: dark }
+
+# Great trees, and the colors of life rise in them with the sap.
+- { from: b30.u1, place: country, hour: 8, over: 1 }
+- { from: b30.u2, hour: 9.4, over: 65 }
+- { from: b30.u4, color: 0.6, over: 22 }
+- { from: b30.u7, color: 1, over: 7 }
+
+# The piece of tin, and the instruments.
+- { from: b31.u1, place: dark, color: 0 }
+- { from: b37.u1, seen: bose }
+
+# He goes home through the evening.
+- { from: b38.u1, seen: nobody, place: street, hour: 17.4, over: 1 }
+- { from: b39.u1, hour: 19.4, over: 65 }
+- { from: b41.u1, place: dark }
+
+# Tagore's lines to his friend. "Rise! Awake!" and the sun comes up over the same trees.
+- { from: b45.u1, seen: tagore }
+- { from: b46.u1, seen: nobody, place: country, hour: 5.3, over: 1 }
+- { from: b46.u2, hour: 7, over: 72 }

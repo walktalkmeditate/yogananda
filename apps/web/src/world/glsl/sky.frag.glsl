@@ -92,7 +92,7 @@ void main() {
   vec3 gold;
   vec3 c = clearSky(d, gold) * (1.0 - 0.6 * uStarry);
   float moonCovers;
-  vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82) * uSeen;
+  vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82) * uSeen * (1.0 - uCovered);
   c += night(d) * uStars * (1.0 - moonCovers) + lune;
 
   /* Clouds on a sheet high over the land. They billow, and are lit from the side the sun is on. */
@@ -114,7 +114,7 @@ void main() {
       gold = gold * (1.0 - 0.6 * thick) + uGlow * thick * (1.0 - shaded) * (0.36 + 1.1 * near) * exp(-d.y * 2.2) * uLow + uGlow * rim * thick * 1.6;
     }
   }
-  float disc = smoothstep(0.99975, 0.99988, dot(d, uSun)) * smoothstep(-0.02, 0.01, d.y);
+  float disc = smoothstep(0.99975, 0.99988, dot(d, uSun)) * smoothstep(-0.02, 0.01, d.y) * (1.0 - uCovered) * uSeen;
   gold += mix(vec3(1.0, 0.9, 0.75), normalize(uGlow + 1e-4) * 1.5, uLow) * disc * 9.0;
   vec3 seen = silver(c) + golden(gold);
   gl_FragColor = vec4(mix(seen, haze(d), exp(-max(d.y, 0.0) * 34.0) * 0.9 * (1.0 - 0.8 * uStarry)), 1.0);

@@ -1,0 +1,39 @@
+# What is seen while chapter 38 is read. README.md says how scenes are written, and what each thing means.
+
+# In Luther Burbank's garden.
+- { from: b1.u1, place: dark, hour: 9.4 }
+- { from: b1.u2, place: california }
+- { from: b2.u1, seen: burbank }
+- { from: b3.u1, seen: nobody, hour: 11, over: 60 }
+- { from: b7.u1, hour: 14, over: 100 }
+- { from: b13.u1, seen: burbank }
+- { from: b14.u1, seen: nobody, hour: 17.6, over: 36 }
+
+# His little book, read that night.
+- { from: b15.u1, place: dark }
+
+# Another morning, and a drive through the little town.
+- { from: b17.u1, place: california, hour: 33, over: 1 }
+- { from: b19.u1, seen: burbank }
+- { from: b20.u1, seen: nobody, hour: 36, over: 90 }
+- { from: b25.u1, seen: burbank }
+- { from: b26.u1, seen: nobody }
+- { from: b27.u1, hour: 40.4, over: 44 }
+
+# "Behold a man in whom there is no guile."
+- { from: b31.u2, seen: burbank }
+- { from: b31.u4, seen: nobody, hour: 42.6, over: 28 }
+
+# He has died. A rite is held around his picture.
+- { from: b32.u1, place: dark }
+- { from: b33.u1, seen: burbank }
+
+# "Walking her dawns": the sun comes up in the colors of a garden.
+- { from: b34.u1, seen: nobody, place: california, hour: 53.4, color: 1, over: 1 }
+- { from: b34.u2, hour: 55, over: 15 }
+- { from: b35.u1, hour: 57, over: 36 }
+
+# His letter.
+- { from: b37.u1, color: 0, over: 10 }
+- { from: b41.u1, seen: burbank }
+- { from: b42.u1, seen: nobody, hour: 66.2, over: 54 }

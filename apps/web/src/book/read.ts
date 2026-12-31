@@ -483,7 +483,7 @@ async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
     }
     button.ariaDisabled = "true";
     try {
-      await keepChapter(recording, pageAt(number), (share) => {
+      await keepChapter(recording, pageAt(number), ListeningRoom.filesOf(main), (share) => {
         words.textContent = `Keeping it, ${Math.round(share * 100)}%`;
         words.style.setProperty("--burns", `${share * 100}%`);
       });

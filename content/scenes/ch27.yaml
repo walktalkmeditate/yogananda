@@ -1,0 +1,68 @@
+# What is seen while chapter 27 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# "Both are necessary." The river at Serampore, in the late afternoon.
+- { from: b1.u1, place: dark, hour: 16, over: 1 }
+- { from: b2.u1, place: hooghly }
+- { from: b4.u2, seen: sri-yukteswar }
+- { from: b5.u1, seen: nobody }
+- { from: b5.u3, inward: 0.85, over: 5 }
+- { from: b6.u1, inward: 0 }
+- { from: b10.u1, seen: sri-yukteswar }
+- { from: b11.u1, seen: nobody, place: dark }
+
+# The first seven children, and then Ranchi.
+- { from: b11.u4, hour: 7 }
+- { from: b11.u5, place: village }
+- { from: b12.u3, seen: ranchi }
+- { from: b13.u1, seen: nobody, hour: 9, over: 60 }
+- { from: b16.u1, hour: 12, over: 60 }
+
+# Father comes with his blessing.
+- { from: b18.u1, hour: 15.5, over: 16 }
+- { from: b19.u1, seen: father1 }
+- { from: b19.u3, seen: nobody }
+
+# The fawn: its caress at the light of dawn, the evening it is ill, the hours until two, and the dream.
+- { from: b20.u2, hour: 21, over: 12 }
+- { from: b20.u4, hour: 30.4, over: 9 }
+- { from: b21.u1, hour: 33, over: 14 }
+- { from: b21.u3, hour: 42.6, over: 11 }
+- { from: b22.u2, inward: 0.8, over: 4 }
+- { from: b22.u3, inward: 0, hour: 46, over: 7 }
+- { from: b23.u2, inward: 1, hour: 50 }
+- { from: b26.u1, inward: 0, over: 1.5 }
+
+# All sorrow leaves him, and it is morning.
+- { from: b28.u3, hour: 53.4, over: 16 }
+- { from: b29.u1, hour: 54.6, over: 30 }
+
+# What the school has become, and its first great guest.
+- { from: b30.u1, seen: teachers }
+- { from: b30.u3, seen: nobody, hour: 57, over: 40 }
+- { from: b32.u2, seen: pranabananda }
+- { from: b32.u3, seen: nobody, hour: 66.4, over: 18 }
+- { from: b36.u1, seen: pranabananda }
+- { from: b37.u2, seen: nobody }
+
+# With Father at the saint's house in Calcutta. The evening of a life.
+- { from: b38.u1, place: street, hour: 81 }
+- { from: b41.u1, hour: 85, over: 30 }
+- { from: b43.u1, seen: pranabananda }
+- { from: b44.u1, seen: nobody, hour: 88, over: 30 }
+- { from: b47.u1, hour: 90.4, over: 60 }
+
+# What his disciple Sanandan tells: a hermitage below the mountains, and a feast for thousands.
+- { from: b49.u1, place: dark }
+- { from: b50.u1, hour: 8 }
+- { from: b50.u2, place: country }
+- { from: b52.u1, hour: 13, over: 14 }
+- { from: b53.u1, hour: 17.2, over: 60 }
+- { from: b54.u4, seen: pranabananda }
+
+# He gives his blessing, looks inward, and goes.
+- { from: b57.u2, inward: 1, light: 0.9, over: 7 }
+- { from: b57.u3, seen: nobody, place: within, inward: 0, light: 0, over: 8 }
+- { from: b58.u1, place: dark, hour: 5.8 }
+
+# Born again, and with Babaji.
+- { from: b60.u1, place: himalaya, hour: 6.1 }

@@ -21,6 +21,30 @@ Each master stands before a real photograph of a place in his life, or as near t
 
 The sheets go to `apps/web/src/lands/`. When a new one is added, name it in `of.ts` there, so that the page asks for it early.
 
+# The places of the listening room
+
+Behind the voice that reads the book there are fifteen more photographs. Twelve are from the same Library of Congress collection, with no known restrictions, and three by Samuel Bourne are from the [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0). What each can stand for is in `content/scenes/README.md`.
+
+| Place | Photograph | Source |
+| --- | --- | --- |
+| `agra` | Agra, Taj Mahal | [2017658158](https://www.loc.gov/item/2017658158/) |
+| `bavaria` | Oberammergau, Upper Bavaria | [2002696317](https://www.loc.gov/item/2002696317/) |
+| `bombay` | Bombay, harbor with arriving mail | [2017658173](https://www.loc.gov/item/2017658173/) |
+| `boston` | Lake in the Public Garden, Boston, 1900 | [2008679573](https://www.loc.gov/item/2008679573/) |
+| `california` | Orange Grove Avenue, Pasadena | [2008678083](https://www.loc.gov/item/2008678083/) |
+| `deodars` | The Upper Himalayas, deodars in the foreground, 1863–70 | [Cleveland 2024.5.21](https://www.clevelandart.org/art/2024.5.21) |
+| `egypt` | Cairo, Arab village and pyramids | [2017656952](https://www.loc.gov/item/2017656952/) |
+| `jerusalem` | From Mount Scopus, Jerusalem | [2002725018](https://www.loc.gov/item/2002725018/) |
+| `lahore` | Lahore from the roof of the palace in the fort, 1863–70 | [Cleveland 2024.5.26](https://www.clevelandart.org/art/2024.5.26) |
+| `london` | Houses of Parliament, London | [92518735](https://www.loc.gov/item/92518735/) |
+| `ships` | Calcutta, harbor, sailing ships | [2017658183](https://www.loc.gov/item/2017658183/) |
+| `south` | Seringham, town gate | [2017657628](https://www.loc.gov/item/2017657628/) |
+| `srinagar` | Bridge of shops, Srinagar, Kashmir, 1864 | [Cleveland 1994.185](https://www.clevelandart.org/art/1994.185) |
+| `street` | Calcutta, Harrison Road | [2017658177](https://www.loc.gov/item/2017658177/) |
+| `village` | Calcutta, Bengal village | [2017658188](https://www.loc.gov/item/2017658188/) |
+
+`rooms.py` makes them all the same way, one sheet each without its sky, and knows where water, leaves and windows are and how far off everything is. Put the photographs in `private/lands/` as `NUMBER.tif`, or `NUMBER.jpg` in the size the museum calls "print", and run it as above, from `tools/lands`: `HEAR rooms.py`, or with the names of some of them. `apps/web/src/world/land/photo-land.ts` says how each is seen.
+
 # The cloths on the altars
 
 Each altar is laid with a real cloth from its master's own land, or as near to it as the collection has. They are the [Cleveland Museum of Art](https://www.clevelandart.org/open-access)'s own photographs, which it has given to everyone (CC0).

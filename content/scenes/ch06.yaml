@@ -1,0 +1,54 @@
+# What is seen while chapter 6 is read. README.md in this folder says what each thing means.
+# The Tiger Swami has no picture, so he is only heard.
+
+- { from: b1.u1, place: dark, hour: 6 }
+
+# A cold morning in Calcutta, and a long wait.
+- { from: b3.u1, place: street, hour: 6.3, over: 1 }
+- { from: b3.u2, hour: 8.5, over: 28 }
+- { from: b4.u1, hour: 10.5, over: 45 }
+- { from: b11.u1, hour: 11.6, over: 60 }
+
+# On the mind and the body.
+- { from: b15.u1, place: dark }
+
+# His own story. An evening at home, and his father's warning.
+- { from: b24.u1, place: village, hour: 16.4, over: 1 }
+- { from: b25.u1, hour: 18.9, over: 32 }
+- { from: b33.u1, hour: 21.5, over: 60 }
+- { from: b37.u1, place: dark }
+
+# Cooch Behar, in the plain below the snows.
+- { from: b38.u1, place: country, hour: 15.4, over: 1 }
+- { from: b38.u3, hour: 17.8, over: 46 }
+- { from: b43.u1, hour: 19.8, over: 10 }
+
+# The prince, at midday.
+- { from: b47.u1, hour: 35, over: 10 }
+- { from: b48.u1, hour: 38, over: 130 }
+
+# A week of tales about the tiger, and most of them are told at night.
+- { from: b58.u1, hour: 65, over: 16 }
+- { from: b58.u4, hour: 70.6, over: 13 }
+- { from: b60.u1, hour: 73, over: 44 }
+- { from: b61.u1, hour: 80.6, over: 12 }
+- { from: b63.u1, hour: 83, over: 40 }
+
+# In the cage. Nothing is seen of it.
+- { from: b64.u1, inward: 1, over: 1.5 }
+- { from: b68.u1, inward: 0.3, over: 6 }
+- { from: b71.u2, inward: 1, over: 1 }
+- { from: b71.u7, inward: 0, over: 9 }
+
+# The whole city rejoices in color, and he finds that he doesn't.
+- { from: b72.u1, color: 0.9, over: 9 }
+- { from: b73.u4, color: 0, over: 14 }
+- { from: b73.u6, hour: 90.6, over: 10 }
+
+# Six months near death, and then home. The saint comes with the morning.
+- { from: b74.u1, place: dark }
+- { from: b74.u3, place: village, hour: 5.4, over: 1 }
+- { from: b75.u1, hour: 7, over: 55 }
+
+# They set out for the mountains.
+- { from: b77.u2, place: deodars, hour: 7.6, over: 8 }

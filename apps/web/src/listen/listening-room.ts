@@ -1,4 +1,4 @@
-import { callsBetween, type Cue, type LandName, type Shown, shownAt } from "@yogananda/core";
+import { callsBetween, type Cue, type LandName, placesFrom, type Shown, shownAt } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import type { voice } from "../line/voice.ts";
 import type { Stage } from "../world/stage.ts";
@@ -6,6 +6,8 @@ import type { Telling } from "../world/telling.ts";
 
 /** The month of the story's sky. */
 const AUTUMN = 10;
+/** How far the eye wanders by itself, slowly, so that the near moves before the far. */
+const LOOKS = { x: 0.8, y: 0.4 };
 /** How much darker the world is while someone is seen. */
 const BEHIND_A_FACE = 0.55;
 /** How long the bar stays after a touch. */
@@ -13,6 +15,10 @@ const STAYS_MS = 4500;
 /** Sentences of more letters than these are set smaller, and smaller still. */
 const LONG = [150, 300];
 const STILL_REDRAWS_MS = 1000;
+/** A place is made this long before the voice comes to it, and this many are up at once. A phone couldn't hold a whole chapter's. */
+const [AHEAD_S, MOST_UP] = [100, 3];
+/** How long a place takes to come up that wasn't ready in time, and how long after one that didn't load it is asked for again. */
+const [COMES_S, AGAIN_MS] = [2.5, 15_000];
 
 /** What draws the lands is large, so a page that is only read doesn't fetch it. */
 const drawing = () => Promise.all([import("../world/stage.ts"), import("../world/rooms.ts")]);
@@ -36,6 +42,10 @@ export class ListeningRoom {
   private drawnAt = 0;
   private heardAt = 0;
   private calls = 0;
+  private isMaking = false;
+  private failedAt = -Infinity;
+  /** How far the place that is told of has come, 0 to 1, if it wasn't ready in time. */
+  private came = 0;
   private hides = 0;
   private readonly screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
   private readonly canvas: HTMLCanvasElement;
@@ -77,7 +87,6 @@ export class ListeningRoom {
     if (this.isOpen) return;
     this.section.hidden = false;
     this.showBar();
-    void this.makeLands();
     this.drawnAt = performance.now();
     this.frame = requestAnimationFrame(this.step);
   }
@@ -119,29 +128,46 @@ export class ListeningRoom {
     }, STAYS_MS);
   }
 
-  /** The first land is made at once, because the lamp stands before it, and each other one while the voice is on its way there. */
-  private async makeLands(): Promise<void> {
-    const lands = [...new Set(this.cues.flatMap(({ place }) => (place && place !== "dark" ? [place as LandName] : [])))];
+  /** The first place is made at once, because the lamp stands before it, and each other one while the voice is on its way there. */
+  private async makePlaces(): Promise<void> {
+    const wanted = placesFrom(this.cues, this.heard.time, AHEAD_S) as LandName[];
+    const missing = wanted.find((land) => !this.stage?.has(land));
+    if (!missing || this.isMaking || performance.now() - this.failedAt < AGAIN_MS) return;
+    this.isMaking = true;
     try {
       const [{ Stage }, { makeRoom }] = await drawing();
       this.stage ??= new Stage(this.canvas, { still: () => less.matches, moment: () => this.moment(), telling: () => this.telling(), color: () => this.shown.color });
-      for (const land of lands) {
-        this.stage.here ||= land;
-        if (!this.stage.has(land)) await this.stage.add(land, makeRoom(land, this.section));
-        await this.stage.warm(land);
-      }
+      const { stage } = this;
+      const spare = stage.places.filter((land) => land !== stage.here && !wanted.includes(land as LandName));
+      spare.slice(0, Math.max(0, stage.places.length + 1 - MOST_UP)).forEach((land) => stage.remove(land));
+      stage.here ||= missing;
+      await stage.add(missing, makeRoom(missing, this.section));
+      await stage.warm(missing);
     } catch (error) {
       /* Without it there are still the words, the faces and the dark. */
       console.error(error);
+      this.failedAt = performance.now();
+    } finally {
+      this.isMaking = false;
     }
   }
 
+  /** The addresses of whatever a chapter's places need that the altars don't. */
+  static async filesOf(main: HTMLElement): Promise<string[]> {
+    if (!ListeningRoom.has(main)) return [];
+    const cues = JSON.parse(main.querySelector("[data-cues]")!.textContent!) as Cue[];
+    const [, { filesFor }] = await drawing();
+    return (await Promise.all((placesFrom(cues, 0, Infinity) as LandName[]).map(filesFor))).flat();
+  }
+
   private moment() {
-    return { hour: this.shown.hour % 24, month: AUTUMN, still: 0, looks: { x: 0, y: 0 } };
+    const seconds = performance.now() / 1000;
+    return { hour: this.shown.hour % 24, month: AUTUMN, still: 0, looks: { x: LOOKS.x * Math.sin(seconds * 0.036), y: LOOKS.y * Math.sin(seconds * 0.027 + 1) } };
   }
 
   private telling(): Telling {
-    const { up, inward, light, wonder, near, fire, seenHow } = this.shown;
+    const { inward, light, wonder, near, fire, clouds, rain, melts, seenHow } = this.shown;
+    const up = this.shown.up * smooth(this.came);
     const bright = 1 - 0.6 * this.lowered();
     return {
       lit: [(0.85 + 0.3 * this.heard.level) * bright],
@@ -160,7 +186,7 @@ export class ListeningRoom {
       mood: () => nothing,
       offered: [],
       feast: false,
-      story: { wonder, near, bright: up * (1 - inward) * (1 - BEHIND_A_FACE * seenHow), fire, calls: this.calls },
+      story: { wonder, near, bright: up * (1 - inward) * (1 - BEHIND_A_FACE * seenHow), fire, calls: this.calls, clouds, rain, melts },
     };
   }
 
@@ -171,9 +197,12 @@ export class ListeningRoom {
     this.heardAt = time;
     this.shown = shownAt(this.cues, time);
     this.showFace();
+    void this.makePlaces();
     const { stage } = this;
     if (!stage || (less.matches && now - this.drawnAt < STILL_REDRAWS_MS)) return;
-    if (this.shown.place && stage.has(this.shown.place)) stage.here = this.shown.place;
+    const { place } = this.shown;
+    if (place && place !== stage.here && stage.has(place)) [stage.here, this.came] = [place, 0];
+    this.came = place === stage.here ? Math.min(1, this.came + (now - this.drawnAt) / 1000 / COMES_S) : 0;
     if (stage.step(now, this.drawnAt)) this.drawnAt = now;
   };
 

@@ -1,0 +1,65 @@
+# What is seen while chapter 14 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+- { from: b1.u1, place: dark, hour: 17 }
+
+# He has come back from the mountains, late in the day, and nobody is angry.
+- { from: b2.u1, place: hooghly }
+- { from: b2.u2, hour: 17.7, over: 90 }
+- { from: b4.u1, seen: sri-yukteswar }
+- { from: b5.u1, seen: nobody }
+- { from: b6.u1, seen: sri-yukteswar }
+
+# A few mornings later. His guru is only a voice from the balcony, until he goes to him.
+- { from: b7.u1, seen: nobody, hour: 30.3, over: 10 }
+- { from: b14.u1, seen: sri-yukteswar }
+
+# The touch above the heart. The breath goes out, and light streams out after it.
+- { from: b16.u1, seen: nobody, inward: 1, over: 5 }
+- { from: b16.u2, light: 0.35, over: 8 }
+
+# The same river and the same morning, and he sees it for the first time.
+- { from: b16.u3, inward: 0, light: 0, color: 1, over: 10 }
+
+# Everything trembles, and then it melts. For a moment the forms come back out of the light, and are gone again.
+- { from: b18.u1, melts: 0.2, over: 6 }
+- { from: b18.u2, melts: 1, over: 18 }
+- { from: b18.u3, melts: 0.3, over: 5 }
+- { from: b19.u1, melts: 1, over: 7 }
+
+# The light widens until it holds the stars. They stand clear when he sees the cosmos like a city far off at night.
+- { from: b19.u3, place: within, melts: 0, over: 14 }
+
+# Rays pour out and turn into galaxies, and the middle of it all is a point in his own heart.
+- { from: b20.u1, light: 0.35, over: 10 }
+- { from: b21.u1, light: 0.7, over: 9 }
+- { from: b21.u2, light: 1, over: 12 }
+
+# The breath comes back, and all of it is lost at once. The river is there again, in black and white.
+- { from: b22.u1, place: dark, light: 0, color: 0, over: 1.5 }
+- { from: b22.u3, place: hooghly, hour: 30.8 }
+- { from: b23.u1, seen: sri-yukteswar }
+- { from: b25.u1, seen: nobody }
+
+# The balcony is swept. Then they walk by the Ganges, and some of the light is still on it.
+- { from: b25.u3, hour: 31.8, over: 70 }
+- { from: b25.u4, color: 1, over: 10 }
+
+# What it taught him belongs to no place.
+- { from: b27.u1, place: dark, color: 0 }
+
+# The poem. The stars come while its veils are lifted, and nothing else happens until joy bursts into flame.
+- { from: b29.u1, place: within }
+- { from: b30.u30, light: 0.35, over: 8 }
+- { from: b30.u32, light: 1, over: 7 }
+- { from: b30.u38, light: 0, over: 14 }
+
+# The earth turns to liquid and the seas to mist, in one long breath, and the poem ends as a sea of light.
+- { from: b30.u51, melts: 1, over: 40 }
+- { from: b31.u1, place: dark, melts: 0, over: 5 }
+
+# One day he asks when he will find God. It grows dark while they talk, and the stars are out at the end.
+- { from: b31.u3, place: hooghly, hour: 16.8, over: 1 }
+- { from: b33.u1, seen: sri-yukteswar }
+- { from: b36.u1, seen: nobody, hour: 20, over: 165 }
+- { from: b40.u1, seen: sri-yukteswar }
+- { from: b40.u3, seen: nobody }

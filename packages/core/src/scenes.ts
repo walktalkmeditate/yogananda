@@ -15,6 +15,11 @@ export interface Levels {
   color: number;
   /** A light like the moon's around whoever is seen. */
   moonlight: number;
+  /** How far the sky has clouded over, beyond what is usual at that place, and how hard it rains. */
+  clouds: number;
+  rain: number;
+  /** How far everything there has melted into light. */
+  melts: number;
 }
 
 /** A scene of a chapter, which begins with a sentence. */
@@ -42,7 +47,7 @@ export interface Shown extends Levels {
 }
 
 export const [DARK, NOBODY] = ["dark", "nobody"];
-const AT_FIRST: Levels = { hour: 12, inward: 0, light: 0, wonder: 0, near: 0, fire: 0, color: 0, moonlight: 0 };
+const AT_FIRST: Levels = { hour: 12, inward: 0, light: 0, wonder: 0, near: 0, fire: 0, color: 0, moonlight: 0, clouds: 0, rain: 0, melts: 0 };
 const OVER_S = 6;
 /** How long a place and a face take to go, and then to come, in seconds. */
 const PLACE = { goes: 2.5, comes: 6 };
@@ -57,6 +62,7 @@ const smooth = (t: number): number => {
 
 function levelAt(cues: Cue[], what: keyof Levels, seconds: number): number {
   let [from, to, began, over] = [AT_FIRST[what], AT_FIRST[what], 0, 0];
+  let place: string | undefined;
   const reached = (at: number): number => {
     const t = over ? Math.min(1, (at - began) / over) : 1;
     /* The sun keeps its pace, and everything else comes and goes gently. */
@@ -65,7 +71,16 @@ function levelAt(cues: Cue[], what: keyof Levels, seconds: number): number {
   for (const cue of cues) {
     const next = cue[what];
     if (cue.at > seconds) break;
+    const [left, isElsewhere] = [place, cue.place !== undefined && cue.place !== place];
+    place = cue.place ?? place;
     if (next === undefined) continue;
+    /* A place goes in its own hour, and the next one comes up in the one that is told of it. */
+    if (what === "hour" && isElsewhere) {
+      const gone = cue.at + (left === undefined || left === DARK ? 0 : PLACE.goes);
+      if (seconds < gone) return reached(seconds);
+      [from, to, began, over] = [next, next, gone, 0];
+      continue;
+    }
     [from, to, began, over] = [reached(cue.at), next, cue.at, cue.over ?? (cue.at ? OVER_S : 0)];
   }
   return reached(seconds);
@@ -94,10 +109,24 @@ export function shownAt(cues: Cue[], seconds: number): Shown {
   return { ...levels, place, up, seen, seenHow };
 }
 
+/** The place the voice is in, and those it comes to in this many seconds, or else the next one, or the last. Whoever draws them can have them ready in time. */
+export function placesFrom(cues: Cue[], seconds: number, ahead: number): string[] {
+  const all = cues.flatMap(({ at, place }) => (place === undefined ? [] : [{ at, place }]));
+  const now = all.filter(({ at }) => at <= seconds).at(-1);
+  const lands = all.filter(({ place }) => place !== DARK);
+  const coming = lands.filter(({ at }) => at > seconds);
+  const soon = [...(now && now.place !== DARK ? [now] : []), ...coming.filter(({ at }) => at <= seconds + ahead)];
+  const some = soon.length ? soon : [coming[0] ?? lands.at(-1)].filter((one) => one !== undefined);
+  return [...new Set(some.map(({ place }) => place))];
+}
+
 /** Whether the voice came to a call since the last time. */
 export const callsBetween = (cues: Cue[], before: number, now: number): boolean =>
   now > before && now - before < LISTENING_S && cues.some(({ calls, at }) => calls === true && at > before && at <= now);
 
-/** The places a scene can be in. Each is a land of the altar's. */
-export const LANDS = ["country", "galilee", "himalaya", "benares", "hooghly", "encinitas", "within"] as const;
+/** The places a scene can be in: the lands of the altars, and more photographs of the same time. content/scenes/README.md says what is seen in each. */
+export const LANDS = [
+  ...["country", "galilee", "himalaya", "benares", "hooghly", "encinitas", "within"] as const,
+  ...["agra", "bavaria", "bombay", "boston", "california", "deodars", "egypt", "jerusalem", "lahore", "london", "sea", "ships", "south", "srinagar", "street", "village"] as const,
+] as const;
 export type LandName = (typeof LANDS)[number];

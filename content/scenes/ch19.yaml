@@ -1,0 +1,27 @@
+# What is seen while chapter 19 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+- { from: b1.u1, place: dark, hour: 16.5 }
+
+# The boardinghouse by the river, and the way to the hermitage, first that evening and then every afternoon.
+- { from: b2.u1, place: hooghly }
+- { from: b4.u1, hour: 19, over: 9 }
+- { from: b5.u1, hour: 40.3, over: 11 }
+- { from: b5.u2, seen: sri-yukteswar }
+- { from: b6.u1, seen: nobody }
+
+# Wednesday, half past eight in the morning.
+- { from: b8.u1, hour: 80.5, over: 14 }
+
+# The room is rather dark. Then the window goes in a blaze of light, and he stands in it. He stays as long as he stood there.
+- { from: b13.u1, inward: 0.45, over: 5 }
+- { from: b13.u2, inward: 0, melts: 1, over: 7 }
+- { from: b13.u3, seen: sri-yukteswar, moonlight: 1, over: 5 }
+
+# He goes before the light does. Then that fades too, and the thin sun is left.
+- { from: b17.u4, seen: nobody }
+- { from: b17.u6, melts: 0, moonlight: 0, over: 9 }
+
+# The ten o'clock train.
+- { from: b20.u1, hour: 82, over: 16 }
+- { from: b23.u3, seen: sri-yukteswar }
+- { from: b27.u1, seen: nobody, hour: 83, over: 60 }

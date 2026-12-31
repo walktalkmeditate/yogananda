@@ -1,0 +1,90 @@
+# What is seen while chapter 43 is read. README.md says what each thing means, and how it should feel.
+# He comes at three in the afternoon and goes at five, and that is all that happens. Bombay has its colors only while he is
+# there. What he teaches rests in three pictures, as he says that man has three bodies: the room in Bombay is this earth, the
+# water under the stars is the astral world, and the causal world is seen with eyes closed, where there is nothing but light.
+
+# Krishna over the roofs, a week before. The colors come with him, and go.
+- { from: b1.u1, place: bombay, hour: 8 }
+- { from: b1.u3, color: 0.7, over: 5 }
+- { from: b2.u2, color: 0, over: 9 }
+
+# June 19, 1936, three o'clock. He meditates, and the room melts into light.
+- { from: b3.u2, hour: 15, over: 9 }
+- { from: b4.u1, inward: 0.9, over: 6 }
+- { from: b4.u2, inward: 0, melts: 1, color: 1, over: 9 }
+- { from: b5.u1, seen: sri-yukteswar, melts: 0, moonlight: 1, over: 7 }
+
+# From here on he has no glow about him. He is flesh and blood.
+- { from: b8.u3, seen: nobody, moonlight: 0, over: 4 }
+- { from: b11.u1, seen: sri-yukteswar }
+- { from: b12.u1, seen: nobody }
+
+# The astral world. Sixteen minutes under the stars, and three times his face.
+- { from: b15.u2, place: within }
+- { from: b19.u2, seen: sri-yukteswar }
+- { from: b20.u2, seen: nobody }
+
+# The regions without light, and out of them again.
+- { from: b24.u1, inward: 0.65, over: 12 }
+- { from: b25.u1, inward: 0, over: 9 }
+- { from: b29.u2, seen: sri-yukteswar }
+- { from: b30.u1, seen: nobody }
+- { from: b34.u7, seen: sri-yukteswar }
+- { from: b36.u1, seen: nobody }
+
+# A question brings them back to the room, where half an hour has gone.
+- { from: b40.u1, place: bombay, hour: 15.5, over: 3 }
+- { from: b42.u1, hour: 15.8, over: 120 }
+
+# Death, and what goes on after it.
+- { from: b44.u1, place: dark }
+- { from: b47.u1, seen: sri-yukteswar }
+- { from: b48.u1, seen: nobody }
+
+# The worlds are ideas that became dreams.
+- { from: b49.u1, place: within }
+- { from: b57.u1, seen: sri-yukteswar }
+
+# "Close his eyes." The causal world: five minutes of dark, in which the light forms so slowly that nobody sees it begin.
+- { from: b58.u2, seen: nobody, inward: 1, over: 12 }
+- { from: b58.u4, place: bombay, hour: 16.2, over: 1 }
+- { from: b61.u3, light: 0.25, over: 16 }
+- { from: b62.u4, light: 0.4, over: 14 }
+- { from: b63.u2, light: 0.7, over: 40 }
+- { from: b64.u1, light: 1, over: 20 }
+
+# "A free soul!" His eyes open, in the room.
+- { from: b65.u1, inward: 0, light: 0, over: 5 }
+- { from: b66.u2, seen: jesus }
+- { from: b67.u1, seen: nobody }
+- { from: b68.u2, seen: sri-yukteswar }
+- { from: b69.u1, seen: nobody }
+
+# To and fro between the worlds.
+- { from: b70.u1, place: within }
+
+# "Now do you understand?"
+- { from: b75.u1, place: bombay, seen: sri-yukteswar, hour: 16.6, over: 3 }
+- { from: b77.u1, seen: nobody }
+- { from: b80.u1, seen: sri-yukteswar }
+- { from: b85.u1, seen: nobody, hour: 16.9, over: 70 }
+- { from: b87.u1, seen: sri-yukteswar }
+- { from: b90.u1, seen: nobody }
+- { from: b92.u1, seen: sri-yukteswar }
+
+# He goes as he came. The room is light, and then it is a room.
+- { from: b94.u1, moonlight: 1, over: 4 }
+- { from: b94.u2, seen: nobody, moonlight: 0, melts: 1, over: 8 }
+- { from: b96.u1, melts: 0, over: 9 }
+- { from: b97.u1, hour: 17.2, over: 40 }
+- { from: b98.u1, place: dark, color: 0 }
+
+# An old woman comes to the hermitage by the sea, on an evening in March.
+- { from: b100.u1, place: sea, seen: puri, hour: 17.4, over: 1 }
+- { from: b100.u3, seen: nobody }
+- { from: b101.u1, hour: 18, over: 50 }
+- { from: b104.u3, seen: sri-yukteswar }
+- { from: b106.u1, seen: nobody }
+
+# The colors come once more, in the last light.
+- { from: b108.u1, color: 1, over: 8 }

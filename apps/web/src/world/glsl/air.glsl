@@ -24,6 +24,7 @@ uniform vec4 uMoon;
 uniform float uMoonSize;
 uniform float uMoonlight;
 uniform float uCloud;
+uniform float uCovered;
 /* How thick the air is, how thick the mist on the ground is, and how high up that reaches from uGround. */
 uniform vec3 uFog;
 uniform float uGround;

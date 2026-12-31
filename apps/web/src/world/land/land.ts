@@ -38,6 +38,8 @@ export interface Land {
   readonly weather: Weather;
   /** Where the moon is seen. Where there is none, it shines from behind the visitor. */
   readonly moon?: MoonSeen;
+  /** Where it is seen behind the voice, if not where it is in the other places. */
+  readonly aside?: MoonSeen;
   readonly snow?: boolean;
   /** Moves its parts to suit the window's shape, how far the eye is from it, and whether no altar hides its foreground. Says how high in the window its horizon is, from -0.5 to 0.5. */
   fit(wide: number, far: number, bare: boolean): number;
@@ -60,6 +62,8 @@ export interface Land {
   secret?(): void;
   /** What the altar should say just now, once. */
   says?(): string | undefined;
+  /** Gives back the photographs that only this land has. */
+  letGo?(): void;
   /** How far everything here has melted into light, 0 to 1. */
   melted?(now: Now): number;
   /** The hour it always is here, if it isn't the visitor's own. */

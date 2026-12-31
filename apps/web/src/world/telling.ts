@@ -19,6 +19,10 @@ export interface Story {
   bright: number;
   fire: number;
   calls: number;
+  /** The weather it has, and how far the place has melted into light. */
+  clouds: number;
+  rain: number;
+  melts: number;
 }
 
 /** What the page tells the altar it stands on, on every frame. */

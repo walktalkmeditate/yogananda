@@ -1,0 +1,98 @@
+# What is seen while chapter 37 is read. README.md says how scenes are written, and what each thing means.
+
+# Behind the boxes of a storeroom, his eyes closed. The faces he sees are the ones he later stood before, in Washington:
+# his own note says that he met them in the West, and knew them.
+- { from: b1.u1, place: dark, hour: 10 }
+- { from: b3.u1, seen: dc }
+
+# The door opens, and it is Ranchi again.
+- { from: b4.u1, seen: nobody, place: village }
+- { from: b8.u1, hour: 15, over: 50 }
+- { from: b10.u1, seen: teachers }
+- { from: b10.u2, seen: nobody, hour: 17.2, over: 26 }
+- { from: b10.u5, place: dark }
+
+# "It is now or never."
+- { from: b11.u1, place: hooghly, hour: 40.4, over: 1 }
+- { from: b13.u1, seen: sri-yukteswar }
+- { from: b16.u1, seen: nobody, hour: 41.6, over: 14 }
+
+# Father, that evening and the day after.
+- { from: b17.u1, place: street, hour: 43.4, over: 2 }
+- { from: b18.u1, seen: father1 }
+- { from: b19.u1, seen: nobody }
+- { from: b21.u1, hour: 57, over: 9 }
+- { from: b22.u1, seen: father1 }
+- { from: b23.u1, seen: nobody, hour: 64, over: 40 }
+- { from: b24.u1, seen: father1 }
+- { from: b25.u1, seen: nobody }
+- { from: b26.u1, hour: 69, over: 34 }
+
+# He prays from early morning until noon.
+- { from: b27.u1, hour: 77.2, over: 6 }
+- { from: b27.u2, inward: 0.8, over: 10 }
+- { from: b28.u3, inward: 1, hour: 84, over: 14 }
+- { from: b28.u5, inward: 0, over: 1.5 }
+- { from: b29.u1, seen: babaji }
+- { from: b32.u1, seen: nobody }
+- { from: b33.u1, seen: babaji }
+
+# A glimpse of the consciousness that holds everything.
+- { from: b34.u1, seen: nobody, melts: 1, over: 5 }
+- { from: b34.u2, melts: 0, over: 5 }
+- { from: b38.u3, seen: babaji }
+- { from: b39.u1, seen: nobody }
+- { from: b39.u2, inward: 1, light: 1, over: 11 }
+- { from: b40.u1, place: dark, light: 0, over: 7 }
+- { from: b40.u3, inward: 0 }
+- { from: b40.u4, seen: babaji }
+
+# The last evening with his master.
+- { from: b41.u1, seen: nobody, place: hooghly, hour: 89.6, over: 1 }
+- { from: b42.u1, seen: sri-yukteswar }
+- { from: b43.u1, seen: nobody, hour: 92, over: 36 }
+
+# The ship, and two months of ocean.
+- { from: b45.u1, place: ships, hour: 102, over: 2 }
+- { from: b46.u1, hour: 104, over: 26 }
+- { from: b47.u1, place: sea, hour: 106, over: 2 }
+- { from: b48.u1, hour: 112, over: 50 }
+
+# Thursday night in the saloon, and no words. Then a voice within.
+- { from: b49.u4, hour: 116.5, over: 12 }
+- { from: b50.u1, inward: 0.85, over: 5 }
+- { from: b51.u1, inward: 0, seen: sri-yukteswar, over: 1 }
+- { from: b52.u2, seen: nobody }
+- { from: b53.u3, hour: 126.6, over: 14 }
+
+# Boston, and four happy years.
+- { from: b56.u1, place: boston, hour: 129, over: 2 }
+- { from: b56.u2, seen: congress }
+- { from: b57.u1, seen: nobody, hour: 133, over: 54 }
+- { from: b58.u2, hour: 158, over: 16 }
+- { from: b59.u1, place: dark }
+
+# The house on the hill in Los Angeles, and what his master wrote when he saw pictures of it.
+- { from: b60.u1, place: california, hour: 176, over: 1 }
+- { from: b60.u2, seen: mtwash }
+- { from: b60.u4, seen: nobody, hour: 179, over: 60 }
+- { from: b62.u1, seen: sri-yukteswar }
+- { from: b63.u4, seen: nobody, color: 1, over: 8 }
+
+# "Years sped by." The faces of the storeroom, now before him.
+- { from: b66.u1, color: 0, hour: 203, over: 11 }
+- { from: b67.u1, seen: dc }
+- { from: b67.u3, seen: nobody, hour: 214, over: 8 }
+
+# A poem that goes once round with the day: waking, work, a storm, dreams, and deepest sleep.
+- { from: b68.u2, hour: 222.6, over: 14 }
+- { from: b68.u9, hour: 228, over: 18 }
+- { from: b68.u13, clouds: 0.9, over: 6 }
+- { from: b68.u16, clouds: 0, over: 6 }
+- { from: b68.u17, hour: 235.5, over: 13 }
+- { from: b68.u21, hour: 240, over: 10 }
+- { from: b68.u25, hour: 247, over: 14 }
+- { from: b69.u1, hour: 249, over: 24 }
+
+# The lines ask for a lamp beside a door. The one that burns here is enough.
+- { from: b70.u1, place: dark }

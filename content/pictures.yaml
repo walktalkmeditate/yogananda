@@ -7,6 +7,7 @@
   alt: "A man with a heavy mustache in a dark coat with a high collar"
 - file: atsix.jpg
   before: aoay.1946.ch01.b41
+  short: "Myself at age six"
   words: "Myself at age six"
   alt: "A small boy sits with his hands in his lap, a long string of beads around his neck"
 - file: mother.jpg
@@ -21,10 +22,12 @@
   alt: "A shaven-headed old man sits cross-legged, his hands folded in his lap"
 - file: ananta.jpg
   before: aoay.1946.ch04.b61
+  short: "My brother Ananta, and I behind him"
   words: "I stand behind my elder brother, Ananta."
   alt: "A long-haired young man in white stands behind another, who sits with folded hands"
 - file: uma.jpg
   before: aoay.1946.ch05.b68
+  short: "My sister Uma"
   words: "My sister Uma, as a young girl"
   alt: "A girl in a beaded headdress and necklaces"
 - file: badhuri.jpg
@@ -44,6 +47,7 @@
   alt: "A white-bearded man sits on the ground, wrapped in a dark shawl"
 - file: friends.jpg
   before: aoay.1946.ch11.b36
+  short: "Jitendra, my cousin Lalit-da, Swami Kebalananda and I"
   words: "(Left to right) Jitendra Mazumdar, my companion on the “penniless test” at Brindaban; Lalit-da, my cousin; Swami Kebalananda (“Shastri Mahasaya”), my saintly Sanskrit tutor; myself, as a high school youth"
   alt: "Four young men sit in a row, cross-legged, with beads around their necks"
 - file: yukteswar.jpg
@@ -53,18 +57,22 @@
   alt: "A tall man with white hair and beard stands with a cloth wrapped around him"
 - file: puri.jpg
   before: aoay.1946.ch15.b4
+  short: "The hermitage at Puri"
   words: "My guru’s seaside hermitage at Puri"
   alt: "A two-storied house with a long balcony, shuttered windows and two stone seats by its door"
 - file: ranchi.jpg
   before: aoay.1946.ch27.b15
+  short: "The school at Ranchi"
   words: "Central building of the Yogoda Sat-Sanga Brahmacharya Vidyalaya at Ranchi, Bihar, established in 1918 as a yoga school for boys, with grammar and high school education. Connected with it is the philanthropic Lahiri Mahasaya Mission."
   alt: "A low house with a tiled roof and a pillared porch, among trees"
 - file: kashi.jpg
   before: aoay.1946.ch28.b15
+  short: "Kashi"
   words: "Kashi, lost and rediscovered"
   alt: "A boy with hair to his shoulders and a gentle look"
 - file: tagore.jpg
   before: aoay.1946.ch29.b15
+  short: "Rabindranath Tagore"
   words: "Rabindranath Tagore, inspired poet of Bengal, and Nobel Prizeman in literature"
   alt: "A man with a long white beard sits in a carved chair and looks this way"
 - file: babaji.jpg
@@ -84,21 +92,26 @@
   alt: "A man with white hair and a mustache sits cross-legged, his fingers joined"
 - file: lmwriting.jpg
   before: aoay.1946.ch35.b51
+  short: "Lahiri Mahasaya’s handwriting"
   alt: "A few lines in Bengali, written by hand, and a signature"
 - file: congress.jpg
   before: aoay.1946.ch37.b56
+  short: "The congress in Boston, 1920"
   words: "A group of delegates to the 1920 International Congress of Religious Liberals at Boston, where I gave my maiden speech in America. (Left to right) Rev. Clay MacCauley, Rev. T. Rhondda Williams, Prof. S. Ushigasaki, Rev. Jabez T. Sunderland, myself, Rev. Chas. W. Wendte, Rev. Samuel A. Eliot, Rev. Basil Martin, Rev. Christopher J. Street, Rev. Samuel M. Crothers."
   alt: "Men in dark suits stand in a row; the one in the middle wears a turban and a long coat"
 - file: mtwash.jpg
   before: aoay.1946.ch37.b66
+  short: "Mount Washington, Los Angeles"
   words: "Main building at the Mount Washington Estates in Los Angeles, established in 1925 as American headquarters for the Self-Realization Fellowship"
   alt: "A large house of three stories on a hill, behind tall evergreens"
 - file: dc.jpg
   before: aoay.1946.ch37.b67
+  short: "A class in Washington, D.C."
   words: "I stand on the dais before one of my classes in America. This class of a thousand yoga students was held in Washington, D.C."
   alt: "A great hall filled with people in rows, all the way to the back"
 - file: burbank.jpg
   before: aoay.1946.ch38.b3
+  short: "Luther Burbank and I, Santa Rosa"
   words: "Luther Burbank, beloved friend, poses with me in his Santa Rosa garden."
   alt: "An old man in a suit and a young one in a robe and a turban stand side by side in the sun"
 - file: bsignature.jpg
@@ -120,38 +133,47 @@
   alt: "Three travelers on camels, with their guides, before the Great Pyramid and the Sphinx"
 - file: bishnu.jpg
   before: aoay.1946.ch40.b5
+  short: "My brother Bishnu, Motilal Mukherji, Father, Mr. Wright and others"
   words: "My brother Bishnu; Motilal Mukherji of Serampore, a highly advanced disciple of Sri Yukteswar; my father; Mr. Wright; myself; Tulsi Narayan Bose; Swami Satyananda of Ranchi"
   alt: "Seven men stand close together in a garden"
 - file: sisters.jpg
   before: aoay.1946.ch40.b5
+  short: "My sisters Roma and Nalini, and I"
   words: "I stand with my two sisters, Roma (at left) and Nalini."
   alt: "A long-haired man in a robe between two women in white saris, on the steps of a house"
 - file: father2.jpg
   before: aoay.1946.ch40.b6
+  short: "My father, Calcutta, 1936"
   words: "My venerable father, seated in the tranquil lotus posture, Calcutta, 1936"
   alt: "An old man in white sits cross-legged on a spotted deerskin, out of doors"
 - file: gurus.jpg
   before: aoay.1946.ch40.b9
+  short: "Sri Yukteswar and I, Calcutta, 1935"
   words: "Sri Yukteswar and myself in Calcutta, 1935. He is carrying the gift umbrella-cane."
   alt: "An old man with a garland and a cane, and a long-haired one with beads, stand side by side"
 - file: teachers.jpg
   before: aoay.1946.ch40.b39
+  short: "Students and teachers of Ranchi, with the Maharaja of Kasimbazar"
   words: "A group of Ranchi students and teachers pose with the venerable Maharaja of Kasimbazar (at center, in white). In 1918 he gave his Kasimbazar Palace and twenty-five acres in Ranchi as a permanent site for my yoga school for boys."
   alt: "Rows of boys and teachers, a hundred or more, before tall palms"
 - file: math.jpg
   before: aoay.1946.ch40.b43
+  short: "The hermitage at Dakshineswar"
   words: "Yogoda Math, beautiful hermitage of Self-Realization Fellowship at Dakshineswar on the Ganges. Founded in 1938 as a yoga retreat for students of East and West."
   alt: "A large house with columns, half hidden by trees"
 - file: festival.jpg
   before: aoay.1946.ch42.b11
+  short: "Sri Yukteswar’s last festival, December 1935"
   words: "Last Solstice Festival celebrated by Sri Yukteswar, December, 1935. My guru is seated in the center; I am at his right, in the large courtyard of his hermitage in Serampore."
   alt: "A courtyard full of people who sit on the ground, seen from above"
 - file: serampore.jpg
   before: aoay.1946.ch42.b26
+  short: "The hermitage at Serampore"
   words: "Second-floor dining patio of Sri Yukteswar’s Serampore hermitage. I am seated (in center) at my guru’s feet."
   alt: "People sit along both sides of a long porch, with their meal before them"
 - file: lion.jpg
   before: aoay.1946.ch42.b37
+  short: "Krishnananda and his lioness"
   words: "Krishnananda, at the 1936 Allahabad Kumbha Mela, with his tame vegetarian lioness"
   alt: "A lioness lies on the ground before a seated monk"
 - file: taj.jpg
@@ -160,6 +182,7 @@
   alt: "The Taj Mahal between dark trees, and a small group of people before it"
 - file: keshabananda.jpg
   before: aoay.1946.ch42.b60
+  short: "Swami Keshabananda, a disciple, Mr. Wright and I, Brindaban"
   words: "Mr. Wright and I pose with the venerable Swami Keshabananda and a disciple at the stately hermitage in Brindaban."
   alt: "Three men in robes stand on wide steps, and a young man in a suit sits before them"
 - file: gandhi.jpg
@@ -169,9 +192,11 @@
   alt: "Men and a boy sit on the floor along a wall, each with a plate before him"
 - file: gandhi2.jpg
   before: aoay.1946.ch44.b103
+  short: "Mahatma Gandhi’s handwriting"
   alt: "Three lines in Hindi, written by hand, and the signature of Mohandas Gandhi"
 - file: gandhiflag.jpg
   before: aoay.1946.ch44.b105
+  short: "The flag with the spinning wheel"
   alt: "A flag with three stripes, and a spinning wheel on the middle one"
 - file: amoyima.jpg
   before: aoay.1946.ch45.b14
@@ -185,22 +210,27 @@
   alt: "A man with long hair and an old woman in a shawl sit side by side"
 - file: dickinson.jpg
   after: aoay.1946.ch47.b29
+  short: "Mr. E. E. Dickinson"
   words: "Mr. E. E. Dickinson of Los Angeles; he sought a silver cup."
   alt: "A man in a dark suit and tie"
 - file: encinitas.jpg
   before: aoay.1946.ch48.b3
+  short: "The hermitage at Encinitas"
   words: "Encinitas, California, overlooking the Pacific. Main building and part of the grounds of the Self-Realization Fellowship"
   alt: "White buildings and gardens on a bluff above the surf, seen from the air"
 - file: hollywood.jpg
   before: aoay.1946.ch48.b28
+  short: "The church in Hollywood"
   words: "Self-Realization Church of All Religions, Hollywood, California"
   alt: "A white chapel with arched windows, in a garden"
 - file: sandiego.jpg
   before: aoay.1946.ch48.b29
+  short: "The church in San Diego"
   words: "Self-Realization Church of All Religions, San Diego, California"
   alt: "A long building with a row of arched windows, on a hillside"
 - file: premananda.jpg
   before: aoay.1946.ch48.b42
+  short: "The church in Washington, D.C."
   words: "The Self-Realization Church of All Religions in Washington, D.C., whose leader, Swami Premananda, is here pictured with me"
   alt: "Two men in white robes stand on the lawn before a tall brick house"
 - file: sanfr.jpg

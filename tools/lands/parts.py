@@ -20,7 +20,7 @@ CHIP = "mps" if torch.backends.mps.is_available() else "cpu"
 
 class Photograph:
     def __init__(self, number: str) -> None:
-        im = Image.open(HOME / f"{number}.tif").convert("RGB")
+        im = Image.open(next(HOME.glob(f"{number}.[tj][ip][fg]"))).convert("RGB")
         self.image = im.resize((WIDE, round(WIDE * im.height / im.width)), Image.LANCZOS)
         self.color = np.asarray(self.image, "f4") / 255
         self.shape = self.color.shape[:2]

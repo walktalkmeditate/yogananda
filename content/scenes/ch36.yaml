@@ -1,0 +1,97 @@
+# What is seen while chapter 36 is read. README.md says how scenes are written, and what each thing means.
+
+# A summer night in Serampore, under large stars.
+- { from: b1.u1, place: dark, hour: 21.4 }
+- { from: b2.u1, place: hooghly }
+- { from: b3.u2, seen: sri-yukteswar }
+- { from: b4.u1, seen: nobody }
+- { from: b5.u1, place: dark }
+
+# The Kumbha Mela by the Ganges. The saint under the tree has no face until he has a name.
+- { from: b5.u3, place: benares, hour: 32.5, over: 1 }
+- { from: b6.u1, hour: 34.5, over: 100 }
+- { from: b15.u1, seen: babaji }
+- { from: b16.u1, seen: nobody, hour: 36, over: 100 }
+- { from: b21.u2, seen: babaji }
+- { from: b23.u1, seen: nobody }
+- { from: b23.u4, place: dark }
+
+# "You are the disciple."
+- { from: b24.u1, place: hooghly, hour: 46, seen: sri-yukteswar, over: 1 }
+- { from: b26.u1, seen: nobody }
+
+# Under the tree again, until it is time to go.
+- { from: b27.u2, place: dark }
+- { from: b28.u1, place: benares, hour: 60, over: 1 }
+- { from: b28.u2, hour: 63, over: 60 }
+- { from: b30.u1, seen: babaji }
+- { from: b31.u1, seen: nobody }
+- { from: b31.u2, hour: 66.2, over: 38 }
+
+# The next day, in Lahiri Mahasaya's room.
+- { from: b34.u1, hour: 80, over: 10 }
+- { from: b35.u1, seen: lahiri-mahasaya }
+- { from: b36.u1, seen: nobody }
+
+# He hears the message. Three hours go by, and he comes back.
+- { from: b39.u1, seen: lahiri-mahasaya }
+- { from: b39.u2, inward: 1, over: 5 }
+- { from: b40.u1, hour: 83, over: 3 }
+- { from: b40.u2, inward: 0, over: 4 }
+- { from: b41.u1, seen: nobody }
+- { from: b42.u1, hour: 89.8, over: 34 }
+
+# Quiet nights over the book.
+- { from: b43.u1, place: hooghly, hour: 91.4, over: 2 }
+- { from: b44.u1, hour: 95, over: 46 }
+
+# The morning after, at the ghat. While Babaji sits there, the world is in its colors.
+- { from: b45.u1, hour: 103.6, over: 11 }
+- { from: b45.u6, seen: babaji, color: 1, over: 5 }
+- { from: b47.u1, seen: nobody }
+- { from: b50.u1, color: 0, over: 3 }
+
+# Months later in Benares: a touch on the forehead, and he is by the door.
+- { from: b52.u1, place: benares, hour: 106, over: 2 }
+- { from: b52.u2, seen: lahiri-mahasaya }
+- { from: b54.u1, seen: nobody }
+- { from: b55.u2, seen: babaji, moonlight: 1, over: 4 }
+- { from: b58.u1, seen: nobody, moonlight: 0.35 }
+- { from: b61.u1, seen: babaji, moonlight: 1, over: 4 }
+- { from: b61.u3, seen: nobody, moonlight: 0, over: 9 }
+- { from: b62.u1, hour: 111, over: 55 }
+
+# The summer of 1895.
+- { from: b64.u1, inward: 1, over: 6 }
+- { from: b64.u2, inward: 0, over: 8 }
+- { from: b65.u1, place: dark }
+
+# Keshabananda is called from Hardwar.
+- { from: b66.u1, place: benares, seen: lahiri-mahasaya, moonlight: 0.8 }
+- { from: b67.u2, seen: nobody, moonlight: 0, over: 4 }
+- { from: b68.u1, hour: 134, over: 8 }
+- { from: b68.u3, hour: 137.6, over: 9 }
+- { from: b69.u1, seen: lahiri-mahasaya }
+- { from: b71.u2, inward: 1, light: 0.85, over: 10 }
+- { from: b72.u1, seen: nobody, inward: 0, light: 0, hour: 138.6, over: 6 }
+
+# Ten o'clock the next morning. The room fills with light, and the light becomes him.
+- { from: b72.u2, hour: 154, melts: 0.9, over: 10 }
+- { from: b72.u3, seen: lahiri-mahasaya, moonlight: 1, melts: 0, over: 5 }
+- { from: b74.u1, seen: nobody, moonlight: 0, over: 9 }
+- { from: b75.u1, hour: 159, over: 18 }
+- { from: b75.u3, place: dark }
+
+# The same hour in Calcutta.
+- { from: b76.u1, place: street, hour: 178, over: 1 }
+- { from: b78.u1, seen: lahiri-mahasaya, moonlight: 1, over: 4 }
+- { from: b79.u1, seen: nobody, moonlight: 0 }
+
+# And the same hour once more, as it was told at Ranchi.
+- { from: b80.u1, place: village, seen: pranabananda }
+- { from: b80.u2, seen: nobody }
+- { from: b80.u3, seen: lahiri-mahasaya, moonlight: 1, over: 8 }
+- { from: b84.u1, seen: nobody, moonlight: 0, over: 8 }
+
+# "Death is swallowed up in victory."
+- { from: b85.u1, place: within }

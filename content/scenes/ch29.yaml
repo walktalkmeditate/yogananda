@@ -1,0 +1,30 @@
+# What is seen while chapter 29 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# A morning at Ranchi, and a boy who sings.
+- { from: b1.u1, place: dark, hour: 6.8 }
+- { from: b2.u1, place: village }
+- { from: b5.u1, seen: tagore }
+- { from: b6.u1, seen: nobody, hour: 8.5, over: 90 }
+
+# The poet answers his critics.
+- { from: b10.u1, seen: tagore }
+- { from: b11.u1, seen: nobody }
+
+# Two years later, with the poet in his study at Santiniketan, his Haven of Peace.
+- { from: b14.u1, place: dark, hour: 14.5 }
+- { from: b14.u2, place: village }
+- { from: b14.u3, seen: tagore }
+- { from: b15.u1, seen: nobody }
+- { from: b18.u1, hour: 16, over: 50 }
+- { from: b20.u1, hour: 17.2, over: 80 }
+
+# Evening on the patio, with the singer in the midst of his friends. The colors of life come with the last sun.
+- { from: b23.u2, color: 1, hour: 18, over: 20 }
+- { from: b23.u5, hour: 20, over: 40 }
+- { from: b25.u1, color: 0, hour: 37.5, over: 8 }
+
+# His poem for his country. The day breaks where he asks that it may awake.
+- { from: b25.u2, place: dark }
+- { from: b26.u1, seen: tagore, hour: 5.2 }
+- { from: b26.u5, seen: nobody, place: village }
+- { from: b26.u9, hour: 6.8, over: 18 }

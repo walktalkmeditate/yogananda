@@ -8,6 +8,7 @@ import { formingEye, show } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
 import type { Stand, Stepped } from "./stand.ts";
 import type { Telling } from "./telling.ts";
+import { Rain } from "./rain.ts";
 import { VESSELS } from "./vessels.ts";
 import { type Eye, seenFrom } from "./window-camera.ts";
 
@@ -25,6 +26,7 @@ export class RoomStand implements Stand {
   private readonly lamp = VESSELS.cup().group;
   private readonly flames = new Flames(1);
   private readonly light = formingEye();
+  private readonly rain = new Rain();
   private wick: Omit<Wick, "lit"> | undefined;
   private wide = 1;
   private eye: Eye = { x: 0, y: 0, far: 1.5 };
@@ -32,7 +34,7 @@ export class RoomStand implements Stand {
 
   constructor(private readonly section: HTMLElement) {
     this.light.renderOrder = 7;
-    this.group.add(this.lamp, this.light);
+    this.group.add(this.lamp, this.light, this.rain.mesh);
   }
 
   ready = async (): Promise<void> => undefined;
@@ -40,6 +42,7 @@ export class RoomStand implements Stand {
   setOut(window: Window, eye: Eye): void {
     this.eye = eye;
     this.wide = window.wide / window.high;
+    this.rain.setOut(this.wide);
     const box = this.section.querySelector(".lamp")!.getBoundingClientRect();
     if (!box.width) return;
     const pane = paneOf(box, window);
@@ -55,6 +58,7 @@ export class RoomStand implements Stand {
 
   step(telling: Telling, passed: number): Stepped {
     show(this.light, telling.glass);
+    this.rain.fall((telling.story?.rain ?? 0) * (1 - telling.inward));
     const burning: Burning[] = this.wick ? this.flames.burn([{ ...this.wick, lit: telling.lit[0] ?? 1 }], [seenFrom(this.wick, this.eye)], this.wide, passed) : [];
     /* The voice lifts the flame, as it does the small one in the margin of the page. */
     for (const one of burning) one.height *= 0.8 + 0.5 * telling.voice!;

@@ -1,0 +1,62 @@
+# What is seen while chapter 48 is read. README.md says what each thing means, and how it should feel.
+# The last chapter begins and ends in color, by the same sea.
+
+- { from: b1.u1, place: dark, hour: 14.5 }
+
+# The gift. Grass, ocean and sky.
+- { from: b2.u1, place: encinitas }
+- { from: b3.u1, color: 1, over: 9 }
+- { from: b3.u2, seen: lahiri-mahasaya }
+- { from: b4.u1, seen: nobody }
+- { from: b5.u1, color: 0, hour: 17, over: 50 }
+- { from: b7.u1, seen: encinitas }
+- { from: b8.u1, seen: nobody }
+- { from: b8.u2, seen: sri-yukteswar }
+
+# Easter. The sun comes up.
+- { from: b9.u1, seen: nobody, hour: 29.4, over: 8 }
+- { from: b9.u2, hour: 30.8, over: 30 }
+- { from: b10.u1, hour: 34, over: 60 }
+
+# New York, eleven years before. Three thousand people sing, and are heard in the dark.
+- { from: b11.u2, place: dark }
+- { from: b16.u1, place: encinitas, hour: 15, over: 1 }
+
+# Washington, and the friends in Boston.
+- { from: b17.u1, place: dark }
+- { from: b17.u3, seen: premananda }
+- { from: b19.u1, seen: nobody, place: boston, hour: 16, over: 1 }
+- { from: b21.u1, hour: 18.8, over: 26 }
+
+# London in the war. A soldier on the watchtower sees Encinitas as in a dream, and waits for the dawn.
+- { from: b22.u1, place: london, hour: 21, over: 3 }
+- { from: b25.u1, seen: encinitas }
+- { from: b26.u1, seen: nobody, hour: 28.6, over: 22 }
+- { from: b26.u3, hour: 30.1, over: 12 }
+
+# The little churches.
+- { from: b27.u1, place: dark }
+- { from: b27.u3, place: california, hour: 10, over: 1 }
+- { from: b27.u5, seen: hollywood }
+- { from: b27.u8, seen: nobody }
+- { from: b28.u1, place: dark, seen: sandiego }
+
+# An evening at the organ, and a question.
+- { from: b29.u1, place: encinitas, seen: nobody, hour: 17.8, over: 1 }
+- { from: b30.u1, hour: 19.4, over: 80 }
+
+# "Yes, a thousand times yes!"
+- { from: b33.u4, seen: yogananda }
+- { from: b34.u1, seen: nobody, inward: 0.7, over: 5 }
+- { from: b35.u1, inward: 0, hour: 21, over: 9 }
+
+# A sunny day in the first week of 1945, and a talk that lasts far into the night.
+- { from: b38.u1, hour: 34.5, over: 12 }
+- { from: b41.u1, hour: 40.8, over: 150 }
+- { from: b48.u1, hour: 45, over: 20 }
+
+# The war is over. It is dawn, they pray, and the colors come back.
+- { from: b49.u1, hour: 53.4, over: 4 }
+- { from: b49.u2, hour: 54.3, over: 14 }
+- { from: b49.u4, inward: 0.6, over: 4 }
+- { from: b50.u1, inward: 0, color: 1, hour: 55.2, over: 9 }

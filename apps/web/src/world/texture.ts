@@ -27,7 +27,8 @@ export async function orPlain(photograph: Promise<Texture>, plain: Color): Promi
   }
 }
 
-async function fetched(url: string): Promise<Texture> {
+/** The same, for whoever gives it back when they are done with it. */
+export async function fetched(url: string): Promise<Texture> {
   const texture = new Texture(await new ImageBitmapLoader().loadAsync(url));
   texture.colorSpace = SRGBColorSpace;
   texture.flipY = false;

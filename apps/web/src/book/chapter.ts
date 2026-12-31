@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { findRoot, loadBook } from "@yogananda/content";
-import { placeIn, type Chapter, type Until } from "@yogananda/core";
+import { type Chapter, placeIn, type Scene, type Until } from "@yogananda/core";
 
 /** When each sentence of a recorded chapter begins, in seconds, with the hash of its words, and how loud the voice is, 20 times a second. */
 interface Recording {
@@ -34,7 +34,12 @@ export const soundOf = (chapter: number): Uint8Array<ArrayBuffer> => new Uint8Ar
 export const levelsOf = (chapter: number): string => JSON.stringify({ levels: read(chapter).levels });
 /** Something that changes whenever the recording does. */
 export const madeOf = (chapter: number): string => createHash("sha256").update(readFileSync(file(chapter, "json"))).digest("hex").slice(0, 16);
-export const megabytesOf = (chapter: number): number => Math.ceil(statSync(file(chapter, "mp3")).size / 1_000_000);
+/** How large a chapter is to keep: its recording, and the photographs of the places in its scenes that no altar has. */
+export function megabytesOf(chapter: number, scenes: Scene[] = []): number {
+  const lands = join(findRoot(process.cwd()), "apps", "web", "src", "lands");
+  const photographs = [...new Set(scenes.map(({ place }) => join(lands, `room-${place}.webp`)))].filter((one) => existsSync(one));
+  return Math.ceil([file(chapter, "mp3"), ...photographs].reduce((all, one) => all + statSync(one).size, 0) / 1_000_000);
+}
 export const voiceOf = (chapter: number): string => `/voice/chapter-${chapter}.mp3`;
 
 /** How fast the voice can read, for whoever finds it too slow. */

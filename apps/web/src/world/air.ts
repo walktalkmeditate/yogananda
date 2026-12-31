@@ -27,7 +27,7 @@ const SKY: Hour[] = [
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const between = (from: Rgb, to: Rgb, t: number): Rgb => [mix(from[0], to[0], t), mix(from[1], to[1], t), mix(from[2], to[2], t)];
-const smooth = (from: number, to: number, value: number) => {
+export const smooth = (from: number, to: number, value: number): number => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 };
@@ -80,6 +80,8 @@ export const air = {
   uMoonSize: { value: 0.021 },
   uMoonlight: { value: 0 },
   uCloud: { value: 0.4 },
+  /** How far the whole sky has clouded over, so that no sun, moon or star is seen. */
+  uCovered: { value: 0 },
   uFog: { value: new Vector3(0.002, 0.01, 1) },
   uGround: { value: 0 },
   uFires: { value: Array.from({ length: FIRES }, () => new Vector4()) },
@@ -103,7 +105,7 @@ const aim = (vector: Vector3, turned: number, high: number) => {
 };
 
 /** Sets the sky for an hour of the visitor's day. */
-export function setHour(hour: number, { rises, sets }: Facing, weather: Weather, moon: [x: number, y: number, z: number]): void {
+export function setHour(hour: number, { rises, sets }: Facing, weather: Weather, moon: [x: number, y: number, z: number], phase = moonPhase(new Date())): void {
   const light = lightAt(hour);
   const { zenith, horizon, sunlight, glow } = skyWith(light.sun);
   air.uDay.value = light.day;
@@ -116,12 +118,27 @@ export function setHour(hour: number, { rises, sets }: Facing, weather: Weather,
   air.uGlow.value.fromArray(glow);
   const through = smooth(4, 20, hour);
   aim(air.uSun.value, mix(rises, sets, through), light.sun * HIGHEST);
-  const phase = moonPhase(new Date());
   air.uMoon.value.set(...moon, phase);
   air.uMoonlight.value = light.stars * Math.sin(Math.PI * phase);
   air.uCloud.value = weather.cloud;
+  air.uCovered.value = 0;
   const [thin, mist, high] = weather.fog;
   air.uFog.value.set(thin, mist * (0.25 + 0.75 * light.mist), high);
   air.uGround.value = weather.ground;
   air.uStarry.value = weather.starry ?? 0;
 }
+
+/** Draws the sky over: the light goes gray and low, and the sun, the moon and the stars go behind it. */
+export function cloudOver(clouds: number): void {
+  air.uCloud.value = mix(air.uCloud.value, 0.94, clouds);
+  air.uCovered.value = clouds;
+  for (const { value } of [air.uZenith, air.uHorizon]) {
+    const gray = 0.3 * value.r + 0.5 * value.g + 0.2 * value.b;
+    value.lerp(COVERED.setRGB(gray * 0.92, gray * 0.98, gray * 1.06), 0.75 * clouds).multiplyScalar(1 - 0.42 * clouds);
+  }
+  air.uSunlight.value.multiplyScalar(1 - 0.86 * clouds);
+  air.uGlow.value.multiplyScalar(1 - 0.8 * clouds);
+  air.uMoonlight.value *= 1 - 0.8 * clouds;
+  air.uStars.value *= 1 - 0.9 * clouds;
+}
+const COVERED = new Color();

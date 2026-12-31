@@ -1,7 +1,7 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene } from "three";
 import { noise, type Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
-import { air, setHour } from "./air.ts";
+import { air, cloudOver, setHour, smooth } from "./air.ts";
 import { type Burning, Fires } from "./fire.ts";
 import type { Land, Now } from "./land/land.ts";
 import type { Window } from "./layout.ts";
@@ -10,7 +10,7 @@ import type { Seen } from "./picture.ts";
 import { makeSky } from "./sky.ts";
 import type { Stand } from "./stand.ts";
 import { shareShaders } from "./stuff.ts";
-import type { Telling } from "./telling.ts";
+import type { Story, Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
 import { type Drift, type Eye, type MoonSeen, seenFrom, towardMoon } from "./window-camera.ts";
 
@@ -24,6 +24,11 @@ const DRIFTS = { across: 0.012, up: 0.005 };
 /** Where the moon's light comes from in a place whose sky doesn't show it. */
 const BEHIND: [number, number, number] = [0, 0.3, 0.95];
 
+/** A story has a moon of its own, nearly full, whatever the moon is tonight. */
+const STORYS_MOON = 0.45;
+/** It comes up in the evening and goes down before the morning. By day it is this far below the land. */
+const BELOW = 0.9;
+const storysMoon = (hour: number): number => Math.max(smooth(18.2, 21.5, hour), 1 - smooth(3.5, 6, hour));
 /** Behind the voice the moon stands to one side, clear of whoever comes out of the dark. */
 const ASIDE: MoonSeen = { wide: [0.17, 0.13], upright: [0.17, 0.075] };
 
@@ -47,6 +52,7 @@ export class PlaceWorld {
   private burning: Burning[] = [];
   private moment: Moment = { hour: 12, month: 1, still: 0, looks: { x: 0, y: 0 } };
   private told: Now | undefined;
+  private story: Story | undefined;
   private offered: Telling["offered"] = [];
   private arati = 0;
   private inward = 0;
@@ -83,6 +89,7 @@ export class PlaceWorld {
     this.arati = telling.arati;
     this.inward = telling.inward;
     this.hidden = telling.hidden ?? 0;
+    this.story = telling.story;
     if (telling.story) this.land.tell?.(telling.story);
     const time = air.uTime.value;
     if (passed) {
@@ -143,7 +150,7 @@ export class PlaceWorld {
 
   /** How far everything here has melted into light, 0 to 1. */
   get melted(): number {
-    return (this.told && this.land.melted?.(this.told)) ?? 0;
+    return this.story?.melts || ((this.told && this.land.melted?.(this.told)) ?? 0);
   }
 
   shed(at: Point, pace: Point): void {
@@ -153,6 +160,7 @@ export class PlaceWorld {
   /** Gives back what the graphics card holds for it. The photographs that others share stay. */
   discard(): void {
     this.stand.discard();
+    this.land.letGo?.();
     this.scene.traverse((one) => {
       if (one instanceof InstancedMesh) one.dispose();
       const { geometry, material } = one as Mesh<BufferGeometry, Material>;
@@ -169,8 +177,11 @@ export class PlaceWorld {
       water: this.land.water,
       ...(drift && { drift }),
       prepare: () => {
-        const moon = this.land.moon && (this.stand.bare ? ASIDE : this.land.moon);
-        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, moon ? towardMoon(moon, this.wide, this.base) : BEHIND);
+        const moon = this.land.moon && (this.stand.bare ? (this.land.aside ?? ASIDE) : this.land.moon);
+        const hour = this.land.always ?? this.moment.hour;
+        const [x, y, z] = moon ? towardMoon(moon, this.wide, this.base) : BEHIND;
+        setHour(hour, this.land.facing, this.land.weather, this.stand.bare ? [x, y - BELOW * (1 - storysMoon(hour)), z] : [x, y, z], this.stand.bare ? STORYS_MOON : undefined);
+        if (this.story?.clouds) cloudOver(this.story.clouds);
         for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar((1 - 0.62 * this.arati) * (1 - 0.93 * this.inward) * (1 - this.hidden));
         air.uMoonlight.value *= (1 - 0.85 * this.inward) * (1 - this.hidden);
         air.uStars.value *= 1 - this.hidden;

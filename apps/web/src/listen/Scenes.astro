@@ -16,6 +16,10 @@ const { scenes, starts, ends } = Astro.props;
 const { masters, pictures } = loadContent();
 /** Twice as wide as they are shown, for a fine screen. */
 const WIDE = 760;
+/** From here on a picture is of a group or a place, and an oval would cut off its sides. */
+const BROAD = 1.15;
+/** Pictures of someone's handwriting. */
+const WRITTEN = ["lmwriting", "gandhi2"];
 
 const cues: Cue[] = [...scenes.map(({ from, ...scene }) => ({ ...scene, at: starts.get(from)! })), { at: ends, place: DARK, seen: NOBODY, inward: 0, light: 0, moonlight: 0 }];
 const seen = [...new Set(scenes.flatMap(({ seen }) => seen ?? []))].filter((one) => one !== NOBODY && one !== DARK);
@@ -33,7 +37,7 @@ const faces = await Promise.all(
 <template data-face-of>
   {
     faces.map(({ id, name, picture }) => (
-      <figure data-face={id}>
+      <figure data-face={id} data-kind={WRITTEN.includes(id) ? "written" : picture.width > BROAD * picture.height ? "broad" : undefined} style={`--shape: ${picture.width / picture.height}`}>
         <img src={picture.src} width={picture.width} height={picture.height} alt="" />
         <figcaption>{name}</figcaption>
       </figure>

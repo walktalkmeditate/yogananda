@@ -1,0 +1,38 @@
+# What is seen while chapter 47 is read. README.md says what each thing means, and how it should feel.
+
+- { from: b1.u1, place: dark, hour: 16 }
+
+# London, in the autumn of 1936. The lectures are at eight in the evening.
+- { from: b2.u1, place: london }
+- { from: b4.u3, hour: 18, over: 18 }
+- { from: b4.u4, hour: 20, over: 16 }
+- { from: b6.u1, hour: 33, over: 12 }
+
+# Over the sea, over the land, and home.
+- { from: b7.u1, place: sea }
+- { from: b8.u1, place: california, hour: 40, over: 3 }
+- { from: b8.u3, seen: mtwash }
+- { from: b9.u2, seen: nobody }
+
+# Christmas evening.
+- { from: b10.u2, hour: 43.8, over: 16 }
+- { from: b15.u4, seen: dickinson }
+- { from: b16.u4, seen: nobody }
+- { from: b18.u1, hour: 64, over: 10 }
+- { from: b21.u1, seen: dickinson }
+
+# Three times in his life he sees the same light. The first time he is five, and under the water.
+- { from: b21.u4, seen: nobody, place: dark }
+- { from: b21.u7, inward: 1, light: 1, over: 8 }
+- { from: b21.u9, inward: 0, light: 0, over: 9 }
+
+# Chicago, 1893.
+- { from: b22.u3, inward: 1, light: 1, over: 7 }
+- { from: b22.u5, inward: 0, light: 0, over: 6 }
+
+- { from: b27.u1, place: california, hour: 17.2, over: 1 }
+- { from: b28.u1, seen: dickinson }
+
+# And by the tree, with the silver cup in his hands.
+- { from: b29.u3, seen: nobody, inward: 1, light: 1, over: 13 }
+- { from: b29.u4, inward: 0, light: 0, hour: 18.4, over: 9 }

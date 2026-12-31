@@ -1,0 +1,199 @@
+# What is seen while chapter 12 is read. README.md says what each thing means, and ch34.yaml is the example.
+# It is the longest chapter, and most of it is one house by one river, so the days and nights there do most of the work.
+
+# Serampore, late in the afternoon. "You have come."
+- { from: b1.u1, place: dark, hour: 17 }
+- { from: b1.u2, seen: sri-yukteswar }
+- { from: b4.u1, seen: nobody, place: hooghly }
+- { from: b15.u1, hour: 18, over: 60 }
+- { from: b16.u1, seen: sri-yukteswar }
+- { from: b18.u1, seen: nobody }
+
+# The picture on the wall, with jasmine around it.
+- { from: b20.u1, seen: lahiri }
+- { from: b23.u1, seen: nobody, hour: 18.6, over: 60 }
+
+# Stars beyond the balcony. His master tells of his life until midnight.
+- { from: b24.u1, hour: 20.6, over: 20 }
+- { from: b26.u1, seen: sri-yukteswar }
+- { from: b27.u2, seen: nobody }
+- { from: b28.u1, hour: 24, over: 115 }
+
+# The initiation, the next morning.
+- { from: b33.u1, hour: 30.6, over: 10 }
+- { from: b33.u2, inward: 0.6, over: 12 }
+- { from: b33.u3, inward: 1, light: 1, over: 6 }
+- { from: b33.u5, light: 0.4, over: 7 }
+
+# Home in Calcutta. An evening with his father, and college.
+- { from: b34.u2, place: street, inward: 0, light: 0, hour: 42, over: 5 }
+- { from: b35.u1, hour: 43.4, over: 45 }
+- { from: b36.u1, seen: father1 }
+- { from: b37.u1, seen: nobody }
+- { from: b37.u2, hour: 56, over: 5 }
+- { from: b38.u1, hour: 88.6, over: 13 }
+
+# Back by the river, where his master wakes before dawn.
+- { from: b38.u3, place: hooghly }
+- { from: b38.u5, hour: 91, over: 17 }
+- { from: b39.u1, hour: 100.4, over: 10 }
+- { from: b39.u3, inward: 0.5, over: 6 }
+- { from: b39.u6, inward: 0.9, light: 0.4, over: 6 }
+
+# A walk by the Ganges in the early sun. The memory is so alive that it has the colors of life.
+- { from: b40.u1, inward: 0, light: 0, hour: 102.2, over: 8 }
+- { from: b40.u2, color: 1, hour: 103.4, over: 20 }
+- { from: b41.u1, color: 0, hour: 108, over: 15 }
+
+# The rest of a day there: guests, supper on the patio, and talk far into the night.
+- { from: b43.u1, hour: 112, over: 50 }
+- { from: b45.u1, hour: 116, over: 13 }
+- { from: b45.u2, seen: serampore }
+- { from: b45.u4, seen: nobody }
+- { from: b46.u2, seen: sri-yukteswar }
+- { from: b47.u1, seen: nobody }
+- { from: b48.u1, hour: 120, over: 24 }
+- { from: b49.u1, hour: 124.8, over: 15 }
+- { from: b49.u3, hour: 126.2, over: 7 }
+
+# Mosquitoes. His master doesn't breathe, and then he laughs.
+- { from: b50.u1, hour: 138, over: 54 }
+- { from: b52.u2, hour: 141, over: 16 }
+- { from: b54.u2, inward: 0.75, over: 7 }
+- { from: b56.u1, seen: sri-yukteswar, inward: 0, over: 1 }
+- { from: b57.u1, seen: nobody, hour: 143, over: 30 }
+- { from: b58.u3, inward: 0.85, light: 0.3, over: 14 }
+
+# The hour of dusk, and one mosquito more.
+- { from: b59.u1, inward: 0, light: 0, hour: 161.8, over: 8 }
+- { from: b60.u1, hour: 163.4, over: 150 }
+
+# The hermitage by the sea at Puri, and a cobra.
+- { from: b68.u4, place: sea, seen: puri, hour: 177, over: 3 }
+- { from: b69.u2, seen: nobody, hour: 179, over: 80 }
+
+# "You are too thin." Day by day it passes.
+- { from: b71.u1, place: hooghly, hour: 183.6, over: 3 }
+- { from: b76.u1, hour: 231.4, over: 15 }
+
+# The same story, years before, with Lahiri Mahasaya in Benares: three mornings.
+- { from: b77.u2, place: benares, hour: 247.4, over: 3 }
+- { from: b79.u1, seen: lahiri-mahasaya }
+- { from: b82.u1, seen: nobody, hour: 271.6, over: 10 }
+- { from: b86.u2, hour: 295.6, over: 9 }
+- { from: b90.u1, seen: lahiri-mahasaya }
+- { from: b91.u1, seen: nobody }
+- { from: b92.u1, seen: lahiri-mahasaya }
+- { from: b93.u1, seen: nobody }
+- { from: b93.u4, hour: 305.6, over: 30 }
+- { from: b96.u1, hour: 309, over: 22 }
+- { from: b97.u1, place: dark }
+
+# "You are not here."
+- { from: b98.u1, place: hooghly, hour: 327.4, over: 1 }
+- { from: b99.u1, seen: sri-yukteswar }
+- { from: b100.u1, seen: nobody }
+- { from: b102.u1, hour: 329, over: 75 }
+
+# The last of the three houses he was dreaming of stands over the Pacific. It is many years away.
+- { from: b107.u4, place: encinitas, hour: 329.4, over: 3 }
+- { from: b108.u1, hour: 330.4, over: 26 }
+
+# What his master was like, through the hours of a day.
+- { from: b109.u1, place: hooghly, hour: 342.8, over: 3 }
+- { from: b110.u1, hour: 351.4, over: 200 }
+- { from: b112.u1, seen: sri-yukteswar }
+- { from: b113.u1, seen: nobody }
+- { from: b114.u4, inward: 0.7, light: 0.35, over: 8 }
+- { from: b115.u1, seen: lahiri-mahasaya, inward: 0, light: 0, over: 4 }
+- { from: b116.u1, seen: nobody, hour: 353.8, over: 34 }
+
+# "Let us hie homeward within."
+- { from: b117.u1, inward: 0.75, hour: 355.6, over: 20 }
+- { from: b119.u1, inward: 0, hour: 367.2, over: 11 }
+- { from: b120.u1, hour: 376, over: 190 }
+- { from: b120.u3, seen: yukteswar }
+- { from: b121.u1, seen: nobody }
+
+# His discipline.
+- { from: b127.u1, place: dark }
+- { from: b130.u2, seen: father1 }
+- { from: b131.u1, seen: nobody }
+- { from: b133.u1, place: hooghly, hour: 390.2, over: 1 }
+- { from: b134.u1, hour: 394, over: 170 }
+- { from: b138.u1, seen: sri-yukteswar }
+- { from: b138.u8, seen: nobody }
+
+# His father hears only his faults, and the divine lion is meek for once.
+- { from: b140.u1, hour: 398.6, over: 50 }
+- { from: b140.u5, seen: father1 }
+- { from: b141.u1, seen: nobody }
+- { from: b142.u2, seen: sri-yukteswar }
+- { from: b145.u1, seen: nobody }
+
+# Those who came, and went. Night, and then the open sun of his wisdom.
+- { from: b146.u1, hour: 402.4, over: 45 }
+- { from: b148.u1, hour: 405, over: 24 }
+- { from: b150.u1, hour: 414.4, over: 14 }
+- { from: b150.u5, hour: 420, over: 18 }
+- { from: b151.u1, hour: 424, over: 130 }
+- { from: b153.u4, seen: sri-yukteswar }
+- { from: b154.u1, seen: nobody }
+- { from: b155.u1, hour: 426.2, over: 22 }
+
+# Kumar, in the summer and a year later.
+- { from: b156.u1, hour: 438.4, over: 11 }
+- { from: b157.u1, hour: 449, over: 200 }
+- { from: b168.u1, hour: 496, over: 13 }
+- { from: b169.u1, hour: 498.2, over: 40 }
+- { from: b170.u1, seen: sri-yukteswar }
+- { from: b171.u1, seen: nobody, hour: 500, over: 40 }
+
+# On the mind, on men and women, and on desire.
+- { from: b172.u1, place: dark }
+- { from: b174.u1, seen: sri-yukteswar }
+- { from: b175.u1, seen: nobody }
+- { from: b177.u1, place: hooghly }
+- { from: b178.u1, hour: 503, over: 90 }
+- { from: b181.u1, hour: 510.2, over: 14 }
+
+# His mother's balcony in Benares, and her death.
+- { from: b182.u1, place: benares, hour: 512, over: 3 }
+- { from: b184.u1, seen: sri-yukteswar }
+- { from: b185.u1, seen: nobody, hour: 521.6, over: 36 }
+- { from: b186.u2, hour: 524, over: 14 }
+- { from: b187.u1, place: dark }
+- { from: b187.u4, seen: jesus }
+
+# Guests who come to be answered.
+- { from: b188.u1, seen: nobody, place: hooghly, hour: 536, over: 1 }
+- { from: b189.u1, hour: 540, over: 90 }
+- { from: b192.u1, seen: sri-yukteswar }
+- { from: b193.u1, seen: nobody, hour: 543.4, over: 140 }
+- { from: b201.u1, place: dark }
+
+# A teacher in the quiet country of eastern Bengal. They read one passage, and close their eyes.
+- { from: b201.u2, place: village, hour: 559.4, over: 1 }
+- { from: b202.u4, inward: 0.85, over: 4 }
+- { from: b203.u1, inward: 0, hour: 561.6, over: 3 }
+- { from: b205.u3, inward: 0.85, over: 3 }
+- { from: b206.u1, inward: 0, hour: 562.8, over: 3 }
+
+# "God is." Nay, "God."
+- { from: b209.u1, place: dark }
+- { from: b210.u1, seen: sri-yukteswar }
+- { from: b211.u1, seen: nobody }
+
+# The magistrate at Puri.
+- { from: b212.u2, place: sea, seen: puri, hour: 584.4, over: 1 }
+- { from: b212.u4, seen: nobody, hour: 588.6, over: 100 }
+- { from: b215.u1, seen: sri-yukteswar }
+- { from: b216.u1, seen: nobody }
+
+# The court deputy, and the one who stands before him to protect him.
+- { from: b218.u1, place: hooghly, hour: 591, over: 3 }
+- { from: b224.u1, seen: yukteswar }
+
+# Evening.
+- { from: b226.u1, seen: nobody, hour: 594.2, over: 75 }
+- { from: b229.u1, seen: sri-yukteswar }

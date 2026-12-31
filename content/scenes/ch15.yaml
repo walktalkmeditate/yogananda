@@ -1,0 +1,73 @@
+# What is seen while chapter 15 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+- { from: b1.u1, place: dark, hour: 16.5 }
+- { from: b2.u1, seen: sri-yukteswar }
+
+# The first day at Puri: the shore, and his guru's house by it.
+- { from: b3.u1, seen: nobody, place: sea }
+- { from: b3.u2, seen: puri }
+
+# The sun comes up out of the sea, and they walk on the beach in two rows.
+- { from: b4.u1, hour: 29.7, over: 8 }
+- { from: b4.u2, seen: nobody, hour: 30.6, over: 60 }
+- { from: b7.u2, seen: sri-yukteswar }
+- { from: b11.u1, seen: nobody, hour: 31.8, over: 120 }
+
+# The peasant who comes for the cauliflower is only told of. His guru laughs, and he is seen.
+- { from: b15.u3, seen: sri-yukteswar }
+- { from: b17.u1, seen: nobody }
+
+# That evening he asks how it was done, and night comes over the water while he compares minds with radios.
+- { from: b18.u1, hour: 42.3, over: 10 }
+- { from: b20.u1, hour: 45, over: 70 }
+- { from: b26.u1, place: dark }
+
+# The lost lamp, a few days later.
+- { from: b27.u1, place: sea, hour: 17.2, over: 1 }
+- { from: b31.u1, seen: sri-yukteswar }
+
+# Weeks go by. Then a day dawns hot, and grows hotter.
+- { from: b33.u1, seen: nobody, hour: 53.6, over: 10 }
+- { from: b33.u4, hour: 57.5, over: 26 }
+- { from: b35.u1, seen: sri-yukteswar }
+- { from: b36.u1, seen: nobody }
+
+# The clouds come as they leave the house, and a light rain. When they are home again it stops.
+- { from: b37.u1, clouds: 1, over: 9 }
+- { from: b37.u2, rain: 0.35, over: 5 }
+- { from: b37.u3, hour: 59.5, over: 6 }
+- { from: b37.u4, clouds: 0, rain: 0, over: 5 }
+- { from: b38.u1, seen: sri-yukteswar }
+- { from: b38.u4, seen: nobody }
+
+# The feast of midwinter at Serampore, from the morning's procession to the cooking at noon.
+- { from: b39.u2, place: hooghly, hour: 78.8, over: 3 }
+- { from: b40.u1, hour: 80.5, over: 45 }
+- { from: b41.u1, hour: 84.5, over: 75 }
+- { from: b43.u2, seen: sri-yukteswar }
+
+# What music is in India belongs to no place.
+- { from: b45.u1, seen: nobody, place: dark }
+
+# Each raga has its hour. The sun comes up with the one of dawn, and it is midnight at the last.
+- { from: b47.u1, place: hooghly, hour: 5.2, over: 1 }
+- { from: b47.u2, hour: 24, over: 43 }
+
+# The singer at noon who was told to sing a song of the night, and it grew dark.
+- { from: b48.u1, hour: 36, over: 32 }
+- { from: b48.u4, inward: 1, over: 14 }
+- { from: b49.u1, place: dark, inward: 0, over: 12 }
+
+# The feast again: sunset, the talk under the stars, and midnight.
+- { from: b53.u1, place: hooghly, hour: 15.5, over: 1 }
+- { from: b54.u1, hour: 17.8, over: 10 }
+- { from: b54.u2, hour: 20, over: 24 }
+- { from: b55.u2, hour: 23.7, over: 12 }
+- { from: b55.u3, seen: sri-yukteswar }
+- { from: b57.u1, seen: nobody }
+
+# One o'clock in the morning. The guests come, and the food is ready.
+- { from: b60.u1, hour: 25, over: 6 }
+- { from: b63.u1, seen: sri-yukteswar }
+- { from: b64.u1, seen: nobody }
+- { from: b69.u1, seen: sri-yukteswar }

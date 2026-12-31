@@ -1,6 +1,6 @@
 # The book comes alive
 
-**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Step 1 is built (2026-12-31). Step 2, the listening room for chapter 34, is built and waits for the author to see it.
+**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Steps 1 to 3 are built (2026-12-31). The author said of chapter 34 "listening room feels great", so all 48 chapters have their scenes, and each opens its room once it has a recording. Step 4, the map, is next.
 
 ## What it is
 
@@ -34,7 +34,11 @@ How it is made: `content/scenes/ch34.yaml` says, from which sentence on, what is
 
 ## 3. The other chapters
 
-Each needs a list of its scenes: from which sentence, which place, which hour, who speaks, who is seen. It is written by hand from the text, as the directions for the voice were. Places come from the seven lands there are, and from new photographs.
+Each has a list of its scenes: from which sentence, which place, which hour, who is seen. They are written by hand from the text, as the directions for the voice were, and `content/scenes/README.md` is the guide they follow. Places are the seven lands of the altars, open sea, and fifteen more photographs of 1863 to 1905 (`tools/lands/README.md`). New in a scene since chapter 34: clouds, rain, and a world that melts into light.
+
+A place is made shortly before the voice comes to it, and taken down again, because a phone couldn't hold ten at once. A chapter that is kept for when there is no signal keeps its places too.
+
+The scenes of chapters 36 to 48 were written before their recordings, so look at their quick moments again when each is finished.
 
 ## 4. The map
 

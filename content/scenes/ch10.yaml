@@ -1,0 +1,79 @@
+# What is seen while chapter 10 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# The boy who should be studying is by the river at night.
+- { from: b1.u1, place: dark, hour: 17.6 }
+- { from: b3.u3, place: hooghly }
+- { from: b3.u4, hour: 23.6, over: 26 }
+- { from: b4.u7, place: dark }
+
+# An afternoon on Gurpar Road, and most of a night of lessons.
+- { from: b5.u1, place: street, hour: 39.6, over: 1 }
+- { from: b9.u1, hour: 44, over: 28 }
+- { from: b11.u1, hour: 50, over: 14 }
+
+# The walk the next morning, and the loose sheets in the weeds.
+- { from: b12.u1, hour: 55, over: 9 }
+- { from: b13.u1, hour: 60, over: 80 }
+
+# He will leave home, with Jitendra. The attic, and his father's plea.
+- { from: b18.u1, hour: 66.4, over: 14 }
+- { from: b18.u2, seen: friends }
+- { from: b19.u1, seen: nobody, hour: 79, over: 10 }
+- { from: b19.u3, inward: 0.7, over: 8 }
+- { from: b19.u6, inward: 0, over: 5 }
+- { from: b20.u1, seen: father1 }
+
+# The hermitage in Benares: the attic at dawn, and the room over the Ganges.
+- { from: b22.u1, seen: nobody, place: benares, hour: 88.6, over: 3 }
+- { from: b23.u1, hour: 102.2, over: 12 }
+- { from: b25.u1, hour: 104.5, over: 75 }
+
+# He waits for a meal from noon until nine at night.
+- { from: b29.u3, hour: 108, over: 24 }
+- { from: b32.u1, hour: 113, over: 12 }
+- { from: b32.u4, hour: 114.6, over: 12 }
+- { from: b33.u1, hour: 117, over: 30 }
+- { from: b36.u1, hour: 119.6, over: 150 }
+
+# The amulet that came to him from his mother, and one morning is gone.
+- { from: b44.u1, seen: mother }
+- { from: b44.u3, seen: nobody, hour: 128, over: 12 }
+- { from: b45.u1, hour: 138, over: 26 }
+
+# He prays from dawn until he is answered.
+- { from: b46.u1, hour: 149.8, over: 9 }
+- { from: b47.u1, inward: 0.8, over: 8 }
+- { from: b48.u2, inward: 1, light: 0.5, over: 8 }
+- { from: b50.u1, light: 0, over: 4 }
+- { from: b51.u1, inward: 0, hour: 153, over: 2.5 }
+- { from: b52.u2, hour: 155, over: 20 }
+
+# Someone stands at the end of a narrow lane.
+- { from: b53.u1, seen: yukteswar }
+- { from: b54.u1, seen: nobody }
+- { from: b59.u2, seen: sri-yukteswar }
+
+# "You have come to me!" The colors of life come with it, and stay until night.
+- { from: b61.u1, color: 1, over: 14 }
+- { from: b62.u1, seen: nobody }
+- { from: b63.u2, seen: yukteswar }
+
+# The balcony over the Ganges, and the swift twilight.
+- { from: b64.u1, seen: nobody, hour: 161.4, over: 24 }
+- { from: b67.u1, hour: 162.4, over: 12 }
+- { from: b68.u1, seen: sri-yukteswar }
+- { from: b72.u1, seen: nobody, hour: 163.4, over: 44 }
+- { from: b73.u1, color: 0, hour: 165, over: 40 }
+
+# His name, and the first stern word.
+- { from: b81.u1, seen: sri-yukteswar }
+- { from: b82.u1, seen: nobody }
+- { from: b83.u2, seen: sri-yukteswar }
+- { from: b84.u1, seen: nobody }
+- { from: b88.u3, hour: 168, over: 14 }
+
+# Three more weeks at the hermitage, and then the two of them leave it.
+- { from: b89.u1, hour: 175.4, over: 10 }
+- { from: b89.u3, hour: 185.4, over: 50 }
+- { from: b92.u1, seen: friends }
+- { from: b93.u1, seen: nobody }

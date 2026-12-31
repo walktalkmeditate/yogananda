@@ -127,6 +127,18 @@ export class Stage {
     return this.worlds.has(id);
   }
 
+  /** Takes a place down that isn't needed any more. */
+  remove(id: string): void {
+    this.worlds.get(id)?.discard();
+    this.worlds.delete(id);
+    this.measured.delete(id);
+  }
+
+  /** The places that are up. */
+  get places(): string[] {
+    return [...this.worlds.keys()];
+  }
+
   world(id: string): PlaceWorld | undefined {
     return this.worlds.get(id);
   }

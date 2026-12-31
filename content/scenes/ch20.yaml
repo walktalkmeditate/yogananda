@@ -1,0 +1,40 @@
+# What is seen while chapter 20 is read. README.md says what each thing means, and ch34.yaml is the example.
+# They never get there, so no mountain is seen.
+
+- { from: b1.u1, place: dark, hour: 18 }
+
+# At home in Calcutta. His father laughs, and gives him the passes the next day.
+- { from: b1.u2, place: street }
+- { from: b2.u1, seen: father1 }
+- { from: b3.u1, seen: nobody }
+- { from: b4.u1, hour: 33, over: 9 }
+
+- { from: b6.u1, place: hooghly, hour: 40, over: 3 }
+- { from: b6.u2, seen: sri-yukteswar }
+- { from: b6.u4, seen: nobody }
+
+# Monday, early, with the luggage. On his way for a servant he meets his guru by the church, twice.
+- { from: b7.u1, hour: 78, over: 14 }
+- { from: b10.u1, hour: 81, over: 200 }
+- { from: b11.u2, seen: sri-yukteswar }
+- { from: b14.u1, seen: nobody }
+- { from: b17.u3, seen: sri-yukteswar }
+- { from: b19.u1, seen: nobody }
+
+# His friends go ahead with everything. The rest of the day is silence.
+- { from: b29.u1, seen: sri-yukteswar }
+- { from: b30.u1, seen: nobody }
+- { from: b31.u2, hour: 89.4, over: 20 }
+
+# The cholera. The world goes dark, and there is one face over him.
+- { from: b33.u1, inward: 0.4, over: 4 }
+- { from: b33.u3, inward: 0.85, over: 5 }
+- { from: b35.u1, seen: sri-yukteswar, inward: 0.25, over: 5 }
+- { from: b37.u1, seen: nobody, inward: 0.55, hour: 92, over: 40 }
+
+# "You are already healed." The colors of life come back, and then the morning.
+- { from: b40.u1, seen: sri-yukteswar, inward: 0.25, over: 5 }
+- { from: b41.u1, seen: nobody, inward: 0, color: 1, over: 8 }
+- { from: b43.u1, hour: 103.5, over: 8 }
+- { from: b45.u2, color: 0, over: 10 }
+- { from: b48.u1, seen: sri-yukteswar }
