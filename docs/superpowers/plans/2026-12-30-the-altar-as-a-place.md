@@ -23,12 +23,13 @@ The rule: everything on it is something that belongs on an altar.
 | A small wooden box | What the visitor saved |
 | A conch | Hear today's line |
 | A dark mirror | The altar within |
+| A tanpura (since 2026-12-31) | The chants, to sing at the altar |
 | The lamps, the flower, the incense | As before |
 
 - **Everything is a little alive**, in one shared breath and one air. When the visitor sits still, only the breath is left. (At first one thing stirred at a time, now and then. The author expected all of them to move.)
 - **The letter is the brightest invitation.** It lies there from the first moment.
 - **One small button names everything.** Each object is a real link or button with a name, for a keyboard and a screen reader. Without a graphics card, the objects are icons.
-- **Ten things and no more** on the altar of five, the letter, the lamp, the flower and the incense among them. On a master's altar: their lamp, their letter, and what belongs to their place.
+- **Eleven things and no more** on the altar of five (ten until the tanpura came), the letter, the lamp, the flower and the incense among them. On a master's altar: their lamp, their letter, and what belongs to their place.
 
 ## Touching a master
 

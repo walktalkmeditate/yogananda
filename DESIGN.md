@@ -147,9 +147,13 @@ The pointed arch is the site's shape: the shrines, the great arch, the shrine ic
 
 ### Things on the altar
 
-A letter, a bowl of folded days, the open book, a conch, beads, a chest, a dark mirror, a lamp to offer, incense and a flower. Each is something found on a real altar, is a real link or button with a name, and lights up a little under a hand. The button with a question mark shows all their names at once.
+A letter, a bowl of folded days, the open book, a conch, beads, a chest, a dark mirror, a tanpura, a lamp to offer, incense and a flower. Each is something found on a real altar, is a real link or button with a name, and lights up a little under a hand. The button with a question mark shows all their names at once.
 
-**Everything is alive, and nothing asks for attention.** Each thing has its own small life: the letter's corners lift, a page of the book turns by itself, a thumb nobody sees tells a bead, light breathes under the chest's lid. All of them share one slow breath of 11 seconds and one air, so the altar moves as one. Around someone who sits still only the breath is left.
+**Everything is alive, and nothing asks for attention.** Each thing has its own small life: the letter's corners lift, a page of the book turns by itself, a thumb nobody sees tells a bead, light breathes under the chest's lid, and a gleam goes along the tanpura's strings. All of them share one slow breath of 11 seconds and one air, so the altar moves as one. Around someone who sits still only the breath is left.
+
+### A chant
+
+The tanpura opens the chants, on a sheet of the letter's paper. The chant is sung at the altar itself: its words come where the altar speaks, each lit as it is sung, and a line that is too long is broken where a singer breathes. As the chant goes inward the sky, the stone and the cloth grow dark, and the masters stay, each by a lamp. **They never go dark.** The silence has nothing on the page but them, and a faint way to stop.
 
 ### What lies on a master's altar
 
