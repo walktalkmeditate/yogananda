@@ -1,0 +1,228 @@
+.night {
+  position: fixed;
+  inset: 0;
+  /* Not `hidden`, for that can still be scrolled by a link to something in it. */
+  overflow: clip;
+  background: #0b0a0a;
+}
+.night canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: manipulation;
+  transition: opacity 0.9s;
+}
+.night canvas[data-drawn] {
+  opacity: 1;
+}
+.night canvas[data-near] {
+  cursor: pointer;
+}
+
+/* Each name stands beside its lamp. map.ts says where. */
+.towns a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.1rem 0.15rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: #c9c5bc;
+  text-decoration: none;
+  text-shadow: 0 0 3px #0b0a0a, 0 0 8px #0b0a0a, 0 1px 2px #0b0a0a;
+  transition:
+    opacity 0.35s,
+    color 0.35s;
+}
+.towns a[data-lit] {
+  color: #ffdca6;
+}
+.towns a:is([data-chosen], :hover, :focus-visible) {
+  color: var(--lit);
+}
+.towns a:not([data-side]):not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The words lie on the sea: on the right of India, or below it on an upright window. */
+.sea {
+  position: absolute;
+  isolation: isolate;
+  right: max(clamp(1.25rem, 4vw, 4.5rem), env(safe-area-inset-right));
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 0.75rem;
+  width: min(25rem, 31vw);
+  text-shadow: 0 0 6px #0b0a0a, 0 0 18px #0b0a0a;
+}
+.sea::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7rem -9rem -6rem;
+  background: radial-gradient(closest-side, rgb(11 10 10 / 0.86), rgb(11 10 10 / 0.72) 55%, transparent);
+  pointer-events: none;
+}
+.sea [data-words] {
+  transition: opacity 0.7s 0.5s;
+}
+.sea [data-words]:not([data-open]) {
+  position: absolute;
+  right: 0;
+  bottom: 3.5rem;
+  left: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.sea :is(h1, h2) {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+  outline: none;
+}
+.sea header p {
+  margin-top: 0.6rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.sea [data-you] {
+  color: var(--stone-ink-quiet);
+}
+.sea [data-you] a {
+  color: var(--stone-ink);
+}
+.sea blockquote {
+  margin: 0.55rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.sea ul {
+  max-height: 34svh;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  mask-image: linear-gradient(#000 calc(100% - 1.6rem), transparent);
+  padding-bottom: 1.1rem;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.chapter {
+  display: grid;
+  grid-template-columns: 1.35rem 1.6rem 1fr;
+  align-items: center;
+  min-height: 2.35rem;
+  line-height: 1.25;
+  color: var(--stone-ink);
+  text-decoration: none;
+}
+.chapter svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: #7d786e;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chapter[data-finished] svg {
+  stroke: var(--flame);
+  filter: drop-shadow(0 0 4px rgb(242 162 74 / 0.7));
+}
+.chapter .number {
+  padding-right: 0.5rem;
+  text-align: right;
+  color: var(--stone-ink-quiet);
+}
+.turns {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-left: -0.6rem;
+}
+.turns .wick {
+  margin-left: 0.6rem;
+}
+.turns:not([data-open]) {
+  display: none;
+}
+
+@media (orientation: portrait) {
+  .sea {
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    left: max(1.25rem, env(safe-area-inset-left));
+    gap: 0.4rem;
+    width: auto;
+  }
+  .sea [data-words] {
+    max-width: 34rem;
+  }
+  .sea::before {
+    inset: -7rem -2rem -2rem;
+    background: linear-gradient(transparent, rgb(11 10 10 / 0.78) 7rem, rgb(11 10 10 / 0.88));
+  }
+  .sea ul {
+    max-height: 24svh;
+  }
+}
+/* A phone on its side has little room, so the words begin higher and are smaller. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .sea {
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    gap: 0.2rem;
+    width: 36vw;
+  }
+  .sea :is(h1, h2) {
+    font-size: 1.5rem;
+  }
+  .sea :is(header p, blockquote) {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .sea ul {
+    max-height: 32svh;
+    margin-top: 0.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .night *,
+  .night canvas {
+    transition: none !important;
+  }
+}
+
+/* Where nothing can be drawn, or nothing runs, the page is a list of the places. */
+:root:not([data-mapped]) :is(.night, .sea) {
+  position: static;
+  width: auto;
+  max-width: 46rem;
+  margin: 0 auto;
+  overflow: visible;
+  background: none;
+}
+:root:not([data-mapped]) .sea {
+  padding: 5rem 1.25rem 3rem;
+}
+:root:not([data-mapped]) :is(.night canvas, .towns, .turns, .sea::before) {
+  display: none;
+}
+:root:not([data-mapped]) .sea [data-words] {
+  position: static;
+  margin-bottom: 2.2rem;
+  opacity: 1;
+  visibility: visible;
+}
+:root:not([data-mapped]) .sea ul {
+  max-height: none;
+  mask-image: none;
+}

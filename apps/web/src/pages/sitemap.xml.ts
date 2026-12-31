@@ -6,7 +6,7 @@ import type { APIRoute } from "astro";
 export const GET: APIRoute = ({ site }) => {
   const paths = [
     ...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)),
-    ...["/book/", "/year/", "/mala/"],
+    ...["/book/", "/book/map/", "/year/", "/mala/"],
     ...loadBook().map(({ number }) => `/book/${number}/`),
     ...loadContent().lines.map(({ day }) => `/day/${day}/`),
   ];

@@ -1,6 +1,6 @@
 import { loadBook, loadContent } from "@yogananda/content";
 import type { APIRoute, GetStaticPaths } from "astro";
-import { altarCard, dayCard, namedCard, yearCard } from "../../cards/card.ts";
+import { altarCard, dayCard, mapCard, namedCard, yearCard } from "../../cards/card.ts";
 import { sceneOfChapter } from "../../cards/chapters.ts";
 import { spokenLines } from "../../line/spoken.ts";
 
@@ -15,6 +15,7 @@ export const getStaticPaths = (() => {
     within: () => namedCard("within", "The altar within", "One minute of stillness, before dark glass"),
     year: () => yearCard("A line for every day of the year", "From five masters, each with its source"),
     mala: () => namedCard("mala", "A mala of 108 beads", "To tell with one thumb, in the dark"),
+    map: () => mapCard("Where the book happens", "A lamp in each place, lit when its chapter is finished", title),
     book: () => namedCard("yogananda", title, "The first edition of 1946, free to read", "Paramhansa Yogananda"),
     ...Object.fromEntries(content.masters.map(({ id, name, place }): [string, Draws] => [id, () => namedCard(id, name, place)])),
     ...Object.fromEntries(loadBook().map((chapter): [string, Draws] => [`chapter-${chapter.number}`, () => namedCard(sceneOfChapter(chapter.number), chapter.title, title, `Chapter ${chapter.number}`)])),

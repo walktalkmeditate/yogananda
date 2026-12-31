@@ -127,6 +127,8 @@ There are seven places, each one screen: the altar of five, one for each master,
 
 CSS decides where everything stands, and the drawn altar and its land follow it, so one layout serves the page, the hand and the drawing. The pictures, their frames and their garlands are drawn together, so none of them arrives before the others and nothing is cut off at an edge.
 
+The map of the book is a place too: India at night from above, in black, white and silver, and the lamps are its only color. Its words lie on the sea, on the right in a wide window and at the foot of an upright one. A name stands by its lamp only where it covers no other.
+
 Escape goes home from everywhere, after closing or putting down whatever is open.
 
 Filling the screen, or a phone on its side, leaves the altar alone: the buttons in the corners go until it is touched.

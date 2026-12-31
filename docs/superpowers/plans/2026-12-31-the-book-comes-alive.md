@@ -1,6 +1,6 @@
 # The book comes alive
 
-**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Steps 1 to 3 are built (2026-12-31). The author said of chapter 34 "listening room feels great", so all 48 chapters have their scenes, and each opens its room once it has a recording. Step 4, the map, is next.
+**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Steps 1 to 3 are built (2026-12-31). The author said of chapter 34 "listening room feels great", so all 48 chapters have their scenes, and each opens its room once it has a recording. Step 4, the map, is built too, and waits for the author to see it.
 
 ## What it is
 
@@ -42,4 +42,11 @@ The scenes of chapters 36 to 48 were written before their recordings, so look at
 
 ## 4. The map
 
-The 1946 edition's map of India as another way into the book: a lamp in each place he goes, lit when its chapter is finished.
+India at night, seen from above: the snows along the top, the rivers as thin silver, and a lamp in each place that lights when a chapter of it is finished. Agreed 2026-12-31, in place of the 1946 map, whose only file is 260 points wide.
+
+- **Its own page, `/book/map/`,** reached from the book's first page. The pillar there goes through the book by chapter, and the map goes through it by place.
+- **The land is real.** Heights are NOAA's ETOPO1, coast and rivers Natural Earth's, both free to use. The look is a photograph by moonlight: black, white and silver, and the only color is the lamps'.
+- **31 places,** in `content/journey.yaml`: where a chapter truly happens, by the book's own words, and by its spelling. A chapter can have two. Each lamp says one sentence of the book about its place.
+- **Beyond the snows** lie Konnersreuth, London, Boston, Santa Rosa and Encinitas, low over the horizon, each in the direction a straight line over the earth would take. Chapter 26, on Kriya Yoga, happens in no place, so its light is the spiritual eye above them all, and it is called Within, as on the altar.
+- **A lamp burns brighter** the more of its chapters are finished, and lights the land around it. A chapter is finished when the voice has read it to its end, or when a reader has come to its last words. This stays on the device and goes along in a backup. Nothing is counted.
+- **Touching a lamp** brings the view down to it, and its chapters open from there. Without a drawing (an old device, no scripts) the page is a list of the places.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allDays, type Line, type Scene } from "@yogananda/core";
+import { allDays, type Line, type Scene, type Stop } from "@yogananda/core";
 import { check, type Content, type Picture, type Sign, type Story } from "../src/check.ts";
 
 const sentences = {
@@ -26,6 +26,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   pictures: [],
   scenes: {},
   chants: [],
+  journey: [],
   ...more,
 });
 
@@ -273,5 +274,23 @@ describe("check the chants", () => {
   });
   it("rejects one that is in two groups", () => {
     expect(check(content({}, { chants: [{ name: "His own", chants: ["a", "b"] }, { name: "Old ones", chants: ["b"] }] }))).toEqual(["The chant b is listed twice"]);
+  });
+});
+
+describe("the places on the map", () => {
+  const book = { sentences: { book: { "aoay.1946.ch01.b1.u1": "One.", "aoay.1946.ch02.b1.u1": "Two." } }, lines: [] };
+  const gorakhpur: Stop = { id: "gorakhpur", name: "Gorakhpur", at: [26.76, 83.37], chapters: [1], says: "aoay.1946.ch01.b1.u1" };
+  const bareilly: Stop = { id: "bareilly", name: "Bareilly", at: [28.35, 79.42], chapters: [2], says: "aoay.1946.ch02.b1.u1" };
+  const problems = (...journey: Stop[]) => check(content({}, { ...book, journey }));
+  it("have every chapter among them", () => {
+    expect(problems(gorakhpur, bareilly)).toEqual([]);
+    expect(problems(gorakhpur)).toEqual(["Chapter 2 is nowhere on the map"]);
+  });
+  it("are somewhere on earth, each once", () => {
+    expect(problems(gorakhpur, { ...bareilly, at: [283.5, 79.42] }, gorakhpur)).toEqual(["On the map, bareilly: 283.5, 79.42 is nowhere on earth", "On the map, gorakhpur: it is there twice"]);
+  });
+  it("say a sentence of a chapter that happens there", () => {
+    expect(problems(gorakhpur, { ...bareilly, says: gorakhpur.says })).toEqual(["On the map, bareilly: aoay.1946.ch01.b1.u1 is in a chapter that happens elsewhere"]);
+    expect(problems(gorakhpur, { ...bareilly, says: "aoay.1946.ch09.b1.u1" })).toEqual(["On the map, bareilly: there is no sentence aoay.1946.ch09.b1.u1"]);
   });
 });

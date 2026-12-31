@@ -1,5 +1,5 @@
 import { asSpoken, backup, merged, placeIn, readBackup, unsave, type Kept, type Saved } from "@yogananda/core";
-import { keepPlace, keepSaints, place, saints } from "../book/kept.ts";
+import { finished, keepFinished, keepPlace, keepSaints, place, saints } from "../book/kept.ts";
 import { askAfter, became } from "../notes/offering.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
 import { firstSay, hearing, keepSaves, onSaves, openNote, saves, showNoted } from "./deeds.ts";
@@ -93,7 +93,7 @@ void askAfter(saves());
 
 const here = (): Kept => {
   const at = place();
-  return { saves: saves(), saints: saints(), ...(at && { place: at }) };
+  return { saves: saves(), saints: saints(), finished: finished(), ...(at && { place: at }) };
 };
 const tell = (words: string) => (find("[data-told]").textContent = words);
 
@@ -117,6 +117,7 @@ chooser.addEventListener("change", async () => {
   const all = merged(before, back);
   keepSaves(all.saves);
   keepSaints(all.saints);
+  keepFinished(all.finished);
   if (all.place) keepPlace(all.place);
   void askAfter(all.saves);
   if (JSON.stringify(here()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");

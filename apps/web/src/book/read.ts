@@ -8,7 +8,8 @@ import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, sho
 import { voice } from "../line/voice.ts";
 import { BELL } from "../sound/bell.ts";
 import { canKeep, isKept, keepChapter, keptAddress, letGo } from "./keeping.ts";
-import { behind, keepBehind, keepPlace, keepSpeed, place, speed } from "./kept.ts";
+import { noticeTheEnd } from "./finish.ts";
+import { behind, finish, keepBehind, keepPlace, keepSpeed, place, speed } from "./kept.ts";
 import { fetchPage, leafOf, type Leaf, pageOf as pageAt, turnTo } from "./leaf.ts";
 import { letThemChooseTheLook } from "./look.ts";
 import { MarginLamp } from "./margin-lamp.ts";
@@ -361,6 +362,7 @@ voice.onMove(() => {
 /** The chapter is over: its saint's lamp is lit, a bell rings, and then comes the next one. */
 function end(): void {
   follow();
+  finish(leaf.number);
   lightSaint();
   if (dusk.until === "chapter" || dusk.isOver) return sleep();
   if (leaf.next) coming ??= fetchNext();
@@ -568,6 +570,7 @@ async function open(next: Leaf): Promise<void> {
   showBehind();
   markSaved();
   void markOthers(leaf);
+  noticeTheEnd(leaf.number, leaf.sentences);
   await letThemKeep(leaf);
 }
 

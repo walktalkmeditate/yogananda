@@ -1,0 +1,74 @@
+---
+import { loadBook, loadContent } from "@yogananda/content";
+import { onItsOwn, plainWords } from "@yogananda/core";
+import { ABOUT } from "../../about/words.ts";
+import { pageOf } from "../../book/chapter.ts";
+import Icon from "../../icons/Icon.astro";
+import Page from "../../layouts/Page.astro";
+import Ways from "../../layouts/Ways.astro";
+import { json } from "../../line/spoken.ts";
+import { FILES } from "../../map/files.ts";
+import "../../map/map.css";
+
+const { journey, sentences } = loadContent();
+const titles = new Map(loadBook().map(({ number, title }) => [number, title]));
+const book = sentences["aoay-1946"]!;
+/** Marks inside its own become single ones. */
+const inMarks = (words: string): string => (words.startsWith("“") ? words : `“${words.replaceAll("“", "‘").replaceAll("”", "’")}”`);
+const stops = journey.map((stop) => ({
+  ...stop,
+  words: inMarks(onItsOwn(plainWords(book[stop.says]!))),
+  page: pageOf(stop.says)!,
+  chapters: stop.chapters.map((number) => ({ number, title: titles.get(number)! })),
+}));
+---
+
+<Page {...ABOUT["map"]!} card="map" pictured="India at night from above, with a lamp burning in each place of the book, under the snows of the Himalaya" needs={FILES}>
+  <script is:inline>
+    document.documentElement.dataset.mapped = "";
+  </script>
+  <Ways here="map" altar />
+  <div class="night">
+    <canvas data-night aria-hidden="true"></canvas>
+    <nav class="towns" aria-label="Places in the book" data-towns>
+      {stops.map(({ id, name }) => <a href={`#${id}`} data-town>{name}</a>)}
+    </nav>
+    <main class="sea" data-sea>
+      <header data-words>
+        <h1>Where the book happens</h1>
+        <p>A lamp waits in each place. Finish a chapter, and the lamp of its place is lit.</p>
+        <p data-you hidden>You stopped in <a class="wick" data-your-chapter></a>, at <a class="wick" data-your-place></a>.</p>
+      </header>
+      {
+        stops.map(({ id, name, words, page, chapters }) => (
+          <section id={id} data-words>
+            <h2 tabindex="-1">{name}</h2>
+            <blockquote><a class="wick bare" href={page}>{words}</a></blockquote>
+            <ul>
+              {chapters.map(({ number, title }) => (
+                <li>
+                  <a class="chapter" href={`/book/${number}/`} data-chapter={number}>
+                    <Icon name="lamp" />
+                    <span class="number">{number}</span>
+                    <span class="wick bare">{title}</span>
+                    <span class="unseen" data-is-finished hidden>, finished</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <p class="turns" data-turns>
+        <a class="glyph from-left" aria-label="The place before" data-before><Icon name="back" /></a>
+        <a class="glyph from-left" aria-label="The next place" data-next><Icon name="on" /></a>
+        <a class="wick" href="#" data-up>All of India</a>
+      </p>
+    </main>
+  </div>
+  <script type="application/json" data-stops set:html={json(journey)} />
+</Page>
+
+<script>
+  import "../../map/map.ts";
+</script>

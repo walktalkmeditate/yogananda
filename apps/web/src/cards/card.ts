@@ -81,6 +81,19 @@ export async function yearCard(name: string, under: string): Promise<Uint8Array<
   );
 }
 
+/** The map: its words lie on the sea, as they do there. */
+export async function mapCard(name: string, under: string, over: string): Promise<Uint8Array<ArrayBuffer>> {
+  return withWords(
+    await sceneOf("map"),
+    box(
+      { position: "absolute", left: 610, top: 262, width: 560, flexDirection: "column", textShadow: SHADOW },
+      box({ fontSize: 28, fontWeight: 500, color: FLAME, marginBottom: 4 }, over),
+      box({ fontSize: 60, fontWeight: 500, lineHeight: 1.08, textWrap: "balance" }, name),
+      box({ fontSize: 28, lineHeight: 1.3, color: QUIET, marginTop: 12, textWrap: "balance" }, under),
+    ),
+  );
+}
+
 /** The altar of five needs no words. */
 export const altarCard = async (): Promise<Uint8Array<ArrayBuffer>> => withWords(await sceneOf("altar"));
 

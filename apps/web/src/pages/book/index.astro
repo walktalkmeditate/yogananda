@@ -22,6 +22,7 @@ const chapters = loadBook().map((chapter) => ({
     <h1>{title}</h1>
     <p>{author}, as it was first printed in 1946</p>
     <Deed icon="book" first href="/book/1/" data-go-on>Begin the first chapter</Deed>
+    <Deed icon="map" href="/book/map/">See where it happens</Deed>
   </header>
 
   <main>
@@ -80,7 +81,13 @@ const chapters = loadBook().map((chapter) => ({
     line-height: 1.45;
     color: var(--stone-ink-quiet);
   }
+  /* The words of both begin on one edge. */
   header :global(.deed) {
+    display: flex;
+    gap: 1.15rem;
+    width: fit-content;
+  }
+  header :global(.deed.first) {
     margin-top: 0.9rem;
   }
   main {

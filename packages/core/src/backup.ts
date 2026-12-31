@@ -7,6 +7,8 @@ export interface Kept {
   saves: Saved[];
   /** The chapters whose saint's lamp they lit. */
   saints: number[];
+  /** The chapters they have come to the end of. */
+  finished: number[];
   place?: Place;
 }
 
@@ -59,6 +61,8 @@ function withItsNote({ note, ...one }: Saved): Saved {
 
 const isPlace = (one: unknown): one is Place => isRecord(one) && typeof one["at"] === "string" && typeof one["on"] === "number";
 
+const chaptersIn = (one: unknown): number[] => (Array.isArray(one) ? one.filter((chapter): chapter is number => Number.isInteger(chapter)) : []);
+
 /** What a file holds, or undefined when it isn't one of ours. Anyone can edit a file, so each piece is checked. */
 export function readBackup(file: string): Kept | undefined {
   let found: unknown;
@@ -68,10 +72,11 @@ export function readBackup(file: string): Kept | undefined {
     return undefined;
   }
   if (!isRecord(found) || found["from"] !== "yogananda.app" || found["version"] !== VERSION) return undefined;
-  const { saves, saints, place } = found;
+  const { saves, saints, finished, place } = found;
   return {
     saves: Array.isArray(saves) ? saves.filter(isSave).map(withItsNote) : [],
-    saints: Array.isArray(saints) ? saints.filter((one): one is number => Number.isInteger(one)) : [],
+    saints: chaptersIn(saints),
+    finished: chaptersIn(finished),
     ...(isPlace(place) && { place }),
   };
 }
@@ -89,5 +94,6 @@ export function merged(here: Kept, back: Kept): Kept {
   });
   const saves = [...kept, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];
-  return { saves, saints: [...new Set([...here.saints, ...back.saints])], ...(place && { place }) };
+  const both = (kind: "saints" | "finished"): number[] => [...new Set([...here[kind], ...back[kind]])];
+  return { saves, saints: both("saints"), finished: both("finished"), ...(place && { place }) };
 }

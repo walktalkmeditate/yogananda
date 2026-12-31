@@ -47,6 +47,10 @@ export const ABOUT: Record<string, About> = {
     title: "A quote for every day of the year, from five masters",
     description: "366 short quotes with their sources, one for each day, from Jesus, Babaji, Lahiri Mahasaya, Sri Yukteswar and Paramhansa Yogananda. Open your birthday.",
   },
+  map: {
+    title: `A map of ${BOOK}: every place, at night`,
+    description: "India at night, from the snows to the sea, with a lamp in each place of Yogananda’s life. Finish a chapter of his Autobiography, and its lamp is lit.",
+  },
   mala: {
     title: "A mala of 108 beads, to tell on your phone",
     description: "Tell 108 beads with your thumb, in the dark, with no sound and nothing counted. Each bead is carved with a sign of its own, and has a story.",

@@ -27,8 +27,11 @@ const PLACES = {
   within: `within/?${AT}&still`,
   mala: "mala/",
   year: "year/",
+  map: "book/map/",
 };
-const HIDDEN = "nav, .corner, .beside, .said, .spots, .name, .standing-said, [data-look-control] { display: none !important; } * { cursor: none !important; }";
+/** What a visitor has done before the picture is taken: on the map, every chapter is finished, so every lamp is lit. */
+const DONE = { map: `localStorage["altar.finished"] = JSON.stringify(Array.from({ length: 48 }, (_, i) => i + 1))` };
+const HIDDEN = "nav, .sea, .corner, .beside, .said, .spots, .name, .standing-said, [data-look-control] { display: none !important; } * { cursor: none !important; }";
 /* The beads hang to the left, where the pictures of the others are, and the year leaves room above its lamps for words. */
 const MOVED = { mala: "canvas { translate: -300px 0; }", year: "header { visibility: hidden; }" };
 const SETTLES_MS = 9000;
@@ -65,6 +68,11 @@ await send("Emulation.setDeviceMetricsOverride", { width: WIDE, height: HIGH, de
 for (const place of asked.length ? asked : Object.keys(PLACES)) {
   await send("Page.navigate", { url: `${base}/${PLACES[place]}` });
   await pause(1500);
+  if (DONE[place]) {
+    await send("Runtime.evaluate", { expression: DONE[place] });
+    await send("Page.reload");
+    await pause(1500);
+  }
   await send("Runtime.evaluate", { expression: `document.head.append(Object.assign(document.createElement("style"), { textContent: ${JSON.stringify(HIDDEN + (MOVED[place] ?? ""))} }))` });
   await pause(SETTLES_MS);
   const { data } = await send("Page.captureScreenshot", { format: "png" });
