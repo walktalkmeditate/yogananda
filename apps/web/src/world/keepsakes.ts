@@ -1,10 +1,10 @@
-import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, Group, Mesh, PlaneGeometry, type ShaderMaterial, SphereGeometry, type Texture, TorusGeometry, TubeGeometry, Vector3 } from "three";
+import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, CircleGeometry, Color, CylinderGeometry, Group, Mesh, PlaneGeometry, type ShaderMaterial, SphereGeometry, type Texture, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { metal, turned } from "./brass.ts";
 import { clothFile } from "./cloth.ts";
 import { light } from "./fire.ts";
 import type { Life } from "./life.ts";
 import { stuff } from "./stuff.ts";
-import { photographAt } from "./texture.ts";
+import { orPlain, photographAt } from "./texture.ts";
 import { footShadow, type Mood, type Thing, wanders, Warmth } from "./things.ts";
 
 type Place = [x: number, y: number, z: number];
@@ -230,7 +230,7 @@ class Gita implements Thing {
   }
 
   async ready(): Promise<void> {
-    this.written.value = await photographAt(clothFile("gita"));
+    this.written.value = await orPlain(photographAt(clothFile("gita")), new Color("#000"));
   }
 
   be({ near, open }: Mood, { time, breath, gust, awake }: Life): void {
@@ -346,7 +346,7 @@ void main() { float r = length(vUv - 0.5) * 2.0; gl_FragColor = vec4(mix(FIRE, C
   }
 
   async ready(): Promise<void> {
-    this.written.value = await photographAt(clothFile("amulet"));
+    this.written.value = await orPlain(photographAt(clothFile("amulet")), new Color("#000"));
   }
 
   be({ near, open }: Mood, { time, breath, gust, awake }: Life): void {

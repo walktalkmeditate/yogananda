@@ -38,3 +38,4 @@
   float hangs = smoothstep(0.7, 0.2, vNormal.y);
   glows = lightThrough(albedo, n, vAt) * 0.5 * hangs + albedo * mix(FIRE, CORE, 0.5) * uLamps * 0.055 * hangs;
   open = mix(1.0, 0.8, hangs);
+  sunny = mix(IN_SHADE, 1.0, hangs);

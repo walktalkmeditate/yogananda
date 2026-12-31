@@ -38,3 +38,7 @@ Each altar is laid with a real cloth from its master's own land, or as near to i
 The flowering plant that is set in gold in the marble is from another brocade, probably from Benares, 1700s to 1800s: [1925.492](https://www.clevelandart.org/art/1925.492). The marble itself is [Marble012](https://ambientcg.com/view?id=Marble012) from ambientCG (CC0).
 
 To make them again, put each museum photograph in `private/lands/cloths/` as `NUMBER.jpg`, in the size the museum calls "print", with `Marble012_Color.jpg` beside them, and run `LANDS=private/lands PY tools/lands/cloths.py`. They go to `apps/web/src/cloths/`, and `apps/web/src/world/cloth.ts` says how each is laid.
+
+# The Sanskrit on two altars
+
+The leaves of Lahiri Mahasaya's Gita carry the verses that chapter 26 of the *Autobiography* rests Kriya Yoga on: IV:29, V:27, V:28 and VI:46. Yogananda's amulet carries the Sanskrit alphabet around an ॐ, because the book says only that it was "covered with Sanskrit characters". `tools/lands/letters.mjs` sets both in Eczar, and says at its top how to run it.

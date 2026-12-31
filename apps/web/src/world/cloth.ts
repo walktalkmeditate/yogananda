@@ -1,10 +1,10 @@
-import { BufferGeometry, Float32BufferAttribute, Mesh, MirroredRepeatWrapping, RepeatWrapping, type ShaderMaterial, Vector2 } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MirroredRepeatWrapping, RepeatWrapping, type ShaderMaterial, Vector2 } from "three";
 import { room } from "../scenes/room.ts";
 import alsoMoves from "./glsl/cloth.vert.glsl?raw";
 import moves from "./glsl/cloth.moves.glsl?raw";
 import surface from "./glsl/cloth.surface.glsl?raw";
 import { stuff } from "./stuff.ts";
-import { photographAt } from "./texture.ts";
+import { orPlain, photographAt } from "./texture.ts";
 
 const files = import.meta.glob<string>("../cloths/*.webp", { eager: true, query: "?url", import: "default" });
 export const clothFile = (name: string): string => files[`../cloths/${name}.webp`]!;
@@ -109,9 +109,9 @@ export class Cloth {
   }
 
   async ready(): Promise<void> {
-    const cloth = await photographAt(clothFile(this.name));
+    const cloth = await orPlain(photographAt(clothFile(this.name)), new Color("#5a1720"));
     cloth.wrapS = this.weave.mirrors ? MirroredRepeatWrapping : RepeatWrapping;
-    const { width, height } = cloth.image as ImageBitmap;
+    const { width, height } = cloth.image as { width: number; height: number };
     this.mesh.material.uniforms["uCloth"]!.value = cloth;
     this.mesh.material.uniforms["uWide"]!.value = (this.weave.tall * width) / height;
   }

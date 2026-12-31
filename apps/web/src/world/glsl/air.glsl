@@ -37,6 +37,8 @@ const vec3 SILVER = vec3(1.0, 0.978, 0.935);
 const vec3 FIRE = vec3(1.0, 0.44, 0.125);
 const vec3 EMBER = vec3(0.86, 0.13, 0.012);
 const vec3 CORE = vec3(1.0, 0.78, 0.4);
+/* How much of the sun reaches what lies flat on an altar, which stands in the shade of its own arch. */
+const float IN_SHADE = 0.22;
 
 float sq(float x) {
   return x * x;

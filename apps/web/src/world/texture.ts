@@ -1,4 +1,4 @@
-import { ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from "three";
+import { type Color, DataTexture, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture } from "three";
 
 const loaded = new Map<string, Promise<Texture>>();
 
@@ -11,6 +11,20 @@ export function photographAt(url: string): Promise<Texture> {
   /* What didn't load is asked for again the next time. */
   loading.catch(() => loaded.delete(url));
   return loading;
+}
+
+/** Paints with one plain color where a photograph didn't come. An altar still stands without its silk. */
+export async function orPlain(photograph: Promise<Texture>, plain: Color): Promise<Texture> {
+  try {
+    return await photograph;
+  } catch (error) {
+    console.error(error);
+    const hex = plain.getHex();
+    const texture = new DataTexture(new Uint8Array([hex >> 16, (hex >> 8) & 255, hex & 255, 255]), 1, 1);
+    texture.colorSpace = SRGBColorSpace;
+    texture.needsUpdate = true;
+    return texture;
+  }
 }
 
 async function fetched(url: string): Promise<Texture> {

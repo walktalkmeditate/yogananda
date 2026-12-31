@@ -1,4 +1,4 @@
-import { altarDay, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, wonder } from "@yogananda/core";
+import { altarDay, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, STILL_TURNS_S, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -107,16 +107,17 @@ for (const thing of document.querySelectorAll<HTMLElement>("[data-thing]")) {
 
 /* What lies on a master's altar out of his own story. A touch wakes it for a while. */
 const touchedAt = new Map<string, number>();
-const wonderOf = (id: string) => {
-  const at = touchedAt.get(id);
-  /* Where nothing moves, it is shown whole at once. */
-  return wonder(at === undefined ? undefined : less.matches ? 5 : (performance.now() - at) / 1000);
-};
+const sinceTouched = (id: string) => (touchedAt.has(id) ? (performance.now() - touchedAt.get(id)!) / 1000 : undefined);
+const wonderOf = (id: string) => wonder(sinceTouched(id), less.matches);
 for (const thing of document.querySelectorAll<HTMLElement>("[data-thing=keepsake]")) {
   const { id } = thing.closest("[data-place]")!;
   thing.addEventListener("click", () => {
+    const { says, hasAfter = false } = KEEPSAKES[id]!;
+    altars.get(id)!.say(says);
+    /* A second touch doesn't begin it again halfway. */
+    if ((sinceTouched(id) ?? Infinity) < wonderLasts(hasAfter)) return;
     touchedAt.set(id, performance.now());
-    altars.get(id)!.say(KEEPSAKES[id]!.says);
+    if (less.matches) for (const turn of STILL_TURNS_S) setTimeout(refresh, turn * 1000 + 50);
     navigator.vibrate?.(8);
     refresh();
   });
@@ -462,7 +463,7 @@ const glint = () => {
     spot.hidden = at === undefined;
     return at !== undefined;
   });
-  const boxes = [...altar.section.querySelectorAll(".picture, .lamp, .letter-thing, .beside")].map((part) => part.getBoundingClientRect());
+  const boxes = [...altar.section.querySelectorAll(".picture, .lamp, .thing, .beside")].map((part) => part.getBoundingClientRect());
   placeGlints(shown.map((spot) => seen[spot.dataset["story"]!]!), boxes, innerWidth).forEach(({ x, y }, i) => (shown[i]!.style.transform = `translate(${x - FINGER / 2}px, ${y - FINGER / 2}px)`));
 };
 

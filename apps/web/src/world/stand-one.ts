@@ -151,7 +151,9 @@ export class StandOfOne implements Stand {
       standing.push(onTop(keepsake, top, eye));
       const kept = standing.at(-1)!;
       put(this.keepsake!, kept, eye);
-      const lamp = { x: kept.x - kept.scale * 0.74, y: top + VOTIVE * 0.33, z: kept.z + 0.012, size: VOTIVE };
+      /* On a narrow window it stands halfway to the letter. */
+      const halfway = letter ? seenAt({ x: (letter.right + keepsake.left) / 2, y: letter.bottom }, kept.z, eye).x : -Infinity;
+      const lamp = { x: Math.max(kept.x - kept.scale * 0.74, halfway), y: top + VOTIVE * 0.33, z: kept.z + 0.012, size: VOTIVE };
       this.votiveAt = lamp;
       this.votive.position.set(lamp.x, lamp.y, lamp.z);
       this.votive.scale.setScalar(VOTIVE);

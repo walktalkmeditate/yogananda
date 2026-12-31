@@ -555,7 +555,7 @@
     --thing: min(33vw, 17svh);
   }
   /* There is no room above for each name, so each lies over its own thing. */
-  .things .name {
+  :is(.things, .one .thing) .name {
     bottom: 0.2rem;
     width: min-content;
     max-width: 5.4rem;
@@ -594,15 +594,15 @@
     height: 15svh;
   }
   .one .letter-thing {
-    width: 27vw;
-    height: 18vw;
+    width: 24vw;
+    height: 16.5vw;
     margin: 0;
   }
   .one .keepsake {
     order: 2;
-    width: 25vw;
-    height: 21vw;
-    margin: 0;
+    width: 22vw;
+    height: 18.5vw;
+    margin: 0 0 0 5vw;
   }
   .one .front {
     height: calc(8svh + env(safe-area-inset-bottom));

@@ -2,7 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, RepeatWrapping, type Sha
 import carving from "./glsl/carving.glsl?raw";
 import { clothFile } from "./cloth.ts";
 import { stuff } from "./stuff.ts";
-import { photographAt } from "./texture.ts";
+import { orPlain, photographAt } from "./texture.ts";
 
 type Point = [x: number, y: number];
 
@@ -103,7 +103,7 @@ const MARBLE = { uMarble: { value: null as Texture | null }, uPlant: { value: nu
 
 /** Waits for the photographs that marble is painted with. */
 export async function marbleReady(): Promise<void> {
-  [MARBLE.uMarble.value, MARBLE.uPlant.value] = await Promise.all([photographAt(clothFile("marble")), photographAt(clothFile("plant"))]);
+  [MARBLE.uMarble.value, MARBLE.uPlant.value] = await Promise.all([orPlain(photographAt(clothFile("marble")), new Color("#d5cfc3")), orPlain(photographAt(clothFile("plant")), new Color("#000"))]);
   for (const one of [MARBLE.uMarble.value, MARBLE.uPlant.value]) one.wrapS = one.wrapT = RepeatWrapping;
 }
 
@@ -118,6 +118,7 @@ export function marble({ plants = false }: { plants?: boolean } = {}): ShaderMat
   vec3 veins = texture2D(uMarble, lies * 1.15).rgb;
   albedo = mix(vec3(0.78, 0.75, 0.69), veins * vec3(0.98, 0.94, 0.88), 0.5);
   gloss = 0.34;
+  sunny = mix(1.0, IN_SHADE, isTop);
   float under = uUpper - vAt.y;
   float gold = 0.0;
   if (isTop < 0.5 && vNormal.z > 0.5) {

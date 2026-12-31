@@ -101,6 +101,22 @@ describe("the photographs in a land", () => {
   it.each(ONE_ALTAR)("reach the left edge of a phone for %s", async (master) => {
     expect((await covers(master, PHONE, 1, 0)).left).toBeLessThan(-PHONE / 2);
   });
+  /** On a wide window a photograph that ends begins again, mirrored, and his picture's frame hides where. */
+  const frameEnds = (wide: number) => -wide / 2 + 0.58;
+  const wides = ONE_ALTAR.flatMap((master) => [DESK, 1.76, 2.17].map((wide) => ({ master, wide })));
+  it.each(wides)("don't show where they are mirrored for $master, in a window $wide as wide as it is high", async ({ master, wide }) => {
+    const { land, now } = await seen(master, wide);
+    const seams: number[] = [];
+    land.group.traverse((one) => {
+      const { material, geometry } = one as Mesh<BufferGeometry, ShaderMaterial>;
+      if (!material?.uniforms?.["uSheet"]) return;
+      const [at, uv] = [geometry.getAttribute("position"), geometry.getAttribute("uv")];
+      const points = Array.from({ length: at.count }, (_, i) => ({ x: seenFrom(one.localToWorld(new Vector3().fromBufferAttribute(at, i)), now.eye).x, along: uv.getX(i) }));
+      const [begins, ends] = [points.reduce((a, b) => (b.along < a.along ? b : a)), points.reduce((a, b) => (b.along > a.along ? b : a))];
+      if (begins.x > ends.x && begins.x < wide / 4) seams.push(begins.x);
+    });
+    expect(Math.max(-Infinity, ...seams)).toBeLessThan(frameEnds(wide));
+  });
   it.each([DESK, PHONE])("go down behind Babaji's ledge, in a window %d as wide as it is high", async (wide) => {
     expect((await covers("babaji", wide, 0, 1)).low).toBeLessThan(LEDGE[wide]!);
   });

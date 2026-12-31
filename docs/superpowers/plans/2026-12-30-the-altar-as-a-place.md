@@ -25,7 +25,7 @@ The rule: everything on it is something that belongs on an altar.
 | A dark mirror | The altar within |
 | The lamps, the flower, the incense | As before |
 
-- **One thing stirs at a time**, now and then, and things not yet touched stir more often. When the visitor sits still, nothing stirs.
+- **Everything is a little alive**, in one shared breath and one air. When the visitor sits still, only the breath is left. (At first one thing stirred at a time, now and then. The author expected all of them to move.)
 - **The letter is the brightest invitation.** It lies there from the first moment.
 - **One small button names everything.** Each object is a real link or button with a name, for a keyboard and a screen reader. Without a graphics card, the objects are icons.
 - **Ten things and no more** on the altar of five, the letter, the lamp, the flower and the incense among them. On a master's altar: their lamp, their letter, and what belongs to their place.
@@ -72,7 +72,9 @@ Each place is seen in black and white first, like the photographs, with gold onl
 
 A first visit is slower because the graphics card finishes a shader when it is first drawn, about 30 ms for each, and remembers it afterwards. So shaders are few and shared (`shareShaders` in `world/stuff.ts`), and a new one has a price.
 
-The graphics card needs 3 to 4.5 ms for each frame, and under 2 ms at a phone's size. A frame may take 8.3 ms on a screen that shows 120 a second. The headless browser stops at 60, so 120 itself hasn't been seen.
+**After the cloths, the marble and the keepsakes**, measured while the Mac was busy with other work: a first visit shows its first picture after 0.9 to 1.3 seconds in Chrome and 1.7 to 2.0 in Safari's engine. Later visits are as fast as before.
+
+With Chrome's limit on frames taken off, the slowest altar draws 218 frames a second at that size and the fastest 323, so 120 is well within reach. (The card's own times say less: it slows its clock when it has little to do.) A screen that shows 120 itself hasn't been tried.
 
 ## Steps
 
@@ -98,6 +100,25 @@ On 2026-12-30 the author said that the lands didn't look good at all and that th
 - **It doesn't lag:** see the measurements above. Everything a place needs is made and drawn once, small and unseen, before anyone goes there.
 
 A fresh review followed, and the ten things it found are fixed.
+
+## After the second look
+
+The same day the author liked the lands, and asked why the flames came out of the table, what the table was meant to be, and why not everything moved. "The table's decoration should be superb because it's an altar." What was done:
+
+- **The flames stand on the table.** The table's height was measured from the lowest thing on it, and that included the flower laid before a master, which lies higher up. So the table rose over the lamps and the letter. A flower no longer counts.
+- **Every altar is laid with a real cloth** over white marble set with gold, instead of carved stone whose petals couldn't be read. The seven cloths are photographs of real ones, each from its master's own land or near it. They hang in folds, have a fringe, and move in the air.
+- **Everything moves a little.** Each thing has its own small life, and they share one breath.
+- **Each master's altar has something of his own on it**, among flowers, with a clay lamp:
+
+| Altar | What lies there | Touched | Told in |
+|---|---|---|---|
+| Jesus | Five loaves and two fishes in a basket | The loaves become many | Matthew 14:20 |
+| Babaji | An empty earthen bowl | It heaps with food, and then fills with clear water | Chapter 34 |
+| Lahiri Mahasaya | The Gita he taught from | Its leaves rise, and the verses glow | Chapter 35 |
+| Sri Yukteswar | Mangoes, and a bangle of silver and lead | The bangle turns, and shines | Chapter 16 |
+| Yogananda | The silver amulet | It vanishes in light, and comes back | Chapter 2 |
+
+Another fresh review found six things, and all are fixed: a wonder touched twice jumped back to its start, one stayed forever where less motion is asked for, a cloth that didn't load took the whole place with it, and on a phone two names and a lamp lay over each other. Two more came out of looking: at noon the marble and the pale cloths burned out to white, and on a wide window Benares showed where its photograph is mirrored.
 
 ## Dreamed up, not agreed yet
 

@@ -75,7 +75,7 @@ The flame answers the visitor. When they sit still it stands upright, and when t
 
 - Near-black and silver, with one gold that is always a source of light
 - Real photographs of the masters' own countries, from the 1890s, standing in true depth, with a live sky, water, mist and lamps among them
-- Carved stone, brass and flowers made by our own code with Three.js, never stock models
+- An altar laid as altars are: a real old silk from each master's own land over white marble set with gold, with brass and flowers on it. Every shape is made by our own code with Three.js, never a stock model.
 - A place fills the screen, whatever its shape, and never scrolls. Only pages for reading scroll.
 - Words come when they are asked for, on paper
 - No sound, no counts, nothing that asks for attention
@@ -102,7 +102,7 @@ Silver and near-black, and one gold that means fire.
 
 **The Arrival Rule.** A place is seen in black and white for a second, as it was photographed. Then color comes into it over seven, and stays. The portraits never change. Someone who asks for less motion gets the still world in full color.
 
-**The Fire Rule.** Gold is a light source or something lit by one. It is never a background, a border or a decoration.
+**The Fire Rule.** Gold is a light source or something lit by one. On a page of words it is never a background, a border or a decoration. On the altar it is a real thing, thread, brass or inlay, and as bright only as the lamps before it.
 
 **The One Blue Rule.** Blue is only inside the spiritual eye: in the minute, in the last altar's glass, and when the star opens.
 
@@ -135,6 +135,8 @@ The book is one column of at most 37rem, with the lamp in its margin. Pages of w
 
 **The land is a photograph, taken apart.** Each country is one photograph of the 1890s, cut into what is near and what is far, and stood up at its own distances. Whatever moves in life is live: the sky, the water, the mist, the lamps, the animals. A new land starts from a real photograph that anyone may use, and `tools/lands` says how.
 
+**The altar is laid.** A white marble table with a row of flowering plants set in it in gold, and over it a cloth with folds, a gold ribbon and a fringe of tassels. Each cloth is a photograph of a real one from a museum that gives its pictures to everyone, from the master's own land or as near to it as there is, and `tools/lands` names them. The cloth moves in the same air as the flames. Whatever stands on the altar stands on it: the table's height comes from what lies there, and nothing sinks into it or floats.
+
 Depth comes from light, not from shadows. What is near the lamp is brighter, and what is far is lost in haze or dark. Words over a scene have a tight dark shadow so that they can be read, `0 1px 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.65)`. There are no raised cards.
 
 ## Shapes
@@ -145,7 +147,13 @@ The pointed arch is the site's shape: the shrines, the great arch, the shrine ic
 
 ### Things on the altar
 
-A letter, a bowl of folded days, the open book, a conch, beads, a chest, a dark mirror, a lamp to offer, incense and a flower. Each is something found on a real altar, is a real link or button with a name, and lights up a little under a hand. One stirs now and then, and none does while the visitor sits still. The button with a question mark shows all their names at once.
+A letter, a bowl of folded days, the open book, a conch, beads, a chest, a dark mirror, a lamp to offer, incense and a flower. Each is something found on a real altar, is a real link or button with a name, and lights up a little under a hand. The button with a question mark shows all their names at once.
+
+**Everything is alive, and nothing asks for attention.** Each thing has its own small life: the letter's corners lift, a page of the book turns by itself, a thumb nobody sees tells a bead, light breathes under the chest's lid. All of them share one slow breath of 11 seconds and one air, so the altar moves as one. Around someone who sits still only the breath is left.
+
+### What lies on a master's altar
+
+One thing out of his own story, among flowers, with a clay lamp beside it: five loaves and two fishes, an empty bowl, a Gita, mangoes and a bangle, a silver amulet. Touched, it does once what the story tells, and says the words it is told in. The words are quoted exactly, with where they are from.
 
 ### The letter
 
@@ -153,7 +161,7 @@ The day's line. It leans by the master who speaks today, sealed, and is the brig
 
 ### What an altar says
 
-One short sentence, cut into the front of the ledge. It wears off after a few seconds, and is never the only way to know something.
+One short sentence on a small dark label before the cloth, since no cloth is quiet enough to read on. It goes after a few seconds, and is never the only way to know something.
 
 ### Icons
 

@@ -32,7 +32,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 
 ## Capabilities and Constraints
 
-**Built:** the altar of five, a place of his own for each master with one thing to find there, and an altar within; 366 dated lines, each checked against its source; the book with sentence links, a remembered place, saved sentences and saints' lamps; the lines and the first chapters read aloud, at speeds up to twice as fast; the altar sideways, awake, and with no signal.
+**Built:** the altar of five, a place of his own for each master, with one thing to find in its land and one on its altar, and an altar within; 366 dated lines, each checked against its source; the book with sentence links, a remembered place, saved sentences and saints' lamps; the lines and the first chapters read aloud, at speeds up to twice as fast; the altar sideways, awake, and with no signal.
 
 **Built, not yet online:** tending the altar; notes a reader writes on a line, private first, offered to others only if they choose and only after the author approves; 108 signs to choose from. Offerings stay closed until the author opens them.
 
@@ -51,7 +51,7 @@ An altar that is tended, not a page that is visited. It keeps the visitor's own 
 - **Name:** yogananda.app. Not affiliated with Self-Realization Fellowship, and it never uses their name, emblem or later photographs to suggest otherwise.
 - **The five pictures** are the ones on Ananda's altars, black and white, in Ananda's order. They are never altered, recolored or animated.
 - **Color comes from fire, and then into the world.** A place is seen in black and white first, like the photographs, and then color comes into the land and stays. The pictures themselves never change.
-- **The lands are real photographs** of the 1890s, from the Library of Congress, which knows of no restrictions on them. `tools/lands/README.md` names each one.
+- **The lands are real photographs** of the 1890s, from the Library of Congress, which knows of no restrictions on them. **The cloths on the altars are real too,** from the Cleveland Museum of Art, which has given its photographs to everyone. `tools/lands/README.md` names each one.
 - **The voice** is the author's own, cloned with their consent, quiet and very slow. It never imitates Yogananda.
 - **Words** are plain and few, in American English. A quote is exact and in quotation marks; anything else is labeled as a reflection. How sure a story is, is always said.
 
