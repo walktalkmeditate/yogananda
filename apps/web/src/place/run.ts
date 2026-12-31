@@ -1,4 +1,4 @@
-import { altarDay, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, STILL_TURNS_S, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, clausesOf, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -8,6 +8,9 @@ import { readyTheFlame } from "../altar/held.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { letItStand } from "../altar/stand.ts";
 import { Incense } from "../altar/stick.ts";
+import { Chanting } from "../chants/chanting.ts";
+import { ChantSheet } from "../chants/sheet.ts";
+import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
@@ -24,6 +27,8 @@ import { moved, stillness } from "./stillness.ts";
 /** How quickly the room dims around a flame that is lifted before the five, and how slowly it comes back, in seconds. */
 const [DIMS_S, COMES_BACK_S] = [0.9, 2.2];
 const RESTING = 0.42;
+/** How much brighter the lamps burn where a chant is strongest. */
+const CHANT_BRIGHTENS = 0.3;
 /** On the last altar, how long to be still before the light starts to form, and how long it takes. */
 const LIGHT = { waits: 5, comes: 11, goes: 1.4 };
 /** The air settles around someone who sits still, and stirs again when they do. */
@@ -88,7 +93,7 @@ let arati = 0;
 const dimming = () => (less.matches ? 0 : smooth(arati));
 
 /* What lies on the altar. One thing stirs now and then, and each warms to a hand. */
-const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest"];
+const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest", "tanpura"];
 const inviting = new Inviting(THINGS, recall<string[]>("found", []));
 const found = (thing: string) => {
   inviting.find(thing);
@@ -164,6 +169,56 @@ document.querySelector("[data-thing=conch]")?.addEventListener("click", async ()
   if (!(await voice.say(address))) five.say("The recording didn’t load. Check your connection and try again.");
 });
 
+/* The tanpura opens the chants. One that is chosen is sung at the altar, and the altar goes inward with it. */
+const tanpura = document.querySelector<HTMLElement>("[data-thing=tanpura]");
+const chanting = five && tanpura ? chantsAt(five, tanpura) : undefined;
+const made = (kind: string, inside: (Node | string)[]): HTMLElement => {
+  const one = document.createElement(kind);
+  one.append(...inside);
+  return one;
+};
+const spaced = (all: HTMLElement[]): (Node | string)[] => all.flatMap((one, i) => (i ? [" ", one] : [one]));
+function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
+  const [words, stopIt] = [find(altar.section, "[data-sung]"), find<HTMLButtonElement>(document, "[data-stop-chant]")];
+  const screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
+  let line: SungLine | undefined;
+  const chant = new Chanting(voice, {
+    sung(now, sung) {
+      if (now && now !== line) words.replaceChildren(...spaced(clausesOf(now).map((clause) => made("span", spaced(clause.map((word) => made("b", [word])))))));
+      line = now;
+      words.toggleAttribute("data-shown", now !== undefined);
+      if (now) words.querySelectorAll("b").forEach((word, i) => word.toggleAttribute("data-sung-now", i < sung));
+    },
+    changed(stage) {
+      if (stage) root.dataset["chanting"] = stage;
+      else delete root.dataset["chanting"];
+      stopIt.hidden = stage === undefined;
+      const name = stage ? "Stop the chant" : "Chants";
+      rename(thing, name);
+      find(thing, "[data-tanpura-name]").textContent = name;
+      void (stage ? screen.keep() : screen.letGo());
+      refresh();
+    },
+  });
+  const follow = () => {
+    chant.step();
+    if (chant.stage) requestAnimationFrame(follow);
+  };
+  const sheet = new ChantSheet((id, title, minutes) => {
+    if (altar.waits) altar.lightTheLamps();
+    altar.say("");
+    void chant.begin(id, minutes).then((sounds) => {
+      if (!sounds) return altar.say("The chant didn’t load. Check your connection and try again.");
+      follow();
+      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "The altar" });
+    });
+  });
+  thing.addEventListener("click", () => (chant.stage ? chant.stop() : sheet.open()));
+  stopIt.addEventListener("click", () => chant.stop());
+  addEventListener("keydown", (event) => event.key === "Escape" && chant.stop());
+  return chant;
+}
+
 /* Incense. It keeps the time of a sitting. When it is out, the light on the altar rises. */
 const incense = five && new Incense(find(five.section, "[data-incense]"), {
   fire: () => {
@@ -204,11 +259,12 @@ if (incense)
 const telling = (id: string): Telling => {
   const altar = altars.get(id)!;
   return {
-    lit: altar.voicedLamps,
+    lit: altar.holdsAll && chanting ? altar.voicedLamps.map((lit) => lit * (1 + CHANT_BRIGHTENS * chanting.level)) : altar.voicedLamps,
     offering: altar.holdsAll ? altar.lit : 0,
     speaks: ONE_ALTAR.indexOf(altar.line.master),
     waits: altar.waits,
     arati: altar.holdsAll ? dimming() : 0,
+    inward: altar.holdsAll && !less.matches ? (chanting?.inward ?? 0) : 0,
     awake: altar.awake,
     open: altar.holdsAll && !less.matches ? star() : 0,
     risen: altar.holdsAll ? risen() : 0,
@@ -217,7 +273,7 @@ const telling = (id: string): Telling => {
       stir: inviting.now?.id === thing ? inviting.now.along : 0,
       near: nears.get(`${id} ${thing}`)?.now ?? 0,
       ...(thing === "keepsake" ? { after: wonderOf(id).after } : {}),
-      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : 0,
+      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : 0,
     }),
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
     ...(altar.holdsAll && incense && { incense: { ...incense.place, ...incense.standing() } }),
@@ -260,13 +316,14 @@ const journey: Journey = new Journey({
   },
   ready: (id) => stage?.hurry(id, ready(id)) ?? Promise.resolve(),
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
-  isBusy: () => sitting !== undefined || reading.isOpen || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
+  isBusy: () => sitting !== undefined || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
     const [first, second] = [altars.get(from)!, altars.get(to)!];
     rise(false);
     carrying.drop();
     first.say("");
     if (voice.saying) voice.hush();
+    chanting?.stop();
     const [out, home] = [from === "altar" && !second.isLit && first.isLit, to === "altar" && second.waits && first.isLit];
     if (!seconds || !(out || home)) return;
     /* The flame goes along: out to a master, or home to light the five. */

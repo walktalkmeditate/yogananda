@@ -15,6 +15,7 @@ import { Portrait } from "./portrait.ts";
 import type { Stand, Stepped } from "./stand.ts";
 import { marbleReady } from "./stone.ts";
 import { type Lying, Strewn } from "./strewn.ts";
+import { Tanpura } from "./tanpura.ts";
 import type { Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
 import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, Stick, type Thing } from "./things.ts";
@@ -36,6 +37,8 @@ const ROW = { before: 0.058, size: 0.4, many: 1.7 };
 const [TORAN_AT, EYE_FREE] = [0.035, 0.27];
 /** How much light is gone from a picture while the light is offered, and from one whose lamp isn't lit. */
 const [IN_ARATI, UNLIT] = [0.86, 0.4];
+/** At the innermost of a chant, how much light is gone from a picture, and how much of what the lamps throw on the stone. */
+const [PICTURE_WITHIN, STONE_WITHIN] = [0.26, 0.8];
 
 /** All five on one altar, and what lies before them. */
 export class StandOfFive implements Stand {
@@ -75,7 +78,7 @@ export class StandOfFive implements Stand {
     this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
-    this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror() };
+    this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
     this.group.add(this.stone.group, this.letter.group, this.offering.group, this.stick.group, this.woken, this.star, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     const icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
@@ -220,11 +223,11 @@ export class StandOfFive implements Stand {
     show(this.star, telling.open);
 
     const hand = telling.held && { ...onWindow(telling.held, this.window), near: 1 };
-    this.portraits.forEach((portrait, i) => portrait.be({ dim: Math.max(IN_ARATI * telling.arati, UNLIT * (1 - Math.min(1, telling.lit[i] ?? 0)) * (1 - 0.6 * air.uDay.value)), hand }));
+    this.portraits.forEach((portrait, i) => portrait.be({ dim: Math.max(IN_ARATI * telling.arati, PICTURE_WITHIN * telling.inward, UNLIT * (1 - Math.min(1, telling.lit[i] ?? 0)) * (1 - 0.6 * air.uDay.value)), hand }));
     this.garlands.forEach((garland) => garland.step(eye, this.wide, passed));
     this.stone.cloth.step(passed);
 
-    const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
+    const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, power: wick.power * (1 - STONE_WITHIN * telling.inward), lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
     const burning = this.flames.burn(wicks, wicks.map((wick) => seenFrom(wick, eye)), this.wide, passed);
     const { incense } = telling;
     let tip: Stepped["tip"];

@@ -4,6 +4,7 @@ import { loadContent } from "@yogananda/content";
 import { placeData, siteData } from "../about/data.ts";
 import { ABOUT } from "../about/words.ts";
 import LookControl from "../altar/LookControl.astro";
+import { chants } from "../chants/made.ts";
 import { SHEETS_OF } from "../lands/of.ts";
 import Page from "../layouts/Page.astro";
 import Five from "./Five.astro";
@@ -25,7 +26,7 @@ const storiesOf = (place: string) => stories.filter(({ master }) => master === p
 <Page title={title} description={description} card={here} data={here === "altar" ? siteData(description) : placeData(here, title)} needs={needs}>
   <h1 class="heard">{title}</h1>
   <Places content={{ masters, sources }} lines={lines}>
-    <Five masters={masters} here={here === "altar"} />
+    <Five masters={masters} chants={chants()} here={here === "altar"} />
     {masters.map((master) => <One id={master.id} name={master.name} master={master} masters={masters} stories={storiesOf(master.id)} here={here === master.id} />)}
     <One id="within" name="The altar within" masters={masters} stories={storiesOf("within")} here={here === "within"} />
   </Places>

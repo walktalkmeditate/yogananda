@@ -21,6 +21,8 @@ export interface Telling {
   /** Whether the lamps wait for the morning's flame, and how far the room has dimmed around the light that is offered. */
   waits: boolean;
   arati: number;
+  /** How far a chant has gone inward, 0 to 1. The world grows dark, and the masters stay in the light of their lamps. */
+  inward: number;
   /** How far the carved eye has woken, how far the star has opened, how high the light has risen after the incense, and how far the light has formed in the dark glass. */
   awake: number;
   open: number;

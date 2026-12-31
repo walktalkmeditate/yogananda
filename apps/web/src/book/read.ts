@@ -1,12 +1,13 @@
 import { type Left, NOTE, onItsOwn, sentenceAt, sentenceToSave, unsave, type Saved } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
+import { Behind } from "../chants/behind.ts";
 import { LAMP, SmallLamp } from "../lamps/small.ts";
 import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
 import { flameOf, leftHere } from "../notes/others.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
-import { keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
+import { behind, keepBehind, keepPlace, keepSaints, keepSpeed, place, saints, speed } from "./kept.ts";
 
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -16,7 +17,7 @@ const bar = find("[data-bar]");
 const flame = find<HTMLCanvasElement>("[data-flame]");
 const light = find("[data-light-around]");
 const sentences = [...text.querySelectorAll<HTMLElement>(".s")];
-const { from, id: chapterId, title, voice: recording } = main.dataset as { from: string; id: string; title: string; voice?: string };
+const { from, id: chapterId, title, voice: recording, chants: sung } = main.dataset as { from: string; id: string; title: string; voice?: string; chants?: string };
 const idOf = (sentence: HTMLElement): string => `${chapterId}.${sentence.id}`;
 const wordsOf = (sentence: HTMLElement): string => sentence.textContent!;
 const pageOf = (sentence: HTMLElement): string => `${location.pathname}#${sentence.id}`;
@@ -116,6 +117,7 @@ function showBar(): void {
   hearIt.hidden = !recording;
   showSpeaking(hearIt, isSpeaking());
   speedIs.hidden = !isSpeaking();
+  for (const one of bar.querySelectorAll<HTMLElement>("[data-while-speaking]")) one.hidden = !isSpeaking();
   bar.toggleAttribute("data-speaking", isSpeaking());
   showSaved(saveIt, savedWith(now) ?? toBeSaved(now));
 }
@@ -274,7 +276,25 @@ speedIs.addEventListener("change", () => {
   voice.speed = Number(speedIs.value);
   keepSpeed(Number(speedIs.value));
 });
+
+/* The chants behind the voice, for whoever wants them. */
+const chants = sung ? new Behind(sung.split(" "), behind().at, (at) => keepBehind({ on: behind().on, at })) : undefined;
+const withChants = [...document.querySelectorAll<HTMLElement>("[data-behind]")];
+const showBehind = (): void => {
+  const { on } = behind();
+  for (const button of withChants) button.setAttribute("aria-pressed", String(on));
+  if (on && isSpeaking()) chants?.play();
+  else chants?.rest();
+};
+for (const button of withChants)
+  button.addEventListener("click", () => {
+    keepBehind({ ...behind(), on: !behind().on });
+    showBehind();
+  });
+showBehind();
+
 voice.onChange(() => {
+  showBehind();
   if (whole) whole.textContent = isSpeaking() ? "Stop" : "Hear the chapter";
   if (!isSpeaking()) say(voice.broken ? DID_NOT_LOAD : "");
   if (voice.finished) {

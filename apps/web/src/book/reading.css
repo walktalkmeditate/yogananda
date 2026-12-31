@@ -265,7 +265,8 @@ article {
 :is(.start, .saint, .bar) [hidden] {
   display: none !important;
 }
-.look [aria-pressed="true"] {
+.look [aria-pressed="true"],
+.start [aria-pressed="true"] {
   text-decoration-color: var(--flame);
   text-decoration-thickness: 2px;
 }
@@ -325,10 +326,17 @@ article {
   background: var(--ground);
 }
 @media (max-width: 30rem) {
-  .bar div {
-    gap: 0.1rem;
+  .bar {
+    padding-inline: 0.5rem;
   }
-  .bar[data-speaking] [data-share] {
+  .bar div {
+    gap: 0;
+  }
+  /* On a line of its own, so that nothing moves when the words before it change. */
+  .start [data-behind] {
+    flex-basis: 100%;
+  }
+  .bar[data-speaking] :is([data-share], [data-write]) {
     display: none;
   }
 }

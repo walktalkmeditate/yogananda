@@ -177,6 +177,54 @@
   transition-duration: 0.3s;
 }
 
+/* The words of a chant come where the altar speaks, and each is lit as it is sung. */
+.front > * {
+  grid-area: 1 / 1;
+}
+.sung {
+  position: relative;
+  max-width: 56rem;
+  padding: 0 0.5rem;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.65rem);
+  line-height: 1.3;
+  color: rgb(228 225 218 / 0.55);
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+.sung::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2.6rem -50vw -6rem;
+  background: linear-gradient(rgb(8 5 3 / 0), rgb(8 5 3 / 0.84) 2.8rem);
+}
+.sung[data-shown] {
+  opacity: 1;
+}
+/* A line that is too long for the window is broken between its clauses. */
+.sung span {
+  display: inline-block;
+}
+.sung b {
+  font-weight: inherit;
+  transition: color 0.5s;
+}
+.sung [data-sung-now] {
+  color: #fff0d2;
+}
+/* As the chant goes inward, whatever could draw the eye away steps back. */
+[data-chanting] :is(.beside, .spots, .name),
+[data-chanting] .corner > :not([data-stop-chant]) {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-chanting="silence"] [data-stop-chant] {
+  opacity: 0.35;
+}
+
 /* The altar of five: the pictures on a step, their lamps below them, and in front the ledge where things lie. */
 .five {
   --c: min(25.5svh, 15.4vw);
@@ -225,7 +273,8 @@
 }
 .things {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  /* Five to the left of the lamp and four to its right take the same room, so the lamp stands in the middle. */
+  grid-template-columns: repeat(5, 4fr) 4fr repeat(4, 5fr);
   justify-items: center;
   align-items: end;
   height: calc(var(--thing) * 1.24);
@@ -511,7 +560,7 @@
   .things {
     grid-template-areas:
       "stick stick bowl bowl offering offering mirror mirror flower flower"
-      ". book book conch conch mala mala chest chest .";
+      "tanpura tanpura book book conch conch mala mala chest chest";
     grid-template-columns: repeat(10, 1fr);
     height: auto;
     padding: calc(var(--thing) * 0.12) 1.5vw calc(var(--thing) * 0.08);
@@ -524,6 +573,9 @@
   }
   .things > [data-thing="bowl"] {
     grid-area: bowl;
+  }
+  .things > [data-thing="tanpura"] {
+    grid-area: tanpura;
   }
   .things > [data-thing="offering"] {
     grid-area: offering;

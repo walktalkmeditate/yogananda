@@ -9,6 +9,7 @@ import Notes from "../../book/Notes.astro";
 import Icon from "../../icons/Icon.astro";
 import "../../book/reading.css";
 import Words from "../../book/Words.astro";
+import { chants } from "../../chants/made.ts";
 import Page from "../../layouts/Page.astro";
 import Ways from "../../layouts/Ways.astro";
 
@@ -29,6 +30,7 @@ export const getStaticPaths = (() => {
 const { chapter, title, saint, before, after } = Astro.props;
 const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
+const sung = recording ? chants().map(({ id }) => id) : [];
 const minutes = recording && Math.round(recording.seconds / 60);
 const anchorOf = (id: string) => placeIn(id)!.anchor;
 /** Its first sentences, without the marks of italics. */
@@ -54,13 +56,14 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
     </div>
   </details>
 
-  <main data-chapter={chapter.number} data-id={chapter.id} data-title={chapter.title} data-from={`${title}, chapter ${chapter.number}`} data-voice={recording && voiceOf(chapter.number)}>
+  <main data-chapter={chapter.number} data-id={chapter.id} data-title={chapter.title} data-from={`${title}, chapter ${chapter.number}`} data-voice={recording && voiceOf(chapter.number)} data-chants={sung.join(" ") || undefined}>
     <header>
       <p>Chapter {chapter.number}</p>
       <h1>{chapter.title}</h1>
       <p class="start">
         {recording && <button type="button" data-whole>Hear the chapter</button>}
         {recording && <span>{minutes} minutes</span>}
+        {sung.length > 0 && <button type="button" data-behind aria-pressed="false">With chants behind it</button>}
         <a href="#" data-lamp-waits hidden>Go to where your lamp waits</a>
         <button type="button" class="by-key" data-choose>Choose a sentence with the arrow keys</button>
       </p>
@@ -112,6 +115,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
       <select data-speed aria-label="Speed" hidden>
         {SPEEDS.map((times) => <option value={times}>{times}×</option>)}
       </select>
+      {sung.length > 0 && <button type="button" class="glyph" data-behind aria-label="Chants behind the voice" aria-pressed="false" data-while-speaking hidden><Icon name="chant" /></button>}
       <button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
       <button type="button" class="glyph" data-write aria-label="Write what it means to you" hidden><Icon name="write" /></button>
       <button type="button" class="glyph" data-share aria-label="Share it"><Icon name="share" /></button>

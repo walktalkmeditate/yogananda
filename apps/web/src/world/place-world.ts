@@ -46,6 +46,7 @@ export class PlaceWorld {
   private told: Now | undefined;
   private offered: Telling["offered"] = [];
   private arati = 0;
+  private inward = 0;
 
   constructor(
     readonly stand: Stand,
@@ -76,6 +77,7 @@ export class PlaceWorld {
   step(telling: Telling, moment: Moment, passed: number): void {
     this.moment = moment;
     this.arati = telling.arati;
+    this.inward = telling.inward;
     const time = air.uTime.value;
     if (passed) {
       const follow = 1 - Math.exp(-passed / LOOKS.follows);
@@ -161,7 +163,8 @@ export class PlaceWorld {
       ...(drift && { drift }),
       prepare: () => {
         setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, this.land.moon ? towardMoon(this.land.moon, this.wide, this.base) : BEHIND);
-        for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar(1 - 0.62 * this.arati);
+        for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar((1 - 0.62 * this.arati) * (1 - 0.93 * this.inward));
+        air.uMoonlight.value *= 1 - 0.85 * this.inward;
         this.fires.burn(this.burning);
       },
     };
