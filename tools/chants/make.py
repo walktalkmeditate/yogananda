@@ -10,7 +10,7 @@ import numpy as np
 import soundfile as sf
 
 from perform import Performance, perform
-from play import play
+from play import Instruments, play, put, room
 from score import Score, load
 from tanpura import RATE
 
@@ -54,10 +54,19 @@ def make(score: Score, samples: Path, made: Path) -> str:
     return f"{score.title}: {len(whole) / RATE / 60:.1f} minutes, {len(tune)} notes"
 
 
+def bell(samples: Path, made: Path) -> None:
+    """What ends the silence after a chant."""
+    sound = np.zeros((int(12 * RATE), 2), np.float32)
+    put(sound, Instruments(samples).tone("bell", 60, 8, 0.002, 4), 0.2, 0.3)
+    write(room(sound, 6, 0.8, 6000), made / "bell.mp3", -27.0, "96k")
+
+
 if __name__ == "__main__":
     scores, samples, made = (Path(p) for p in sys.argv[1:4])
     made.mkdir(parents=True, exist_ok=True)
     wanted = [s for s in load(scores) if not sys.argv[4:] or s.id in sys.argv[4:]]
+    (made / "order.json").write_text(json.dumps([s.id for s in load(scores)]))
+    bell(samples, made)
     with ProcessPoolExecutor(3) as together:
         for said in together.map(make, wanted, [samples] * len(wanted), [made] * len(wanted)):
             print(said, flush=True)

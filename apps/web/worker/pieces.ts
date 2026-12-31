@@ -8,13 +8,13 @@ interface Whole {
 }
 
 /**
- * A chapter's sound. It is kept in pieces, because Cloudflare takes no file over 25 MiB, and so that a part of it is sent
+ * The sound of a chapter or a chant. It is kept in pieces, because Cloudflare takes no file over 25 MiB, and so that a part of it is sent
  * without reading the rest. Any other path is left to someone else.
  */
 export async function pieced(request: Request, file: (path: string) => Promise<Response>): Promise<Response | undefined> {
-  const chapter = /^(\/voice\/chapter-\d+)\.mp3$/.exec(new URL(request.url).pathname)?.[1];
-  if (!chapter) return undefined;
-  const found = await file(`${chapter}/whole.json`);
+  const name = /^(\/voice\/(?:chapter-\d+|chant-[a-z-]+))\.mp3$/.exec(new URL(request.url).pathname)?.[1];
+  if (!name) return undefined;
+  const found = await file(`${name}/whole.json`);
   if (!found.ok) return found;
 
   const { size, piece, tag } = await found.json<Whole>();
@@ -35,7 +35,7 @@ export async function pieced(request: Request, file: (path: string) => Promise<R
   }
   if (part) headers.set("Content-Range", `bytes ${part.start}-${part.end}/${size}`);
   const sending = part ?? { start: 0, end: size - 1 };
-  return new Response(joined(sending, piece, (n) => file(`${chapter}/${n}.mp3`)), { status: part ? 206 : 200, headers });
+  return new Response(joined(sending, piece, (n) => file(`${name}/${n}.mp3`)), { status: part ? 206 : 200, headers });
 }
 
 function joined({ start, end }: Part, piece: number, fetchPiece: (n: number) => Promise<Response>): ReadableStream {

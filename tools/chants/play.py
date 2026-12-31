@@ -75,7 +75,7 @@ def _carried_on(sound: np.ndarray, long: int) -> np.ndarray:
     return out
 
 
-def _put(track: np.ndarray, sound: np.ndarray, at: float, gain: float, side: float = 0.0) -> None:
+def put(track: np.ndarray, sound: np.ndarray, at: float, gain: float, side: float = 0.0) -> None:
     i = max(0, int(at * RATE))
     sound = sound[: max(0, len(track) - i)]
     track[i : i + len(sound)] += sound * (gain * 2**0.5 * np.array([np.cos((side + 1) * np.pi / 4), np.sin((side + 1) * np.pi / 4)], np.float32))
@@ -91,7 +91,7 @@ def _flute(track: np.ndarray, played: Instruments, line: Sung, up: int, chance: 
         fresh = i == 0 or again
         arch = 1 + 0.10 * np.sin(np.pi * (i + 0.5) / len(notes)) + 0.006 * (note.midi - 62) + chance.uniform(-0.02, 0.02)
         sound = played.tone("flute", note.midi + up, max(0.08, ends - at - parted), 0.05 if fresh else 0.07, 0.5 if last else 0.12, FLUTE_ABOVE, 0.0 if fresh else 0.06, i)
-        _put(track, sound, at, line.gain * arch)
+        put(track, sound, at, line.gain * arch)
         tune.append((round(at, 3), note.midi + up))
     return tune
 
@@ -108,7 +108,7 @@ def _harp(track: np.ndarray, played: Instruments, performance: Performance, scor
         low = 43 + (root + score.up - 43) % 12
         over = lambda pc: low + (pc - root) % 12
         strings = [low, over(fifth), low + 12, over(third) + 12, over(fifth) + 12, over(third) + 12, low + 12, over(fifth)]
-        _put(track, played.tone("harp", strings[turn % 8], 2.6, 0.002, 0.8), at + chance.normal(0, 0.006), gain * chance.uniform(0.9, 1.08), -0.25 + 0.1 * (turn % 4))
+        put(track, played.tone("harp", strings[turn % 8], 2.6, 0.002, 0.8), at + chance.normal(0, 0.006), gain * chance.uniform(0.9, 1.08), -0.25 + 0.1 * (turn % 4))
 
     for turn in range(4):
         pluck(LEAD_S - (4 - turn) * score.pulse * score.beat * 1.1, chords[0][1], turn, 0.24)
@@ -136,14 +136,14 @@ def _strings(track: np.ndarray, played: Instruments, performance: Performance, s
         root, third, fifth = triad(chord)
         voices = (43 + (root + score.up - 43) % 12, 55 + (fifth + score.up - 55) % 12, 55 + (third + score.up - 55) % 12)
         for (instrument, gain, side), midi in zip(STRINGS, voices):
-            _put(track, played.tone(instrument, midi, until - at, 0.45, 0.7), at - 0.12, gain * loud, side)
+            put(track, played.tone(instrument, midi, until - at, 0.45, 0.7), at - 0.12, gain * loud, side)
 
 
 def _band(sound: np.ndarray, kind: str, at, order: int = 1) -> np.ndarray:
     return sosfilt(butter(order, at, kind, fs=RATE, output="sos"), sound, axis=0).astype(np.float32)
 
 
-def _room(sound: np.ndarray, seconds: float, wet: float, bright: float) -> np.ndarray:
+def room(sound: np.ndarray, seconds: float, wet: float, bright: float) -> np.ndarray:
     long = int(seconds * RATE)
     t = np.arange(long) / RATE
     echo = np.random.default_rng(3).normal(size=(long, 2)) * 10 ** (-3 * t / seconds)[:, None]
@@ -170,11 +170,11 @@ def play(score: Score, performance: Performance, samples: Path) -> tuple[np.ndar
     seconds = np.arange(long) / RATE
     drone *= np.interp(seconds, [0, 4, performance.end, performance.end + SETTLES_S - 1], [0, 1, 1, 0])[:, None].astype(np.float32)
     bell = np.zeros((int(9 * RATE), 2), np.float32)
-    _put(bell, played.tone("bell", 60 + pitch_class(score.drone[0]) + score.up, 6, 0.002, 3), BELL_AT_S, 0.16, 0.3)
+    put(bell, played.tone("bell", 60 + pitch_class(score.drone[0]) + score.up, 6, 0.002, 3), BELL_AT_S, 0.16, 0.3)
 
-    tuned = _room(flute, 2.6, 0.30, 5200) + _room(harp, 2.4, 0.28, 5000) + _room(_band(strings, "low", 3200), 2.8, 0.4, 3500)
+    tuned = room(flute, 2.6, 0.30, 5200) + room(harp, 2.4, 0.28, 5000) + room(_band(strings, "low", 3200), 2.8, 0.4, 3500)
     whole = tuned + drone
-    whole[: len(bell)] += _room(bell, 5, 0.8, 6000)
+    whole[: len(bell)] += room(bell, 5, 0.8, 6000)
     over = int((performance.stage("within")[0] + 1) * RATE)
     first = int((LEAD_S - 3) * RATE)
     behind = _band(tuned[first:over] + 0.5 * drone[first:over], "low", 3400)

@@ -44,8 +44,8 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
   if (offering) return offering;
 
   if (url.pathname.startsWith("/voice/")) {
-    const chapter = await pieced(request, (path) => env.ASSETS.fetch(new URL(path, url)));
-    return chapter ?? ranged(request, await env.ASSETS.fetch(request));
+    const long = await pieced(request, (path) => env.ASSETS.fetch(new URL(path, url)));
+    return long ?? ranged(request, await env.ASSETS.fetch(request));
   }
 
   // Note: /robots.txt is intercepted at the Cloudflare edge before reaching

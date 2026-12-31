@@ -56,3 +56,11 @@ describe("pieced", () => {
     expect(await asking({}, "/voice/01-01.mp3").sent).toBeUndefined();
   });
 });
+
+describe("a chant", () => {
+  it("is sent from its pieces as a chapter is", async () => {
+    const { sent, fetched } = asking({}, "/voice/chant-door-of-my-heart-behind.mp3");
+    await sent;
+    expect(fetched).toEqual(["/voice/chant-door-of-my-heart-behind/whole.json"]);
+  });
+});
