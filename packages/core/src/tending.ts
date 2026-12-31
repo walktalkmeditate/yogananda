@@ -1,7 +1,7 @@
 import type { Point } from "./air.ts";
 
 /** The altar's day begins before dawn, so that a late night still belongs to the evening before it. */
-const BEGINS_AT_HOUR = 4;
+export const BEGINS_AT_HOUR = 4;
 const HOUR_MS = 3_600_000;
 
 /** The day an altar is in, by the visitor's own clock, as year-month-day. */

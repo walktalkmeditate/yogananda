@@ -9,7 +9,7 @@ import { makeGalilee } from "../../src/world/land/galilee.ts";
 import { makeHimalaya } from "../../src/world/land/himalaya.ts";
 import { makeHooghly } from "../../src/world/land/hooghly.ts";
 import type { Land, Now } from "../../src/world/land/land.ts";
-import { seenFrom } from "../../src/world/window-camera.ts";
+import { seenFrom, towardMoon } from "../../src/world/window-camera.ts";
 
 const LANDS: Record<string, () => Promise<Land>> = { jesus: makeGalilee, babaji: makeHimalaya, "lahiri-mahasaya": makeBenares, "sri-yukteswar": makeHooghly, yogananda: makeEncinitas };
 const [DESK, PHONE] = [1.6, 0.46];
@@ -57,6 +57,20 @@ describe("the stories told in a land", () => {
     expect(Math.abs(x)).toBeLessThan(DESK / 2 - 0.03);
     expect(y).toBeGreaterThan(-0.26);
     expect(y).toBeLessThan(0.48);
+  });
+});
+
+describe("the moon", () => {
+  /** As far from its middle to its edge, in window heights, seen from the farthest eye. */
+  const RADIUS = 0.034;
+  const shapes = ONE_ALTAR.flatMap((master) => [DESK, 1.76, 2.17, PHONE, 0.56].map((wide) => ({ master, wide })));
+  it.each(shapes)("is whole in the window for $master, $wide as wide as it is high", async ({ master, wide }) => {
+    const { land, now } = await seen(master, wide);
+    const [x, y, z] = towardMoon(land.moon!, wide, now.eye);
+    const at = { x: now.eye.x - (x / z) * now.eye.far, y: now.eye.y - (y / z) * now.eye.far };
+    expect(z).toBeLessThan(0);
+    expect(Math.abs(at.x)).toBeLessThan(wide / 2 - RADIUS);
+    expect(at.y).toBeLessThan(0.5 - RADIUS);
   });
 });
 

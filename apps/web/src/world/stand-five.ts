@@ -1,7 +1,9 @@
-import { type Afloat, dayNumber, OFFERED_AT_MOST, ONE_ALTAR, type Point } from "@yogananda/core";
+import { type Afloat, dayNumber, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point } from "@yogananda/core";
 import { Group } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, LAMPS_AT } from "./altar-stone.ts";
+import { garlandOn, wornOn, wreathOn } from "./dress.ts";
+import { Festive } from "./festive.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
 import { Garland } from "./garland.ts";
@@ -16,6 +18,8 @@ import { type Lying, Strewn } from "./strewn.ts";
 import type { Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
 import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, Stick, type Thing } from "./things.ts";
+import { untilOver } from "./ties.ts";
+import { REACHES } from "./toran.ts";
 import { VESSELS } from "./vessels.ts";
 import { type Eye, seenAt, seenFrom } from "./window-camera.ts";
 
@@ -26,6 +30,10 @@ const [LAMP_REACH, OFFERING_REACH] = [0.5, 0.95];
 const LAMP_POWER = 0.62;
 /** Where flowers lie beside each lamp: how far across from it, in widths of its picture, and how far before the pictures. */
 const LAID: [x: number, z: number][] = [[-0.33, 0.1], [-0.24, 0.128], [-0.42, 0.125], [0.27, 0.12], [0.36, 0.098], [-0.15, 0.108]];
+/** On a day that is kept, how far before the others small lamps stand, how large, and how many for each of a picture's widths between two. */
+const ROW = { before: 0.058, size: 0.4, many: 1.7 };
+/** The toran hangs this far before the great arch, and this far to each side of the carved eye, in widths of the middle picture. */
+const [TORAN_AT, EYE_FREE] = [0.035, 0.27];
 /** How much light is gone from a picture while the light is offered, and from one whose lamp isn't lit. */
 const [IN_ARATI, UNLIT] = [0.86, 0.4];
 
@@ -33,8 +41,11 @@ const [IN_ARATI, UNLIT] = [0.86, 0.4];
 export class StandOfFive implements Stand {
   readonly group = new Group();
   readonly hosts = true;
-  readonly petal = PETALS["marigold"]!;
-  private readonly stone = new AltarOfFive(ONE_ALTAR.length);
+  readonly petal: string;
+  private readonly stone: AltarOfFive;
+  private readonly festive: Festive | undefined;
+  /** Which of the pictures have a wreath today. */
+  private readonly wreathed: number[];
   private readonly things: Record<string, Thing>;
   private readonly letter = new Letter();
   private readonly offering = new OfferingLamp();
@@ -55,16 +66,28 @@ export class StandOfFive implements Stand {
   private wide = 1;
   private floor = 0;
 
-  constructor(private readonly section: HTMLElement) {
+  constructor(
+    private readonly section: HTMLElement,
+    occasion?: Occasion,
+  ) {
+    const worn = occasion && wornOn(occasion);
+    this.petal = PETALS[worn?.falls ?? "marigold"]!;
+    this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror() };
     this.group.add(this.stone.group, this.letter.group, this.offering.group, this.stick.group, this.woken, this.star, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     const icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
-    this.garlands = icons.map((icon, i) => new Garland(icon.dataset["flower"]!, dayNumber(new Date()) * 31 + i, (at, pace) => this.shed?.(at, pace)));
+    const today = dayNumber(new Date());
+    const wreaths = icons.map((icon) => wreathOn(icon.dataset["icon"]!, icon.dataset["flower"]!, occasion));
+    this.wreathed = wreaths.flatMap((flower, i) => (flower ? [i] : []));
+    this.festive = worn && new Festive(worn, wreaths.flatMap((flower) => flower ?? []), today);
+    if (this.festive) this.group.add(this.festive.group);
+    const flowers = icons.map((icon) => garlandOn(icon.dataset["icon"]!, icon.dataset["flower"]!, occasion));
+    this.garlands = icons.map((_, i) => new Garland(flowers[i]!, dayNumber(new Date()) * 31 + i, (at, pace) => this.shed?.(at, pace)));
     this.group.add(...this.portraits.map(({ mesh }) => mesh), ...this.garlands.map(({ group }) => group));
-    this.strewn = icons.map((icon, i) => new Strewn(icon.dataset["flower"]!, dayNumber(new Date()) + i * 7, LAID.length));
+    this.strewn = icons.map((_, i) => new Strewn(flowers[i]!, dayNumber(new Date()) + i * 7, LAID.length));
     this.group.add(...this.strewn.map(({ mesh }) => mesh));
     this.woken.renderOrder = 6;
     this.star.renderOrder = -3;
@@ -104,6 +127,13 @@ export class StandOfFive implements Stand {
       const [unit, bed] = [across(pictures[i]!), seenAt({ x: middle(lamp), y: lamp.bottom }, LAMPS_AT, eye)];
       this.strewn[i]!.lay(LAID.map(([x, z]): Lying => ({ x: bed.x + x * unit, y: bed.y, z, size: unit * 0.078 })));
     });
+    this.festive?.setOut({
+      wreathed: this.wreathed.map((i) => pictures[i]!),
+      lines: [-1, 1].map((side) => this.fromTheEye(side, pictures)),
+      at: TORAN_AT,
+      lamps: this.rowsOfLamps(lamps, across(pictures[CENTER]!)),
+      wide: this.wide,
+    });
     for (const [name, thing] of Object.entries(this.things)) {
       const pane = this.pane(this.section.querySelector(`[data-thing="${name}"]`));
       thing.group.visible = pane !== undefined;
@@ -134,6 +164,27 @@ export class StandOfFive implements Stand {
     this.woken.scale.setScalar(unit * 0.155);
     this.star.position.set(0, center.top + unit * 0.42, -0.06);
     this.star.scale.setScalar(Math.max(...pictures.map(({ right }) => right)) * 0.8);
+  }
+
+  /** The great arch on one side, from beside the carved eye, which stays free, outward. */
+  private fromTheEye(side: number, pictures: Pane[]): Point[] {
+    const line = this.stone.overhead.filter(([x]) => x * side > across(pictures[CENTER]!) * EYE_FREE).sort(([a], [b]) => (a - b) * side);
+    return untilOver(line.map(([x, y]): Point => {
+      const at = seenFrom({ x, y, z: 0 }, this.eye);
+      return [at.x, at.y];
+    }), pictures, REACHES);
+  }
+
+  /** On each step, small lamps between the large ones. */
+  private rowsOfLamps(lamps: Pane[], unit: number): Lying[] {
+    return lamps.flatMap((lamp) => {
+      const next = lamps.filter((one) => Math.abs(one.bottom - lamp.bottom) < 0.002 && middle(one) > middle(lamp)).sort((a, b) => middle(a) - middle(b))[0];
+      if (!next) return [];
+      const many = Math.max(1, Math.round(((middle(next) - middle(lamp)) / unit) * ROW.many));
+      const size = tall(lamp) * 0.72 * ROW.size;
+      const { y } = seenAt({ x: 0, y: lamp.bottom }, LAMPS_AT, this.eye);
+      return Array.from({ length: many }, (_, i): Lying => ({ x: middle(lamp) + ((middle(next) - middle(lamp)) * (i + 1)) / (many + 1), y: y + size * 0.33, z: LAMPS_AT + ROW.before, size }));
+    });
   }
 
   /** Lamps this visitor has set stand on the step between the others. */
@@ -189,7 +240,8 @@ export class StandOfFive implements Stand {
       }
       this.stick.burns = incense.burns;
     }
-    return { burning: [...burning, ...this.offered(telling.offered)], tip, floor: this.floor };
+    const small = this.festive?.step(eye, this.wide, telling.lit[CENTER] ?? 0, passed, 1 - air.uCalm.value, this.shed) ?? [];
+    return { burning: [...burning, ...small, ...this.offered(telling.offered)], tip, floor: this.floor };
   }
 
   flame(i: number) {

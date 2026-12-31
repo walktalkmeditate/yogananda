@@ -86,7 +86,7 @@ export async function makeHooghly(): Promise<Land> {
     water,
     facing: { rises: 0.04, sets: 0.44 },
     weather: { cloud: 0.34, fog: [0.0012, 0.004, 0.6], ground: WATER },
-    moon: { turned: 0.07, high: 0.33 },
+    moon: { wide: [0.68, 0.13], upright: [0.4, 0.12] },
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.24 : 0.2;

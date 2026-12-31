@@ -34,6 +34,9 @@ Each altar is laid with a real cloth from its master's own land, or as near to i
 | Sri Yukteswar | Kantha, Bengal, 1800s | [1996.350](https://www.clevelandart.org/art/1996.350) |
 | Yogananda | Sari, India, 1900 to 1950 | [1953.374](https://www.clevelandart.org/art/1953.374) |
 | The altar within | Fragment, probably Benares, 1800s | [1962.126](https://www.clevelandart.org/art/1962.126) |
+| Birthdays and Guru Purnima | Fragment, India, 1800s | [1925.704](https://www.clevelandart.org/art/1925.704) |
+| Christmas | Altar frontal, Russia, 1700s | [1916.1447](https://www.clevelandart.org/art/1916.1447) |
+| The full moon, and the days they passed | Fragment of a turban cloth, Rajasthan, about 1800 | [1929.76](https://www.clevelandart.org/art/1929.76) |
 
 The flowering plant that is set in gold in the marble is from another brocade, probably from Benares, 1700s to 1800s: [1925.492](https://www.clevelandart.org/art/1925.492). The marble itself is [Marble012](https://ambientcg.com/view?id=Marble012) from ambientCG (CC0).
 

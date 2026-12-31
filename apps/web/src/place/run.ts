@@ -140,7 +140,7 @@ const headingOf = ({ line }: Altar) => (ownDay ? `${line.who}, ${dayName(ownDay)
 const openLetter = (altar: Altar, from = letters.get(altar.id) ?? undefined) => {
   readLetters = [...readLetters.filter((one) => one.startsWith(altarDay(today()))), readOn(altar)];
   keep("read-letters", readLetters);
-  reading.open(altar.line, headingOf(altar), altar.occasion, from);
+  reading.open(altar.line, headingOf(altar), altar.occasion?.name ?? "", from);
 };
 const placeLetter = () => {
   const letter = letters.get("altar");
@@ -236,11 +236,14 @@ const moment = () => ({ hour: hour(), month: today().getMonth() + 1, still: stil
 
 /* Going from place to place. The flame goes along. */
 const madeReady = new Map<string, Promise<void>>();
+/** What each place that stands is dressed for. */
+const dressedFor = new Map<string, string | undefined>();
 const ready = (id: string): Promise<void> => {
   if (!stage) return Promise.resolve();
   const known = madeReady.get(id);
   if (known) return known;
-  const making = stage.add(id, makePlace(id, document.getElementById(id)!));
+  const { occasion } = altars.get(id)!;
+  const making = stage.add(id, makePlace(id, document.getElementById(id)!, occasion)).then(() => void dressedFor.set(id, occasion?.id));
   madeReady.set(id, making);
   /* What didn't load is asked for again the next time. */
   making.catch(() => madeReady.delete(id));
@@ -279,7 +282,6 @@ const journey: Journey = new Journey({
     if (altar.waits && altars.get(from)!.isLit) altar.lightTheLamps();
     altar.kindle();
     void ready(at).then(refresh, console.error);
-    if (altar.waits) altar.say(WAITING, true);
     arrived(at);
     show(at);
     refresh();
@@ -294,12 +296,21 @@ const GREETS: Record<string, string> = {
   yogananda: "Sit still, and watch the sea.",
   within: "Look into the glass, and be still. Or touch the lamp, and sit for one minute.",
 };
+/** How long what is kept today is read before the place says what there is to find. */
+const THEN_GREETS_MS = 7000;
 const greeted = new Set<string>();
 function arrived(at: string): void {
-  const words = GREETS[at];
-  if (!words || !stage || less.matches || greeted.has(at)) return;
+  const altar = altars.get(at)!;
+  const kept = altar.occasion?.says;
+  if (altar.waits) return altar.say(kept ? `${kept} ${WAITING}` : WAITING, true);
+  if (greeted.has(at)) return;
   greeted.add(at);
-  altars.get(at)!.say(words);
+  const greet = () => {
+    if (stage && !less.matches && GREETS[at] && journey.here === at) altar.say(GREETS[at]);
+  };
+  if (!kept) return greet();
+  altar.say(kept);
+  setTimeout(() => altar.says(kept) && greet(), THEN_GREETS_MS);
 }
 const back = find<HTMLAnchorElement>(document, "[data-back]");
 const here = () => altars.get(journey.here)!;
@@ -530,7 +541,28 @@ const showToday = () => {
   gift = recall("gift", gift);
   flower?.settle();
   refresh();
+  void dressAgain().catch((error: unknown) => console.error(error));
 };
+/** A day that is kept has begun or ended while the page stands open. Whatever is in front is dressed first. */
+let isDressing = false;
+async function dressAgain(): Promise<void> {
+  if (isDressing || !stage) return;
+  isDressing = true;
+  try {
+    for (const id of new Set([journey.here, ...dressedFor.keys()])) {
+      const { occasion } = altars.get(id)!;
+      if (!dressedFor.has(id) || dressedFor.get(id) === occasion?.id) continue;
+      await stage.untilQuiet(id);
+      madeReady.delete(id);
+      await ready(id);
+      if (occasion) greeted.delete(id);
+      if (occasion && journey.here === id) arrived(id);
+      refresh();
+    }
+  } finally {
+    isDressing = false;
+  }
+}
 setInterval(showToday, 60_000);
 document.addEventListener("visibilitychange", showToday);
 addEventListener("altar:hour", (event) => {
@@ -585,8 +617,7 @@ async function open(): Promise<void> {
     canvas.dataset["drawn"] = "";
   }
   first.kindle();
-  if (first.waits) first.say(WAITING, true);
-  else arrived(first.id);
+  arrived(first.id);
   show(first.id);
   requestAnimationFrame(frame);
   refresh();

@@ -94,14 +94,14 @@ const TURN = 2 * Math.PI;
 /** How high the sun stands at midday, in radians. */
 const HIGHEST = 0.95;
 
-const aim = (vector: Vector3 | Vector4, turned: number, high: number) => {
+const aim = (vector: Vector3, turned: number, high: number) => {
   vector.x = Math.sin(turned * TURN) * Math.cos(high);
   vector.y = Math.sin(high);
   vector.z = -Math.cos(turned * TURN) * Math.cos(high);
 };
 
 /** Sets the sky for an hour of the visitor's day. */
-export function setHour(hour: number, { rises, sets }: Facing, weather: Weather, moonAt: { turned: number; high: number }): void {
+export function setHour(hour: number, { rises, sets }: Facing, weather: Weather, moon: [x: number, y: number, z: number]): void {
   const light = lightAt(hour);
   const { zenith, horizon, sunlight, glow } = skyWith(light.sun);
   air.uDay.value = light.day;
@@ -115,8 +115,7 @@ export function setHour(hour: number, { rises, sets }: Facing, weather: Weather,
   const through = smooth(4, 20, hour);
   aim(air.uSun.value, mix(rises, sets, through), light.sun * HIGHEST);
   const phase = moonPhase(new Date());
-  aim(air.uMoon.value, moonAt.turned, moonAt.high);
-  air.uMoon.value.w = phase;
+  air.uMoon.value.set(...moon, phase);
   air.uMoonlight.value = light.stars * Math.sin(Math.PI * phase);
   air.uCloud.value = weather.cloud;
   const [thin, mist, high] = weather.fog;

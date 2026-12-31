@@ -1,7 +1,7 @@
 import { Color, Euler, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
 import { seeded } from "../scenes/drawing.ts";
 import { BLOOMS, grown } from "./blooms.ts";
-import { petals } from "./garland.ts";
+import { petals } from "./petals.ts";
 
 /** A flower that lies somewhere, by how high its bed is and how large it is. */
 export interface Lying {

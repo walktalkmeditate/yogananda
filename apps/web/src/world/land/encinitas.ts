@@ -84,7 +84,7 @@ export async function makeEncinitas(): Promise<Land> {
     group,
     facing: { rises: 0.46, sets: 0.045 },
     weather: { cloud: 0.42, fog: [0.0006, 0.0014, 1.2], ground: WATER },
-    moon: { turned: 0.055, high: 0.34 },
+    moon: { wide: [0.55, 0.16], upright: [0.36, 0.1] },
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.22 : 0;

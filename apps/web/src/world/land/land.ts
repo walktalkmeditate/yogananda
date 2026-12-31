@@ -4,7 +4,7 @@ import type { Facing, Weather } from "../air.ts";
 import type { Burning } from "../fire.ts";
 import type { From } from "../loose.ts";
 import type { Water } from "../water.ts";
-import type { Eye } from "../window-camera.ts";
+import type { Eye, MoonSeen } from "../window-camera.ts";
 
 /** What a land is told on every frame. */
 export interface Now {
@@ -35,7 +35,8 @@ export interface Land {
   readonly water?: Water;
   readonly facing: Facing;
   readonly weather: Weather;
-  readonly moon: { turned: number; high: number };
+  /** Where the moon is seen. Where there is none, it shines from behind the visitor. */
+  readonly moon?: MoonSeen;
   readonly snow?: boolean;
   /** Moves its parts to suit the window's shape and how far the eye is from it, and says how high in the window its horizon is, from -0.5 to 0.5. */
   fit(wide: number, far: number): number;

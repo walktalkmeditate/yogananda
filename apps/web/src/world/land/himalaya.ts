@@ -106,7 +106,7 @@ export async function makeHimalaya(): Promise<Land> {
     group,
     facing: { rises: 0.2, sets: -0.2 },
     weather: { cloud: 0.3, fog: [0.0006, 0.0026, 5], ground: -14 },
-    moon: { turned: 0.01, high: 0.35 },
+    moon: { wide: [0.5, 0.068], upright: [0.36, 0.047] },
     snow: true,
     fit(wide, far) {
       const upright = wide < 0.8;

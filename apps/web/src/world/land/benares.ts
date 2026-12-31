@@ -84,7 +84,7 @@ export async function makeBenares(): Promise<Land> {
     water,
     facing: { rises: 0.42, sets: 0.06 },
     weather: { cloud: 0.3, fog: [0.0016, 0.006, 0.4], ground: WATER },
-    moon: { turned: 0.03, high: 0.37 },
+    moon: { wide: [0.4, 0.1], upright: [0.46, 0.055] },
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.17 : -0.12;

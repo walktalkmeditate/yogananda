@@ -1,10 +1,13 @@
-import { dayNumber, Hanging, type Point } from "@yogananda/core";
+import { dayNumber, Hanging, type Occasion, type Point } from "@yogananda/core";
 import { Group, Mesh } from "three";
 import { seeded } from "../scenes/drawing.ts";
 import { room } from "../scenes/room.ts";
 import { Cloth } from "./cloth.ts";
 import { carvedStone, marble, marbleReady, slab, underCloth } from "./stone.ts";
 import { FRAME, Shrine } from "./altar-stone.ts";
+import { air } from "./air.ts";
+import { garlandOn, wornOn, wreathOn } from "./dress.ts";
+import { Festive } from "./festive.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
 import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
@@ -30,6 +33,8 @@ const REACH = 0.85;
 const VOTIVE = 0.034;
 /** How many loose flowers lie before a picture. */
 const STREWN = 34;
+/** On a day that is kept, small lamps stand along the back of the table, this far apart. */
+const ROW = { apart: 0.13, z: LEDGE - DEEP + 0.03, size: 0.03 };
 /** How much of a whole stick of incense stands beside a master's lamp. */
 const STICK = 0.8;
 
@@ -60,6 +65,7 @@ export class StandOfOne implements Stand {
   private readonly votive = VESSELS.cup().group;
   private votiveAt: Lying | undefined;
   private readonly strewn: Strewn | undefined;
+  private readonly festive: Festive | undefined;
   private readonly alive = new Alive();
   private readonly stick = new Stick();
   private readonly flames = new Flames(1);
@@ -76,15 +82,23 @@ export class StandOfOne implements Stand {
 
   constructor(
     private readonly section: HTMLElement,
-    { vessel, flower, glass }: OneAltar,
+    { vessel, flower: daily, glass }: OneAltar,
+    occasion?: Occasion,
   ) {
-    this.petal = PETALS[flower] ?? PETALS["marigold"]!;
+    const worn = occasion && wornOn(occasion);
+    const flower = garlandOn(section.id, daily, occasion);
+    this.petal = PETALS[worn?.falls ?? flower] ?? PETALS["marigold"]!;
     this.shrine = new Shrine(carvedStone(), marble());
-    this.cloth = new Cloth(section.id);
+    this.cloth = new Cloth(worn?.cloth ?? section.id);
     this.vessel = VESSELS[vessel]();
     this.hanging = vessel === "hanging" ? new Hanging() : undefined;
     this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.stick.group, this.forming);
     this.forming.renderOrder = 7;
+    if (worn && !glass) {
+      const wreath = wreathOn(section.id, daily, occasion);
+      this.festive = new Festive(worn, wreath ? [wreath] : [], dayNumber(new Date()));
+      this.group.add(this.festive.group);
+    }
     if (glass) {
       const pane = new Mesh(archFace(), darkGlass());
       pane.position.z = 0.004;
@@ -160,6 +174,7 @@ export class StandOfOne implements Stand {
       standing.push({ ...lamp, scale: VOTIVE });
     }
     this.strewn?.lay(this.strew(picture, top, standing));
+    this.festive?.setOut({ wreathed: [picture], lines: [this.frontEdge(top)], at: LEDGE + 0.022, clear: [picture.right + 0.05, this.wide / 2], lamps: this.alongTheBack(picture, top), wide: this.wide });
     const incense = this.pane(".stick");
     this.stick.group.visible = incense !== undefined;
     this.tip = undefined;
@@ -175,6 +190,18 @@ export class StandOfOne implements Stand {
     this.floor = 0.5 - front.top - 0.02;
     this.forming.position.set(middle(picture), picture.bottom + tall(picture) * 0.55, 0.02);
     this.forming.scale.setScalar(across(picture) * 0.33);
+  }
+
+  /** The table's front edge, as the window shows it. */
+  private frontEdge(top: number): Point[] {
+    const { y } = seenFrom({ x: 0, y: top, z: LEDGE }, this.eye);
+    return [[-this.wide / 2 - 0.05, y], [this.wide / 2 + 0.05, y]];
+  }
+
+  private alongTheBack(picture: Pane, top: number): Lying[] {
+    const [from, to] = [picture.right + 0.07, this.wide / 2 - 0.03];
+    const many = Math.max(1, Math.round((to - from) / ROW.apart));
+    return Array.from({ length: many + 1 }, (_, i): Lying => ({ x: seenAt({ x: from + ((to - from) * i) / many, y: 0 }, ROW.z, this.eye).x, y: top + ROW.size * 0.33, z: ROW.z, size: ROW.size }));
   }
 
   /** Flowers lie thickest at his feet, and nowhere under a thing that stands there. */
@@ -232,7 +259,8 @@ export class StandOfOne implements Stand {
       hand: held && { ...onWindow(held, this.window), near: 0.5 },
       ...(plate && { blank: plate.blank, asked: { ...onWindow(plate, this.window), far: plate.asked } }),
     });
-    return { burning: this.burn(telling, passed), tip: this.tip, floor: this.floor };
+    const small = this.festive?.step(this.eye, this.wide, telling.lit[0] ?? 1, passed, 1 - air.uCalm.value, this.shed) ?? [];
+    return { burning: [...this.burn(telling, passed), ...small], tip: this.tip, floor: this.floor };
   }
 
   flame() {

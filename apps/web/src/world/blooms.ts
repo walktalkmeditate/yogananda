@@ -80,6 +80,8 @@ export interface Bloom {
   /** How far one is from the next, in radii, and whether it lies along the string instead of facing out. */
   apart: number;
   lies?: boolean;
+  /** Whether it hangs straight down from the string. */
+  hangs?: boolean;
   /** Whether some are yellower than others. */
   varied?: boolean;
 }
@@ -139,6 +141,29 @@ export const BLOOMS: Record<string, Bloom> = {
         const turn = (i / 6) * 2 * Math.PI;
         on.rings(bell(color(0.62, 0.05 + 0.02 * (i % 3), 0.11)), i < 6 ? [Math.cos(turn) * 0.5, Math.sin(turn) * 0.5] : [0, 0], i < 6 ? 0.92 : 1.05);
       }
+      return on;
+    },
+  },
+  /** Dark leaves with points, and red berries. */
+  holly: {
+    apart: 0.92,
+    lies: true,
+    grow(on) {
+      for (const [turn, long] of [[0.75, 1.25], [-0.75, 1.25], [2.5, 1.05], [-2.5, 1.05]] as const) {
+        const green = color(0.02 + 0.016 * long, 0.14, 0.04);
+        on.petal(turn, { from: 0.08, long, wide: 0.52, rises: 0.34, bends: -0.5, color: green, pointed: 0.95 });
+        for (const off of [-0.34, 0.34]) on.petal(turn + off, { from: 0.3, long: long * 0.62, wide: 0.3, rises: 0.3, bends: -0.45, color: green, pointed: 0.98 });
+      }
+      for (const at of [[0.12, 0.16], [-0.2, 0.02], [0.1, -0.2]] as [number, number][]) on.rings([{ many: 6, from: 0.02, long: 0.26, wide: 0.24, rises: 1.15, bends: 0.95, high: 0.2, color: color(0.62, 0.012, 0.015) }], at);
+      return on;
+    },
+  },
+  /** One leaf of a mango tree, as they hang over a door on a good day. */
+  mango: {
+    apart: 2.5,
+    hangs: true,
+    grow(on) {
+      on.petal(-Math.PI / 2, { from: 0.1, long: 2.7, wide: 0.74, rises: 0.12, bends: -0.24, color: color(0.06, 0.15, 0.03), pointed: 0.93 });
       return on;
     },
   },

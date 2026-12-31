@@ -28,6 +28,10 @@ const WEAVES: Record<string, Weave> = {
   "sri-yukteswar": { tall: 0.12, hem: 0.2, mirrors: true },
   yogananda: { tall: 0.26, hem: 0.25, mirrors: true },
   within: { tall: 0.22, hem: 0, gold: [0.05, 0.2] },
+  /* On special days. */
+  gold: { tall: 0.088, hem: 0, gold: [0.16, 0.42] },
+  christmas: { tall: 0.19, hem: 0.068, gold: [0.09, 0.3] },
+  white: { tall: 0.2, hem: 0.155 },
 };
 
 /** In how many places along the front the air is felt, and how far it moves the hem. */

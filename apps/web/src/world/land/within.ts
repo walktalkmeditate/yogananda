@@ -15,7 +15,6 @@ export function makeWithin(): Land {
     always: 0.5,
     facing: { rises: 0.4, sets: 0.6 },
     weather: { cloud: -0.6, fog: [0.0002, 0.0004, 0.6], ground: WATER, starry: 1 },
-    moon: { turned: 0.5, high: 0.3 },
     fit: (wide) => (wide < 0.8 ? 0.02 : 0.06),
     touch(at) {
       const on = onLevel(at, WATER);

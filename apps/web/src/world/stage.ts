@@ -62,7 +62,9 @@ export class Stage {
       const world = await making;
       await world.stand.ready();
       const isFirst = !this.worlds.size;
+      this.worlds.get(id)?.discard();
       this.worlds.set(id, world);
+      this.measured.delete(id);
       this.fitWindow();
       this.measure(id);
       world.step(this.given.telling(id), this.given.moment(), 0);

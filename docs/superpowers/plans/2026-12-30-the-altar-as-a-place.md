@@ -120,6 +120,21 @@ The same day the author liked the lands, and asked why the flames came out of th
 
 Another fresh review found six things, and all are fixed: a wonder touched twice jumped back to its start, one stayed forever where less motion is asked for, a cloth that didn't load took the whole place with it, and on a phone two names and a lamp lay over each other. Three more came out of looking: at noon the marble and the pale cloths burned out to white, on a wide window Benares showed where its photograph is mirrored, and on an upright phone the cobra came up behind Sri Yukteswar's picture, where nobody could see it. Now any tap on the sand brings it, beside his lamp.
 
+## The altar dresses for the day
+
+Offered and agreed on 2026-12-30, after the author said they love the altars. Built the same day.
+
+| Day | Where | What it wears |
+|---|---|---|
+| January 5, May 10, September 30: the birthdays of Yogananda, Sri Yukteswar and Lahiri Mahasaya | His altar and the five | Yellow silk, a toran, a wreath around his picture, rows of small lamps, now and then a petal |
+| July 25: Babaji's day, for his visit in 1920. Nobody knows his birthday, and the day of the visit is a tradition | The same | The same |
+| Guru Purnima | Every master, and the five | The same, with a wreath for each |
+| December 25 | Jesus, and the five | A Russian altar frontal of the 1700s, and holly |
+| March 7, March 9, September 26: the days they passed | His altar and the five | White muslin, white jasmine, a toran and lamps |
+| Every full moon | Every altar | White muslin and white jasmine |
+
+An altar that stands open changes by itself. The slowest dressed altar draws 239 frames a second with the limit taken off. While looking at the full moon, it turned out that most lands had lost their moon above the window when they became photographs. Each has it back, whole on every shape.
+
 ## Dreamed up, not agreed yet
 
 - **The land fills with lights as you read.** Each chapter finished lights a lamp somewhere in the country behind the altar, 48 in all. Touch one to open its chapter.

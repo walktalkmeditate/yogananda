@@ -1,4 +1,4 @@
-import { altarDay, DOWN_THE_LINE_S, downTheLine, lampsAt, lineOfTheDay, occasionOn, type Offering, ONE_ALTAR, type Point, setLamp } from "@yogananda/core";
+import { altarDay, DOWN_THE_LINE_S, downTheLine, lampsAt, lineOfTheDay, type Occasion, occasionAt, type Offering, ONE_ALTAR, type Point, setLamp } from "@yogananda/core";
 import type { Carrying, LetGo, Stay } from "../altar/carry.ts";
 import { holdHandsTo } from "../altar/hands.ts";
 import { keep, recall } from "../altar/keep.ts";
@@ -219,14 +219,13 @@ export class Altar {
     for (const icon of this.section.querySelectorAll<HTMLElement>("[data-icon]")) icon.toggleAttribute("data-today", icon.dataset["icon"] === this.line.master);
   }
 
-  /** The night's name, if this altar has something to remember today. */
-  get occasion(): string {
-    const occasion = occasionOn(today());
-    return occasion && (this.holdsAll || occasion.masters.includes(this.id)) ? occasion.name : "";
+  /** What is kept at this altar today. */
+  get occasion(): Occasion | undefined {
+    return occasionAt(this.id, today());
   }
 
   get feast(): boolean {
-    return this.occasion !== "";
+    return this.occasion?.lamps ?? false;
   }
 
   get offered() {
@@ -240,6 +239,11 @@ export class Altar {
     said.textContent = words;
     said.toggleAttribute("data-fresh", words !== "");
     if (words && !stays) this.quietens = window.setTimeout(() => said.removeAttribute("data-fresh"), WORDS_STAY_MS);
+  }
+
+  /** Whether these are the words it said last. */
+  says(words: string): boolean {
+    return find(this.section, "[data-said]").textContent === words;
   }
 
   /** Sets a lamp where the visitor let the flame go, or in a place of its own. */

@@ -50,7 +50,7 @@ export async function makeCountry(): Promise<Land> {
     group,
     facing: { rises: 0.012, sets: -0.012 },
     weather: { cloud: 0.34, fog: [0.0006, 0.002, 4], ground: -8 },
-    moon: { turned: 0.075, high: 0.3 },
+    moon: { wide: [0.27, 0.1], upright: [0.32, 0.075] },
     fit(wide, far) {
       const upright = wide < 0.8;
       const scale = upright ? 1050 : Math.min(780, 1450 / (wide + 0.2));

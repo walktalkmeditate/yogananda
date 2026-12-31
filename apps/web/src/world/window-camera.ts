@@ -78,3 +78,17 @@ export function between(from: Middle, to: Middle, along: number): { first: Drift
     second: { scale: shrunk, x: at.x - to.x * shrunk, y: at.y - to.y * shrunk },
   };
 }
+
+/** Where the moon is seen in a window, as shares of its width from the left and of its height from the top, on a wide window and on an upright one. */
+export interface MoonSeen {
+  wide: [across: number, down: number];
+  upright: [across: number, down: number];
+}
+
+/** Which way the moon is from the eye. */
+export function towardMoon(seen: MoonSeen, wide: number, { x, y, far }: Eye): [x: number, y: number, z: number] {
+  const [across, down] = wide < 0.8 ? seen.upright : seen.wide;
+  const toward = [(across - 0.5) * wide - x, 0.5 - down - y, -far] as const;
+  const long = Math.hypot(...toward);
+  return [toward[0] / long, toward[1] / long, toward[2] / long];
+}

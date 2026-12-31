@@ -1,4 +1,4 @@
-import { Scene } from "three";
+import { type BufferGeometry, type Material, type Mesh, Scene } from "three";
 import { noise, type Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { air, setHour } from "./air.ts";
@@ -12,7 +12,7 @@ import type { Stand } from "./stand.ts";
 import { shareShaders } from "./stuff.ts";
 import type { Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
-import { type Drift, type Eye, seenFrom } from "./window-camera.ts";
+import { type Drift, type Eye, seenFrom, towardMoon } from "./window-camera.ts";
 
 /** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
 const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
@@ -20,6 +20,9 @@ const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
 const LOOKS = { across: 0.07, up: 0.035, follows: 0.9 };
 /** The eye is never quite still, so there is depth without a hand. */
 const DRIFTS = { across: 0.012, up: 0.005 };
+
+/** Where the moon's light comes from in a place whose sky doesn't show it. */
+const BEHIND: [number, number, number] = [0, 0.3, 0.95];
 
 /** What the page knows of the world outside, on every frame. */
 export interface Moment {
@@ -138,6 +141,15 @@ export class PlaceWorld {
     this.loose.shed(at, pace);
   }
 
+  /** Gives back what the graphics card holds for it. The photographs stay, for whatever comes after. */
+  discard(): void {
+    this.scene.traverse((one) => {
+      const { geometry, material } = one as Mesh<BufferGeometry, Material>;
+      geometry?.dispose();
+      if (material) for (const part of [material].flat()) part.dispose();
+    });
+  }
+
   /** Ready to be drawn, with the view as far on its way as `drift` says. */
   seen(drift?: Drift): Seen {
     return {
@@ -146,7 +158,7 @@ export class PlaceWorld {
       water: this.land.water,
       ...(drift && { drift }),
       prepare: () => {
-        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, this.land.moon);
+        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, this.land.moon ? towardMoon(this.land.moon, this.wide, this.base) : BEHIND);
         for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar(1 - 0.62 * this.arati);
         this.fires.burn(this.burning);
       },

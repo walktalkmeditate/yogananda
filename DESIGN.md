@@ -159,6 +159,10 @@ One thing out of his own story, among flowers, with a clay lamp beside it: five 
 
 The day's line. It leans by the master who speaks today, sealed, and is the brightest thing there. Touched, it comes up, unfolds twice, and holds the words, where they are from, and what can be done with them. A story opens on a sheet of the same paper.
 
+### An altar dressed for the day
+
+On a day that is kept, the altar is dressed, and says once what day it is. A birthday and Guru Purnima have yellow silk, a toran of marigolds and mango leaves, a wreath around his picture and rows of small lamps. Christmas has an old altar frontal in red and gold, with holly. The full moon has white muslin and white jasmine, and nothing else. The dates are in `packages/core/src/occasions.ts`, with what is sure about each. Flowers and petals never cover a face, and the moon is always whole in the window.
+
 ### What an altar says
 
 One short sentence on a small dark label before the cloth, since no cloth is quiet enough to read on. It goes after a few seconds, and is never the only way to know something.

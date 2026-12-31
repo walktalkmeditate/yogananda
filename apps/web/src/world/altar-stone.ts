@@ -1,3 +1,4 @@
+import type { Point } from "@yogananda/core";
 import { type BufferGeometry, CircleGeometry, Group, Mesh, PlaneGeometry, type ShaderMaterial } from "three";
 import { DIYA, metal, oil, turned } from "./brass.ts";
 import { Cloth } from "./cloth.ts";
@@ -119,13 +120,14 @@ export class AltarOfFive {
   private readonly pools: Mesh[];
   private readonly stone = carvedStone();
   private readonly plain = marble();
-  readonly cloth = new Cloth("altar");
+  readonly cloth: Cloth;
   private arch: Mesh | undefined;
   private readonly eye = new Mesh(new CircleGeometry(1, 48), carvedEye());
   private readonly ledge = new Mesh(slab(), underCloth());
   private readonly steps: Mesh<BufferGeometry, ShaderMaterial>[] = [];
 
-  constructor(many: number) {
+  constructor(many: number, cloth: string) {
+    this.cloth = new Cloth(cloth);
     this.shrines = Array.from({ length: many }, () => new Shrine(this.stone, this.plain));
     const brass = metal();
     const shine = oil();
@@ -138,6 +140,8 @@ export class AltarOfFive {
   ledgeTop = -0.4;
   /** How high the lowest lamps stand. */
   lampFloor = -0.3;
+  /** The line of the great arch, from one pillar's shoulder over the crown to the other's. */
+  overhead: Point[] = [];
 
   setOut({ pictures, lamps, front, highestFoot, wide }: Standing, eye: Eye): void {
     pictures.forEach((pane, i) => this.shrines[i]!.stand(pane));
@@ -163,7 +167,9 @@ export class AltarOfFive {
       this.arch.geometry.dispose();
     }
     const thick = unit * 0.125;
-    this.arch = new Mesh(band(greatArch(half, this.ledgeTop, spring, crown), crowned(thick), thick), this.stone);
+    const line = greatArch(half, this.ledgeTop, spring, crown);
+    this.overhead = line.filter(({ at: [, y] }) => y >= spring).map(({ at }) => at);
+    this.arch = new Mesh(band(line, crowned(thick), thick), this.stone);
     this.arch.position.z = -0.02;
     this.group.add(this.arch);
     this.eye.position.set(0, center.top + unit * 0.42, 0.004);

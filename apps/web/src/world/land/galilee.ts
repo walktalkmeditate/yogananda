@@ -89,7 +89,7 @@ export async function makeGalilee(): Promise<Land> {
     water,
     weather,
     facing: { rises: 0.045, sets: 0.53 },
-    moon: { turned: 0.055, high: 0.36 },
+    moon: { wide: [0.53, 0.14], upright: [0.3, 0.1] },
     fit(wide, far) {
       const upright = wide < 0.8;
       const eye = upright ? 0.21 : 0.07;
