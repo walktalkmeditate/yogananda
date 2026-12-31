@@ -56,6 +56,10 @@ def test_a_wrong_word_is_a_mistake():
     assert misheard([["strength", "death"]], "strength", {}) == [["strength", "death"]]
 
 
+def test_krishna_in_sanskrit_letters_is_krishna():
+    assert misheard([["krishna", " ".join(words("Kṛṣṇa"))]], "Krishna also relates", {}) == []
+
+
 def test_only_a_take_of_the_words_as_they_are_now_counts():
     given = {"001.t1": "in Beh-nah-riz.", "001.t2": "in Benares."}
     found = takes_of([{"id": "001", "text": "in Benares."}], given, {"001.t1": GOOD, "001.t2": GOOD}, {})

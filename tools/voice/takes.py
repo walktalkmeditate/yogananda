@@ -28,8 +28,10 @@ ALIKE = [
     {"rows", "rose"},
     {"lo", "low"},
     {"ocher", "ochre"},
+    {"krishna", "k a"},
+    {"krishna's", "k a's"},
 ]
-"""Words a speech recognizer can't tell apart, or spells its own way."""
+"""Words a speech recognizer can't tell apart, or spells its own way: "k a" is Kṛṣṇa without its marks."""
 UNHURRIED_WPM = 115
 
 
