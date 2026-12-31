@@ -28,6 +28,7 @@ export * from "./offered.ts";
 export * from "./offerings.ts";
 export * from "./places.ts";
 export * from "./saves.ts";
+export * from "./scenes.ts";
 export * from "./shy.ts";
 export * from "./sitting.ts";
 export * from "./star.ts";

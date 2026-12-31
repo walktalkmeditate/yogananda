@@ -1,0 +1,42 @@
+---
+import { type Content, loadContent } from "@yogananda/content";
+import { type Cue, DARK, NOBODY } from "@yogananda/core";
+import { pictureNamed } from "../altar/picture.ts";
+import { printOf } from "../book/prints.ts";
+import { json } from "../line/spoken.ts";
+
+interface Props {
+  scenes: Content["scenes"][number];
+  /** When the voice begins each sentence, by its id in the chapter. */
+  starts: Map<string, number>;
+  /** When the chapter is over, in seconds. */
+  ends: number;
+}
+const { scenes, starts, ends } = Astro.props;
+const { masters, pictures } = loadContent();
+/** Twice as wide as they are shown, for a fine screen. */
+const WIDE = 760;
+
+const cues: Cue[] = [...scenes.map(({ from, ...scene }) => ({ ...scene, at: starts.get(from)! })), { at: ends, place: DARK, seen: NOBODY, inward: 0, light: 0, moonlight: 0 }];
+const seen = [...new Set(scenes.flatMap(({ seen }) => seen ?? []))].filter((one) => one !== NOBODY && one !== DARK);
+const faces = await Promise.all(
+  seen.map(async (id) => {
+    const master = masters.find((one) => one.id === id);
+    if (master) return { id, name: master.name, picture: await pictureNamed(master.picture.file, WIDE) };
+    const { file, short, name } = pictures.find((one) => one.file === `${id}.jpg`)!;
+    return { id, name: short ?? name, picture: await printOf(file, WIDE) };
+  }),
+);
+---
+
+<script type="application/json" data-cues set:html={json(cues)} />
+<template data-face-of>
+  {
+    faces.map(({ id, name, picture }) => (
+      <figure data-face={id}>
+        <img src={picture.src} width={picture.width} height={picture.height} alt="" />
+        <figcaption>{name}</figcaption>
+      </figure>
+    ))
+  }
+</template>

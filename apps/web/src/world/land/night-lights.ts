@@ -38,12 +38,13 @@ uniform float uTime;
 uniform float uHalfHigh;
 uniform float uDay;
 uniform float uLamps;
+uniform float uSeen;
 varying float vBright;
 void main() {
   vec4 at = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * at;
   float dusk = 1.0 - smoothstep(0.12, 0.62, uDay + 0.34 * aSeed);
-  vBright = dusk * uLamps * (0.35 + 0.65 * fract(aSeed * 7.3)) * (0.86 + 0.14 * sin(uTime * (1.5 + 4.0 * aSeed) + aSeed * 90.0));
+  vBright = uSeen * dusk * uLamps * (0.35 + 0.65 * fract(aSeed * 7.3)) * (0.86 + 0.14 * sin(uTime * (1.5 + 4.0 * aSeed) + aSeed * 90.0));
   gl_PointSize = max(2.0, uHalfHigh * ${how.size.toFixed(4)} * projectionMatrix[1][1] * (1.2 + 1.3 * aSeed));
 }`,
         fragmentShader: `${shared}

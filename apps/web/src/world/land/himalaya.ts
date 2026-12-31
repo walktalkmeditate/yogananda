@@ -1,9 +1,10 @@
 import { type Afloat, Answers, FOUND, type Point } from "@yogananda/core";
-import { Group } from "three";
+import { Group, Vector3 } from "three";
 import { air } from "../air.ts";
 import type { Burning } from "../fire.ts";
 import { chance, flock, SHY_AFTER_S } from "./animals.ts";
-import { goldenPalace } from "./gold.ts";
+import { goldenHall, goldenPalace } from "./gold.ts";
+import type { Story } from "../telling.ts";
 import type { Land, Now, Spot3 } from "./land.ts";
 import { mist } from "./mist.ts";
 import { NightLights } from "./night-lights.ts";
@@ -29,6 +30,12 @@ const HILL_AWAY = 6;
 const CREST = along([[36, 942], [250, 945], [420, 955], [600, 952], [700, 970], [860, 985], [1010, 1022], [1200, 1002], [1476, 1002]]);
 /** The last row of the hill that is seen over the ledge. */
 const LAST_IN_SIGHT = 1040;
+/** Its last row, which is where the window ends if no ledge is before it. */
+const HILL_ENDS = 1098;
+/** The hall in the palace: where its floor and its first arch are, how high the arches are, and how far one walks to the throne. */
+const HALL = { floor: -0.95, begins: 0.1, high: 1.95, long: 5 };
+/** How far into the palace someone is who has come so near. */
+const insideAt = (near: number): number => smooth(0.55, 0.95, near);
 const FIRE = { column: 1075, row: 1030 };
 const BLANKET = { column: 1290, row: 1024 };
 
@@ -54,7 +61,7 @@ export async function makeHimalaya(): Promise<Land> {
   const [farMist, midMist, nearMist] = [mist({ thick: 0.5, drifts: 0.006, order: 2 }), mist({ thick: 0.62, drifts: -0.009, order: 2 }), mist({ thick: 0.7, drifts: 0.014, order: 3 })];
   const huts = new NightLights([{ from: [325, 985], to: [350, 1020], many: 4 }, { from: [440, 958], to: [500, 975], many: 4 }], { away: () => HILL_AWAY, size: 0.012 });
   const eagles = flock(3, { y: 4.2, z: -22, wide: 16, size: 0.42, pace: 0.55 });
-  const palace = goldenPalace();
+  const [palace, hall] = [goldenPalace(), goldenHall()];
   let placed = new Placed({ eye: 0, far: 1.5, horizon: HORIZON, scale: 742, column: MIDDLE, at: 0 });
   let nearby = placed;
 
@@ -73,8 +80,11 @@ export async function makeHimalaya(): Promise<Land> {
       }),
     at: ([column, row]) => place(column, row),
   });
-  group.add(range.group, farMist, midMist, nearMist, hill.mesh, huts.points, eagles.group, palace.points, lamps.group);
+  group.add(range.group, farMist, midMist, nearMist, hill.mesh, huts.points, eagles.group, palace.points, hall.points, lamps.group);
 
+  /** What the voice has told of, in the listening room. */
+  let story: Story | undefined;
+  let [upright, shape, heard] = [false, 1, 0];
   let words: string | undefined;
   let called = 0;
   const call = (at: Point) => {
@@ -101,6 +111,26 @@ export async function makeHimalaya(): Promise<Land> {
     });
   };
   const fire = () => nearby.at(FIRE.column, FIRE.row, HILL_AWAY * 0.98);
+  /** The fire of the initiation burns in the gate of the palace. */
+  const inTheGate = (): Spot3 => {
+    const { x, y, z } = palace.points.position;
+    return { x, y: y + 0.03 * palace.points.scale.x, z: z + 0.5 };
+  };
+  /** The palace stands on a far ridge. It comes before the hearer, halfway, and opens. Then there is the hall, and the way through it. */
+  const standPalace = (near: number) => {
+    hall.points.position.set(0, HALL.floor, HALL.begins + HALL.long * Math.max(0, near - 1));
+    hall.points.scale.set(Math.min(2.5, 1.62 * shape), HALL.high, 1);
+    const at = placed.at(upright ? 640 : 1010, 590, 22);
+    const ways: [at: Vector3, size: number][] = [
+      [new Vector3(at.x, at.y, at.z), upright ? 2 : 3.1],
+      [new Vector3(0, upright ? -1.7 : -0.95, -9), upright ? 2.3 : 3.1],
+      [new Vector3(0, upright ? -1 : -1.15, -2.6), upright ? 4.4 : 6],
+    ];
+    const [from, along] = near < 0.5 ? [0, near * 2] : [1, Math.min(1, near * 2 - 1)];
+    const [[before, small], [after, large]] = [ways[from]!, ways[from + 1]!];
+    palace.points.position.lerpVectors(before, after, along);
+    palace.points.scale.setScalar(small * (large / small) ** along);
+  };
 
   const land: Land = {
     group,
@@ -108,14 +138,22 @@ export async function makeHimalaya(): Promise<Land> {
     weather: { cloud: 0.3, fog: [0.0006, 0.0026, 5], ground: -14 },
     moon: { wide: [0.5, 0.068], upright: [0.36, 0.047] },
     snow: true,
-    fit(wide, far) {
-      const upright = wide < 0.8;
+    tell(next) {
+      if (next.calls > heard) call([700, 520]);
+      heard = next.calls;
+      story = next;
+      standPalace(next.near);
+    },
+    fit(wide, far, bare) {
+      [upright, shape] = [wide < 0.8, wide];
       const eye = upright ? 0.2 : 0.1;
       const scale = upright ? 1150 : 1440 / (wide + 0.2);
       placed = new Placed({ eye, far, horizon: HORIZON, scale, column: upright ? 640 : MIDDLE, at: 0 });
       /* The hill is brought up to where the ledge leaves it in sight. */
-      const [under, large] = upright ? [0.145, 800] : [0.2, scale];
-      nearby = new Placed({ eye, far, horizon: 1000 - (eye + under) * large, scale: large, column: upright ? 980 : MIDDLE, at: 0 });
+      /* On a narrow window the hill stands farther off, so that it reaches up to where the photograph behind it ends. */
+      const large = !upright ? scale : bare ? 480 : 800;
+      const under = bare ? 0.52 - (HILL_ENDS - 1000) / large : upright ? 0.145 : 0.2;
+      nearby = new Placed({ eye, far, horizon: 1000 - (eye + under) * large, scale: large, column: !upright ? MIDDLE : bare ? 480 : 980, at: 0 });
       range.place(placed);
       hill.place(nearby);
       huts.place(nearby);
@@ -124,9 +162,7 @@ export async function makeHimalaya(): Promise<Land> {
         bank.position.set(x, y, z);
         bank.scale.set((Math.max(wide, 1) + 0.5) * (off / far), tall * (off / far), 1);
       });
-      const at = placed.at(upright ? 640 : 1010, 590, 22);
-      palace.points.position.set(at.x, at.y, at.z);
-      palace.points.scale.setScalar(upright ? 2 : 3.1);
+      standPalace(story?.near ?? 0);
       return eye;
     },
     step(now) {
@@ -134,24 +170,31 @@ export async function makeHimalaya(): Promise<Land> {
     },
     burning(now, offered): Burning[] {
       const newest: Afloat | undefined = offered.at(-1);
-      palace.form(newest && now.passed ? palaceAt(newest.age) : 0);
-      const { x, y, z } = fire();
+      const inside = insideAt(story?.near ?? 0);
+      palace.form(story ? story.wonder : newest && now.passed ? palaceAt(newest.age) : 0, story && story.bright * (1 - inside));
+      hall.form(story ? inside * story.wonder : 0, story?.bright);
+      const lit = story ? story.fire * story.bright : 1;
+      const { x, y, z } = story ? inTheGate() : fire();
+      /* As a flame of the campfire on the hill, or as high as the gate. */
+      const high = story ? 0.17 * palace.points.scale.x : 0.13;
       const answered = answers.at(air.uTime.value + (now.passed ? 0 : STILL_SINCE_S)).map(({ at, bright, since }, i): Burning => {
         const spot = place(...at);
         const off = 1.5 - spot.z;
         return { ...spot, size: 0.0115 * off * (1 + 0.6 * Math.exp(-since * 2)), lean: 0, height: 1, lit: bright * (1 + 0.8 * Math.exp(-since * 1.6)), seed: i * 11 + 5, reach: 0.085 * off, power: 1.5 };
       });
       return [
-        { x, y, z, size: 0.13, lean: 0.14 * Math.sin(now.time * 1.1), height: 1, lit: 1, seed: 17, reach: 0.9, power: 1.1 },
-        { x: x + 0.04, y, z: z + 0.01, size: 0.1, lean: -0.12, height: 1, lit: 0.95, seed: 31 },
-        { x: x - 0.045, y, z: z + 0.01, size: 0.085, lean: 0.16, height: 1, lit: 0.9, seed: 47 },
+        ...(lit > 0.02 ? [
+        { x, y, z, size: high, lean: 0.14 * Math.sin(now.time * 1.1), height: 1, lit, seed: 17, reach: 7 * high, power: 1.1 },
+        { x: x + 0.3 * high, y, z: z + 0.01, size: 0.77 * high, lean: -0.12, height: 1, lit: 0.95 * lit, seed: 31 },
+        { x: x - 0.35 * high, y, z: z + 0.01, size: 0.65 * high, lean: 0.16, height: 1, lit: 0.9 * lit, seed: 47 },
+        ] : []),
         ...lamps.burning(offered, now),
         ...answered,
         ...walk(now),
         ...onHisNight(now),
       ];
     },
-    blaze: fire,
+    blaze: () => (!story ? fire() : story.fire * story.bright > 0.05 ? inTheGate() : undefined),
     spots(): Record<string, Spot3> {
       const { x, y, z } = fire();
       return { fire: { x, y: y + 0.26, z }, blanket: nearby.at(BLANKET.column, BLANKET.row, HILL_AWAY) };

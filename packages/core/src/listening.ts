@@ -6,8 +6,12 @@ const LOWERS_S = 120;
 
 /** The end of an evening's listening. */
 export class Dusk {
+  readonly until: Until;
   private heard = 0;
-  constructor(readonly until: Until) {}
+
+  constructor(until: Until) {
+    this.until = until;
+  }
 
   /** So many more seconds were listened to. A voice that was stopped for a while loses none of its minutes. */
   listen(seconds: number): void {

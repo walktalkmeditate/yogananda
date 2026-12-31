@@ -1,7 +1,6 @@
 ---
 import type { Picture } from "@yogananda/content";
-import type { ImageMetadata } from "astro";
-import { getImage } from "astro:assets";
+import { isLying, printOf } from "./prints.ts";
 
 interface Props {
   picture: Picture;
@@ -9,19 +8,16 @@ interface Props {
 
 /** The widest a picture is shown, in pixels. Most are smaller, and are shown no larger than they are. */
 const [LYING, STANDING] = [420, 280];
-const files = import.meta.glob<{ default: ImageMetadata }>("../../../../private/book/pictures/*.jpg", { eager: true });
 
 const { file, name, words, alt } = Astro.props.picture;
-const original = files[`../../../../private/book/pictures/${file}`]?.default;
-if (!original) throw new Error(`private/book/pictures/${file} is missing`);
-const shape = original.height / original.width;
-const width = Math.min(original.width, shape < 1 ? LYING : STANDING);
-const sent = Math.min(original.width, width * 2);
-const { src } = await getImage({ src: original, format: "webp", width: sent, height: Math.round(sent * shape), quality: 88 });
+const widest = isLying(file) ? LYING : STANDING;
+/* A fine screen gets twice as many points, if the picture has them. */
+const { src, width: sent, height: high } = await printOf(file, widest * 2);
+const width = Math.min(sent, widest);
 ---
 
 <figure>
-  <img src={src} width={width} height={Math.round(width * shape)} alt={alt} loading="lazy" decoding="async" />
+  <img src={src} width={width} height={Math.round((width * high) / sent)} alt={alt} loading="lazy" decoding="async" />
   {
     (name || words) && (
       <figcaption>

@@ -92,7 +92,7 @@ void main() {
   vec3 gold;
   vec3 c = clearSky(d, gold) * (1.0 - 0.6 * uStarry);
   float moonCovers;
-  vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82);
+  vec3 lune = moon(d, moonCovers) * (1.0 - smoothstep(0.16, 0.5, uDay) * 0.82) * uSeen;
   c += night(d) * uStars * (1.0 - moonCovers) + lune;
 
   /* Clouds on a sheet high over the land. They billow, and are lit from the side the sun is on. */

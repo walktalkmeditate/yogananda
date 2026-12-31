@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allDays, type Line } from "@yogananda/core";
+import { allDays, type Line, type Scene } from "@yogananda/core";
 import { check, type Content, type Picture, type Sign, type Story } from "../src/check.ts";
 
 const sentences = {
@@ -24,6 +24,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   saints: [],
   signs: [],
   pictures: [],
+  scenes: {},
   ...more,
 });
 
@@ -241,5 +242,26 @@ describe("check the book's pictures", () => {
   });
   it("rejects one that isn't described for whoever can't see it", () => {
     expect(withPictures({ ...picture, alt: "" })).toEqual(["Picture uma.jpg: say what is seen in it"]);
+  });
+});
+
+describe("check the scenes of a chapter", () => {
+  const book = { "aoay.1946.ch34.b1.u1": "One.", "aoay.1946.ch34.b1.u2": "Two." };
+  const pictures: Picture[] = [{ file: "cave.jpg", before: "aoay.1946.ch34.b1", alt: "A cave" }];
+  const withScenes = (...scenes: Scene[]) => check(content({}, { scenes: { 34: scenes }, pictures, sentences: { book: { ...sentences, ...book } } }));
+
+  it("accepts scenes that follow the sentences", () => {
+    expect(withScenes({ from: "b1.u1", place: "dark" }, { from: "b1.u2", place: "himalaya", seen: "lahiri" })).toEqual([]);
+  });
+  it("lets one of the book's own pictures be seen", () => {
+    expect(withScenes({ from: "b1.u1", seen: "cave" })).toEqual([]);
+  });
+  it.each<[string, Scene[], string]>([
+    ["a sentence the chapter doesn't have", [{ from: "b9.u1" }], "Chapter 34, b9.u1: there is no such sentence"],
+    ["a scene out of its order", [{ from: "b1.u2" }, { from: "b1.u1" }], "Chapter 34, b1.u1: it comes after a later scene"],
+    ["a place that nobody made", [{ from: "b1.u1", place: "moon" }], "Chapter 34, b1.u1: there is no place called moon"],
+    ["someone without a picture", [{ from: "b1.u1", seen: "stranger" }], "Chapter 34, b1.u1: there is no picture of stranger"],
+  ])("rejects %s", (_, scenes, problem) => {
+    expect(withScenes(...scenes)).toEqual([problem]);
   });
 });

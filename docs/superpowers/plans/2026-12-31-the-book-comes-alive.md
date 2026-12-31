@@ -1,6 +1,6 @@
 # The book comes alive
 
-**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Step 1 is being built.
+**Status:** agreed 2026-12-31. The author liked all of it: the pictures and the basics, the listening room, the map. "Let's do all of them." Step 1 is built (2026-12-31). Step 2, the listening room for chapter 34, is built and waits for the author to see it.
 
 ## What it is
 
@@ -29,6 +29,8 @@ Reading has a page. Listening has had none: "Hear the chapter" played a voice ov
 - **A chapter ends as a chant does:** a silence, a bell, and then the next one.
 
 The author sees chapter 34 before any other is made.
+
+How it is made: `content/scenes/ch34.yaml` says, from which sentence on, what is seen. `packages/core/src/scenes.ts` turns that and the seconds of the voice into what is shown at that moment, and nothing else is remembered, so a listener can go anywhere in the chapter. The apps can use both. The lands are the altar's own, without an altar (`apps/web/src/world/rooms.ts`), and the page over them is `apps/web/src/listen`.
 
 ## 3. The other chapters
 

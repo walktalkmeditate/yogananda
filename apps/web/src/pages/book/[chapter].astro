@@ -12,10 +12,12 @@ import "../../book/reading.css";
 import Words from "../../book/Words.astro";
 import { chants } from "../../chants/made.ts";
 import Page from "../../layouts/Page.astro";
+import Room from "../../listen/Room.astro";
+import Scenes from "../../listen/Scenes.astro";
 import Ways from "../../layouts/Ways.astro";
 
 export const getStaticPaths = (() => {
-  const [book, { saints, sources, pictures }] = [loadBook(), loadContent()];
+  const [book, { saints, sources, pictures, scenes }] = [loadBook(), loadContent()];
   return book.map((chapter, i) => ({
     params: { chapter: String(chapter.number) },
     props: {
@@ -25,11 +27,12 @@ export const getStaticPaths = (() => {
       before: book[i - 1],
       after: book[i + 1],
       pictures: pictures.filter(({ before, after }) => (before ?? after)!.startsWith(`${chapter.id}.`)),
+      scenes: scenes[chapter.number],
     },
   }));
 }) satisfies GetStaticPaths;
 
-const { chapter, title, saint, before, after, pictures } = Astro.props;
+const { chapter, title, saint, before, after, pictures, scenes } = Astro.props;
 const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
 const sung = recording ? chants().map(({ id }) => id) : [];
@@ -95,6 +98,8 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
       }
     </article>
 
+    {recording && scenes && <Scenes scenes={scenes} starts={new Map(recording.sentences.map(([id, from]) => [anchorOf(id), from]))} ends={recording.seconds} />}
+
     <footer>
       {
         saint && (
@@ -114,6 +119,8 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
     </footer>
   </main>
 
+  {recording && <Room />}
+
   <aside class="bar" data-bar aria-label="The sentence by your lamp" hidden>
     <p class="said" role="status" data-said></p>
     <p class="unseen" aria-live="polite" data-read-out></p>
@@ -132,6 +139,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
           {UNTIL.map(([until, words]) => <option value={until}>{words}</option>)}
         </select>
       </label>
+      <button type="button" class="glyph" data-door aria-label="See the place" data-while-speaking hidden><Icon name="place" /><Icon name="book" /></button>
       {sung.length > 0 && <button type="button" class="glyph" data-behind aria-label="Chants behind the voice" aria-pressed="false" data-while-speaking hidden><Icon name="chant" /></button>}
       <button type="button" class="glyph" data-save aria-label="Save it" aria-pressed="false"><Icon name="save" /></button>
       <button type="button" class="glyph" data-write aria-label="Write what it means to you" hidden><Icon name="write" /></button>

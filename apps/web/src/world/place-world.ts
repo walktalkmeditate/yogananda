@@ -12,7 +12,7 @@ import type { Stand } from "./stand.ts";
 import { shareShaders } from "./stuff.ts";
 import type { Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
-import { type Drift, type Eye, seenFrom, towardMoon } from "./window-camera.ts";
+import { type Drift, type Eye, type MoonSeen, seenFrom, towardMoon } from "./window-camera.ts";
 
 /** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
 const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
@@ -23,6 +23,9 @@ const DRIFTS = { across: 0.012, up: 0.005 };
 
 /** Where the moon's light comes from in a place whose sky doesn't show it. */
 const BEHIND: [number, number, number] = [0, 0.3, 0.95];
+
+/** Behind the voice the moon stands to one side, clear of whoever comes out of the dark. */
+const ASIDE: MoonSeen = { wide: [0.17, 0.13], upright: [0.17, 0.075] };
 
 /** What the page knows of the world outside, on every frame. */
 export interface Moment {
@@ -47,12 +50,13 @@ export class PlaceWorld {
   private offered: Telling["offered"] = [];
   private arati = 0;
   private inward = 0;
+  private hidden = 0;
 
   constructor(
     readonly stand: Stand,
     readonly land: Land,
   ) {
-    this.loose = new Loose({ petal: stand.petal, snow: land.snow ?? false, blaze: land.blaze !== undefined });
+    this.loose = new Loose({ petal: stand.petal, snow: (land.snow ?? false) && !stand.bare, blaze: land.blaze !== undefined });
     stand.shed = (at, pace) => this.loose.shed(at, pace);
     this.scene.add(makeSky(), land.group, stand.group, this.loose.group, this.fires.mesh);
     shareShaders(this.scene);
@@ -61,7 +65,7 @@ export class PlaceWorld {
   setOut(window: Window): void {
     this.wide = window.wide / window.high;
     this.base.far = this.wide < 0.8 ? FAR_UPRIGHT : FAR;
-    this.base.y = this.land.fit(this.wide, this.base.far);
+    this.base.y = this.land.fit(this.wide, this.base.far, this.stand.bare ?? false);
     this.stand.setOut(window, this.base);
   }
 
@@ -78,6 +82,8 @@ export class PlaceWorld {
     this.moment = moment;
     this.arati = telling.arati;
     this.inward = telling.inward;
+    this.hidden = telling.hidden ?? 0;
+    if (telling.story) this.land.tell?.(telling.story);
     const time = air.uTime.value;
     if (passed) {
       const follow = 1 - Math.exp(-passed / LOOKS.follows);
@@ -95,7 +101,8 @@ export class PlaceWorld {
     const fire = blaze && this.fromCorner(seenFrom(blaze, this.base));
     this.loose.step({ tip, blaze: fire && { at: fire, z: blaze.z }, floor, glimmers: this.land.glimmers?.(now) ?? [] }, this.wide, this.base, passed);
     if (fire && passed) room.warm(fire[0] * room.high, (fire[1] - 0.03) * room.high, 0.5, passed);
-    this.burning = [...burning, ...(this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [])];
+    const inLand = this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [];
+    this.burning = [...burning, ...(this.hidden ? inLand.map((one) => ({ ...one, lit: one.lit * (1 - this.hidden) })) : inLand)];
     if (telling.held) this.burning.push(this.held(telling.held, time));
   }
 
@@ -162,9 +169,12 @@ export class PlaceWorld {
       water: this.land.water,
       ...(drift && { drift }),
       prepare: () => {
-        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, this.land.moon ? towardMoon(this.land.moon, this.wide, this.base) : BEHIND);
-        for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar((1 - 0.62 * this.arati) * (1 - 0.93 * this.inward));
-        air.uMoonlight.value *= 1 - 0.85 * this.inward;
+        const moon = this.land.moon && (this.stand.bare ? ASIDE : this.land.moon);
+        setHour(this.land.always ?? this.moment.hour, this.land.facing, this.land.weather, moon ? towardMoon(moon, this.wide, this.base) : BEHIND);
+        for (const light of [air.uZenith, air.uHorizon, air.uSunlight, air.uGlow]) light.value.multiplyScalar((1 - 0.62 * this.arati) * (1 - 0.93 * this.inward) * (1 - this.hidden));
+        air.uMoonlight.value *= (1 - 0.85 * this.inward) * (1 - this.hidden);
+        air.uStars.value *= 1 - this.hidden;
+        air.uSeen.value = 1 - this.hidden;
         this.fires.burn(this.burning);
       },
     };

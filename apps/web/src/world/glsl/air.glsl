@@ -6,6 +6,7 @@ uniform float uTime;
 uniform float uColor;
 uniform float uDay;
 uniform float uStars;
+uniform float uSeen;
 /* How much more of the stars is seen here than elsewhere, 0 to 1. */
 uniform float uStarry;
 /* How near the sun is to the horizon, 0 to 1. Its light is gold then, in black and white too. */

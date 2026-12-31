@@ -24,6 +24,8 @@ export interface Stand {
   readonly petal: string;
   /** Whether lamps a visitor sets stand on the altar itself. */
   readonly hosts: boolean;
+  /** Whether nothing stands before the land, so that all of it down to the window's lower edge is seen. */
+  readonly bare?: boolean;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;

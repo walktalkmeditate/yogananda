@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { Chapter, Line } from "@yogananda/core";
+import type { Chapter, Line, Scene } from "@yogananda/core";
 import { parse } from "yaml";
 import type { Content, Sign } from "./check.ts";
 
@@ -37,6 +37,15 @@ function linesIn(folder: string): Line[] {
     .flatMap((file) => readYaml<Omit<Line, "master">[]>(join(folder, file)).map((line) => ({ ...line, master: basename(file, ".yaml") })));
 }
 
+/** The scenes of each chapter that has them, one file for each. */
+function scenesIn(folder: string): Record<number, Scene[]> {
+  if (!existsSync(folder)) return {};
+  return Object.fromEntries(readdirSync(folder).flatMap((file) => {
+    const chapter = /^ch(\d+)\.yaml$/.exec(file)?.[1];
+    return chapter ? [[Number(chapter), readYaml<Scene[]>(join(folder, file))]] : [];
+  }));
+}
+
 function drawingOf(content: string, id: string): string {
   const path = join(content, "signs", `${id}.svg`);
   return existsSync(path) ? readFileSync(path, "utf8").trim() : "";
@@ -54,6 +63,7 @@ export function load(root: string): Content {
     stories: readYaml(join(content, "stories.yaml")),
     saints: readYaml(join(content, "saints.yaml")),
     pictures: readYaml(join(content, "pictures.yaml")),
+    scenes: scenesIn(join(content, "scenes")),
     signs: readYaml<Omit<Sign, "drawing">[]>(join(content, "signs.yaml")).map((sign) => ({ ...sign, drawing: drawingOf(content, sign.id) })),
   };
 }

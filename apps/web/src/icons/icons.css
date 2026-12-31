@@ -104,6 +104,8 @@
 .glyph:is([data-speaking], [data-noted]) {
   color: var(--flame);
 }
+.glyph[data-inside] .icon-place,
+.glyph:not([data-inside]) .icon-book:not(:only-child),
 .glyph[data-speaking] .icon-hear,
 .glyph:not([data-speaking]) .icon-stop {
   display: none;

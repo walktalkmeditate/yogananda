@@ -11,6 +11,16 @@ export interface StickNow {
   burns: boolean;
 }
 
+/** What the voice tells of in a land: how far its wonder has gathered, how near that is, how high the fire burns, and how often someone has called. */
+export interface Story {
+  wonder: number;
+  near: number;
+  /** How brightly it shines, which is less while eyes are closed, and behind a face. */
+  bright: number;
+  fire: number;
+  calls: number;
+}
+
 /** What the page tells the altar it stands on, on every frame. */
 export interface Telling {
   /** How far each lamp has been lit, 0 to 1, in the order of its pictures, and then the lamp the light is offered with. */
@@ -31,6 +41,10 @@ export interface Telling {
   mood(thing: string): Mood;
   incense?: StickNow | undefined;
   offered: Afloat[];
+  /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
+  voice?: number;
+  hidden?: number;
+  story?: Story;
   /** His photograph: how far it has gone blank under a hand, and where and how far it has been asked for, in the page's pixels. */
   plate?: { blank: number; x: number; y: number; asked: number } | undefined;
   /** The flame in the visitor's hand, in the page's pixels. */

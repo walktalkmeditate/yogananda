@@ -1,4 +1,4 @@
-import { allDays, placeIn, type Line } from "@yogananda/core";
+import { allDays, DARK, LANDS, type Line, NOBODY, placeIn, type Scene } from "@yogananda/core";
 
 /** Why we may use something. */
 /** `cleared` is for what was looked into and may be used, where the grounds are kept outside this repo. */
@@ -39,6 +39,8 @@ export interface Picture {
   file: string;
   before?: string | undefined;
   after?: string | undefined;
+  /** What it is called where it is seen without its caption. */
+  short?: string;
   /** Who or what it is, where its caption begins with that. */
   name?: string;
   words?: string;
@@ -85,6 +87,8 @@ export interface Content {
   saints: Saint[];
   signs: Sign[];
   pictures: Picture[];
+  /** What is seen while a chapter is heard, by its number. */
+  scenes: Record<number, Scene[]>;
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -187,6 +191,23 @@ function checkPictures({ pictures, sentences }: Content): string[] {
   });
 }
 
+function checkScenes({ scenes, sentences, masters, pictures }: Content): string[] {
+  const order = Object.values(sentences).flatMap((source) => Object.keys(source));
+  const places: string[] = [DARK, ...LANDS];
+  const seenOnes = [NOBODY, ...masters.map(({ id }) => id), ...pictures.map(({ file }) => file.replace(/\.jpg$/, ""))];
+  return Object.entries(scenes).flatMap(([chapter, all]) => {
+    const at = all.map(({ from }) => order.findIndex((id) => id.endsWith(`.ch${chapter.padStart(2, "0")}.${from}`)));
+    return all.flatMap(({ from, place, seen }, i) => {
+      const problems: string[] = [];
+      if (at[i]! < 0) problems.push("there is no such sentence");
+      else if (at.slice(0, i).some((before) => before > at[i]!)) problems.push("it comes after a later scene");
+      if (place !== undefined && !places.includes(place)) problems.push(`there is no place called ${place}`);
+      if (seen !== undefined && !seenOnes.includes(seen)) problems.push(`there is no picture of ${seen}`);
+      return problems.map((problem) => `Chapter ${chapter}, ${from}: ${problem}`);
+    });
+  });
+}
+
 function checkSigns({ signs, sentences, lines }: Content): string[] {
   const sources = Object.values(sentences);
   const whole = sources.map((source) => plain(Object.values(source).join(" ")));
@@ -235,6 +256,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...checkSigns(content),
     ...checkSaints(content),
     ...checkPictures(content),
+    ...checkScenes(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }

@@ -1,6 +1,7 @@
 import { Dusk, NOTE, onItsOwn, sentenceAt, sentenceToSave, timeLeft, unsave, type Saved, type Until } from "@yogananda/core";
 import { Behind } from "../chants/behind.ts";
 import { rename } from "../icons/names.ts";
+import { type Heard, ListeningRoom } from "../listen/listening-room.ts";
 import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
 import { voice } from "../line/voice.ts";
 import { BELL } from "../sound/bell.ts";
@@ -31,6 +32,7 @@ let acted = false;
 /* ---- The sentence the lamp stands by ---- */
 
 const isInView = (sentence: HTMLElement): boolean => {
+  if (listening.isOpen) return true;
   const { top, bottom } = sentence.getBoundingClientRect();
   return bottom > 60 && top < innerHeight - (bar.hidden ? 0 : bar.offsetHeight);
 };
@@ -53,6 +55,7 @@ function bring(sentence: HTMLElement, open = true): void {
 }
 
 function putDown(): void {
+  leaveTheRoom();
   if (isListening()) voice.hush();
   now.removeAttribute("data-now");
   bar.hidden = true;
@@ -83,6 +86,7 @@ function showBar(): void {
   for (const one of bar.querySelectorAll<HTMLElement>("[data-while-speaking]")) one.hidden = !isListening();
   bar.toggleAttribute("data-speaking", isListening());
   showSaved(saveIt, savedWith(now) ?? toBeSaved(now));
+  door.hidden = !isListening() || !ListeningRoom.has(leaf.main);
   showAlong();
 }
 
@@ -128,7 +132,8 @@ addEventListener("keydown", (event) => {
   if (bar.hidden || at.closest?.("select") || document.querySelector("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") {
     event.preventDefault();
-    putDown();
+    if (listening.isOpen) leaveTheRoom();
+    else putDown();
   }
   if (at === along) return;
   if (event.key === "ArrowRight") step(1);
@@ -193,14 +198,12 @@ function showWhole(): void {
 }
 function hearWhole(): void {
   if (isListening()) return voice.hush();
-  if (isPartway()) {
-    bring(now);
-    goTo(now);
-    return void speakFrom(now);
-  }
-  /* The voice says the chapter's title first. */
-  bring(leaf.sentences[0]!);
-  void speak(0);
+  const goesOn = isPartway();
+  bring(goesOn ? now : leaf.sentences[0]!);
+  if (ListeningRoom.has(leaf.main)) enterTheRoom();
+  else if (goesOn) goTo(now);
+  /* The voice says the chapter's title before its first sentence. */
+  void (goesOn ? speakFrom(now) : speak(0));
 }
 
 /* The chants behind the voice, for whoever wants them. */
@@ -250,7 +253,7 @@ function showAlong(): void {
   along.style.setProperty("--at", String(at / seconds));
   const left = (seconds - at) / voice.speed;
   const stops = dusk.left(left);
-  const words = !isSpeaking() ? `Chapter ${leaf.next} follows the bell` : stops < Infinity ? `Stops in ${timeLeft(stops)}` : `${timeLeft(left)} left`.replace(/^l/, "L");
+  const words = !isSpeaking() ? (leaf.next ? `Chapter ${leaf.next} follows the bell` : "") : stops < Infinity ? `Stops in ${timeLeft(stops)}` : `${timeLeft(left)} left`.replace(/^l/, "L");
   find("[data-left]").textContent = words;
   along.setAttribute("aria-valuetext", words);
 }
@@ -284,6 +287,7 @@ function showDusk(): void {
 }
 function sleep(): void {
   isNight = true;
+  leaveTheRoom();
   voice.hush();
   setDusk("never");
 }
@@ -303,6 +307,7 @@ voice.onChange(() => {
   }
   showBehind();
   showWhole();
+  listening.stayAwake(isListening());
   if (isRinging && !isListening()) {
     isRinging = false;
     /* The next chapter comes without the bell too, if that didn't load, but not when it was hushed. */
@@ -324,23 +329,25 @@ voice.onMove(() => {
   showAlong();
 });
 
-/** The chapter is over: its saint's lamp is lit, and after a bell comes the next one. */
+/** The chapter is over: its saint's lamp is lit, a bell rings, and then comes the next one. */
 function end(): void {
   follow();
   lightSaint();
   if (dusk.until === "chapter" || dusk.isOver) return sleep();
-  if (!leaf.next) return;
-  coming ??= fetchNext();
+  if (leaf.next) coming ??= fetchNext();
   isRinging = true;
   void voice.say(BELL);
 }
 
 async function goOn(): Promise<void> {
+  if (!leaf.next) return leaveTheRoom();
   const page = (await coming) ?? (await fetchNext());
   coming = undefined;
   if (!page) return say(DID_NOT_LOAD);
   lamp.discard();
   await open(turnTo(leaf, page));
+  if (listening.isOpen && ListeningRoom.has(leaf.main)) enterTheRoom();
+  else leaveTheRoom();
   bring(now);
   remember(now);
   await speak(0);
@@ -356,6 +363,55 @@ function follow(): void {
   const { top, bottom } = spoken.getBoundingClientRect();
   if (watching && (top < 60 || bottom > innerHeight * 0.72)) goTo(spoken);
 }
+
+/* ---- The listening room ---- */
+
+const door = find<HTMLButtonElement>("[data-door]");
+/** While the bell rings, the chapter is over there too. */
+const heard: Heard = {
+  get time() {
+    return isRinging ? leaf.recording!.seconds + voice.time : voice.time;
+  },
+  get level() {
+    return voice.level;
+  },
+};
+const listening = new ListeningRoom(find("[data-room]"), heard, lowered);
+/** What is seen there now: a sentence, the chapter's title before the first one, or nothing after the last. */
+let shownThere: HTMLElement | "title" | "nothing" = "nothing";
+
+function sayThere(): void {
+  if (!listening.isOpen) return;
+  const next = isRinging ? "nothing" : isPartway() || voice.time >= leaf.starts[0]! ? now : "title";
+  if (next === shownThere) return;
+  shownThere = next;
+  if (next === "nothing") return listening.say();
+  if (next === "title") {
+    const number = document.createElement("small");
+    number.textContent = `Chapter ${leaf.number}`;
+    return listening.say(number, leaf.title);
+  }
+  const words = next.cloneNode(true) as HTMLElement;
+  for (const mark of words.querySelectorAll("[data-note], [data-others]")) mark.remove();
+  listening.say(...words.childNodes);
+}
+function enterTheRoom(): void {
+  listening.open(leaf.main);
+  rename(door, "Back to the page");
+  door.setAttribute("data-inside", "");
+  listening.stayAwake(isListening());
+  sayThere();
+  hearIt.focus({ preventScroll: true });
+}
+function leaveTheRoom(): void {
+  if (!listening.isOpen) return;
+  listening.close();
+  shownThere = "nothing";
+  rename(door, "See the place");
+  door.removeAttribute("data-inside");
+  goTo(now);
+}
+door.addEventListener("click", () => (listening.isOpen ? leaveTheRoom() : enterTheRoom()));
 
 /* ---- A chapter for when there is no signal ---- */
 
@@ -474,6 +530,7 @@ async function open(next: Leaf): Promise<void> {
 
 letThemChooseTheLook();
 void open(leaf);
+if (ListeningRoom.has(leaf.main)) addEventListener("load", () => listening.prepare());
 addEventListener("hashchange", arrive);
 document.fonts.ready.then(() => acted || arrive());
 
@@ -483,6 +540,7 @@ const burn = (at: number) => {
   const seconds = Math.min(0.05, (at - drawnAt) / 1000);
   drawnAt = at;
   if (isSpeaking()) follow();
+  sayThere();
   lamp.burn(seconds, voice.level, lowered());
 };
 requestAnimationFrame(burn);

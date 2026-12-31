@@ -86,6 +86,8 @@ export const air = {
   uReach: { value: Array.from({ length: FIRES }, () => 1) },
   /** Half the height of the drawing in its own points, which is what a point's size goes by. */
   uHalfHigh: { value: 450 },
+  /** How far a land is out of the dark, for what shines by itself. */
+  uSeen: { value: 1 },
   uMirror: { value: 0 },
   uWaterline: { value: -1000 },
 };

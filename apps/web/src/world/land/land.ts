@@ -2,6 +2,7 @@ import type { Afloat, Point } from "@yogananda/core";
 import type { Group } from "three";
 import type { Facing, Weather } from "../air.ts";
 import type { Burning } from "../fire.ts";
+import type { Story } from "../telling.ts";
 import type { From } from "../loose.ts";
 import type { Water } from "../water.ts";
 import type { Eye, MoonSeen } from "../window-camera.ts";
@@ -38,13 +39,13 @@ export interface Land {
   /** Where the moon is seen. Where there is none, it shines from behind the visitor. */
   readonly moon?: MoonSeen;
   readonly snow?: boolean;
-  /** Moves its parts to suit the window's shape and how far the eye is from it, and says how high in the window its horizon is, from -0.5 to 0.5. */
-  fit(wide: number, far: number): number;
+  /** Moves its parts to suit the window's shape, how far the eye is from it, and whether no altar hides its foreground. Says how high in the window its horizon is, from -0.5 to 0.5. */
+  fit(wide: number, far: number, bare: boolean): number;
   step?(now: Now): void;
   /** Fires of its own, and the lamps this visitor has set here, as they burn just now. */
   burning?(now: Now, offered: Afloat[]): Burning[];
   /** An open fire that throws sparks. */
-  blaze?(): Spot3;
+  blaze?(): Spot3 | undefined;
   /** Small lights in the air, in window heights from the upper left corner. */
   glimmers?(now: Now): From["glimmers"];
   /** The places that have a story. */
@@ -63,6 +64,8 @@ export interface Land {
   melted?(now: Now): number;
   /** The hour it always is here, if it isn't the visitor's own. */
   readonly always?: number;
+  /** Shows as much of its story as the voice has told. Never called behind an altar. */
+  tell?(story: Story): void;
 }
 
 /** A touch, as the line of sight it goes along: from the eye through a point of the window. */

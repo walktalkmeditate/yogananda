@@ -43,6 +43,10 @@ describe("load", () => {
   it("gives each sign its drawing, or none", () => {
     expect(load(folder(files)).signs.map(({ id, drawing }) => [id, drawing])).toEqual([["kites", "<svg/>"], ["owl", ""]]);
   });
+  it("finds the scenes of a chapter by its number", () => {
+    const seen = { ...files, "content/scenes/ch34.yaml": "- { from: b1.u1, place: dark }\n" };
+    expect(load(folder(seen)).scenes).toEqual({ 34: [{ from: "b1.u1", place: "dark" }] });
+  });
   it("says how to build the book when it's missing", () => {
     const { "private/book/book-1900.json": _, ...rest } = files;
     expect(() => load(folder(rest))).toThrow(/npm run book/);
