@@ -1,5 +1,5 @@
 import { type Point, Rope } from "@yogananda/core";
-import { Color, DynamicDrawUsage, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from "three";
+import { Color, DynamicDrawUsage, Euler, Group, InstancedMesh, Matrix4, Quaternion, type ShaderMaterial, Vector3 } from "three";
 import { room } from "../scenes/room.ts";
 import { seeded } from "../scenes/drawing.ts";
 import { type Bloom, BLOOMS, grown } from "./blooms.ts";
@@ -55,6 +55,21 @@ function strung(points: Point[], size: number, { apart, lies = false, varied = f
   return flowers;
 }
 
+/** What petals are like: deep in the flower they are dark, and a flame behind them shines through. */
+export const petals = (): ShaderMaterial =>
+  stuff({
+    bothSides: true,
+    vertexColors: true,
+    surface: `
+    float out_ = length(vOwn.xy);
+    albedo = vTint * (0.8 + 0.35 * noise3(vOwn * 9.0));
+    float deep = smoothstep(-0.12, 0.42, vOwn.z + 0.12 * out_) * mix(1.0, 0.45, smoothstep(0.62, 1.0, out_));
+    albedo *= mix(0.3, 1.1, deep);
+    open = mix(0.2, 1.0, deep);
+    sunny = deep;
+    glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.55 + uSunlight * 0.09)) * deep + lightThrough(albedo, n, vAt) * 0.35;`,
+  });
+
 /** A garland of fresh flowers, new each day. The air in the window moves it. */
 export class Garland {
   readonly group = new Group();
@@ -67,19 +82,7 @@ export class Garland {
     private readonly seed: number,
     private readonly shed: (at: Point, pace: Point) => void,
   ) {
-    const material = stuff({
-      bothSides: true,
-      vertexColors: true,
-      surface: `
-  float out_ = length(vOwn.xy);
-  albedo = vTint * (0.8 + 0.35 * noise3(vOwn * 9.0));
-  float deep = smoothstep(-0.12, 0.42, vOwn.z + 0.12 * out_) * mix(1.0, 0.45, smoothstep(0.62, 1.0, out_));
-  albedo *= mix(0.3, 1.1, deep);
-  open = mix(0.2, 1.0, deep);
-  sunny = deep;
-  glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.55 + uSunlight * 0.09)) * deep + lightThrough(albedo, n, vAt) * 0.35;`,
-    });
-    this.mesh = new InstancedMesh(grown(flower, seed), material, MOST);
+    this.mesh = new InstancedMesh(grown(flower, seed), petals(), MOST);
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.group.add(this.mesh);

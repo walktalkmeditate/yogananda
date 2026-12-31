@@ -14,7 +14,7 @@ export const ofMetal = (color = "#d9a44e", gloss = 0.86): Making => ({
   float worn = noise3(vOwn * 7.0) * 0.7 + noise3(vOwn * 23.0) * 0.3;
   float turned = noise(vec2(vOwn.y * 160.0, 3.0));
   n = normalize(n + vec3(0.0, (turned - 0.5) * 0.1, 0.0) + 0.05 * (vec3(worn, noise3(vOwn * 11.0 + 5.0), 0.5) - 0.5));
-  albedo = uMetal * 0.1;
+  albedo = uMetal * 0.17;
   glows = polished(uMetal * uShines * (0.75 + 0.45 * worn), n, vAt);`,
 });
 export const metal = (color?: string, gloss?: number): ShaderMaterial => stuff(ofMetal(color, gloss));

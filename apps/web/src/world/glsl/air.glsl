@@ -172,7 +172,7 @@ vec3 polished(vec3 metal, vec3 n, vec3 at) {
   vec3 r = reflect(-v, n);
   vec3 gold;
   vec3 above = clearSky(vec3(r.x, abs(r.y), r.z), gold);
-  vec3 seen = mix(vec3(0.075, 0.022, 0.014) * (0.35 + 0.65 * uLamps + 0.9 * uDay), silver(above) * 0.75 + golden(gold) * 0.6, smoothstep(-0.12, 0.3, r.y));
+  vec3 seen = mix(vec3(0.16, 0.07, 0.03) * (0.35 + 0.65 * uLamps + 0.9 * uDay), silver(above) * 0.75 + golden(gold) * 0.6, smoothstep(-0.12, 0.3, r.y));
   float row = exp(-sq((r.y - 0.1) / 0.13)) * (0.25 + 0.75 * pow(0.5 + 0.5 * cos(r.x * 11.0 + at.x * 3.0), 4.0));
   seen += mix(FIRE, CORE, 0.5) * row * 0.7 * uLamps;
   for (int i = 0; i < FIRES; i++) {

@@ -1,4 +1,4 @@
-import { altarDay, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness } from "@yogananda/core";
+import { altarDay, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, wonder } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -104,6 +104,24 @@ for (const thing of document.querySelectorAll<HTMLElement>("[data-thing]")) {
   for (const kind of ["pointerleave", "blur", "pointercancel"]) thing.addEventListener(kind, () => (near.to = 0));
   thing.addEventListener("click", () => found(thing.dataset["thing"]!));
 }
+
+/* What lies on a master's altar out of his own story. A touch wakes it for a while. */
+const touchedAt = new Map<string, number>();
+const wonderOf = (id: string) => {
+  const at = touchedAt.get(id);
+  /* Where nothing moves, it is shown whole at once. */
+  return wonder(at === undefined ? undefined : less.matches ? 5 : (performance.now() - at) / 1000);
+};
+for (const thing of document.querySelectorAll<HTMLElement>("[data-thing=keepsake]")) {
+  const { id } = thing.closest("[data-place]")!;
+  thing.addEventListener("click", () => {
+    touchedAt.set(id, performance.now());
+    altars.get(id)!.say(KEEPSAKES[id]!.says);
+    navigator.vibrate?.(8);
+    refresh();
+  });
+}
+
 const book = document.querySelector<HTMLElement>("[data-thing=book]");
 if (recall("place", undefined)) book?.setAttribute("data-stopped", "");
 
@@ -197,7 +215,8 @@ const telling = (id: string): Telling => {
     mood: (thing) => ({
       stir: inviting.now?.id === thing ? inviting.now.along : 0,
       near: nears.get(`${id} ${thing}`)?.now ?? 0,
-      open: thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : 0,
+      ...(thing === "keepsake" ? { after: wonderOf(id).after } : {}),
+      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : 0,
     }),
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
     ...(altar.holdsAll && incense && { incense: { ...incense.place, ...incense.standing() } }),

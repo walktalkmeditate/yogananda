@@ -6,11 +6,13 @@ import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
 import { Garland } from "./garland.ts";
 import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
+import { Alive } from "./life.ts";
 import { openStar, show, wokenEye } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
 import { Portrait } from "./portrait.ts";
 import type { Stand, Stepped } from "./stand.ts";
 import { marbleReady } from "./stone.ts";
+import { type Lying, Strewn } from "./strewn.ts";
 import type { Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
 import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, Stick, type Thing } from "./things.ts";
@@ -22,6 +24,8 @@ const CENTER = ONE_ALTAR.indexOf("jesus");
 /** How far the light of each lamp on the altar carries. */
 const [LAMP_REACH, OFFERING_REACH] = [0.5, 0.95];
 const LAMP_POWER = 0.62;
+/** Where flowers lie beside each lamp: how far across from it, in widths of its picture, and how far before the pictures. */
+const LAID: [x: number, z: number][] = [[-0.33, 0.1], [-0.24, 0.128], [-0.42, 0.125], [0.27, 0.12], [0.36, 0.098], [-0.15, 0.108]];
 /** How much light is gone from a picture while the light is offered, and from one whose lamp isn't lit. */
 const [IN_ARATI, UNLIT] = [0.86, 0.4];
 
@@ -35,12 +39,14 @@ export class StandOfFive implements Stand {
   private readonly letter = new Letter();
   private readonly offering = new OfferingLamp();
   private readonly stick = new Stick();
+  private readonly alive = new Alive();
   private readonly flames = new Flames(ONE_ALTAR.length + 1);
   private readonly woken = wokenEye();
   private readonly star = openStar();
   private readonly cups = Array.from({ length: OFFERED_AT_MOST }, () => VESSELS.cup().group);
   private readonly portraits: Portrait[];
   private readonly garlands: Garland[];
+  private readonly strewn: Strewn[];
   shed?: (at: Point, pace: Point) => void;
   private wicks: Omit<Wick, "lit">[] = [];
   private between: number[] = [];
@@ -58,6 +64,8 @@ export class StandOfFive implements Stand {
     this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
     this.garlands = icons.map((icon, i) => new Garland(icon.dataset["flower"]!, dayNumber(new Date()) * 31 + i, (at, pace) => this.shed?.(at, pace)));
     this.group.add(...this.portraits.map(({ mesh }) => mesh), ...this.garlands.map(({ group }) => group));
+    this.strewn = icons.map((icon, i) => new Strewn(icon.dataset["flower"]!, dayNumber(new Date()) + i * 7, LAID.length));
+    this.group.add(...this.strewn.map(({ mesh }) => mesh));
     this.woken.renderOrder = 6;
     this.star.renderOrder = -3;
   }
@@ -92,15 +100,19 @@ export class StandOfFive implements Stand {
       const at = seenAt({ x: middle(pane), y: pane.bottom + tall(pane) * 0.24 }, LAMPS_AT, eye);
       return { ...at, z: LAMPS_AT, size: tall(pane) * 0.72, reach: LAMP_REACH, power: LAMP_POWER };
     });
+    lamps.forEach((lamp, i) => {
+      const [unit, bed] = [across(pictures[i]!), seenAt({ x: middle(lamp), y: lamp.bottom }, LAMPS_AT, eye)];
+      this.strewn[i]!.lay(LAID.map(([x, z]): Lying => ({ x: bed.x + x * unit, y: bed.y, z, size: unit * 0.078 })));
+    });
     for (const [name, thing] of Object.entries(this.things)) {
       const pane = this.pane(this.section.querySelector(`[data-thing="${name}"]`));
       thing.group.visible = pane !== undefined;
-      if (pane) put(thing, onTop(pane, ledgeTop, eye));
+      if (pane) put(thing, onTop(pane, ledgeTop, eye), eye);
     }
     const offering = this.pane(this.section.querySelector("[data-thing=offering]"));
     if (offering) {
       const at = onTop(offering, ledgeTop, eye);
-      put(this.offering, at);
+      put(this.offering, at, eye);
       this.wicks.push({ x: at.x, y: at.y + at.scale * OfferingLamp.WICK, z: at.z, size: at.scale * 0.62, reach: OFFERING_REACH, power: 1.3 });
     }
     const letter = this.pane(this.section.querySelector("[data-thing=letter]"));
@@ -145,8 +157,12 @@ export class StandOfFive implements Stand {
   step(telling: Telling, passed: number): Stepped {
     const { eye } = this;
     this.stone.shrines.forEach((shrine, i) => (shrine.shine = (telling.lit[i] ?? 0) * Math.max(i === telling.speaks ? 1 : 0.42, telling.awake, telling.open)));
-    for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name));
-    this.letter.be(telling.mood("letter"));
+    const living = (name: string, { group }: Thing) => {
+      const { x, y } = seenFrom(group.position, eye);
+      return this.alive.at(name, x + this.wide / 2, 0.5 - y, passed);
+    };
+    for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name), living(name, thing));
+    this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.offering.be(telling.mood("offering"));
     this.stick.be(telling.mood("incense"));
     show(this.woken, telling.awake);
@@ -165,7 +181,7 @@ export class StandOfFive implements Stand {
     if (incense) {
       const pane = paneOf({ left: incense.x - incense.whole / 2, right: incense.x + incense.whole / 2, top: incense.y - incense.whole, bottom: incense.y }, this.window);
       const at = onTop(pane, this.stone.ledgeTop, eye);
-      put(this.stick, at);
+      put(this.stick, at, eye);
       this.stick.stand(incense.height, incense.leans);
       if (incense.burns) {
         const up = (incense.whole * (incense.height + 0.06)) / this.window.high;

@@ -16,8 +16,10 @@ import {
   TorusGeometry,
   Vector3,
 } from "three";
+import { pageTurn } from "@yogananda/core";
 import { ofMetal, turned } from "./brass.ts";
 import eyeLight from "./glsl/eye.glsl?raw";
+import type { Life } from "./life.ts";
 import { type Making, stuff } from "./stuff.ts";
 
 /** How a thing is just now: how far it has stirred, how near a hand is, and how far it has been opened, each 0 to 1. */
@@ -25,19 +27,26 @@ export interface Mood {
   stir: number;
   near: number;
   open: number;
+  /** How far what comes after it was opened has come. */
+  after?: number;
 }
 
 /** Something that lies on the altar. It is about one unit wide and stands on 0. */
 export interface Thing {
   readonly group: Group;
-  be(mood: Mood): void;
+  be(mood: Mood, life: Life): void;
+  /** Waits for whatever it is painted with. */
+  ready?(): Promise<void>;
 }
+
+/** Something that wanders between -1 and 1, each `own` in its own way. */
+export const wanders = (time: number, own: number): number => 0.6 * Math.sin(time + own * 2.4) + 0.4 * Math.sin(time * 1.73 + own * 5.1);
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const wave = (t: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
 
 /** Every thing warms when a hand comes near, as if a flame had been brought to it. */
-class Warmth {
+export class Warmth {
   readonly near = { value: 0 };
   readonly made: ShaderMaterial[] = [];
 
@@ -59,7 +68,7 @@ class Warmth {
 }
 
 /** The dark a thing leaves where it stands. */
-const footShadow = (wide: number, deep: number): Mesh => {
+export const footShadow = (wide: number, deep: number): Mesh => {
   const shade = new ShaderMaterial({
     vertexShader: `varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `varying vec2 vUv;\nvoid main() { float r = length((vUv - 0.5) * 2.0); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.72 * smoothstep(1.0, 0.1, r)); }`,
@@ -130,11 +139,13 @@ export class Letter implements Thing {
     this.group.add(this.lean, footShadow(1.1, 0.4));
   }
 
-  be({ stir, near, open }: Mood): void {
+  be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {
     this.warmth.near.value = near;
-    this.flap.rotation.x = -(0.05 + wave(stir) * 0.55 + open * 2.7);
+    const lifts = 0.05 * breath + awake * Math.max(0, 0.05 * wanders(time * 0.9, 1) + 0.5 * Math.abs(gust));
+    this.flap.rotation.x = -(0.05 + lifts + wave(stir) * 0.55 + open * 2.7);
     this.seal.visible = open < 0.02;
-    this.lean.rotation.z = 0.05 + Math.sin(stir * Math.PI * 4) * 0.03 * wave(stir);
+    this.lean.rotation.z = 0.05 + Math.sin(stir * Math.PI * 4) * 0.03 * wave(stir) - 0.05 * gust;
+    this.lean.rotation.x = -0.24 + 0.014 * breath;
   }
 }
 
@@ -163,12 +174,13 @@ export class Bowl implements Thing {
     this.group.add(bowl, ...this.letters, footShadow(1.15, 0.9));
   }
 
-  be({ stir, near, open }: Mood): void {
+  be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {
     this.warmth.near.value = near;
     this.letters.forEach((letter, i) => {
       const own = i === 3 ? wave(stir) : i === 0 ? 0.35 * wave(stir * 1.4) : 0;
-      letter.position.y = this.rest[i]!.y + own * 0.16 + open * 0.3 * (1 + (i % 3) * 0.3);
-      letter.rotation.z = this.rest[i]!.z * (1 - 0.6 * own);
+      const flutters = awake * (0.05 * wanders(time * 1.1, i) + 0.35 * gust * (0.6 + 0.4 * Math.sin(time * 9 + i * 2)));
+      letter.position.y = this.rest[i]!.y + own * 0.16 + 0.012 * breath * (1 + (i % 3)) + Math.abs(flutters) * 0.05 + near * 0.03 * (1 + (i % 2)) + open * 0.3 * (1 + (i % 3) * 0.3);
+      letter.rotation.z = this.rest[i]!.z * (1 - 0.6 * own) + flutters;
     });
   }
 }
@@ -254,11 +266,16 @@ export class Book implements Thing {
     this.ribbon.visible = has;
   }
 
-  be({ stir, near, open }: Mood): void {
+  be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {
     this.warmth.near.value = near;
-    this.leaf.rotation.z = wave(stir) * 0.75 + smooth(open) * 3.0;
+    const lifts = 0.03 * breath + awake * (0.05 + 0.05 * wanders(time * 0.8, 3) + 0.7 * Math.max(0, -gust) + 0.2 * Math.max(0, gust));
+    const turns = awake > 0.3 ? pageTurn(time) : 0;
+    this.leaf.rotation.z = Math.max(lifts + wave(stir) * 0.75 + near * 0.12, turns * 3.04, smooth(open) * 3.0);
   }
 }
+
+/** In seconds, how long an unseen thumb takes to tell the whole mala. */
+const TOLD_IN_S = 40;
 
 /** 108 beads and one more, lying in loose rounds. */
 export class Mala implements Thing {
@@ -266,6 +283,7 @@ export class Mala implements Thing {
   private readonly warmth = new Warmth();
   private readonly beads: InstancedMesh;
   private readonly place = new Matrix4();
+  private readonly tassel: Mesh;
   private static readonly MANY = 108;
 
   constructor() {
@@ -279,22 +297,23 @@ export class Mala implements Thing {
     this.beads.frustumCulled = false;
     const guru = new Mesh(new SphereGeometry(0.052, 16, 12), seed);
     guru.position.set(0.17, 0.055, 0.37);
-    const tassel = new Mesh(
-      new CylinderGeometry(0.014, 0.052, 0.2, 14, 5, true).rotateX(-Math.PI / 2 + 0.16).translate(0.2, 0.024, 0.52),
+    this.tassel = new Mesh(
+      new CylinderGeometry(0.014, 0.052, 0.2, 14, 5, true).rotateX(-Math.PI / 2 + 0.16).translate(0.02, 0, 0.1),
       this.warmth.of("albedo = vec3(0.6, 0.2, 0.05) * (0.45 + 0.75 * noise(vec2(vUv.x * 60.0, vUv.y * 3.0))); gloss = 0.12;", { bothSides: true }),
     );
-    this.group.add(this.beads, guru, tassel, footShadow(1.1, 0.95));
-    this.lay(0);
+    this.tassel.position.set(0.18, 0.024, 0.42);
+    this.group.add(this.beads, guru, this.tassel, footShadow(1.1, 0.95));
+    this.lay(0, 0);
   }
 
-  /** The rounds lie over each other, and `run` is how far a ripple has gone along them. */
-  private lay(run: number): void {
+  /** The rounds lie over each other, and `run` is how far a ripple has gone along them, and `high` how far it lifts them. */
+  private lay(run: number, high: number): void {
     for (let i = 0; i < Mala.MANY; i += 1) {
       const t = i / Mala.MANY;
       const turn = t * Math.PI * 2 * 3 + 1.1;
       const round = Math.floor(t * 3);
       const wide = 0.33 - 0.045 * Math.sin(turn * 0.5 + 0.6) + 0.025 * Math.sin(turn * 2 + round);
-      const lift = run > 0 ? 0.1 * Math.exp(-(((t - run) / 0.05) ** 2)) : 0;
+      const lift = high * Math.exp(-(((t - run) / 0.05) ** 2));
       this.place.makeTranslation(
         Math.cos(turn) * wide * 1.12 + 0.05 * Math.sin(round * 2.2),
         0.032 + round * 0.03 + 0.012 * Math.sin(turn * 3) + lift,
@@ -305,13 +324,12 @@ export class Mala implements Thing {
     this.beads.instanceMatrix.needsUpdate = true;
   }
 
-  private laid = -1;
-  be({ stir, near, open }: Mood): void {
+  /** One bead after another is lifted a little, as if an unseen thumb were telling them. */
+  be({ stir, near, open }: Mood, { time, breath, awake, gust }: Life): void {
     this.warmth.near.value = near;
-    const run = open || stir;
-    if (run === this.laid) return;
-    this.laid = run;
-    this.lay(run);
+    const told = open || stir;
+    this.lay(told || (time / TOLD_IN_S) % 1.15, told ? 0.1 : 0.02 + 0.014 * awake + 0.03 * near);
+    this.tassel.rotation.y = 0.5 * gust + 0.05 * wanders(time * 0.7, 2) * awake + 0.02 * breath;
   }
 }
 
@@ -354,11 +372,12 @@ export class Chest implements Thing {
     this.group.rotation.y = -0.2;
   }
 
-  be({ stir, near, open }: Mood): void {
+  /** Its lid breathes, and what is in it shines through the gap. */
+  be({ stir, near, open }: Mood, { breath, awake }: Life): void {
     this.warmth.near.value = near;
-    const lifted = Math.max(wave(stir) * 0.16, near * 0.1, smooth(open) * 1.5);
+    const lifted = Math.max(0.012 + 0.045 * breath * (0.6 + 0.4 * awake), wave(stir) * 0.16, near * 0.13, smooth(open) * 1.5);
     this.lid.rotation.x = -lifted;
-    this.glow.value = Math.min(1, lifted * 6);
+    this.glow.value = Math.min(1, lifted * 9);
   }
 }
 
@@ -395,11 +414,15 @@ function shell(): BufferGeometry {
   return shape;
 }
 
+/** In seconds, how often a gleam goes along the conch. */
+const GLEAMS_EVERY_S = 9;
+
 /** A conch on a small brass ring. Hold it to an ear. */
 export class Conch implements Thing {
   readonly group = new Group();
   private readonly warmth = new Warmth();
   private readonly shell: Mesh;
+  private readonly gleam = { value: 0 };
   private readonly still = new Quaternion().setFromEuler(new Euler(0.35, 0.5, 1.32));
 
   constructor() {
@@ -411,8 +434,9 @@ export class Conch implements Thing {
   float in_ = gl_FrontFacing ? 0.0 : 1.0;
   albedo = mix(vec3(0.74, 0.64, 0.52) * (0.72 + 0.4 * bands), vec3(0.76, 0.42, 0.32), in_);
   gloss = 0.42;
-  n = bumped(n, bands, 0.0012);`,
-        { bothSides: true },
+  n = bumped(n, bands, 0.0012);
+  glows += vec3(1.0, 0.62, 0.42) * 0.34 * exp(-sq((vUv.x - uGleam * 1.5 + 0.2) / 0.05)) * (0.3 + 0.7 * bands) * (0.35 + 0.65 * uLamps);`,
+        { bothSides: true, uniforms: { uGleam: this.gleam }, also: ["uniform float uGleam;"] },
       ),
     );
     this.shell.scale.setScalar(0.78);
@@ -422,10 +446,12 @@ export class Conch implements Thing {
     this.group.add(this.shell, ring, footShadow(1.05, 0.7));
   }
 
-  be({ stir, near, open }: Mood): void {
+  /** It rocks a little on its ring, as if the sea were still in it, and a gleam goes along it. */
+  be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {
     this.warmth.near.value = near;
+    this.gleam.value = (time / GLEAMS_EVERY_S) % 1;
     this.shell.quaternion.copy(this.still);
-    this.shell.rotateX(Math.sin(stir * Math.PI * 6) * 0.07 * wave(stir) + 0.05 * Math.sin(open * 40) * wave(open));
+    this.shell.rotateX(Math.sin(stir * Math.PI * 6) * 0.07 * wave(stir) + 0.05 * Math.sin(open * 40) * wave(open) + 0.022 * wanders(time * 0.75, 4) * awake + 0.012 * breath + 0.05 * gust);
   }
 }
 
@@ -463,10 +489,11 @@ export class Mirror implements Thing {
     this.group.add(this.head, foot, footShadow(0.8, 0.6));
   }
 
-  be({ stir, near, open }: Mood): void {
+  /** The star in it wakes and sleeps with the breath, and the glass turns a little on its foot. */
+  be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {
     this.warmth.near.value = near;
-    this.star.value = Math.max(0.05, 0.75 * wave(stir), 0.6 * near, open);
-    this.head.rotation.y = 0.12 * Math.sin(stir * Math.PI * 2);
+    this.star.value = Math.max(0.08 + 0.34 * breath, 0.75 * wave(stir), 0.75 * near, open);
+    this.head.rotation.y = 0.12 * Math.sin(stir * Math.PI * 2) + 0.05 * wanders(time * 0.45, 6) * awake + 0.12 * gust;
   }
 }
 

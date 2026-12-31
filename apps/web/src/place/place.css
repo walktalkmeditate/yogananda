@@ -167,7 +167,8 @@
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
-  background: radial-gradient(closest-side, rgb(12 9 6 / 0.82), rgb(12 9 6 / 0.62) 70%, transparent);
+  background: rgb(20 14 10 / 0.86);
+  border-radius: 0.4rem;
   opacity: 0;
   transition: opacity 0.9s;
 }
@@ -241,6 +242,14 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transform-origin: 62% 90%;
+  /* It breathes with everything else on the altar. */
+  animation: breathes 11s ease-in-out infinite;
+}
+@keyframes breathes {
+  50% {
+    transform: rotate(-1.8deg) scale(1.025, 1.045);
+  }
 }
 .flower {
   /* The sheet it is drawn on, in blossom.ts. */
@@ -300,6 +309,12 @@
   height: calc(var(--thing) * 0.68);
   margin-left: clamp(0rem, 1.5vw, 1.5rem);
   margin-bottom: 1.4svh;
+}
+.one .keepsake {
+  width: calc(var(--thing) * 1.12);
+  height: calc(var(--thing) * 0.86);
+  margin-bottom: 1.6svh;
+  margin-inline: auto clamp(1rem, 5vw, 6rem);
 }
 .one .front {
   height: 14svh;
@@ -579,6 +594,14 @@
     height: 15svh;
   }
   .one .letter-thing {
+    width: 27vw;
+    height: 18vw;
+    margin: 0;
+  }
+  .one .keepsake {
+    order: 2;
+    width: 25vw;
+    height: 21vw;
     margin: 0;
   }
   .one .front {
@@ -589,6 +612,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .flower canvas {
+    animation: none;
+  }
   .world,
   .picture img {
     transition: none !important;

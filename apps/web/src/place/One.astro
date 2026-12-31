@@ -1,8 +1,9 @@
 ---
 /* One master's place: his picture on a ledge, his lamp, and today's letter from him. The last one holds dark glass. */
 import { SURENESS, type Master, type Story } from "@yogananda/content";
-import { placeBeside } from "@yogananda/core";
+import { KEEPSAKES, placeBeside } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
+import type { IconName } from "../icons/drawings.ts";
 import Icon from "../icons/Icon.astro";
 import { json } from "../line/spoken.ts";
 
@@ -23,6 +24,7 @@ const told = stories.map((story) => ({ ...story, sure: SURENESS[story.sure] }));
 const nameOf = (place: string) => masters.find((one) => one.id === place)?.name ?? (place === "within" ? "The altar within" : "All five");
 const [before, after] = among ? [placeBeside(id, -1), placeBeside(id, 1)] : [];
 const pathOf = (place: string) => (place === "altar" ? "/" : `/${place}/`);
+const KEEPS: Record<string, IconName> = { jesus: "loaves", babaji: "bowl", "lahiri-mahasaya": "book", "sri-yukteswar": "bangle", yogananda: "amulet" };
 /** What there is to find here, for whoever can't do it with a hand. */
 const SECRETS: Record<string, string> = {
   jesus: "Rest a hand on the lake",
@@ -48,6 +50,7 @@ const SECRETS: Record<string, string> = {
       <div class="lamp" data-lamp><span class="name" aria-hidden="true">{master ? "A lamp to carry" : "Sit for one minute"}</span></div>
       <div class="stick"></div>
       <button type="button" class="thing letter-thing" data-thing="letter"><Icon name="letter" /><span class="name">{master ? `A letter from ${name}` : "A letter"}</span></button>
+      {KEEPSAKES[id] && <button type="button" class="thing keepsake" data-thing="keepsake"><Icon name={KEEPS[id]!} /><span class="name">{KEEPSAKES[id].name}</span></button>}
     </div>
   </div>
   <div class="front"><p class="said" role="status" data-said></p></div>
