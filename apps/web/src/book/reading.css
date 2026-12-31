@@ -8,7 +8,7 @@
   --wash: rgb(242 162 74 / 0.13);
   --rule: #3a3733;
   --reading: 1.1875rem;
-  --burning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3.9 -.2 7.8 10.3'%3E%3Cpath fill='%23f2a24a' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3Cpath fill='%23fff0d2' transform='translate(0 5) scale(.48)' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3C/svg%3E");
+  --smoke: 216 208 196;
   --margin: clamp(2.1rem, 7vw, 4rem);
 }
 :root[data-page="light"] {
@@ -24,7 +24,7 @@
   --line: #8f8a80;
   --lit: #14110d;
   --deep: #f1efea;
-  --burning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3.9 -.2 7.8 10.3'%3E%3Cpath fill='%23c2620f' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3Cpath fill='%23ffd9a0' transform='translate(0 5) scale(.48)' d='M.7 0C.9 2.5 3.5 3.7 3.5 6.6 3.5 8.6 2 10 0 10S-3.5 8.6-3.5 6.7C-3.5 5.2-2.7 4-1.8 3.1-1.7 4-1.3 4.6-.8 4.8-.9 3-.4 1.3.7 0Z'/%3E%3C/svg%3E");
+  --smoke: 95 87 79;
   color-scheme: light;
   background: var(--ground);
 }
@@ -81,15 +81,14 @@ h1 {
 .start {
   margin-top: 1.1rem;
 }
+/* The icons stand under each other, and so do the words. */
 .start .deeds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 2rem;
-  margin-top: 0.4rem;
+  display: grid;
+  justify-items: start;
+  margin-top: 0.35rem;
 }
-/* On a line of its own, so that nothing below it moves when the words before it change. */
-.start [data-keep] {
-  flex-basis: 100%;
+.start .deed {
+  gap: 1.15rem;
 }
 
 article {
@@ -362,65 +361,80 @@ main[data-turned] {
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* The chapter is a stick of incense: incense.ts draws it, and this is what a hand takes hold of. */
 .along {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.4rem;
   min-height: 2.25rem;
+}
+.along[hidden] {
+  display: none;
+}
+.along canvas {
+  position: absolute;
+  bottom: -8px;
+  left: -12px;
+  pointer-events: none;
 }
 .along input {
   flex: 1;
   min-width: 0;
   height: 2.25rem;
-  margin: 0;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--flame) 45%, var(--ground)), var(--flame)) 0 50% / calc(var(--at, 0) * 100%) 2px no-repeat,
-    linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+  margin: 0 0 0 -12px;
+  background: none;
   appearance: none;
   cursor: pointer;
 }
-/* The line is a wick, and the chapter burns down along it. */
 .along input::-webkit-slider-runnable-track {
   height: 2.25rem;
 }
 .along input::-webkit-slider-thumb {
-  width: 1.1rem;
-  height: 1.45rem;
-  margin-top: -0.24rem;
-  background: var(--burning) 50% 100% / contain no-repeat;
+  width: 24px;
+  height: 24px;
+  margin-top: 11px;
+  background: radial-gradient(closest-side, rgb(255 190 110 / 0.7), rgb(242 140 60 / 0.25) 55%, transparent);
   border: 0;
-  filter: drop-shadow(0 0 5px rgb(242 162 74 / 0.7));
-  transform-origin: 50% 100%;
-  transition: scale 0.25s;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.25s;
   appearance: none;
 }
 .along input::-moz-range-thumb {
-  width: 1.1rem;
-  height: 1.45rem;
-  background: var(--burning) 50% 100% / contain no-repeat;
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(closest-side, rgb(255 190 110 / 0.7), rgb(242 140 60 / 0.25) 55%, transparent);
   border: 0;
-  border-radius: 0;
-  translate: 0 -0.68rem;
+  border-radius: 50%;
+  translate: 0 5px;
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 .along input::-moz-range-track {
   background: none;
 }
 .along input:is(:hover, :active)::-webkit-slider-thumb {
-  scale: 1.25;
+  opacity: 1;
+}
+.along input:is(:hover, :active)::-moz-range-thumb {
+  opacity: 1;
 }
 .along input:focus-visible {
   outline: none;
 }
 .along input:focus-visible::-webkit-slider-thumb {
-  scale: 1.25;
-  filter: drop-shadow(0 0 7px var(--flame)) drop-shadow(0 0 2px var(--lit));
+  outline: 2px solid var(--flame);
+  opacity: 1;
 }
 .along input:focus-visible::-moz-range-thumb {
-  scale: 1.25;
-  filter: drop-shadow(0 0 7px var(--flame)) drop-shadow(0 0 2px var(--lit));
+  outline: 2px solid var(--flame);
+  opacity: 1;
 }
+/* As wide as the longest words, so that the stick keeps its length. */
 .along span {
-  min-width: 9.2rem;
+  min-width: 10.2rem;
+  translate: 0 5px;
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--stone-ink-quiet);

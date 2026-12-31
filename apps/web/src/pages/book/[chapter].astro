@@ -70,7 +70,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
         {recording && <Deed icon={["hear", "stop"]} first more={`${minutes} minutes`} data-whole>Hear the chapter</Deed>}
         <div class="deeds">
           {sung.length > 0 && <Deed icon="chant" data-behind aria-pressed="false">With chants behind it</Deed>}
-          {recording && <Deed icon="keep" data-keep aria-pressed="false" hidden>Keep it for when there’s no signal ({megabytesOf(chapter.number)} MB)</Deed>}
+          {recording && <Deed icon="keep" data-keep aria-pressed="false" more={`${megabytesOf(chapter.number)} MB`} hidden>Keep it for when there’s no signal</Deed>}
           <Deed icon="find" href="#" data-lamp-waits hidden>Go to where your lamp waits</Deed>
         </div>
         <button type="button" class="wick by-key" data-choose>Choose a sentence with the arrow keys</button>

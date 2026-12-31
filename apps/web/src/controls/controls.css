@@ -45,16 +45,18 @@
 .wick {
   --burns: 0%;
   --burnt: var(--burns);
+  /* The typeface keeps 0.63em free below its letters. The line lies 0.32em below them, just clear of a g. */
+  --under: 0.31em;
   margin: 0;
-  padding: 0 0 0.14em;
+  padding: 0;
   font: inherit;
   color: inherit;
   text-align: inherit;
   text-decoration: none;
   background:
-    radial-gradient(closest-side, rgb(255 240 210 / var(--spark)), rgb(242 162 74 / var(--spark)) 45%, transparent) var(--burnt) calc(100% + 2px) / 7px 6px no-repeat content-box,
-    linear-gradient(var(--flame), var(--flame)) 0 100% / var(--burnt) 1.5px no-repeat,
-    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+    radial-gradient(closest-side, rgb(255 240 210 / var(--spark)), rgb(242 162 74 / var(--spark)) 45%, transparent) var(--burnt) calc(100% - var(--under) + 2px) / 7px 6px no-repeat,
+    linear-gradient(var(--flame), var(--flame)) 0 calc(100% - var(--under)) / var(--burnt) 1.5px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 calc(100% - var(--under)) / 100% 1px no-repeat;
   background-origin: padding-box;
   background-clip: border-box;
   border: 0;
@@ -65,6 +67,8 @@
 }
 /* A button of words alone has room around it for a finger, and its line stays under the words. */
 button.wick {
+  /* Its box is as tall as the line of words, not as the typeface. */
+  --under: 0.1em;
   min-height: 2.75rem;
   padding-block: 0.7rem;
   line-height: 1.35;
@@ -152,14 +156,14 @@ button.wick {
   display: grid;
   flex: none;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.75rem;
+  height: 1.75rem;
   transition: scale 0.2s;
 }
 .deed .icon::before {
   content: "";
   position: absolute;
-  inset: -0.75rem;
+  inset: -0.5rem;
   background: radial-gradient(closest-side, rgb(242 162 74 / 0.34), transparent);
   border-radius: 50%;
   opacity: 0;
@@ -168,9 +172,8 @@ button.wick {
     scale 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .deed small {
-  display: block;
-  font-size: 1rem;
-  line-height: 1.35;
+  margin-left: 0.6em;
+  font-size: 1em;
   color: var(--stone-ink-quiet);
 }
 .deed:is(:focus-visible, :active) .icon::before,
@@ -195,18 +198,22 @@ button.wick {
 
 /* The one thing a page is for stands in lamplight. */
 .deed.first {
-  gap: 1rem;
-  margin-left: -0.6rem;
+  gap: 1.15rem;
+  min-height: 3.75rem;
   font-size: 1.3125rem;
 }
 .deed.first .icon {
-  width: 3.75rem;
-  height: 3.75rem;
   color: var(--flame);
+}
+.deed.first small {
+  display: block;
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 .first .icon::before,
 .glyph.first::before {
-  inset: 0;
+  inset: -1rem;
   background: radial-gradient(closest-side, rgb(255 190 110 / 0.5), rgb(242 162 74 / 0.24) 46%, rgb(242 162 74 / 0.07) 74%, transparent);
   opacity: 1;
 }
@@ -228,6 +235,9 @@ button.wick {
   width: 3.5rem;
   height: 3.5rem;
   color: var(--flame);
+}
+.glyph.first::before {
+  inset: 0;
 }
 .glyph.first svg {
   width: 1.9rem;

@@ -2,6 +2,7 @@ import { Dusk, NOTE, onItsOwn, sentenceAt, sentenceToSave, timeLeft, unsave, typ
 import { Behind } from "../chants/behind.ts";
 import { Choice, letItClose } from "../controls/choice.ts";
 import { rename } from "../icons/names.ts";
+import { Incense } from "./incense.ts";
 import { type Heard, ListeningRoom } from "../listen/listening-room.ts";
 import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
 import { voice } from "../line/voice.ts";
@@ -205,7 +206,17 @@ const isPartway = (): boolean => now !== leaf.sentences[0] && now !== leaf.sente
 function showWhole(): void {
   const whole = leaf.main.querySelector<HTMLElement>("[data-whole]");
   whole?.toggleAttribute("data-speaking", isListening());
-  if (whole) wordsIn(whole).textContent = isListening() ? "Stop" : isPartway() ? "Hear on from your lamp" : "Hear the chapter";
+  if (!whole) return;
+  wordsIn(whole).textContent = isListening() ? "Stop" : isPartway() ? "Hear on from your lamp" : "Hear the chapter";
+  showHowLong(whole);
+}
+/** Under the words: how long the chapter is, or how much of it is left. */
+function showHowLong(whole: HTMLElement): void {
+  const { seconds } = leaf.recording!;
+  const at = isSpeaking() ? voice.time : isListening() ? seconds : isPartway() ? leaf.starts[leaf.sentences.indexOf(now)]! : 0;
+  const words = at > 0 && at < seconds ? chapterLeft(at) : `${Math.round(seconds / 60)} minutes`;
+  const shown = whole.querySelector("small")!;
+  if (shown.textContent !== words) shown.textContent = words;
 }
 function hearWhole(): void {
   if (isListening()) return voice.hush();
@@ -259,19 +270,21 @@ const HUSHED_BEFORE_S = 0.6;
 /** Seconds of listening until the chapter ends. */
 const leftHere = (): number => Math.max(0, leaf.recording!.seconds - voice.time) / voice.speed;
 
+const chapterLeft = (from: number): string => `${timeLeft((leaf.recording!.seconds - from) / voice.speed)} left`.replace(/^l/, "L");
+
 function showAlong(): void {
   if (!isListening()) return;
   const { seconds } = leaf.recording!;
   const at = isMoving ? Number(along.value) : isSpeaking() ? voice.time : seconds;
   along.max = String(Math.round(seconds));
   if (!isMoving) along.value = String(at);
-  along.style.setProperty("--at", String(at / seconds));
   const left = (seconds - at) / voice.speed;
   const stops = dusk.left(left);
-  const words = !isSpeaking() ? (leaf.next ? `Chapter ${leaf.next} follows the bell` : "") : stops < Infinity ? `Stops in ${timeLeft(stops)}` : `${timeLeft(left)} left`.replace(/^l/, "L");
+  const words = !isSpeaking() ? (leaf.next ? `Chapter ${leaf.next} follows the bell` : "") : stops < Infinity ? `Stops in ${timeLeft(stops)}` : chapterLeft(at);
   find("[data-left]").textContent = words;
   along.setAttribute("aria-valuetext", words);
 }
+const incense = new Incense(along.parentElement!, along);
 along.addEventListener("input", () => {
   isMoving = true;
   showAlong();
@@ -573,5 +586,7 @@ const burn = (at: number) => {
   sayThere();
   lamp.burn(seconds, voice.level, lowered());
   hearIt.style.setProperty("--voice", voice.level.toFixed(2));
+  const heard = isMoving ? Number(along.value) : isSpeaking() ? voice.time : Infinity;
+  if (leaf.recording) incense.burn(seconds, { at: Math.min(1, heard / leaf.recording.seconds), level: voice.level, isLit: isSpeaking(), lowered: lowered() });
 };
 requestAnimationFrame(burn);
