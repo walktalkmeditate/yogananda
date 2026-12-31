@@ -1,36 +1,14 @@
-import { BufferAttribute, BufferGeometry, DoubleSide, Group, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, ShaderMaterial, SRGBColorSpace, Texture } from "three";
+import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, ShaderMaterial, type Texture } from "three";
 import sheets from "../../lands/sheets.json";
 import { air, FIRES } from "../air.ts";
 import shared from "../glsl/air.glsl?raw";
 import look from "../glsl/photo.frag.glsl?raw";
+import { photographAt } from "../texture.ts";
 import type { Spot3, Touch } from "./land.ts";
 
 export type SheetName = keyof typeof sheets;
 
 const files = import.meta.glob<string>("../../lands/*.webp", { eager: true, query: "?url", import: "default" });
-
-const loaded = new Map<SheetName, Promise<Texture>>();
-function load(name: SheetName): Promise<Texture> {
-  const known = loaded.get(name);
-  if (known) return known;
-  const loading = fetched(name);
-  loaded.set(name, loading);
-  /* What didn't load is asked for again the next time. */
-  loading.catch(() => loaded.delete(name));
-  return loading;
-}
-
-async function fetched(name: SheetName): Promise<Texture> {
-  const picture = await new ImageBitmapLoader().loadAsync(files[`../../lands/${name}.webp`]!);
-  const texture = new Texture(picture);
-  texture.colorSpace = SRGBColorSpace;
-  texture.flipY = false;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
 
 /** How a photograph stands in the window: the eye's own height there, and which part of the photograph is seen where. */
 export interface Placing {
@@ -157,7 +135,7 @@ void main() {
   }
 
   static async of(name: SheetName, how: Making): Promise<Sheet> {
-    return new Sheet(name, await load(name), how);
+    return new Sheet(name, await photographAt(files[`../../lands/${name}.webp`]!), how);
   }
 
   /** Stands it where the window's shape asks for it. */

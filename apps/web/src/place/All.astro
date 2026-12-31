@@ -16,8 +16,8 @@ interface Props {
 const { here, title, description } = Astro.props;
 const { masters, lines, stories, sources } = loadContent();
 for (const { id, name } of masters) if (!lines.some(({ master }) => master === id)) throw new Error(`${name} has no lines`);
-const files = import.meta.glob<string>("../lands/*.webp", { eager: true, query: "?url", import: "default" });
-const needs = SHEETS_OF[here]!.map((name) => files[`../lands/${name}.webp`]!);
+const files = import.meta.glob<string>("../{lands,cloths}/*.webp", { eager: true, query: "?url", import: "default" });
+const needs = [...SHEETS_OF[here]!.map((name) => `lands/${name}`), ...["marble", "plant", here].map((name) => `cloths/${name}`)].map((name) => files[`../${name}.webp`]!);
 const storiesOf = (place: string) => stories.filter(({ master }) => master === place);
 ---
 

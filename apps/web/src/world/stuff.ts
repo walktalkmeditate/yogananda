@@ -15,6 +15,8 @@ export interface Making {
   sways?: string;
   /** GLSL for uniforms and functions of the surface's own, each in its own piece, so that surfaces that need the same one can share it. */
   also?: string[];
+  /** GLSL for uniforms and functions that `moves` needs. */
+  alsoMoves?: string;
   uniforms?: Record<string, IUniform>;
   /** The shape brings its own directions along and across it, as `aAlong` and `aAcross`. */
   framed?: boolean;
@@ -28,11 +30,11 @@ const PAINTS = new WeakMap<ShaderMaterial, Required<Pick<Making, "surface" | "al
 const painted = (also: string[], surface: string): string => `${shared}\n${body.replace("//PLACES", also.join("\n")).replace("//SURFACE", surface)}`;
 
 /** A material that is lit by the place's own sky and fires, and seen through its air. */
-export function stuff({ surface, moves = "", sways = "", also = [], uniforms = {}, framed, vertexColors, bothSides, side, clear }: Making): ShaderMaterial {
+export function stuff({ surface, moves = "", sways = "", also = [], alsoMoves = "", uniforms = {}, framed, vertexColors, bothSides, side, clear }: Making): ShaderMaterial {
   const material = new ShaderMaterial({
     defines: { FIRES, ...(framed && { FRAMED: 1 }) },
     uniforms: { ...air, ...uniforms },
-    vertexShader: placing.replace("//MOVES", moves).replace("//SWAYS", sways),
+    vertexShader: placing.replace("//PLACES", alsoMoves).replace("//MOVES", moves).replace("//SWAYS", sways),
     fragmentShader: painted(also, surface),
     vertexColors: vertexColors ?? false,
     side: side ?? (bothSides ? DoubleSide : FrontSide),
@@ -53,7 +55,8 @@ export function shareShaders(scene: Object3D): void {
   scene.traverse((one) => {
     const { material } = one as Mesh;
     if (!(material instanceof ShaderMaterial) || !PAINTS.has(material)) return;
-    if (one instanceof InstancedMesh) alone.add(material);
+    /* What brings a photograph of its own can't lend its shader to others, who have none. */
+    if (one instanceof InstancedMesh || PAINTS.get(material)!.also.some((piece) => piece.includes("sampler2D"))) alone.add(material);
     const key = `${JSON.stringify(material.defines)} ${material.vertexColors} ${material.vertexShader}`;
     alike.set(key, (alike.get(key) ?? new Set()).add(material));
   });

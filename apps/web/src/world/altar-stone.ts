@@ -1,10 +1,11 @@
 import { type BufferGeometry, CircleGeometry, Group, Mesh, PlaneGeometry, type ShaderMaterial } from "three";
 import { DIYA, metal, oil, turned } from "./brass.ts";
+import { Cloth } from "./cloth.ts";
 import { light } from "./fire.ts";
 import carving from "./glsl/carving.glsl?raw";
 import eyeLight from "./glsl/eye.glsl?raw";
 import { across, middle, type Pane, tall } from "./layout.ts";
-import { archEdge, band, carvedStone, crowned, type Edge, ledgeStone, slab } from "./stone.ts";
+import { archEdge, band, carvedStone, crowned, type Edge, marble, slab, underCloth } from "./stone.ts";
 import { stuff } from "./stuff.ts";
 import { type Eye, seenAt } from "./window-camera.ts";
 
@@ -117,11 +118,11 @@ export class AltarOfFive {
   private readonly vessels: Mesh[];
   private readonly pools: Mesh[];
   private readonly stone = carvedStone();
-  private readonly plain = ledgeStone();
-  private readonly front = ledgeStone({ petals: true });
+  private readonly plain = marble();
+  readonly cloth = new Cloth("altar");
   private arch: Mesh | undefined;
   private readonly eye = new Mesh(new CircleGeometry(1, 48), carvedEye());
-  private readonly ledge = new Mesh(slab(), this.front);
+  private readonly ledge = new Mesh(slab(), underCloth());
   private readonly steps: Mesh<BufferGeometry, ShaderMaterial>[] = [];
 
   constructor(many: number) {
@@ -130,7 +131,7 @@ export class AltarOfFive {
     const shine = oil();
     this.vessels = Array.from({ length: many }, () => new Mesh(turned(DIYA), brass));
     this.pools = this.vessels.map(() => new Mesh(new CircleGeometry(0.4, 32).rotateX(-Math.PI / 2), shine));
-    this.group.add(...this.shrines.map(({ group }) => group), ...this.vessels, ...this.pools, this.ledge, this.eye);
+    this.group.add(...this.shrines.map(({ group }) => group), ...this.vessels, ...this.pools, this.ledge, this.cloth.mesh, this.eye);
   }
 
   /** How high the top of the ledge is, for whatever lies on it. */
@@ -169,9 +170,8 @@ export class AltarOfFive {
     this.eye.scale.setScalar(unit * 0.15);
 
     this.ledge.scale.set(wide + 1, 0.5, edge + 0.45);
-    this.ledge.position.set(0, this.ledgeTop - 0.5, edge);
-    this.front.uniforms["uTall"]!.value = 0.085;
-    this.front.uniforms["uTop"]!.value = this.ledgeTop;
+    this.ledge.position.set(0, this.ledgeTop - 0.503, edge - 0.012);
+    this.cloth.lay({ wide, top: this.ledgeTop, edge, back: 0, low: seenAt({ x: 0, y: front.bottom + 0.006 }, edge, eye).y, seenAt: 0.5 - front.bottom });
 
     /* Each row of pictures has a step under it, and in front of that one for their lamps. */
     const rows = [...new Set(pictures.map(({ bottom }) => bottom.toFixed(3)))].map(Number).sort((a, b) => b - a);
@@ -187,7 +187,7 @@ export class AltarOfFive {
       ];
     });
     while (this.steps.length < steps.length) {
-      const step = new Mesh(slab(), this.steps.length % 2 ? this.plain : ledgeStone({ petals: true }));
+      const step = new Mesh(slab(), marble({ plants: this.steps.length % 2 === 0 }));
       this.steps.push(step);
       this.group.add(step);
     }
@@ -195,10 +195,8 @@ export class AltarOfFive {
       const at = steps[i];
       step.visible = at !== undefined;
       if (!at) return;
-      if (i % 2 === 0) {
-        step.material.uniforms["uTall"]!.value = at.top - at.foot;
-        step.material.uniforms["uTop"]!.value = at.top;
-      }
+      step.material.uniforms["uTall"]!.value = at.top - at.foot;
+      step.material.uniforms["uUpper"]!.value = at.top;
       step.scale.set(half * 2 + (i % 2 ? thick : 0), at.top - at.foot, i % 2 ? 0.2 : 0.06);
       step.position.set(0, at.foot, at.before);
     });

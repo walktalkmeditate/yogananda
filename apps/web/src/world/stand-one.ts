@@ -1,7 +1,8 @@
 import { dayNumber, Hanging, type Point } from "@yogananda/core";
 import { Group, Mesh } from "three";
 import { room } from "../scenes/room.ts";
-import { carvedStone, ledgeStone, slab } from "./stone.ts";
+import { Cloth } from "./cloth.ts";
+import { carvedStone, marble, marbleReady, slab, underCloth } from "./stone.ts";
 import { FRAME, Shrine } from "./altar-stone.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
@@ -40,9 +41,9 @@ export class StandOfOne implements Stand {
   readonly hosts = false;
   readonly petal: string;
   private readonly shrine: Shrine;
-  private readonly front = ledgeStone({ petals: true });
-  private readonly ledge = new Mesh(slab(), this.front);
-  private readonly plinth = new Mesh(slab(), ledgeStone());
+  private readonly cloth: Cloth;
+  private readonly ledge = new Mesh(slab(), underCloth());
+  private readonly plinth = new Mesh(slab(), marble({ plants: true }));
   private readonly vessel: Vessel;
   private readonly hanging: Hanging | undefined;
   private readonly letter = new Letter();
@@ -64,10 +65,11 @@ export class StandOfOne implements Stand {
     { vessel, flower, glass }: OneAltar,
   ) {
     this.petal = PETALS[flower] ?? PETALS["marigold"]!;
-    this.shrine = new Shrine(carvedStone(), ledgeStone());
+    this.shrine = new Shrine(carvedStone(), marble());
+    this.cloth = new Cloth(section.id);
     this.vessel = VESSELS[vessel]();
     this.hanging = vessel === "hanging" ? new Hanging() : undefined;
-    this.group.add(this.shrine.group, this.ledge, this.plinth, this.vessel.group, this.letter.group, this.stick.group, this.forming);
+    this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.stick.group, this.forming);
     this.forming.renderOrder = 7;
     if (glass) {
       const pane = new Mesh(archFace(), darkGlass());
@@ -81,7 +83,7 @@ export class StandOfOne implements Stand {
   }
 
   async ready(): Promise<void> {
-    await this.portrait?.ready();
+    await Promise.all([marbleReady(), this.cloth.ready(), this.portrait?.ready()]);
   }
 
   private pane(what: string): Pane | undefined {
@@ -100,13 +102,14 @@ export class StandOfOne implements Stand {
     this.portrait?.stand(picture);
     this.garland?.hang(picture, this.wide);
     this.ledge.scale.set(this.wide + 1, 0.6, DEEP);
-    this.ledge.position.set(0, top - 0.6, LEDGE);
-    this.front.uniforms["uTall"]!.value = 0.082;
-    this.front.uniforms["uTop"]!.value = top;
+    this.ledge.position.set(0, top - 0.603, LEDGE - 0.012);
+    this.cloth.lay({ wide: this.wide, top, edge: LEDGE, back: LEDGE - DEEP, low: seenAt({ x: 0, y: front.bottom + 0.006 }, LEDGE, eye).y, seenAt: 0.5 - front.bottom });
     const under = picture.bottom - across(picture) * FRAME * 0.6;
     this.plinth.visible = under > top + 0.002;
     this.plinth.scale.set(across(picture) * 1.42, Math.max(0.001, under - top), 0.16);
     this.plinth.position.set(middle(picture), top, 0.05);
+    this.plinth.material.uniforms["uTall"]!.value = under - top;
+    this.plinth.material.uniforms["uUpper"]!.value = under;
 
     /* The lamp stands on the ledge at whatever depth lets its flame be where the page says. If it hangs, it is over the ledge. */
     const size = tall(lamp) * 0.72;
@@ -162,6 +165,7 @@ export class StandOfOne implements Stand {
     this.stick.be(telling.mood("incense"));
     show(this.forming, telling.glass);
     this.garland?.step(this.eye, this.wide, passed);
+    this.cloth.step(passed);
     const { held, plate } = telling;
     this.portrait?.be({
       dim: 0,

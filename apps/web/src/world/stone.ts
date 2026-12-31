@@ -1,6 +1,8 @@
-import { BufferGeometry, Color, Float32BufferAttribute, type ShaderMaterial } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, RepeatWrapping, type ShaderMaterial, type Texture } from "three";
 import carving from "./glsl/carving.glsl?raw";
+import { clothFile } from "./cloth.ts";
 import { stuff } from "./stuff.ts";
+import { photographAt } from "./texture.ts";
 
 type Point = [x: number, y: number];
 
@@ -96,32 +98,51 @@ export function carvedStone(color = STONE): ShaderMaterial {
   });
 }
 
-/** Plain old stone, for what the altar stands on. Its front can carry a row of carved lotus petals. */
-export function ledgeStone({ color = STONE, petals = false }: { color?: string; petals?: boolean } = {}): ShaderMaterial {
+/* The same for every altar, so that they load once. */
+const MARBLE = { uMarble: { value: null as Texture | null }, uPlant: { value: null as Texture | null } };
+
+/** Waits for the photographs that marble is painted with. */
+export async function marbleReady(): Promise<void> {
+  [MARBLE.uMarble.value, MARBLE.uPlant.value] = await Promise.all([photographAt(clothFile("marble")), photographAt(clothFile("plant"))]);
+  for (const one of [MARBLE.uMarble.value, MARBLE.uPlant.value]) one.wrapS = one.wrapT = RepeatWrapping;
+}
+
+/** Polished white marble. Its front can have a row of flowering plants set in it in gold, and it has a line of gold along its upper edge. */
+export function marble({ plants = false }: { plants?: boolean } = {}): ShaderMaterial {
   return stuff({
-    uniforms: { uStone: { value: new Color(color) }, uTall: { value: 1 }, uTop: { value: 0 } },
-    also: ["uniform vec3 uStone;", "uniform float uTall;\nuniform float uTop;", carving],
+    uniforms: { ...MARBLE, uTall: { value: 1 }, uUpper: { value: 0 }, uPlanted: { value: plants ? 1 : 0 } },
+    also: ["uniform sampler2D uMarble;\nuniform sampler2D uPlant;\nuniform float uTall;\nuniform float uUpper;\nuniform float uPlanted;"],
     surface: `
-  float grain = grainOf(vAt * 1.6);
-  albedo = uStone * (0.3 + 0.95 * grain);
-  float top = smoothstep(0.6, 0.9, n.y);
-  gloss = mix(0.06, 0.24 + 0.2 * noise3(vAt * 9.0), top);
-  n = bumped(n, grain, 0.0011);
-  ${
-    petals
-      ? `float v = (uTop - vAt.y) / uTall;
-  if (vNormal.z > 0.7 && v < 1.0) {
-    float u = vAt.x / (uTall * 0.86);
-    float e = 0.03;
-    float h = petals(u, v);
-    n = normalize(n - vec3((petals(u + e, v) - h) / e * 0.3, -(petals(u, min(1.0, v + e)) - h) / e * -0.26, 0.0));
-    albedo *= 0.32 + 0.75 * smoothstep(0.0, 0.7, h);
-    open = 0.25 + 0.75 * smoothstep(0.0, 0.6, h);
-  }`
-      : ""
-  }`,
+  float isTop = smoothstep(0.6, 0.9, vNormal.y);
+  vec2 lies = isTop > 0.5 ? vAt.xz * vec2(1.0, 1.4) + 0.37 : vAt.xy;
+  vec3 veins = texture2D(uMarble, lies * 1.15).rgb;
+  albedo = mix(vec3(0.78, 0.75, 0.69), veins * vec3(0.98, 0.94, 0.88), 0.5);
+  gloss = 0.34;
+  float under = uUpper - vAt.y;
+  float gold = 0.0;
+  if (isTop < 0.5 && vNormal.z > 0.5) {
+    if (uPlanted > 0.5) {
+      vec2 on = vec2(vAt.x / (uTall * 0.8) + 0.5, (under / uTall - 0.17) / 0.78);
+      float inside = step(0.0, on.y) * step(on.y, 1.0);
+      vec2 e = vec2(1.0 / 200.0, 0.0);
+      float h = texture2D(uPlant, on).r * inside;
+      float right = texture2D(uPlant, on + e).r * inside;
+      float below = texture2D(uPlant, on + e.yx).r * inside;
+      gold = smoothstep(0.24, 0.42, h);
+      n = normalize(n + vec3(h - right, below - h, 0.0) * 2.4);
+      open = 1.0 - 0.35 * smoothstep(0.02, 0.2, h) * (1.0 - gold);
+    }
+    float line = smoothstep(0.0046, 0.0052, under) * smoothstep(0.0078, 0.0072, under);
+    gold = max(gold, line);
+  }
+  albedo = mix(albedo, vec3(0.1, 0.055, 0.012), gold);
+  gloss *= 1.0 - gold;
+  glows = polished(vec3(1.0, 0.66, 0.24), n, vAt) * gold;`,
   });
 }
+
+/** What is under a cloth, and seen only where that ends: nearly nothing. */
+export const underCloth = (): ShaderMaterial => stuff({ surface: "albedo = vec3(0.012, 0.007, 0.004); open = 0.3;" });
 
 /** A slab from one side of the window to the other, or as wide as it is made. */
 export function slab(): BufferGeometry {
