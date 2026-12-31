@@ -64,8 +64,13 @@ Each place is seen in black and white first, like the photographs, with gold onl
 
 | | Before | Now |
 |---|---|---|
-| First picture of the altar | 657 ms | about 250 ms |
-| Longest pause while going from place to place | 283 ms | 17 to 50 ms |
+| First picture of the altar, on a first visit, in Chrome | 2,200 ms | about 1,000 ms |
+| The same in Safari's engine | 3,800 ms | about 1,200 ms |
+| First picture on any later visit, in Chrome | 657 ms | about 250 ms |
+| Longest pause while going from place to place, on a first visit | 333 ms in Chrome, 469 ms in Safari's engine | about 100 ms |
+| The same on a later visit, in Chrome | 283 ms | 17 to 50 ms |
+
+A first visit is slower because the graphics card finishes a shader when it is first drawn, about 30 ms for each, and remembers it afterwards. So shaders are few and shared (`shareShaders` in `world/stuff.ts`), and a new one has a price.
 
 The graphics card needs 3 to 4.5 ms for each frame, and under 2 ms at a phone's size. A frame may take 8.3 ms on a screen that shows 120 a second. The headless browser stops at 60, so 120 itself hasn't been seen.
 
@@ -91,6 +96,8 @@ On 2026-12-30 the author said that the lands didn't look good at all and that th
 - **Coming back to the five looks the same as leaving them,** and the flame comes home to light them.
 - **Escape goes home** from every page.
 - **It doesn't lag:** see the measurements above. Everything a place needs is made and drawn once, small and unseen, before anyone goes there.
+
+A fresh review followed, and the ten things it found are fixed.
 
 ## Dreamed up, not agreed yet
 
