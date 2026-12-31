@@ -114,6 +114,31 @@
   }
 }
 
+/* On a phone that lies on its side there is little height, so the lamp stands at the very edge, and makes way for the bar. */
+@media (max-height: 30rem) {
+  .room .lamp {
+    bottom: 0.7rem;
+    height: 2.2rem;
+  }
+  .room .spoken {
+    bottom: 3.5rem;
+    font-size: 1.25rem;
+    transition: translate 0.5s;
+  }
+  :root[data-listening=""] .room .spoken {
+    translate: 0 -3rem;
+  }
+  .room .faces figure {
+    top: 0.4rem;
+  }
+  .room .faces img {
+    height: 60svh;
+  }
+  .room .faces figcaption {
+    display: none;
+  }
+}
+
 /* The page rests while the room is open. The bar fades until it is asked for, but a screen reader still finds it. */
 :root[data-listening] {
   overflow: hidden;
