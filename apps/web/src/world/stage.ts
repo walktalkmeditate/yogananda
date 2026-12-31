@@ -13,6 +13,10 @@ const [FINEST, MOST_POINTS] = [2, 3_500_000];
 /** The hour's own time begins here, so that smoke and clouds are already under way. */
 const OPENING_TIME = 40;
 
+/** How long the place in front is left alone between two things that are made ready behind it. */
+const RESTS_MS = 110;
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
 /** The view on its way: how the place in front lies while it comes, and how the one that was left does. */
 export interface Crossing extends Leaving {
   comes: Drift;
@@ -39,6 +43,10 @@ export class Stage {
   private drawnRatio = 0;
   private measured = new Set<string>();
   private began = performance.now();
+  /** A place that the visitor is waiting for. */
+  private wanted: string | undefined;
+  /** How many places are being made ready just now. Frames are late for that, and drawing less finely wouldn't help. */
+  private preparing = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -47,14 +55,54 @@ export class Stage {
     this.picture = new Picture(canvas);
   }
 
-  /** Puts up a place, and gets the graphics card ready for it. */
-  async add(id: string, world: PlaceWorld): Promise<void> {
-    this.worlds.set(id, world);
-    this.fitWindow();
-    this.measure(id);
-    await world.stand.ready();
-    world.step(this.given.telling(id), this.given.moment(), 0);
-    await this.picture.warm(world.seen());
+  /** Puts up a place, and gets the graphics card ready for it. The first one is shown as soon as it can be, and `warm` sees to the rest of it. */
+  async add(id: string, making: Promise<PlaceWorld>): Promise<void> {
+    this.preparing += 1;
+    try {
+      const world = await making;
+      await world.stand.ready();
+      const isFirst = !this.worlds.size;
+      this.worlds.set(id, world);
+      this.fitWindow();
+      this.measure(id);
+      world.step(this.given.telling(id), this.given.moment(), 0);
+      await (isFirst ? this.picture.build(world.seen()) : this.warm(id));
+    } finally {
+      this.preparing -= 1;
+    }
+  }
+
+  /** Makes ready whatever in a place hasn't been seen yet, a little at a time unless the visitor is waiting for it. */
+  async warm(id: string): Promise<void> {
+    const world = this.worlds.get(id);
+    this.preparing += 1;
+    try {
+      await this.picture.warm(world!.seen(), async () => {
+        if (this.wanted === id) return;
+        await new Promise(requestAnimationFrame);
+        this.preparing -= 1;
+        await pause(RESTS_MS);
+        await this.untilQuiet(id);
+        this.preparing += 1;
+      });
+    } finally {
+      this.preparing -= 1;
+    }
+  }
+
+  /** The visitor waits for this place, so it comes before all others until it is `ready`. */
+  async hurry(id: string, ready: Promise<void>): Promise<void> {
+    this.wanted = id;
+    try {
+      await ready;
+    } finally {
+      this.wanted = undefined;
+    }
+  }
+
+  /** Waits while the view moves, or while another place than this one is wanted. */
+  async untilQuiet(id: string): Promise<void> {
+    while (this.crossing || (this.wanted !== undefined && this.wanted !== id)) await pause(RESTS_MS);
   }
 
   /** Keeps the place in front as it was last drawn, for another to come over it. */
@@ -107,7 +155,7 @@ export class Stage {
     const still = this.given.still();
     if (!still && !room.isDue(now, last)) return false;
     const passed = still ? 0 : Math.min(0.05, (now - last) / 1000);
-    if (!room.rest && !still && !this.crossing) this.detail = this.next(now - last);
+    if (!room.rest && !still && !this.crossing) this.detail = this.next(now - last, this.preparing > 0);
     this.fitWindow();
     air.uTime.value = OPENING_TIME + (still ? 0 : (now - this.began) / 1000);
     const moment = this.given.moment();
@@ -131,7 +179,7 @@ export class Stage {
     uBlooms.value = 0.24 + 0.3 * telling.risen;
     uMelt.value = crossing ? 0 : world.melted;
     this.picture.draw(world.seen(crossing?.comes), crossing);
-    this.canvas.dataset["drawn"] = "";
+    if (!this.picture.isGone) this.canvas.dataset["drawn"] = "";
   }
 
   /** The browser took the graphics card back and has given it again. */

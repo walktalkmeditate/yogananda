@@ -59,3 +59,20 @@ describe("the stories told in a land", () => {
     expect(y).toBeLessThan(0.48);
   });
 });
+
+describe("a lamp let go in Babaji's mountains", () => {
+  const leaning = async (x: number, y: number) => {
+    const { land, now } = await seen("babaji", DESK);
+    const eye = { ...now.eye, x: 0.07, y: now.eye.y + 0.03 };
+    const where = land.landing!({ eye, x, y, kind: "up" })!;
+    return seenFrom(land.lampStands!(now, [{ slot: 0, age: 60, where }])!, eye);
+  };
+  it.each([["a far ridge", 0.55, 0.05], ["the hill in front", 0.6, -0.12]])("stands where it was let go on %s, wherever the eye is", async (_, x, y) => {
+    const stands = await leaning(x, y);
+    expect(stands.x).toBeCloseTo(x, 1.7);
+    expect(stands.y).toBeCloseTo(y, 1.7);
+  });
+  it("is never behind the ledge", async () => {
+    expect((await leaning(0.5, -0.45)).y).toBeGreaterThan(-0.26);
+  });
+});

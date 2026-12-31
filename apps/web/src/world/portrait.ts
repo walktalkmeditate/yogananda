@@ -100,9 +100,25 @@ void main() {
     this.mesh.position.z = 0.003;
   }
 
-  /** Waits until the picture itself has come, and works out which part of it fills the frame. */
+  /** Waits until the picture itself has come, and asks once more for one that didn't. Without it there is still the place, around an empty frame. */
   async ready(): Promise<void> {
-    await this.picture.decode();
+    const { picture } = this;
+    try {
+      await picture.decode().catch(() => {
+        picture.src = picture.currentSrc || picture.src;
+        return picture.decode();
+      });
+      this.take();
+    } catch (error) {
+      console.error(error);
+      this.mesh.visible = false;
+      picture.addEventListener("load", () => this.take(), { once: true });
+    }
+  }
+
+  /** Works out which part of the picture fills the frame. */
+  private take(): void {
+    this.mesh.visible = true;
     const { naturalWidth: wide, naturalHeight: high } = this.picture;
     const [x, y] = wide / high > 1 / TALL ? [(high / TALL) / wide, 1] : [1, (wide * TALL) / high];
     this.mesh.material.uniforms["uShown"]!.value.set(x, y, (1 - x) / 2, (1 - y) / 2);

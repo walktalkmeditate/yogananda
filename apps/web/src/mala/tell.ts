@@ -151,6 +151,10 @@ told.addEventListener("click", (event) => {
 });
 
 addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !story.hidden) {
+    event.preventDefault();
+    return openStory(false);
+  }
   const onButton = event.target instanceof Element && event.target.closest("a, button") !== null;
   const by = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 } as const)[event.key] ?? (!onButton && (event.key === " " || event.key === "Enter") ? 1 : 0);
   if (!by || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;

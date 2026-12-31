@@ -27,6 +27,8 @@ const RIDGES = [
 /** The green hill in front, which stands by itself, and the edge of it against the valley. */
 const HILL_AWAY = 6;
 const CREST = along([[36, 942], [250, 945], [420, 955], [600, 952], [700, 970], [860, 985], [1010, 1022], [1200, 1002], [1476, 1002]]);
+/** The last row of the hill that is seen over the ledge. */
+const LAST_IN_SIGHT = 1040;
 const FIRE = { column: 1075, row: 1030 };
 const BLANKET = { column: 1290, row: 1024 };
 
@@ -149,10 +151,10 @@ export async function makeHimalaya(): Promise<Land> {
       return { fire: { x, y: y + 0.26, z }, blanket: nearby.at(BLANKET.column, BLANKET.row, HILL_AWAY) };
     },
     lampStands: (now, offered) => lamps.standing(offered, now).at(-1),
-    landing({ x, y }): Point | undefined {
-      const onHill = nearby.under(x, y);
-      if (onHill.row > CREST(onHill.column)) return [onHill.column, onHill.row];
-      const { column, row } = placed.under(x, y);
+    landing(touch): Point | undefined {
+      const onHill = nearby.touched(touch, () => HILL_AWAY * 0.99);
+      if (onHill.row > CREST(onHill.column)) return [onHill.column, Math.min(onHill.row, LAST_IN_SIGHT)];
+      const { column, row } = placed.touched(touch, (...at) => away(...at) * 0.985);
       return row > SKYLINE(column) ? [column, Math.min(row, 930)] : undefined;
     },
     touch(at) {

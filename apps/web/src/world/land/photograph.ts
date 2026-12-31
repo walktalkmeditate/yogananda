@@ -3,7 +3,7 @@ import sheets from "../../lands/sheets.json";
 import { air, FIRES } from "../air.ts";
 import shared from "../glsl/air.glsl?raw";
 import look from "../glsl/photo.frag.glsl?raw";
-import type { Spot3 } from "./land.ts";
+import type { Spot3, Touch } from "./land.ts";
 
 export type SheetName = keyof typeof sheets;
 
@@ -69,6 +69,16 @@ export class Placed {
   under(x: number, y: number): { column: number; row: number } {
     const { eye, horizon, scale, column, at } = this.how;
     return { column: column + (x - at) * scale, row: horizon + (eye - y) * scale };
+  }
+
+  /** The same for a touch, by an eye that may have moved: what is near has shifted under it more than what is far. */
+  touched({ eye, x, y }: Touch, away: (column: number, row: number) => number): { column: number; row: number } {
+    let found = this.under(x, y);
+    for (let i = 0; i < 6; i += 1) {
+      const shifted = 1 - this.how.far / away(found.column, found.row);
+      found = this.under(x - eye.x * shifted, y - (eye.y - this.how.eye) * shifted);
+    }
+    return found;
   }
 }
 

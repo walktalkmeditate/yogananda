@@ -346,10 +346,20 @@ function showLook(): void {
 find("[data-smaller]").addEventListener("click", () => setLook({ size: look.size - 1 }));
 find("[data-larger]").addEventListener("click", () => setLook({ size: look.size + 1 }));
 lightPage.addEventListener("click", () => setLook({ light: !look.light }));
+const panel = find<HTMLDetailsElement>("[data-look]");
 addEventListener("pointerdown", ({ target }) => {
-  const panel = find<HTMLDetailsElement>("[data-look]");
   if (!panel.contains(target as Node)) panel.open = false;
 });
+addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key !== "Escape" || !panel.open) return;
+    panel.open = false;
+    event.preventDefault();
+    event.stopPropagation();
+  },
+  { capture: true },
+);
 showLook();
 
 /* ---- Coming to a sentence, and coming back ---- */

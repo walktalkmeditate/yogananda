@@ -87,10 +87,10 @@ function greatArch(half: number, foot: number, spring: number, crown: number): E
 /** The spiritual eye, carved over the altar and asleep until someone sits. */
 export const carvedEye = () =>
   stuff({
-    alsoSurface: `${carving}\n${eyeLight}\nfloat eyeRelief(vec2 p) {
+    also: [carving, eyeLight, `float eyeRelief(vec2 p) {
   float r = length(p);
   return max(exp(-sq((r - 1.0) / 0.11)), max(0.55 * smoothstep(0.03, -0.03, star(p, 0.46)), 0.35 * exp(-sq((r - 0.78) / 0.04))));
-}`,
+}`],
     surface: `
   vec2 p = vOwn.xy * 1.35;
   float e = 0.04;

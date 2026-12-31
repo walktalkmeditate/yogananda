@@ -220,7 +220,7 @@ const ready = (id: string): Promise<void> => {
   if (!stage) return Promise.resolve();
   const known = madeReady.get(id);
   if (known) return known;
-  const making = makePlace(id, document.getElementById(id)!).then((place) => stage!.add(id, place));
+  const making = stage.add(id, makePlace(id, document.getElementById(id)!));
   madeReady.set(id, making);
   /* What didn't load is asked for again the next time. */
   making.catch(() => madeReady.delete(id));
@@ -235,7 +235,7 @@ const journey: Journey = new Journey({
   get stage() {
     return stage;
   },
-  ready,
+  ready: (id) => stage?.hurry(id, ready(id)) ?? Promise.resolve(),
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
   isBusy: () => sitting !== undefined || reading.isOpen || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
@@ -399,7 +399,7 @@ const photograph = altars.get(PLATE)?.section.querySelector<HTMLElement>(".pictu
 if (photograph) {
   const follow = ({ clientX: x, clientY: y }: PointerEvent) => Object.assign(plateHand, { x, y });
   photograph.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || less.matches || !stage) return;
+    if (!event.isPrimary || event.button !== 0 || less.matches || !stage) return;
     const since = (heldAt = performance.now());
     follow(event);
     /* Only a hand that stays has the photograph to itself. A quick one opens its story. */
@@ -408,7 +408,8 @@ if (photograph) {
   photograph.addEventListener("pointermove", (event) => heldAt !== undefined && follow(event));
   let hasAsked = false;
   for (const kind of ["pointerup", "pointercancel"])
-    photograph.addEventListener(kind, () => {
+    addEventListener(kind, () => {
+      if (heldAt === undefined) return;
       hasAsked = isAsking();
       heldAt = undefined;
     });
@@ -572,8 +573,10 @@ async function open(): Promise<void> {
   if (ownDay) openLetter(first);
   await pause(REST_AFTER_FIRST_MS);
   readyTheFlame();
+  await stage?.warm(first.id);
   for (const id of PLACES) {
     if (!altars.has(id) || madeReady.has(id)) continue;
+    await stage?.untilQuiet(id);
     await ready(id).catch((error: unknown) => console.error(error));
     await pause(BETWEEN_PLACES_MS);
   }
@@ -585,7 +588,10 @@ const sizes = new ResizeObserver(() => {
 });
 sizes.observe(find(document, "[data-window]"));
 less.addEventListener("change", refresh);
-canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+canvas.addEventListener("webglcontextlost", (event) => {
+  event.preventDefault();
+  delete canvas.dataset["drawn"];
+});
 canvas.addEventListener("webglcontextrestored", () => {
   stage?.restart();
   refresh();

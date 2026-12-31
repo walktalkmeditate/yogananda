@@ -78,8 +78,7 @@ export function carvedStone(color = STONE): ShaderMaterial {
     framed: true,
     bothSides: true,
     uniforms: { uStone: { value: new Color(color) } },
-    also: "",
-    alsoSurface: `uniform vec3 uStone;\n${carving}`,
+    also: ["uniform vec3 uStone;", carving],
     surface: `
   float s = vUv.x;
   float v = clamp(vUv.y, 0.0, 1.0);
@@ -101,7 +100,7 @@ export function carvedStone(color = STONE): ShaderMaterial {
 export function ledgeStone({ color = STONE, petals = false }: { color?: string; petals?: boolean } = {}): ShaderMaterial {
   return stuff({
     uniforms: { uStone: { value: new Color(color) }, uTall: { value: 1 }, uTop: { value: 0 } },
-    alsoSurface: `uniform vec3 uStone;\nuniform float uTall;\nuniform float uTop;\n${carving}`,
+    also: ["uniform vec3 uStone;", "uniform float uTall;\nuniform float uTop;", carving],
     surface: `
   float grain = grainOf(vAt * 1.6);
   albedo = uStone * (0.3 + 0.95 * grain);

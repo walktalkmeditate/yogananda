@@ -1,23 +1,22 @@
 import { BufferGeometry, Color, LatheGeometry, type ShaderMaterial, Vector2 } from "three";
-import carving from "./glsl/carving.glsl?raw";
-import { stuff } from "./stuff.ts";
+import { type Making, stuff } from "./stuff.ts";
 
 /** Something turned on a wheel, from the points of its outline: how far out, and how high. */
 export const turned = (outline: [out: number, high: number][], around = 40): BufferGeometry =>
   new LatheGeometry(outline.map(([x, y]) => new Vector2(Math.max(x, 0.0001), y)), around);
 
 /** Metal that has been handled for years: bright where it is touched, and darker in the hollows. */
-export const metal = (color = "#d9a44e", gloss = 0.86): ShaderMaterial =>
-  stuff({
-    bothSides: true,
-    uniforms: { uMetal: { value: new Color(color) } },
-    alsoSurface: `uniform vec3 uMetal;\n${carving}`,
-    surface: `
+export const ofMetal = (color = "#d9a44e", gloss = 0.86): Making => ({
+  bothSides: true,
+  uniforms: { uMetal: { value: new Color(color) }, uShines: { value: gloss } },
+  also: ["uniform vec3 uMetal;\nuniform float uShines;"],
+  surface: `
   float worn = noise3(vOwn * 9.0) * 0.6 + noise3(vOwn * 31.0) * 0.4;
   albedo = uMetal * (0.22 + 0.5 * worn);
-  gloss = ${gloss.toFixed(2)} * (0.55 + 0.55 * worn);
+  gloss = uShines * (0.55 + 0.55 * worn);
   n = bumped(n, noise3(vOwn * 70.0), 0.0006);`,
-  });
+});
+export const metal = (color?: string, gloss?: number): ShaderMaterial => stuff(ofMetal(color, gloss));
 
 /** Oil in the bowl of a lamp, which shines. */
 export const oil = (): ShaderMaterial => stuff({ surface: `albedo = vec3(0.3, 0.17, 0.03); gloss = 1.0;` });

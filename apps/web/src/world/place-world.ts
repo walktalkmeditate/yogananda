@@ -9,6 +9,7 @@ import { Loose } from "./loose.ts";
 import type { Seen } from "./picture.ts";
 import { makeSky } from "./sky.ts";
 import type { Stand } from "./stand.ts";
+import { shareShaders } from "./stuff.ts";
 import type { Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
 import { type Drift, type Eye, seenFrom } from "./window-camera.ts";
@@ -50,6 +51,7 @@ export class PlaceWorld {
     this.loose = new Loose({ petal: stand.petal, snow: land.snow ?? false, blaze: land.blaze !== undefined });
     stand.shed = (at, pace) => this.loose.shed(at, pace);
     this.scene.add(makeSky(), land.group, stand.group, this.loose.group, this.fires.mesh);
+    shareShaders(this.scene);
   }
 
   setOut(window: Window): void {

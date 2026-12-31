@@ -54,8 +54,8 @@ export class Journey {
       if (event.key === "ArrowRight") this.step(1);
       else if (event.key === "ArrowLeft") this.step(-1);
     });
-    /* Escape goes home, unless something else is open. That is asked before whatever is open hears of it. */
-    addEventListener("keydown", (event) => event.key === "Escape" && !document.querySelector("dialog[open]") && !this.given.isBusy() && this.home(), { capture: true });
+    /* Escape goes home, unless something else is open. That is asked before whatever is open hears of it, and the way home begins once everything has. */
+    addEventListener("keydown", (event) => event.key === "Escape" && !document.querySelector("dialog[open]") && !this.given.isBusy() && setTimeout(() => this.home()), { capture: true });
     this.swipes();
   }
 

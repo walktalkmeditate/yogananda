@@ -9,6 +9,8 @@ uniform float uDim;
 uniform sampler2D uLeft;
 uniform sampler2D uLeftBloom;
 uniform vec3 uLies;
+/* How brightly it was shown, and how strong its glow was. */
+uniform vec2 uLeftLight;
 uniform vec4 uComing;
 /* How far everything has melted into light, 0 to 1. */
 uniform float uMelt;
@@ -26,6 +28,19 @@ float soft(vec2 p) {
   return mix(mix(grain(i), grain(i + vec2(1.0, 0.0)), f.x), mix(grain(i + vec2(0.0, 1.0)), grain(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+/* How film answers light: slowly in the dark, evenly in the middle, and gently at the top. */
+vec3 film(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+/* The light that film would have to see to show this. */
+vec3 filmedAs(vec3 shown) {
+  vec3 y = pow(clamp(shown, 0.0, 1.0), vec3(2.2));
+  vec3 a = 2.51 - 2.43 * y;
+  vec3 b = 0.03 - 0.59 * y;
+  return (sqrt(b * b + 0.56 * a * y) - b) / (2.0 * a);
+}
+
 /* The picture quivers, falls into grains of light like sugar in water, and becomes a shining sea. It begins around the middle. */
 vec3 melting(float melted) {
   vec2 wide = vec2(uSize.x / uSize.y, 1.0);
@@ -35,7 +50,8 @@ vec3 melting(float melted) {
   float loose = smoothstep(0.15, 0.7, t);
   vec2 warp = vec2(soft(p * 3.1 + vec2(uSeconds * 0.21, 0.0)) + 0.5 * soft(p * 7.0 - uSeconds * 0.3), soft(p * 3.1 + vec2(20.0, uSeconds * 0.17)) + 0.5 * soft(p * 7.0 + 9.0 + uSeconds * 0.27)) - 0.75;
   vec2 at = vUv + quivers * 0.006 * (vec2(soft(vUv * vec2(9.0, 60.0) + uSeconds * vec2(1.0, 6.0)), soft(vUv * vec2(50.0, 9.0) - uSeconds * vec2(5.0, 1.0))) - 0.5) + loose * loose * 0.2 * warp;
-  vec3 c = texture2D(uPicture, clamp(at, 0.002, 0.998)).rgb;
+  vec4 was = texture2D(uPicture, clamp(at, 0.002, 0.998));
+  vec3 c = mix(filmedAs(was.rgb), was.rgb, clamp(was.a, 0.0, 1.0));
   float sea = smoothstep(0.42, 1.0, t);
   vec2 q = p + warp * 0.55;
   float swell = soft(q * vec2(1.7, 3.3) + vec2(uSeconds * 0.06, uSeconds * 0.1)) * 0.62 + soft(q * vec2(4.1, 8.3) - vec2(uSeconds * 0.09, -uSeconds * 0.14)) * 0.38;
@@ -60,11 +76,6 @@ vec3 melting(float melted) {
   return c;
 }
 
-/* How film answers light: slowly in the dark, evenly in the middle, and gently at the top. */
-vec3 film(vec3 x) {
-  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-}
-
 /* Light as film keeps it. A master's picture isn't filmed: it is shown as it is, and only the glow of a flame before it falls over it. */
 vec3 kept(vec4 seen, vec3 glow, float darker) {
   vec3 filmed = pow(film((max(seen.rgb, 0.0) + glow) * darker), vec3(1.0 / 2.2));
@@ -74,16 +85,17 @@ vec3 kept(vec4 seen, vec3 glow, float darker) {
 }
 
 void main() {
-  vec4 here = uMelt > 0.0 ? vec4(melting(uMelt), 1.0) : texture2D(uPicture, vUv);
   vec2 edge = vUv - 0.5;
   edge.x *= min(1.0, uSize.x / uSize.y * 0.8);
   float darker = (1.0 - 0.93 * dot(edge, edge)) * uDim;
-  vec3 c = kept(here, texture2D(uBloom, vUv).rgb * uBlooms, darker);
+  vec3 glow = texture2D(uBloom, vUv).rgb * uBlooms;
+  vec3 c = kept(texture2D(uPicture, vUv), glow, darker);
+  if (uMelt > 0.0) c = mix(c, kept(vec4(melting(uMelt), 1.0), glow, darker), smoothstep(0.0, 0.06, uMelt));
   if (uLies.x > 0.0) {
     vec2 wide = vec2(uSize.x / uSize.y, 1.0);
     vec2 at = (((vUv - 0.5) * wide - uLies.yz) / uLies.x) / wide + 0.5;
     vec2 beyond = max(vec2(0.0), abs(at - 0.5) - 0.5);
-    vec3 before = kept(texture2D(uLeft, at), texture2D(uLeftBloom, at).rgb * 0.24, 1.0 - 0.93 * dot(edge, edge));
+    vec3 before = kept(texture2D(uLeft, at), texture2D(uLeftBloom, at).rgb * uLeftLight.y, (1.0 - 0.93 * dot(edge, edge)) * uLeftLight.x);
     float t;
     if (uComing.y == 0.0) {
       float away = length((vUv - uComing.zw) * wide);

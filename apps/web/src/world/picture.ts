@@ -11,6 +11,7 @@ import {
   PerspectiveCamera,
   type Scene,
   ShaderMaterial,
+  Texture,
   Vector2,
   Vector3,
   Vector4,
@@ -64,6 +65,9 @@ void main() {
 const target = (samples = 0, depth = false) =>
   new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, samples, depthBuffer: depth });
 
+type Drawn = Mesh<BufferGeometry, ShaderMaterial>;
+const isDrawn = (one: Object3D): one is Drawn => "material" in one;
+
 /** What is drawn: a scene, the eye that sees it, and the water in it. */
 export interface Seen {
   scene: Scene;
@@ -93,7 +97,8 @@ export class Picture {
   private whole = target(4, true);
   /** The place that is being left, and its glow. */
   private left: { whole: WebGLRenderTarget; bloom: WebGLRenderTarget } | undefined;
-  private readonly mirror = target(0, true);
+  /** Of the same kind as the whole picture, or every shader would have to be finished twice. */
+  private readonly mirror = target(4, true);
   private readonly downs = Array.from({ length: BLOOMS }, () => target());
   private readonly ups = Array.from({ length: BLOOMS - 1 }, () => target());
   private readonly pane: Mesh<BufferGeometry, ShaderMaterial>;
@@ -110,9 +115,11 @@ export class Picture {
     uLeft: { value: null },
     uLeftBloom: { value: null },
     uLies: { value: new Vector3(0, 0, 0) },
+    uLeftLight: { value: new Vector2(1, 0.24) },
     uComing: { value: new Vector4(0, 0, 0, 0) },
   });
   private wide = 1;
+  private readonly drawnOnce = new Set<string>();
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power", stencil: false, depth: false });
@@ -127,6 +134,11 @@ export class Picture {
 
   private pass(fragmentShader: string, uniforms: Record<string, { value: unknown }>): ShaderMaterial {
     return new ShaderMaterial({ vertexShader: screen, fragmentShader, uniforms, depthTest: false, depthWrite: false });
+  }
+
+  /** Whether the browser has taken the graphics card back. */
+  get isGone(): boolean {
+    return this.renderer.getContext().isContextLost();
   }
 
   /** The window's size in its own pixels, and how many of the screen's to draw for each. */
@@ -179,38 +191,63 @@ export class Picture {
     renderer.render(scene, camera);
   }
 
+  /** Builds all at once what the first drawing of a place needs, and what every drawing ends with. */
+  async build({ scene }: Seen): Promise<void> {
+    const building: Promise<unknown>[] = [];
+    for (const pass of [this.down, this.up, this.last]) {
+      this.pane.material = pass;
+      building.push(this.renderer.compileAsync(this.pane, this.flat));
+    }
+    scene.traverseVisible((one) => isDrawn(one) && building.push(this.renderer.compileAsync(one, this.camera)));
+    await Promise.all(building);
+  }
+
   /**
-   * Gets the graphics card ready for a place before it is first seen: every material of it, those of hidden things too,
-   * and then one small drawing, which sends over its shapes and its pictures.
+   * Gets the graphics card ready for a place before it is seen, and for whatever is hidden in it. A shader is only finished when it is first
+   * drawn, for the very kind of picture it is drawn into. So each thing is drawn once by itself, into a small one like the real one.
+   * `rest` comes in between, so that whatever is in front goes on.
    */
-  async warm(seen: Seen): Promise<void> {
-    const hidden: Object3D[] = [];
-    const show = () =>
-      seen.scene.traverse((one) => {
-        if (one.visible) return;
-        hidden.push(one);
-        one.visible = true;
-      });
-    const hide = () => hidden.splice(0).forEach((one) => (one.visible = false));
-    show();
-    const ready = this.renderer.compileAsync(seen.scene, this.camera);
-    hide();
-    await ready;
-    show();
-    const small = target();
-    this.aim(seen.eye, wholeWindow(this.wide));
-    seen.prepare();
-    this.renderer.setRenderTarget(small);
-    this.renderer.render(seen.scene, this.camera);
-    this.renderer.setRenderTarget(null);
+  async warm({ scene, eye, prepare }: Seen, rest: () => Promise<void>): Promise<void> {
+    const { renderer, camera } = this;
+    const things: Drawn[] = [];
+    scene.traverse((one) => isDrawn(one) && things.push(one));
+    await Promise.all(things.map((thing) => renderer.compileAsync(thing, camera)));
+    const small = target(4, true);
+    for (const thing of things) {
+      const { visible, frustumCulled } = thing;
+      Object.assign(thing, { visible: true, frustumCulled: false });
+      this.aim(eye, wholeWindow(this.wide));
+      prepare();
+      renderer.setRenderTarget(small);
+      renderer.render(thing, camera);
+      renderer.setRenderTarget(null);
+      Object.assign(thing, { visible, frustumCulled });
+      const { fragmentShader, uniforms } = thing.material;
+      const isQuick = this.drawnOnce.has(fragmentShader) && !Object.values(uniforms).some(({ value }) => value instanceof Texture);
+      this.drawnOnce.add(fragmentShader);
+      if (isQuick) continue;
+      await this.caughtUp();
+      await rest();
+    }
     small.dispose();
-    hide();
+  }
+
+  /** Waits until the graphics card has done all that it was asked to, without holding up the page. */
+  private async caughtUp(): Promise<void> {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const asked = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!asked) return;
+    gl.flush();
+    do await new Promise(requestAnimationFrame);
+    while (gl.getSyncParameter(asked, gl.SYNC_STATUS) === gl.UNSIGNALED);
+    gl.deleteSync(asked);
   }
 
   /** Keeps the place just as it was last drawn, to be left behind while another comes over it. */
   hold(): void {
     this.release();
     this.left = { whole: this.whole, bloom: this.ups[0]! };
+    this.last.uniforms["uLeftLight"]!.value.set(this.last.uniforms["uDim"]!.value, this.last.uniforms["uBlooms"]!.value);
     this.whole = target(4, true);
     this.whole.setSize(this.left.whole.width, this.left.whole.height);
     this.ups[0] = target();

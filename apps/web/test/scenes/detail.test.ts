@@ -31,6 +31,27 @@ describe("keepDetail", () => {
     for (let i = 0; i < 300; i += 1) detail = next(i < 20 ? 70 : 16.7);
     expect(detail).toBe(1);
   });
+  it("isn't misled by frames that are late because something else is made ready", () => {
+    const next = keepDetail();
+    let detail = 1;
+    const isLate = (i: number) => i % 60 === 40;
+    for (let i = 0; i < 900; i += 1) detail = next(isLate(i) ? 120 : 8.3, isLate(i));
+    expect(detail).toBe(1);
+  });
+  it("is sharp again some time after whatever slowed the device is over", () => {
+    let nth = 0;
+    expect(play(2400, (detail) => (nth++ < 300 ? 40 * detail : 16.7))).toBe(1);
+  });
+  it("seldom tries again what was too much before", () => {
+    const next = keepDetail();
+    let [detail, late] = [1, 0];
+    for (let i = 0; i < 18_000; i += 1) {
+      const took = 34 * detail;
+      if (took > 24) late += 1;
+      detail = next(took);
+    }
+    expect(late).toBeLessThan(500);
+  });
   it("never drops below half detail", () => {
     expect(play(3000, (detail) => 400 * detail)).toBeGreaterThanOrEqual(0.5);
   });

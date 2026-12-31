@@ -25,7 +25,7 @@ export async function makeCountry(): Promise<Land> {
   float gust = 0.5 + 0.5 * sin(uTime * 0.31 + vPhoto.x * 0.002);
   uv.x += (1.0 - 0.8 * uCalm) * high * (0.0011 * sin(uTime * 0.7 + vPhoto.x * 0.006) + 0.0009 * gust * (noise(vPhoto * 0.05 + vec2(uTime * 1.3, 0.0)) - 0.5));
   uv.y += (1.0 - 0.8 * uCalm) * high * 0.0008 * gust * (noise(vPhoto.yx * 0.06 + vec2(uTime * 1.1, 9.0)) - 0.5);`;
-  const far = { away: valleyAway, steps: [24, 24] as [number, number], order: 1, surface: "albedo = mix(albedo, pow(albedo, vec3(1.5)) * vec3(1.15, 1.3, 1.5), smoothstep(720.0, 600.0, vPhoto.y));" };
+  const far = { away: valleyAway, steps: [24, 24] as [number, number], order: 1, surface: "albedo = mix(albedo, pow(albedo, vec3(1.5)) * vec3(1.15, 1.3, 1.5), smoothstep(720.0, 600.0, vPhoto.y)); n = normalize(mix(vec3(0.0, 0.0, 1.0), vec3(0.0, 0.8, 0.6), smoothstep(560.0, 1000.0, vPhoto.y)));" };
   const [snows, trees, leftward, rightward] = await Promise.all([
     Sheet.of("valley-snows", far),
     Sheet.of("valley-trees", { away: () => TREES_AWAY, moves: wind, order: 4 }),
@@ -59,7 +59,9 @@ export async function makeCountry(): Promise<Land> {
       placed = new Placed({ eye, far, horizon: HORIZON, scale, column: MIDDLE, at: 0 });
       photograph.place(placed);
       village.place(placed);
-      ([[high, 110, 628, 0.15], [low, 34, 800, 0.26]] as const).forEach(([bank, off, row, tall]) => {
+      ([[high, 628, 0.15], [low, 800, 0.26]] as const).forEach(([bank, row, tall]) => {
+        /* It stands before all the ground that it covers, or the ground would cut it off along a straight line. */
+        const off = 0.96 * valleyAway(MIDDLE, row + (tall / 2) * scale);
         const { x, y, z } = placed.at(MIDDLE, row, off);
         bank.position.set(x, y, z);
         bank.scale.set((Math.max(wide, 1) + 0.5) * (off / far), tall * (off / far), 1);

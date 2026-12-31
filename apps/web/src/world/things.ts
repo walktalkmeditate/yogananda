@@ -11,14 +11,14 @@ import {
   Mesh,
   PlaneGeometry,
   Quaternion,
-  type ShaderMaterial,
+  ShaderMaterial,
   SphereGeometry,
   TorusGeometry,
   Vector3,
 } from "three";
-import { metal, turned } from "./brass.ts";
+import { ofMetal, turned } from "./brass.ts";
 import eyeLight from "./glsl/eye.glsl?raw";
-import { stuff } from "./stuff.ts";
+import { type Making, stuff } from "./stuff.ts";
 
 /** How a thing is just now: how far it has stirred, how near a hand is, and how far it has been opened, each 0 to 1. */
 export interface Mood {
@@ -41,29 +41,31 @@ class Warmth {
   readonly near = { value: 0 };
   readonly made: ShaderMaterial[] = [];
 
-  of(surface: string, more: Omit<Parameters<typeof stuff>[0], "surface"> = {}): ShaderMaterial {
+  of(surface: string, more: Omit<Making, "surface"> = {}): ShaderMaterial {
     const material = stuff({
       ...more,
       uniforms: { uNear: this.near, ...more.uniforms },
-      alsoSurface: `uniform float uNear;\n${more.alsoSurface ?? ""}`,
+      also: ["uniform float uNear;", ...(more.also ?? [])],
       surface: `${surface}\n  glows += albedo * mix(FIRE, CORE, 0.6) * uNear * (0.12 + 0.75 * pow(clamp(dot(n, normalize(vec3(-0.35, 0.8, 0.5))), 0.0, 1.0), 1.6)) * mix(0.5, 0.85, uLamps);`,
     });
     this.made.push(material);
     return material;
   }
 
-  brass(color = "#d9a44e", gloss = 0.86): ShaderMaterial {
-    const base = metal(color, gloss);
-    base.uniforms["uNear"] = this.near;
-    base.fragmentShader = base.fragmentShader.replace("vec3 c = shade(", "glows += albedo * mix(FIRE, CORE, 0.6) * uNear * (0.1 + 0.8 * pow(clamp(dot(n, normalize(vec3(-0.35, 0.8, 0.5))), 0.0, 1.0), 2.0));\n  vec3 c = shade(").replace("void main() {", "uniform float uNear;\nvoid main() {");
-    return base;
+  brass(color?: string, gloss?: number): ShaderMaterial {
+    const { surface, ...more } = ofMetal(color, gloss);
+    return this.of(surface, more);
   }
 }
 
 /** The dark a thing leaves where it stands. */
 const footShadow = (wide: number, deep: number): Mesh => {
-  const shade = stuff({ clear: true, surface: "" });
-  shade.fragmentShader = `varying vec2 vUv;\nvoid main() { float r = length((vUv - 0.5) * 2.0); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.72 * smoothstep(1.0, 0.1, r)); }`;
+  const shade = new ShaderMaterial({
+    vertexShader: `varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv;\nvoid main() { float r = length((vUv - 0.5) * 2.0); gl_FragColor = vec4(0.0, 0.0, 0.0, 0.72 * smoothstep(1.0, 0.1, r)); }`,
+    transparent: true,
+    depthWrite: false,
+  });
   const mesh = new Mesh(new PlaneGeometry(wide, deep).rotateX(-Math.PI / 2), shade);
   mesh.position.set(0, 0.004, deep * 0.08);
   mesh.renderOrder = 1;
@@ -329,7 +331,7 @@ export class Chest implements Thing {
   albedo *= 1.0 - 0.55 * line;
   gloss = 0.3;`);
     const brass = this.warmth.brass();
-    const inside = this.warmth.of("albedo = vec3(0.3, 0.1, 0.05); glows += mix(FIRE, CORE, 0.4) * uInside * 1.6;", { uniforms: { uInside: this.glow }, alsoSurface: "uniform float uInside;" });
+    const inside = this.warmth.of("albedo = vec3(0.3, 0.1, 0.05); glows += mix(FIRE, CORE, 0.4) * uInside * 1.6;", { uniforms: { uInside: this.glow }, also: ["uniform float uInside;"] });
     const [wide, tall, deep] = [0.84, 0.3, 0.54];
     const body = new Mesh(new BoxGeometry(wide, tall, deep), wood);
     body.position.y = tall / 2 + 0.03;
@@ -444,7 +446,7 @@ export class Mirror implements Thing {
   float s = star(p, 0.2);
   float ring = exp(-sq((length(p) - 0.78) / 0.035));
   glows += (vec3(0.75, 0.86, 1.0) * (smoothstep(0.02, -0.02, s) + 0.35 * exp(-max(s, 0.0) * 9.0)) + FIRE * ring * 0.8 + vec3(0.03, 0.08, 0.36) * smoothstep(0.75, 0.0, length(p))) * uStar;`,
-      { uniforms: { uStar: this.star }, alsoSurface: `uniform float uStar;\n${eyeLight}` },
+      { uniforms: { uStar: this.star }, also: ["uniform float uStar;", eyeLight] },
     );
     const rim = new Mesh(new TorusGeometry(0.33, 0.036, 14, 56), brass);
     const face = new Mesh(new CircleGeometry(0.32, 48), glass);
