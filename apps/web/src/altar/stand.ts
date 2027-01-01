@@ -3,7 +3,7 @@ import { rename } from "../icons/names.ts";
 import { room } from "../scenes/room.ts";
 import { StaysAwake } from "./awake.ts";
 import { keep, recall } from "./keep.ts";
-import { sidewaysOf, turnScreen, upright } from "./sideways.ts";
+import { LIES, sidewaysOf, turnScreen, upright } from "./sideways.ts";
 
 /** A phone lying on its side, as it stands in a holder. */
 const ON_ITS_SIDE = matchMedia("(orientation: landscape) and (max-height: 34rem) and (pointer: coarse)");
@@ -118,6 +118,7 @@ export function letItStand(page: Page): void {
   };
 
   const turnIt = async () => {
+    keep(LIES, !hasTurned);
     if (IS_IN_FRAME) return window.parent.location.replace(location.pathname);
     if (hasTurned) return leave();
     if (!(await turnScreen(document, window.screen.orientation))) return location.assign(sidewaysOf(location.pathname));

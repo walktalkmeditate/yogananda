@@ -4,6 +4,7 @@ import type { Content } from "@yogananda/content";
 import { BEGINS_AT_HOUR, BURNS_FOR_MS, type Line } from "@yogananda/core";
 import Icon from "../icons/Icon.astro";
 import { json, spokenLines } from "../line/spoken.ts";
+import { layDown, UPRIGHT } from "../altar/sideways.ts";
 import { showLastLook } from "./last-look.ts";
 import Letter from "./Letter.astro";
 import Story from "./Story.astro";
@@ -21,6 +22,13 @@ const { content, lines, day, here } = Astro.props;
 /** Runs before anything is painted. Pictures that wait longer than this for their altar come without it. */
 const PATIENCE_MS = 1300;
 const first = `const root = document.documentElement;
+if ((${layDown.toString()})({
+  recall: (key) => localStorage.getItem(key),
+  isUpright: matchMedia("${UPRIGHT}").matches,
+  isInFrame: window.parent !== window,
+  path: location.pathname,
+  go: (address) => location.replace(address),
+})) root.style.visibility = "hidden";
 ${here ? `(${showLastLook.toString()})(${JSON.stringify(here)}, {
   recall: (key) => localStorage.getItem(key),
   now: new Date(),

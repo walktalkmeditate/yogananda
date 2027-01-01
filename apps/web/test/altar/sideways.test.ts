@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "vitest";
-import { altarIn, sidewaysOf, turnScreen, uprightBox } from "../../src/altar/sideways.ts";
+import { altarIn, layDown, sidewaysOf, turnScreen, uprightBox } from "../../src/altar/sideways.ts";
 
 /** A phone's browser, and what it did, in order. */
 class Phone {
@@ -87,4 +87,44 @@ test("nothing but an altar stands in the frame, least of all the frame itself", 
 test("where something stands on a page is found again once the page lies on its side", () => {
   /* In a room 800 wide and 400 high, 100 from the left, 250 from the top, 50 wide and 30 high. */
   expect(uprightBox({ left: 120, right: 150, top: 100, bottom: 150 }, 400)).toEqual({ left: 100, right: 150, top: 250, bottom: 280 });
+});
+
+interface Comes {
+  kept?: string | null;
+  isUpright?: boolean;
+  isInFrame?: boolean;
+  path?: string;
+}
+/** Where someone is taken who comes to an altar, if they are taken anywhere. */
+function taken({ kept = "true", isUpright = true, isInFrame = false, path = "/babaji/" }: Comes = {}): string | undefined {
+  let to: string | undefined;
+  layDown({ recall: () => kept, isUpright, isInFrame, path, go: (address) => (to = address) });
+  return to;
+}
+
+test("an altar lies on its side again for someone who left it so", () => {
+  expect(taken()).toBe("/sideways/#/babaji/");
+});
+
+test("an altar stands for someone who never turned it", () => {
+  expect(taken({ kept: null })).toBeUndefined();
+});
+
+test("an altar stands again once they have stood it up", () => {
+  expect(taken({ kept: "false" })).toBeUndefined();
+});
+
+test("a phone that is held on its side already needs no turning", () => {
+  expect(taken({ isUpright: false })).toBeUndefined();
+});
+
+test("an altar that lies on its side already isn't laid down twice", () => {
+  expect(taken({ isInFrame: true })).toBeUndefined();
+});
+
+test("a phone that keeps nothing still shows the altar", () => {
+  const refuses = () => {
+    throw new DOMException("no", "SecurityError");
+  };
+  expect(() => layDown({ recall: refuses, isUpright: true, isInFrame: false, path: "/", go: () => undefined })).not.toThrow();
 });
