@@ -58,6 +58,15 @@ const here = new URL(Astro.url.pathname, Astro.site);
     {data.length > 0 && <script is:inline type="application/ld+json" set:html={json({ "@context": "https://schema.org", "@graph": data })} />}
     {needs.map((file) => <link rel="preload" as="fetch" crossorigin="anonymous" href={file} />)}
     <title>{title}</title>
+    {/* `async`, so that no altar ever waits for it. What comes after the # says which sentence somebody opened, and that is nobody's business. */}
+    <script
+      is:inline
+      async
+      src="https://analytics.walktalkmeditate.org/script.js"
+      data-website-id="4c73eff2-946b-4a2f-990b-6b70704b568a"
+      data-domains="yogananda.app"
+      data-exclude-search="true"
+      data-exclude-hash="true"></script>
   </head>
   <body>
     <slot />
