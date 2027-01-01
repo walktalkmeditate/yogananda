@@ -326,6 +326,18 @@
   height: calc(var(--thing) * 1.24);
   padding: 0 max(1vw, calc(50vw - var(--c) * 3.4)) calc(var(--thing) * 0.1);
 }
+/* A name is no wider than the column its thing stands in. */
+.things .name {
+  width: max-content;
+  max-width: calc(var(--thing) * 1.22);
+  line-height: 1.15;
+  text-wrap: balance;
+  white-space: normal;
+}
+/* To the right of the lamp the columns are wider. */
+.things > :nth-last-child(-n + 4) .name {
+  max-width: calc(var(--thing) * 1.5);
+}
 .things .stick {
   cursor: ns-resize;
 }
@@ -442,7 +454,9 @@
 }
 .behind .name {
   bottom: 0.9rem;
+  width: max-content;
   max-width: 90%;
+  text-wrap: balance;
   white-space: normal;
 }
 .spots {
@@ -611,6 +625,29 @@
   visibility: hidden;
 }
 
+/* A phone on its side. */
+@media (min-aspect-ratio: 4/5) and (max-height: 34rem) {
+  :is(.name, .spot span, .beside span) {
+    padding: 0.15rem 0.35rem 0.1rem;
+    font-size: 0.8125rem;
+  }
+  .things .name {
+    padding-inline: 0.3rem;
+    font-size: 0.75rem;
+  }
+  .corner .colophon {
+    top: calc(100% + 0.6rem);
+    font-size: 0.9375rem;
+  }
+  .one .thing .name {
+    width: max-content;
+    max-width: 7rem;
+    line-height: 1.15;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
+
 @media (max-aspect-ratio: 4/5) {
   .five {
     --c: min(30vw, 14.6svh);
@@ -673,10 +710,10 @@
     --thing: min(33vw, 17svh);
   }
   /* There is no room above for each name, so each lies over its own thing. */
-  :is(.things, .one .thing) .name {
+  :is(.things, .things > :nth-last-child(-n + 4), .one .thing) .name {
     bottom: 0.2rem;
-    width: min-content;
-    max-width: 5.4rem;
+    width: max-content;
+    max-width: max(5.4rem, 19vw);
     padding-inline: 0.45rem;
     line-height: 1.1;
     white-space: normal;

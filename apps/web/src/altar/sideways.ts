@@ -7,7 +7,8 @@ interface Turning {
 type Box = Record<"left" | "right" | "top" | "bottom", number>;
 
 /** A phone or a tablet that is held upright. Many people keep theirs from ever turning. */
-export const upright = (): MediaQueryList => matchMedia("(orientation: portrait) and (pointer: coarse)");
+export const UPRIGHT = "(orientation: portrait) and (pointer: coarse)";
+export const upright = (): MediaQueryList => matchMedia(UPRIGHT);
 
 let turning: Promise<boolean> | undefined;
 /** Turns the screen itself, and says whether it did. Asked again on the way, it goes on with the one turn, because a second would break off the first. */
@@ -33,6 +34,30 @@ const ALTARS: string[] = PLACES.map((place) => (place === "altar" ? "/" : `/${pl
 const A_DAY = /^\/day\/\d\d-\d\d\/$/;
 
 export const sidewaysOf = (path: string): string => `${SIDEWAYS}#${path}`;
+
+/** Where it is kept that someone wants their altars on their side: see keep.ts. */
+export const LIES = "sideways";
+
+interface Comes {
+  recall(key: string): string | null;
+  isUpright: boolean;
+  isInFrame: boolean;
+  path: string;
+  go(address: string): void;
+}
+/**
+ * Lays an altar on its side for someone who left one so, before anything of it is seen, and says whether it does.
+ * The page has this function in it word for word, so it can't use anything from outside itself.
+ */
+export function layDown({ recall, isUpright, isInFrame, path, go }: Comes): boolean {
+  try {
+    if (!isUpright || isInFrame || recall("altar.sideways") !== "true") return false;
+    go(`/sideways/#${path}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** Which page stands in the frame. Only an altar may. */
 export function altarIn(hash: string): string {

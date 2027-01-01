@@ -24,6 +24,7 @@ import { FINGER, placeGlints } from "./glints.ts";
 import { Journey } from "./journey.ts";
 import { keepLook } from "./keep-look.ts";
 import { Reading } from "./letter.ts";
+import { layNames } from "./names.ts";
 import { moved, stillness } from "./stillness.ts";
 
 /** How quickly the room dims around a flame that is lifted before the five, and how slowly it comes back, in seconds. */
@@ -603,7 +604,11 @@ addEventListener("keydown", (event) => event.key === "Escape" && rise(false));
 
 /* What everything is. */
 const names = find<HTMLButtonElement>(document, "button[data-names]");
-names.addEventListener("click", () => names.setAttribute("aria-pressed", String(root.toggleAttribute("data-names"))));
+const keepNamesApart = () => layNames(here().section, stage?.crossing !== undefined);
+names.addEventListener("click", () => {
+  names.setAttribute("aria-pressed", String(root.toggleAttribute("data-names")));
+  keepNamesApart();
+});
 
 /* The day goes on while the page is open. */
 let altarsDay = altarDay(new Date());
@@ -677,6 +682,7 @@ const frame = (now: number) => {
   const words = worldOf(here())?.land.says?.();
   if (words) here().say(words);
   glint();
+  keepNamesApart();
   drawnAt = now;
   room.breathe(now);
   flower?.draw();
@@ -687,6 +693,7 @@ function drawStill(): void {
     stage?.step(now, now);
     rememberLook(now);
     glint();
+    keepNamesApart();
     flower?.settle();
   });
 }
