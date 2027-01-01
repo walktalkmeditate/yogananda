@@ -1,6 +1,6 @@
 # What comes back from sitting, and the cosmos within: plan
 
-**Status:** part 1 is live since 2027-01-01, not yet tried on a real phone. Part 2 is a sketch that the author can play with (2027-01-01), with a year they can hear. Nothing of it is on the site. Asked for by the author on 2027-01-01, on the way to yoga: small things on the altar for whoever has sat long or often, "very subtle so you really have to look", as an offering of devotion to the masters. They approved all of the gifts and all five ideas for the sky the same day ("i love those ideas. let's do them all"), and asked for more of "the grand cosmic scale of it all" and "the divineness within".
+**Status:** part 1 is live since 2027-01-01, not yet tried on a real phone. Part 2 is built (2027-01-01), after the author played with a sketch of it and heard four songs ("i love both. great work!"). Asked for by the author on 2027-01-01, on the way to yoga: small things on the altar for whoever has sat long or often, "very subtle so you really have to look", as an offering of devotion to the masters. They approved all of the gifts and all five ideas for the sky the same day ("i love those ideas. let's do them all"), and asked for more of "the grand cosmic scale of it all" and "the divineness within".
 
 ## Part 1: what comes back
 
@@ -27,9 +27,21 @@ The book doesn't give 33 minutes a meaning. It is the author's number, and the c
 
 ## Part 2: the sky
 
-Agreed: a year can be heard, the star can be entered, a comet comes for whoever comes back, light gathers where somebody sits often, and the sitting that brought a gift shines. The author has still to say yes to how the first two are done:
+Agreed: a year can be heard, the star can be entered, a comet comes for whoever comes back, light gathers where somebody sits often, and the sitting that brought a gift shines. How it is done:
 
-- **One way, out and in.** Chapter 14: "The entire cosmos, gently luminous, like a city seen afar at night, glimmered within the infinitude of my being", and "I cognized the center of the empyrean as a point of intuitive perception in my heart." Two fingers go from an arc to the year, to all the years, to the real galaxies at their measured places, to the "mellow radiance" at the edge, which turns out to be the outline of somebody who sits. In the heart is a point of light. The way has no end and no seam: the star in the eye at the middle of a year is, from near, that same person. So going out leads from a year to whoever holds it, to the star that they are, and to the year around it again.
-- **A year as a raga.** Chapter 15 gives each of the six basic ragas its hour and its season. So the hour and the season of a sitting choose its melody, its length how far that climbs, and the altar where it was sat the instrument. Days without one are silence. The same sky always sounds the same. The author hears a sample before it is live.
-- **The galaxies are real.** The sketch uses 43,138 from the 2MASS Redshift Survey (Huchra et al. 2012), which covers the whole sky. Its terms ask that its files aren't passed on. So for the site either its keepers say yes, or the Sloan survey takes its place. That one is in the public domain, but sees only a part of the sky.
-- **Where its light is now.** A sitting can say how far light has come since.
+- **One way, out and in.** Chapter 14: "The entire cosmos, gently luminous, like a city seen afar at night, glimmered within the infinitude of my being", and "I cognized the center of the empyrean as a point of intuitive perception in my heart." Two fingers, a wheel or the arrow keys go from an arc to the year, to all the years, to the real galaxies at their measured places, to the "mellow radiance" at the edge, which turns out to be the outline of somebody who sits. In the heart is a point of light. The way has no end and no seam: the star in the eye at the middle of a year is, from near, that same person. A touch on the middle goes in to the next of them, and the spiral goes all the way round by itself in a minute.
+- **A year as a raga.** Chapter 15 gives each of the six basic ragas its hour and its season. So the hour and the season of a sitting choose its melody, its length how far that climbs, and the altar where it was sat the instrument. Days without one are silence. The same sky always sounds the same. It is played live in the browser on 27 recorded notes and a drone (CC0), and only when somebody touches the sign for it.
+- **The galaxies are real.** 45,000 of them from NASA/IPAC's NED Local Volume Sample, with its citation on the about page. The sketch used the 2MASS Redshift Survey, whose terms ask that its files aren't passed on.
+- **Where its light is now.** A sitting says how far light has come since.
+- **A gift leads to its sitting.** What lies on the altar says its line when it is touched. Touched again while it stirs, it opens the sky at the sitting that brought it.
+
+| Where | What is in it |
+|---|---|
+| `apps/web/src/sky/worlds.ts`, `way.ts`, `view.ts`, `under.ts` | How large each world is in the next, where the eye is, and what a touch means |
+| `apps/web/src/sky/heavens.ts`, `programs.ts`, `ribbons.ts`, `person.ts` | The drawing, in WebGL 2 without a library |
+| `apps/web/src/sky/plain.ts` | The year on paper, where there is no graphics card |
+| `packages/core/src/raga.ts` | The melody of a sitting and of a year |
+| `apps/web/src/sound/played.ts`, `song.ts` | Which recordings play it, and the playing |
+| `tools/galaxies/`, `tools/chants/notes.py` | Where the galaxies and the notes come from |
+
+Still to do: try both on a real iPhone, with its ring switch set to silent as well.
