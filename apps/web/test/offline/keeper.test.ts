@@ -40,7 +40,7 @@ const ask = async (address: string): Promise<Response> => {
   return pathname in site ? new Response(site[pathname]) : new Response("not here", { status: 404 });
 };
 
-/** A browser with the worker in it, for one version of the site. */
+/** A browser with the worker in it, for one version of the site. Of the pages it keeps, only the altar opens at once. */
 function browser(version: string, needs: string[]) {
   const heard: Record<string, (event: unknown) => void> = {};
   const scope = {
@@ -51,7 +51,7 @@ function browser(version: string, needs: string[]) {
     registration: { waiting: null as object | null },
     clients: { claim: async () => undefined },
   };
-  keepTheAltar(scope as unknown as Parameters<typeof keepTheAltar>[0], { version, needs });
+  keepTheAltar(scope as unknown as Parameters<typeof keepTheAltar>[0], { version, needs, atOnce: ["/"] });
   const happen = async (name: string, more: object = {}) => {
     const until: Promise<unknown>[] = [];
     let answer: Promise<Response> | undefined;
@@ -121,6 +121,16 @@ test("the altar opens at once, without waiting for the network", async () => {
   network = "slow";
   vi.useFakeTimers();
   expect(await phone.get("/")).toBe("the altar");
+});
+
+test("a page of words that is kept with the altar is today's if there is a signal", async () => {
+  site["/book/"] = "a plain list";
+  const phone = browser("1", ["/", "/book/"]);
+  await phone.start();
+  site["/book/"] = "a pillar of lamps";
+  expect(await phone.get("/book/")).toBe("a pillar of lamps");
+  network = "down";
+  expect(await phone.get("/book/")).toBe("a plain list");
 });
 
 test("the altar comes from the network once a newer version of it is waiting", async () => {

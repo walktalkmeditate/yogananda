@@ -6,8 +6,9 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { BELL } from "../sound/bell.ts";
 import { whatTheyNeed } from "./needs.ts";
 
+const ALTARS = PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`));
 /** What opens with no signal after one visit to the altar. */
-const PAGES = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
+const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
 const ASKED_FOR = ["/signs.json", "/favicon.svg", BELL];
 const IS_TEXT = /\.(?:css|js)$/;
@@ -27,7 +28,7 @@ export function offline(): AstroIntegration {
         const needs = [...PAGES, ...askedFor, ...whatTheyNeed(pages, files).map((name) => `/_astro/${name}`)];
         const keeper = (await readFile(new URL("./keeper.js", import.meta.url), "utf8")).replace("export function", "function");
         const version = createHash("sha256").update([keeper, ...needs, ...pages, ...asked].join("\n")).digest("hex").slice(0, 12);
-        await writeFile(inside("/sw.js"), `${keeper}\nkeepTheAltar(self, ${JSON.stringify({ version, needs })});\n`);
+        await writeFile(inside("/sw.js"), `${keeper}\nkeepTheAltar(self, ${JSON.stringify({ version, needs, atOnce: ALTARS })});\n`);
         logger.info(`${needs.length} files open with no signal`);
       },
     },

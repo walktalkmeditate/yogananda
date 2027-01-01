@@ -13,9 +13,9 @@ const KEPT = "/kept";
  * copies this file into the service worker as it is, so it can't import anything.
  *
  * @param {ServiceWorkerGlobalScope} here
- * @param {{ version: string, needs: string[] }} altar
+ * @param {{ version: string, needs: string[], atOnce: string[] }} altar `atOnce` are the pages that never wait for the network.
  */
-export function keepTheAltar(here, { version, needs }) {
+export function keepTheAltar(here, { version, needs, atOnce }) {
   const { caches } = here;
   const ours = `altar-${version}`;
 
@@ -48,9 +48,9 @@ export function keepTheAltar(here, { version, needs }) {
 
   /** @param {FetchEvent} event @param {string} path */
   const page = async (event, path) => {
-    /* The altars were kept together with all of their files, so they open at once. Once a newer version is here, and only waits for the last page of this one to close, the network has the newer page. */
+    /* The altars were kept together with all of their files, so they open at once. Any other page would show a visitor the one from before the site changed. Once a newer version is here, and only waits for the last page of this one to close, the network has the newer page. */
     const isLatest = !here.registration.waiting;
-    const whole = isLatest && needs.includes(path) && (await (await caches.open(ours)).match(path));
+    const whole = isLatest && atOnce.includes(path) && (await (await caches.open(ours)).match(path));
     if (whole) return whole;
     const asked = here.fetch(event.request);
     const kept = await caches.match(path);
