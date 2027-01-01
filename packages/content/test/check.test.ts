@@ -28,6 +28,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   chants: [],
   journey: [],
   way: {},
+  faces: [],
   ...more,
 });
 
@@ -297,5 +298,17 @@ describe("the places on the map", () => {
   it("say a sentence of a chapter that happens there", () => {
     expect(problems([gorakhpur, { ...bareilly, says: gorakhpur.says }])).toEqual(["On the map, bareilly: aoay.1946.ch01.b1.u1 is in a chapter that happens elsewhere"]);
     expect(problems([gorakhpur, { ...bareilly, says: "aoay.1946.ch09.b1.u1" }])).toEqual(["On the map, bareilly: there is no sentence aoay.1946.ch09.b1.u1"]);
+  });
+});
+
+describe("the faces beside the chapters", () => {
+  const picture: Picture = { file: "atsix.jpg", before: "aoay.1946.ch01.b1", alt: "A boy" };
+  const problems = (faces: Content["faces"]) => check(content({}, { sentences: { book: { "aoay.1946.ch01.b1.u1": "One.", "aoay.1946.ch02.b1.u1": "Two." } }, lines: [], pictures: [picture], faces }));
+  it("are masters, pictures of the book, or places with their name", () => {
+    expect(problems([{ chapter: 1, seen: "atsix" }, { chapter: 2, seen: "street", says: "Calcutta" }])).toEqual([]);
+    expect(problems([{ chapter: 1, seen: "nessie" }, { chapter: 2, seen: "street" }])).toEqual(["The face of chapter 1: there is no picture of nessie", "The face of chapter 2: say where street is"]);
+  });
+  it("are there for every chapter, one for each", () => {
+    expect(problems([{ chapter: 1, seen: "atsix" }, { chapter: 1, seen: "lahiri" }])).toEqual(["The face of chapter 1: it has two", "Chapter 2 has no face"]);
   });
 });

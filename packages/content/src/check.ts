@@ -48,6 +48,15 @@ export interface Picture {
   alt: string;
 }
 
+/** Who or what comes out of the dark beside a chapter on the book's first page. */
+export interface Face {
+  chapter: number;
+  /** A master, one of the 1946 pictures, or a place. */
+  seen: string;
+  /** What a place is called. */
+  says?: string;
+}
+
 /** A small drawing a reader can take as their own. Touching it opens the sentence where its story is, or the day whose line it's from. */
 export interface Sign {
   id: string;
@@ -99,6 +108,7 @@ export interface Content {
   /** Where the book happens, and the way it goes. */
   journey: Stop[];
   way: Way;
+  faces: Face[];
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -240,6 +250,23 @@ function checkJourney({ journey, way, sentences }: Content): string[] {
   ];
 }
 
+function checkFaces({ faces, masters, pictures, sentences }: Content): string[] {
+  const chapters = [...new Set(Object.values(sentences).flatMap((source) => Object.keys(source).flatMap((id) => placeIn(id)?.chapter ?? [])))];
+  const people = [...masters.map(({ id }) => id), ...pictures.map(({ file }) => file.replace(/\.jpg$/, ""))];
+  const places: string[] = [...LANDS];
+  return [
+    ...faces.flatMap(({ chapter, seen, says }, i) => {
+      const problems: string[] = [];
+      if (!chapters.includes(chapter)) problems.push("the book has no such chapter");
+      if (faces.findIndex((other) => other.chapter === chapter) !== i) problems.push("it has two");
+      if (!people.includes(seen) && !places.includes(seen)) problems.push(`there is no picture of ${seen}`);
+      if (!people.includes(seen) && places.includes(seen) && !says) problems.push(`say where ${seen} is`);
+      return problems.map((problem) => `The face of chapter ${chapter}: ${problem}`);
+    }),
+    ...(faces.length ? chapters.filter((chapter) => !faces.some((one) => one.chapter === chapter)).map((chapter) => `Chapter ${chapter} has no face`) : []),
+  ];
+}
+
 function checkChants({ chants }: Content): string[] {
   const all = chants.flatMap((group) => group.chants);
   return [...new Set(all.filter((id, i) => all.indexOf(id) !== i))].map((id) => `The chant ${id} is listed twice`);
@@ -296,6 +323,7 @@ export function check(content: Content, options: { release?: boolean } = {}): st
     ...checkScenes(content),
     ...checkChants(content),
     ...checkJourney(content),
+    ...checkFaces(content),
     ...(options.release ? checkRelease(content) : []),
   ];
 }

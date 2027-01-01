@@ -1,205 +1,91 @@
 ---
 import { loadBook, loadContent } from "@yogananda/content";
+import { onItsOwn, plainWords } from "@yogananda/core";
 import { bookData } from "../../about/data.ts";
 import { aboutBook } from "../../about/words.ts";
-import { recordingOf } from "../../book/chapter.ts";
+import { pageOf, recordingOf } from "../../book/chapter.ts";
+import "../../book/index.css";
 import Deed from "../../controls/Deed.astro";
 import Page from "../../layouts/Page.astro";
 import Ways from "../../layouts/Ways.astro";
+import { faceNamed, placeNamed } from "../../listen/faces.ts";
 
-const { sources, saints } = loadContent();
+const { sources, saints, faces, journey, way } = loadContent();
 const { title, author } = sources["aoay-1946"]!;
-const chapters = loadBook().map((chapter) => ({
-  ...chapter,
-  heard: recordingOf(chapter) !== undefined,
-  saint: saints.find((saint) => saint.chapter === chapter.number)?.name,
-}));
+const book = loadBook();
+/** Twice as wide as they are shown, for a fine screen. */
+const [FACE, PLACE] = [760, 900];
+
+const chapters = book.map((chapter) => {
+  const recording = recordingOf(chapter);
+  const place = journey.find(({ id }) => id === way[chapter.number]![0])!;
+  return {
+    ...chapter,
+    minutes: recording && Math.round(recording.seconds / 60),
+    /* One chapter happens in no place. */
+    place: place.at && place.name,
+    saint: saints.find((saint) => saint.chapter === chapter.number)?.name,
+    face: faces.find((face) => face.chapter === chapter.number)!,
+  };
+});
+/** Whoever wrote it is seen first. */
+const AUTHOR = "yogananda";
+const shown = [{ seen: AUTHOR, says: undefined }, ...chapters.map(({ face }) => face)].filter(({ seen }, i, all) => all.findIndex((other) => other.seen === seen) === i);
+const figures = await Promise.all(shown.map(({ seen, says }) => (says ? placeNamed(seen, says, PLACE) : faceNamed(seen, FACE))));
+const heard = chapters.filter(({ minutes }) => minutes !== undefined).length;
+const last = book.at(-1)!.blocks.at(-1)!.units.at(-1)!;
 ---
 
-<Page {...aboutBook(chapters.length, chapters.filter(({ heard }) => heard).length)} card="book" pictured={`Yogananda’s altar by the Pacific, and the words ${title}`} kind="book" data={bookData(chapters)}>
+<Page {...aboutBook(chapters.length, heard)} card="book" pictured={`Yogananda’s altar by the Pacific, and the words ${title}`} kind="book" data={bookData(chapters)}>
+  <script is:inline>
+    document.documentElement.dataset.pillar = "";
+  </script>
+  <div class="dark" aria-hidden="true">
+    <canvas data-night></canvas>
+    <div class="stands" data-stands></div>
+  </div>
+  <div class="faces" aria-hidden="true" data-faces>
+    {
+      figures.map(({ id, name, picture, kind }) => (
+        <figure data-face={id} data-kind={kind} style={`--shape: ${picture.width / picture.height}`}>
+          <img {...(id === AUTHOR ? { src: picture.src } : { "data-src": picture.src })} width={picture.width} height={picture.height} alt="" />
+          <figcaption>{name}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
   <Ways here="book" altar />
-  <header>
-    <h1>{title}</h1>
-    <p>{author}, as it was first printed in 1946</p>
-    <Deed icon="book" first href="/book/1/" data-go-on>Begin the first chapter</Deed>
-    <Deed icon="map" href="/book/map/">See where it happens</Deed>
-  </header>
+  <div class="index">
+    <header>
+      <h1>{title}</h1>
+      <p>{author}, as it was first printed in 1946</p>
+      <Deed icon="book" first href="/book/1/" data-go-on>Begin the first chapter</Deed>
+      <Deed icon="map" href="/book/map/">See where it happens</Deed>
+    </header>
 
-  <main>
-    <ol class="pillar">
-      {
-        chapters.map(({ number, title, saint, heard }, i) => (
-          <li id={`chapter-${number}`} style={`--n: ${i}`} class:list={{ ledge: saint }}>
-            {saint && <canvas data-lamp={number} aria-hidden="true" />}
-            <a href={`/book/${number}/`}>
-              <span class="number">{number}</span>
-              <span class="title"><b class="wick bare">{title}</b></span>
-              {saint && <span class="saint" data-of={number}>A lamp for {saint}</span>}
-              {heard && <span class="heard" data-heard={number}>Read aloud</span>}
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-  </main>
+    <main>
+      <ol>
+        {
+          chapters.map(({ number, title, place, minutes, saint, face }) => (
+            <li id={`chapter-${number}`} data-chapter={number} data-seen={face.seen}>
+              <a href={`/book/${number}/`}>
+                <span class="number">{number}</span>
+                <span class="title"><b class="wick bare">{title}</b><span class="unseen" data-is-finished hidden>, finished</span></span>
+                <span class="more">
+                  {[place, minutes && `${minutes} minutes aloud`].filter(Boolean).join(", ")}<span data-is-kept hidden>, kept here</span>
+                </span>
+                {saint && <span class="saint" data-of={number} hidden>You lit a lamp for {saint}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="last"><a class="wick bare" href={pageOf(last.id)}>{onItsOwn(plainWords(last.text))}</a></p>
+    </main>
+  </div>
+  <script type="application/json" data-saints set:html={JSON.stringify(saints.map(({ chapter }) => chapter))} />
 </Page>
 
 <script>
-  import "../../book/pillar.ts";
+  import "../../book/first-page.ts";
 </script>
-
-<style>
-  :global(body) {
-    min-height: 100svh;
-    background: linear-gradient(#0f0f0f, #242322 26rem, #161514 70rem);
-  }
-  header {
-    max-width: 58rem;
-    margin: 0 auto;
-    padding: 6rem 1.25rem 3rem;
-    padding-left: calc(1.25rem + var(--shaft) + var(--gap) + 2.1rem);
-  }
-  header,
-  main {
-    --shaft: clamp(2.6rem, 9vw, 6.5rem);
-    --gap: clamp(3.25rem, 9vw, 6rem);
-  }
-  @media (max-width: 30rem) {
-    header {
-      padding-left: 1.25rem;
-    }
-  }
-  h1 {
-    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
-    font-weight: 500;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-  header p {
-    margin-top: 0.5rem;
-    font-size: 1.125rem;
-    line-height: 1.45;
-    color: var(--stone-ink-quiet);
-  }
-  /* The words of both begin on one edge. */
-  header :global(.deed) {
-    display: flex;
-    gap: 1.15rem;
-    width: fit-content;
-  }
-  header :global(.deed.first) {
-    margin-top: 0.9rem;
-  }
-  main {
-    max-width: 58rem;
-    margin: 0 auto;
-    padding: 0 1.25rem 5rem;
-  }
-
-  /* A deepastambha, the pillar of lamps that stands before a temple. Each chapter is one of its courses. */
-  .pillar {
-    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.5 -.55'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    /* It tapers toward the top. */
-    --wide: calc(var(--shaft) * (0.74 + 0.26 * var(--n) / 47));
-    position: relative;
-    min-height: 4.25rem;
-    padding-left: calc(var(--shaft) + var(--gap));
-    scroll-margin-top: 35svh;
-  }
-  li::before,
-  li::after {
-    content: "";
-    position: absolute;
-    left: calc(var(--shaft) / 2);
-    translate: -50%;
-  }
-  li::before {
-    inset-block: 0;
-    width: var(--wide);
-    background:
-      linear-gradient(rgb(0 0 0 / 0.55), transparent 28% 82%, rgb(0 0 0 / 0.4)),
-      var(--grain),
-      linear-gradient(90deg, #191716, #423c37 24%, #6b625a 52%, #4b443e 76%, #1c1a18);
-  }
-  li::after {
-    bottom: 0;
-    width: calc(var(--wide) + 0.9rem);
-    height: 0.6rem;
-    background:
-      linear-gradient(rgb(255 236 206 / 0.16), transparent 35%, rgb(0 0 0 / 0.55)),
-      linear-gradient(90deg, #1b1917, #57504a 26%, #877c71 54%, #5b534c 78%, #1e1c1a);
-    border-radius: 0.2rem;
-  }
-  li:first-child::before {
-    border-radius: 45% 45% 0 0 / 2.2rem 2.2rem 0 0;
-  }
-  li:last-child::after {
-    width: calc(var(--wide) + 2.6rem);
-    height: 1.1rem;
-  }
-  /* A saint's course reaches out, to hold a lamp. */
-  .ledge {
-    min-height: 5.75rem;
-  }
-  .ledge::after {
-    left: calc(var(--shaft) / 2 - var(--wide) / 2 - 0.45rem);
-    width: calc(var(--shaft) / 2 + var(--wide) / 2 + var(--gap) * 0.72);
-    translate: 0;
-    border-radius: 0.2rem 0.5rem 0.5rem 0.2rem;
-    background:
-      linear-gradient(rgb(255 236 206 / 0.16), transparent 35%, rgb(0 0 0 / 0.55)),
-      linear-gradient(90deg, #1b1917, #57504a 18%, #877c71 40%, #6d645b 70%, #4a433d);
-  }
-  canvas {
-    position: absolute;
-    z-index: 1;
-    bottom: calc(0.6rem - 19px);
-    left: calc(var(--shaft) + var(--gap) * 0.3);
-    width: 108px;
-    height: 92px;
-    translate: -50%;
-    pointer-events: none;
-  }
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-  li a {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: 2.1rem 1fr;
-    align-content: end;
-    min-height: inherit;
-    padding: 0.5rem 0 0.35rem;
-  }
-  .number {
-    padding-top: 0.1rem;
-    font-size: 1.0625rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--stone-ink-quiet);
-  }
-  .title {
-    font-size: 1.25rem;
-    line-height: 1.3;
-    text-wrap: pretty;
-  }
-  b {
-    font-weight: 400;
-  }
-  .saint,
-  .heard {
-    grid-column: 2;
-    color: var(--stone-ink-quiet);
-  }
-  .saint[data-lit] {
-    color: var(--flame);
-  }
-  li:target .title {
-    color: #ffe6a6;
-  }
-</style>

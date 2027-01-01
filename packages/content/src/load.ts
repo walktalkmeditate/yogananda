@@ -72,6 +72,7 @@ export function load(root: string): Content {
     pictures: readYaml(join(content, "pictures.yaml")),
     scenes: scenesIn(join(content, "scenes")),
     chants: readYaml(join(content, "chants.yaml")),
+    faces: readYaml(join(content, "faces.yaml")),
     ...journeyIn(join(content, "journey.yaml")),
     signs: readYaml<Omit<Sign, "drawing">[]>(join(content, "signs.yaml")).map((sign) => ({ ...sign, drawing: drawingOf(content, sign.id) })),
   };

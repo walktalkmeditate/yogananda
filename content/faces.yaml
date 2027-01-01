@@ -1,0 +1,51 @@
+# Who or what comes out of the dark beside each chapter on the book's first page. `seen` is a master, one of the 1946
+# pictures (pictures.yaml), or a place of the listening room (scenes/README.md). Nobody is shown as someone else: where a
+# chapter's people have no picture, it is a place it goes to. A place needs its name in `says`.
+- { chapter: 1, seen: atsix }
+- { chapter: 2, seen: mother }
+- { chapter: 3, seen: pranabananda }
+- { chapter: 4, seen: ananta }
+- { chapter: 5, seen: uma }
+- { chapter: 6, seen: street, says: "Harrison Road, Calcutta" }
+- { chapter: 7, seen: badhuri }
+- { chapter: 8, seen: bose }
+- { chapter: 9, seen: mmahasaya }
+- { chapter: 10, seen: sri-yukteswar }
+- { chapter: 11, seen: friends }
+- { chapter: 12, seen: yukteswar }
+- { chapter: 13, seen: village, says: "A village in Bengal" }
+- { chapter: 14, seen: sri-yukteswar }
+- { chapter: 15, seen: puri }
+- { chapter: 16, seen: sri-yukteswar }
+- { chapter: 17, seen: sri-yukteswar }
+- { chapter: 18, seen: serampore }
+- { chapter: 19, seen: sri-yukteswar }
+- { chapter: 20, seen: father1 }
+- { chapter: 21, seen: srinagar, says: "Srinagar, Kashmir" }
+- { chapter: 22, seen: math }
+- { chapter: 23, seen: sri-yukteswar }
+- { chapter: 24, seen: yogananda }
+- { chapter: 25, seen: sisters }
+- { chapter: 26, seen: lahiri-mahasaya }
+- { chapter: 27, seen: ranchi }
+- { chapter: 28, seen: kashi }
+- { chapter: 29, seen: tagore }
+- { chapter: 30, seen: ships, says: "Ships on the Hooghly, Calcutta" }
+- { chapter: 31, seen: lahiri-mahasaya }
+- { chapter: 32, seen: lahiri }
+- { chapter: 33, seen: babaji }
+- { chapter: 34, seen: cave }
+- { chapter: 35, seen: lahiri-mahasaya }
+- { chapter: 36, seen: babaji }
+- { chapter: 37, seen: congress }
+- { chapter: 38, seen: burbank }
+- { chapter: 39, seen: neumann }
+- { chapter: 40, seen: gurus }
+- { chapter: 41, seen: south, says: "The temple gate at Srirangam, South India" }
+- { chapter: 42, seen: festival }
+- { chapter: 43, seen: sri-yukteswar }
+- { chapter: 44, seen: gandhi }
+- { chapter: 45, seen: amoyima }
+- { chapter: 46, seen: giribala }
+- { chapter: 47, seen: dickinson }
+- { chapter: 48, seen: encinitas }

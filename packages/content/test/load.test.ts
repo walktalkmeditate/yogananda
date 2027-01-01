@@ -20,6 +20,7 @@ const files = {
   "content/saints.yaml": "[]\n",
   "content/pictures.yaml": "[]\n",
   "content/chants.yaml": "[]\n",
+  "content/faces.yaml": "[]\n",
   "content/journey.yaml": "places: []\nway: {}\n",
   "content/signs.yaml": "- id: kites\n  name: Kites\n- id: owl\n  name: Owl\n",
   "content/signs/kites.svg": "<svg/>\n",
