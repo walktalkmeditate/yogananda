@@ -44,3 +44,4 @@ export * from "./storm.ts";
 export * from "./sun.ts";
 export * from "./tending.ts";
 export * from "./zones.ts";
+export * from "./tilting.ts";

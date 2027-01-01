@@ -25,3 +25,8 @@ __pycache__/
 
 # Never published: the book's text, photographs, voice recordings
 /private/
+
+# The apps' own projects are written by hand from here on. The site inside them isn't.
+!/apps/phone/ios/
+!/apps/phone/android/
+/apps/phone/www/

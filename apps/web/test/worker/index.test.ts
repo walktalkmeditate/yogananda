@@ -25,3 +25,9 @@ it("says nothing about what went wrong, and keeps it for the author", async () =
   expect([answer.status, await answer.text()]).toEqual([500, "Internal error"]);
   expect(kept).toHaveBeenCalledWith("yogananda worker error", expect.objectContaining({ message: "the shelf fell down" }));
 });
+
+it("lets the apps hear a recording, and read nothing else", async () => {
+  const shelf = files(() => new Response("here"));
+  expect((await ask("/voice/01-01.json", shelf)).headers.get("Access-Control-Allow-Origin")).toBe("*");
+  expect((await ask("/saved/", shelf)).headers.get("Access-Control-Allow-Origin")).toBeNull();
+});

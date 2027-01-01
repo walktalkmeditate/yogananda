@@ -1,6 +1,7 @@
 import { type Chant, inwardAt, type SungLine, sungAt } from "@yogananda/core";
 import { BELL } from "../sound/bell.ts";
 import type { voice } from "../line/voice.ts";
+import { heardAt } from "../sound/from.ts";
 
 /** What a chant needs of the page's one voice. */
 export type Sounding = Pick<typeof voice, "saying" | "finished" | "broken" | "time" | "level" | "onChange" | "say" | "hush">;
@@ -62,7 +63,7 @@ export class Chanting {
   async begin(id: string, minutes: number): Promise<boolean> {
     this.stop();
     const address = `/voice/chant-${id}.mp3`;
-    const told = fetch(`/voice/chant-${id}.json`)
+    const told = fetch(heardAt(`/voice/chant-${id}.json`))
       .then((found) => (found.ok ? (found.json() as Promise<Chant>) : undefined))
       .catch(() => undefined);
     const [sounds, chant] = await Promise.all([this.voice.say(address), told]);

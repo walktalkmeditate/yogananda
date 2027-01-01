@@ -1,0 +1,11 @@
+{
+  "appId": "app.yogananda.altar",
+  "appName": "Altar",
+  "webDir": "www",
+  "backgroundColor": "#141413",
+  "loggingBehavior": "debug",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
+}

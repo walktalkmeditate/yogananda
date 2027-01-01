@@ -1,4 +1,4 @@
-import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -15,6 +15,7 @@ import { ChantSheet } from "../chants/sheet.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
+import { phoneHere } from "../phone/phone.ts";
 import { room } from "../scenes/room.ts";
 import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
@@ -451,7 +452,14 @@ const looks = () => {
   const { hand } = room;
   return hand ? { x: (hand.x / innerWidth) * 2 - 1, y: 1 - (hand.y / innerHeight) * 2 } : { x: 0, y: 0 };
 };
-const moment = () => ({ hour: hour(), month: today().getMonth() + 1, still: still(), looks: looks() });
+/* In an app the altar is a window that somebody turns in their hand, and the flames feel it. */
+const tilting = new Tilting();
+phoneHere()?.onMove(({ pushed, seconds, ...turned }) => {
+  if (less.matches) return;
+  tilting.turned(turned, seconds);
+  room.carry(pushed, seconds);
+});
+const moment = () => ({ hour: hour(), month: today().getMonth() + 1, still: still(), looks: looks(), turned: tilting.eye });
 
 /* Going from place to place. The flame goes along. */
 const madeReady = new Map<string, Promise<void>>();

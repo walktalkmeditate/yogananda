@@ -16,8 +16,10 @@ import { type Drift, type Eye, type MoonSeen, seenFrom, towardMoon } from "./win
 
 /** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
 const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
-/** How far the eye moves with a hand or as the phone is tilted, and how slowly it follows. */
+/** How far the eye moves with a hand, and how slowly it follows. */
 const LOOKS = { across: 0.07, up: 0.035, follows: 0.9 };
+/** How far it goes as far as somebody turns their phone. That is their own head's way around a lamp, so the eye is there at once. */
+const TURNS = { across: 0.2, up: 0.1 };
 /** The eye is never quite still, so there is depth without a hand. */
 const DRIFTS = { across: 0.012, up: 0.005 };
 
@@ -37,8 +39,9 @@ export interface Moment {
   hour: number;
   month: number;
   still: number;
-  /** Where the visitor looks from, -1 to 1 across and up: a pointer, or the tilt of a phone. */
+  /** Where the visitor looks from, -1 to 1 across and up: a pointer, and the phone that they turn in their hand. */
   looks: { x: number; y: number };
+  turned?: { x: number; y: number };
 }
 
 /** A place as it is drawn: its altar, the land behind it, and all that is loose in its air. */
@@ -82,7 +85,8 @@ export class PlaceWorld {
   }
 
   get now(): Eye {
-    return { ...this.base, x: this.base.x + this.lean.x, y: this.base.y + this.lean.y };
+    const { x, y } = this.moment.turned ?? { x: 0, y: 0 };
+    return { ...this.base, x: this.base.x + this.lean.x + x * TURNS.across, y: this.base.y + this.lean.y + y * TURNS.up };
   }
 
   step(telling: Telling, moment: Moment, passed: number): void {

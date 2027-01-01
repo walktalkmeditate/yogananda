@@ -5,8 +5,8 @@ const AN_HOUR_S = 3600;
 /** A flame that has burned for some while, so that nothing happens to it at the same moment of every visit. */
 export const aFlame = (seed: number, wisps?: number): Flame => new Flame(natureOf(seed, wisps), Math.random() * AN_HOUR_S);
 
-/** How much of the page's own movement the air feels when it is scrolled. */
-const SCROLL_DRAFT = 0.16;
+/** How much of the page's own movement the air feels when it is scrolled, and how much when the phone is moved. */
+const [SCROLL_DRAFT, CARRY_DRAFT, MOST_DRAFT] = [0.16, 0.05, 0.05];
 
 interface Move {
   from: Point;
@@ -21,6 +21,8 @@ export interface Hand {
   pace: number;
   at: number;
 }
+
+const atMost = (draft: number): number => Math.max(-MOST_DRAFT, Math.min(MOST_DRAFT, draft));
 
 /** The air in the window, shared by everything on the page, and the hand that moves it. */
 class Room {
@@ -43,6 +45,7 @@ class Room {
   private moves: Move[] = [];
   private breathedAt = 0;
   private scrolledTo = scrollY;
+  private carried = { x: 0, y: 0 };
 
   constructor() {
     const follow = (x: number, y: number, now: number) => {
@@ -86,10 +89,19 @@ class Room {
     this.moves = [];
     const scrolled = (scrollY - this.scrolledTo) / this.high;
     this.scrolledTo = scrollY;
-    if (scrolled) this.air.push(0, Math.max(-0.05, Math.min(0.05, -scrolled * SCROLL_DRAFT)));
+    if (scrolled) this.air.push(0, atMost(-scrolled * SCROLL_DRAFT));
+    const { x, y } = this.carried;
+    if (x || y) this.air.push(atMost(-x * CARRY_DRAFT), atMost(y * CARRY_DRAFT));
+    this.carried = { x: 0, y: 0 };
     this.air.calm = this.calm;
     const steps = Math.max(1, Math.min(3, Math.round(seconds * 60)));
     for (let i = 0; i < steps; i += 1) this.air.step(seconds / steps);
+  }
+
+  /** The phone is pushed somewhere, across and up, in meters a second and second again. Its air stays behind, and so the flames lean. */
+  carry({ x, y }: { x: number; y: number }, seconds: number): void {
+    this.carried.x += x * seconds;
+    this.carried.y += y * seconds;
   }
 
   /** The air as felt by something drawn from a corner that sits at this place in the window. */
