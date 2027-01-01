@@ -30,7 +30,7 @@
 
 # "Walking her dawns": the sun comes up in the colors of a garden.
 - { from: b34.u1, seen: nobody, place: california, hour: 53.4, color: 1, over: 1 }
-- { from: b34.u2, hour: 55, over: 15 }
+- { from: b34.u2, hour: 55, over: 10 }
 - { from: b35.u1, hour: 57, over: 36 }
 
 # His letter.
