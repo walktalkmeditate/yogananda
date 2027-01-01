@@ -213,12 +213,14 @@
 :root:not([data-mapped]) .sea {
   padding: 5rem 1.25rem 3rem;
 }
-:root:not([data-mapped]) :is(.night canvas, .towns, .turns, .sea::before) {
+:root:not([data-mapped]) :is(.night canvas, .towns, .turns),
+:root:not([data-mapped]) .sea::before {
   display: none;
 }
 :root:not([data-mapped]) .sea [data-words] {
   position: static;
   margin-bottom: 2.2rem;
+  scroll-margin-top: 1.5rem;
   opacity: 1;
   visibility: visible;
 }

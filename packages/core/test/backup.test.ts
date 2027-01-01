@@ -10,9 +10,9 @@ describe("a backup file", () => {
     const kept: Kept = { saves: [saved("One.", 5)], saints: [3, 7], finished: [1, 3, 7], place: { at: "aoay.1946.ch12.b1.u1", on: 9 } };
     expect(readBackup(backup(kept, 10))).toEqual(kept);
   });
-  it("is read without finished chapters if it was made before they were kept", () => {
+  it("tells that a chapter is finished by its saint's lamp, if it was made before that was kept", () => {
     const { finished: _, ...before } = JSON.parse(backup({ ...nothing, saints: [3] }, 1)) as Record<string, unknown>;
-    expect(readBackup(JSON.stringify(before))).toEqual({ saves: [], saints: [3], finished: [] });
+    expect(readBackup(JSON.stringify(before))).toEqual({ saves: [], saints: [3], finished: [3] });
   });
   it("refuses a file that is something else", () => {
     expect([readBackup("not json"), readBackup("[]"), readBackup("{}"), readBackup("null")]).toEqual([undefined, undefined, undefined, undefined]);
@@ -40,7 +40,7 @@ describe("a backup file", () => {
   });
   it("leaves out a lamp or a place that is damaged", () => {
     const file = { ...(JSON.parse(backup(nothing, 1)) as object), saints: [3, "x", 3.5], place: { at: 7 } };
-    expect(readBackup(JSON.stringify(file))).toEqual({ saves: [], saints: [3], finished: [] });
+    expect(readBackup(JSON.stringify(file))).toEqual({ saves: [], saints: [3], finished: [3] });
   });
 });
 

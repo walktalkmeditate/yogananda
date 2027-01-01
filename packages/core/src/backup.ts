@@ -76,7 +76,8 @@ export function readBackup(file: string): Kept | undefined {
   return {
     saves: Array.isArray(saves) ? saves.filter(isSave).map(withItsNote) : [],
     saints: chaptersIn(saints),
-    finished: chaptersIn(finished),
+    /* Whoever lit a saint's lamp has read their chapter. */
+    finished: [...new Set([...chaptersIn(finished), ...chaptersIn(saints)])],
     ...(isPlace(place) && { place }),
   };
 }

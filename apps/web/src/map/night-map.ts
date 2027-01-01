@@ -46,6 +46,8 @@ export class NightMap {
   private readonly hand = { x: 0, y: 0, toX: 0, toY: 0 };
   private began = performance.now();
   private drawnAt = performance.now();
+  /** Whether the ground shows the light of the lamps as they burn now. */
+  private isLit = false;
 
   private constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -64,6 +66,10 @@ export class NightMap {
       if (pointerType === "mouse") [this.hand.toX, this.hand.toY] = [(clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1];
     }, { passive: true });
     new ResizeObserver(() => this.fit()).observe(canvas);
+    canvas.addEventListener("webglcontextrestored", () => {
+      this.isLit = false;
+      this.draw(performance.now());
+    });
   }
 
   /** `burns` says how much of each lamp burns to begin with. */
@@ -125,19 +131,23 @@ export class NightMap {
     const fire = this.fires[i]!;
     fire.to = burns;
     fire.pace = (burns - fire.burns) / CATCHES_S;
-    if (this.given.still()) fire.burns = burns;
+    if (!this.given.still()) return;
+    fire.burns = burns;
+    this.isLit = false;
+    this.draw(performance.now());
   }
 
   private burn(seconds: number): void {
-    let isNew = seconds === 0 || this.given.still();
     this.fires.forEach((fire, i) => {
       if (fire.burns !== fire.to) {
         fire.burns = fire.pace > 0 ? Math.min(fire.to, fire.burns + fire.pace * seconds) : Math.max(fire.to, fire.burns + fire.pace * seconds);
-        isNew = true;
+        this.isLit = false;
       }
       this.lamps.burn(i, fire.burns, i === this.chosen ? 1 : 0);
     });
-    if (isNew) this.ground.lightBy(this.where.flatMap((one, i) => (one.kind === "here" ? [{ at: one.at, strength: this.fires[i]!.burns }] : [])));
+    if (this.isLit) return;
+    this.isLit = true;
+    this.ground.lightBy(this.where.flatMap((one, i) => (one.kind === "here" ? [{ at: one.at, strength: this.fires[i]!.burns }] : [])));
   }
 
   private look(now: number, seconds: number): Camera {

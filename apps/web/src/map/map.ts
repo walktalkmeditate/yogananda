@@ -73,7 +73,9 @@ function lampNear(x: number, y: number, reach: number): number | undefined {
 }
 canvas.addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
   if (pointerType !== "mouse") return;
+  const before = near;
   near = lampNear(clientX, clientY, REACH.mouse);
+  if (near !== before) placeTowns(lamps);
   canvas.toggleAttribute("data-near", near !== undefined);
 });
 canvas.addEventListener("click", (event) => {
@@ -82,6 +84,9 @@ canvas.addEventListener("click", (event) => {
 });
 
 /* ---- Going to a place ---- */
+
+/** Where nothing can be drawn, the page is a list, and its links go where links go. */
+const isMapped = (): boolean => "mapped" in root.dataset;
 
 const at = (i: number): string => `#${stops[(i + stops.length) % stops.length]!.id}`;
 
@@ -96,16 +101,17 @@ function show(): void {
     find<HTMLAnchorElement>("[data-next]").href = at(chosen + 1);
   }
   towns.forEach((town, k) => town.toggleAttribute("data-chosen", k === chosen));
+  if (!isMapped()) return;
   scrollTo(0, 0);
   measure();
   map?.choose(chosen);
 }
 addEventListener("hashchange", () => {
   show();
-  if (chosen !== undefined) sections[chosen]!.querySelector("h2")!.focus({ preventScroll: true });
+  if (isMapped() && chosen !== undefined) sections[chosen]!.querySelector("h2")!.focus({ preventScroll: true });
 });
 addEventListener("keydown", (event) => {
-  if (chosen === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!isMapped() || chosen === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") {
     event.preventDefault();
     history.pushState(null, "", location.pathname);
@@ -160,6 +166,8 @@ async function open(): Promise<void> {
   } catch (error) {
     console.error(error);
     delete root.dataset["mapped"];
+    if (chosen !== undefined) sections[chosen]!.scrollIntoView();
+    return;
   }
   new ResizeObserver(measure).observe(sea);
   addEventListener("resize", measure);
