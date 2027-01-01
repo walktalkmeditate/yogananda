@@ -278,14 +278,14 @@ class Berries implements Thing {
   }
 }
 
-/** Whose picture each lies before, where: on the step beside his lamp, at the foot of his picture, or in his garland, and how large it is. In widths of the picture, from the middle of it. */
+/** Whose picture each lies before, where: on the step beside his lamp, at the foot of his picture, or in his garland, and how large it is. In widths of the picture, from the middle of it. His lamp is carried by whoever touches it, so they lie clear of it. */
 const SET: Record<Exclude<PrasadName, "mustard">, { by: string; on: "step" | "foot" | "garland"; x: number; z: number; size: number }> = {
-  grain: { by: "babaji", on: "step", x: 0.185, z: 0.118, size: 0.042 },
+  grain: { by: "babaji", on: "step", x: 0.25, z: 0.139, size: 0.042 },
   ring: { by: "jesus", on: "foot", x: -0.27, z: 0.036, size: 0.07 },
   sprig: { by: "jesus", on: "foot", x: 0.29, z: 0.036, size: 0.21 },
   oil: { by: "lahiri-mahasaya", on: "step", x: -0.285, z: 0.062, size: 0.16 },
   kites: { by: "yogananda", on: "garland", x: -0.545, z: 0.03, size: 0.135 },
-  berry: { by: "sri-yukteswar", on: "step", x: 0.19, z: 0.122, size: 0.062 },
+  berry: { by: "sri-yukteswar", on: "step", x: 0.255, z: 0.139, size: 0.062 },
 };
 /** How high up a picture its garland is tied, as a share of its height. */
 const TIED = 0.6;

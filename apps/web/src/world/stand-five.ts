@@ -1,5 +1,5 @@
 import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
-import { Group, type Mesh } from "three";
+import { Group, type Mesh, Vector3 } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, EYE, LAMPS_AT } from "./altar-stone.ts";
 import { garlandOn, wornOn, wreathOn } from "./dress.ts";
@@ -92,6 +92,7 @@ export class StandOfFive implements Stand {
   /** What has come back from sitting here. */
   private readonly blessed: Blessed;
   private readonly lotus: Mesh;
+  private readonly place = new Vector3();
 
   constructor(
     private readonly section: HTMLElement,
@@ -284,7 +285,7 @@ export class StandOfFive implements Stand {
     const { eye } = this;
     this.stone.shrines.forEach((shrine, i) => (shrine.shine = (telling.lit[i] ?? 0) * Math.max(i === telling.speaks ? 1 : 0.42, telling.awake, telling.open)));
     const living = (name: string, { group }: Thing) => {
-      const { x, y } = seenFrom(group.position, eye);
+      const { x, y } = seenFrom(group.getWorldPosition(this.place), eye);
       return this.alive.at(name, x + this.wide / 2, 0.5 - y, passed);
     };
     for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name), living(name, thing));

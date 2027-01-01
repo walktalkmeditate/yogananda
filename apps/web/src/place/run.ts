@@ -158,9 +158,9 @@ blessings.forEach((thing, name) =>
 const laidAt = new Map<PrasadName, string>();
 /** Lays a place to touch over each of them, wherever it lies now. */
 const layBlessings = () => {
-  const stand = worldOf(five!)?.stand;
-  if (!(stand instanceof StandOfFive)) return;
-  const seen = stand.prasad();
+  const stand = five && worldOf(five)?.stand;
+  /* Without the graphics card there is nothing to touch. */
+  const seen = stand instanceof StandOfFive ? stand.prasad() : new Map<PrasadName, { x: number; y: number }>();
   blessings.forEach((thing, name) => {
     const at = seen.get(name);
     const laid = at ? `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)` : "";
