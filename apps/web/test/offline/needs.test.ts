@@ -21,3 +21,8 @@ test("a page doesn't need what it only brings when someone comes to it", () => {
   const files = new Map([["face.1.webp", ""], ["mother.1.webp", ""]]);
   expect(whatTheyNeed(['<img src="/_astro/face.1.webp"><img data-src="/_astro/mother.1.webp">'], files)).toEqual(["face.1.webp"]);
 });
+
+test("leaves out the notes of songs, which are kept once somebody has heard them", () => {
+  const files = new Map([["sky.1.js", "flute-69.1.mp3 galaxies.1.bin"], ["flute-69.1.mp3", ""], ["galaxies.1.bin", ""]]);
+  expect(whatTheyNeed(['<script src="/_astro/sky.1.js">'], files)).toEqual(["galaxies.1.bin", "sky.1.js"]);
+});
