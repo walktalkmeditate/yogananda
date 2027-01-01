@@ -82,7 +82,7 @@
 # An old woman comes to the hermitage by the sea, on an evening in March.
 - { from: b100.u1, place: sea, seen: puri, hour: 17.4, over: 1 }
 - { from: b100.u3, seen: nobody }
-- { from: b101.u1, hour: 18, over: 50 }
+- { from: b101.u1, hour: 18, over: 41 }
 - { from: b104.u3, seen: sri-yukteswar }
 - { from: b106.u1, seen: nobody }
 
