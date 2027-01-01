@@ -46,8 +46,11 @@ export class Regain {
   }
 }
 
-/** Sees to it that a page is whole again whenever somebody comes back to it. Most have nothing to lose by beginning again. */
-export function regain(some: Partial<Pick<Given, "isGone" | "mayBeginAgain" | "goOn">> = {}): void {
+/**
+ * Sees to it that a page is whole again whenever somebody comes back to it. Most have nothing to lose by beginning again.
+ * One that had says so by calling what this returns, once it hasn't any more.
+ */
+export function regain(some: Partial<Pick<Given, "isGone" | "mayBeginAgain" | "goOn">> = {}): () => void {
   const key = BEGUN + location.pathname;
   const page = new Regain({
     isGone: () => false,
@@ -82,4 +85,5 @@ export function regain(some: Partial<Pick<Given, "isGone" | "mayBeginAgain" | "g
   addEventListener("webglcontextlost", () => (page.lost(), lookIn(LOOKS_MS)), { capture: true });
   addEventListener("pageshow", () => lookIn(LOOKS_MS));
   document.addEventListener("visibilitychange", () => lookIn(LOOKS_MS));
+  return () => lookIn(LOOKS_MS);
 }

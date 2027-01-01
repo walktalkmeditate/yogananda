@@ -10,6 +10,8 @@ Plays chants from the printed notes of *Ananda Chants*, on recorded instruments.
 4. `PY samples.py private/chants/samples` fetches the instruments (all CC0).
 5. `PY make.py SCORES SAMPLES private/chants/made [ID...]` plays them. `ID.mp3` is the chant, `ID.behind.mp3` the same for playing quietly behind the book, and `ID.json` has when each word is sung.
 
+`PY notes.py private/chants/samples apps/web/src/sound/notes` cuts the few notes of the same instruments with which the site plays the songs of somebody's sittings (`apps/web/src/sound/played.ts`), and their drone. Those are in the repo.
+
 A chant goes inward in three stages (`perform.py`): together, softer, and within, where the tune is silent and only the words go by. `timed` in a score keeps a player's own timing.
 
 The length of a beat was measured from devotees' recordings, not guessed: they sing faster than the notes look.

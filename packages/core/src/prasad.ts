@@ -31,7 +31,9 @@ export interface Prasad {
 
 /** In minutes. */
 const [FOR_THE_GRAIN, FOR_THE_SPRIG] = [33, 60];
-const [DAWNS, AWAY_DAYS, KITES, MOST_BERRIES] = [7, 40, 2, 5];
+const [DAWNS, KITES, MOST_BERRIES] = [7, 2, 5];
+/** Whoever has been away for so many days has come back from far. */
+export const AWAY_DAYS = 40;
 export const PETALS = 1000;
 /** In hours: when dawn is, until when it is morning, and from when it is evening. */
 const [DAWN, NOON, EVENING] = [[4, 8], 12, 17] as const;

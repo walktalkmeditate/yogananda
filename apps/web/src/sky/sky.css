@@ -35,6 +35,7 @@ html {
 .heaven .foot {
   position: absolute;
   inset: auto 0 0;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 0.5rem;
@@ -42,6 +43,19 @@ html {
   text-align: center;
   text-shadow: 0 0 6px #0b0a0a, 0 0 18px #0b0a0a;
   pointer-events: none;
+}
+/* A year shines behind the words, and what is farther out doesn't. */
+.heaven .foot::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent, rgb(7 6 6 / 0.78) 60%);
+  opacity: 0;
+  transition: opacity 1s;
+}
+.heaven .foot[data-bright]::before {
+  opacity: 1;
 }
 .heaven .foot :is(a, button, textarea) {
   pointer-events: auto;
@@ -52,7 +66,7 @@ html {
   gap: 0.4rem;
   width: min(34rem, 100%);
 }
-.heaven :is([data-one], .told, blockquote, .empty, .row, .words, textarea)[hidden] {
+.heaven :is([data-one], .says, .told, blockquote, .empty, .words, textarea)[hidden] {
   display: none;
 }
 .heaven .told,
@@ -63,11 +77,35 @@ html {
   text-wrap: balance;
 }
 .heaven blockquote {
-  max-width: 27rem;
+  max-width: 30rem;
+  margin: 0;
   font-size: 1.0625rem;
   line-height: 1.45;
   color: var(--stone-ink-quiet);
   text-wrap: balance;
+}
+/* One after another, in the same place. */
+.heaven .says {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+.heaven .says blockquote {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.1s,
+    visibility 1.1s;
+}
+.heaven .says [data-on] {
+  opacity: 1;
+  visibility: visible;
+}
+.heaven small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.9375rem;
 }
 .heaven .words,
 .heaven textarea {
@@ -103,6 +141,7 @@ html {
   display: flex;
   gap: 1.1rem;
   min-height: 2.75rem;
+  filter: drop-shadow(0 0 5px #0b0a0a);
 }
 @media (max-height: 34rem) {
   .heaven .foot {
@@ -111,5 +150,10 @@ html {
   }
   .heaven :is(.told, .empty, blockquote, .words, textarea) {
     font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heaven :is(.says blockquote, .foot::before) {
+    transition: none;
   }
 }

@@ -1,44 +1,67 @@
-import { dayOf, HUB, hourOf, inExactWords, isSat, nearestArc, partOfDay, reachOf, type Sat, type SkyYear, turnedAt, turnedFor, withoutSat, withSat, withWords, yearsOf } from "@yogananda/core";
+import { dayOf, hourOf, inExactWords, isSat, lightAway, partOfDay, phraseOf, type PrasadName, prasadOf, ragaOf, type Sat, type SkyYear, songOf, withoutSat, withSat, withWords, type YearSong, yearsOf } from "@yogananda/core";
 import { incenseHere } from "../altar/incense.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
 import { find, less, smooth } from "../place/clock.ts";
-import { drawEye, drawGold, drawYear, SHEET } from "./drawn.ts";
-import { layOut, placeIn, poseOf, touched, type Turned, type View } from "./view.ts";
+import { keepDetail } from "../scenes/detail.ts";
+import { Singer } from "../sound/song.ts";
+import { regain } from "../world/regain.ts";
+import GALAXIES from "./galaxies.bin?url";
+import { follow } from "./hand.ts";
+import { ALL, type Drawing, Heavens, outOf } from "./heavens.ts";
+import { Plain } from "./plain.ts";
+import { spotOf } from "./ribbons.ts";
+import { isBright, saidAt } from "./says.ts";
+import { nextIn, under, type Under } from "./under.ts";
+import { layOut, seatedFrom, seen, type View } from "./view.ts";
+import { Way } from "./way.ts";
+import { fromYear, ROUND, toward, wrap } from "./worlds.ts";
 
 const DAY_MS = 86_400_000;
-const ROUND = 2 * Math.PI;
-/** In radians a second: the sky goes round the star, a good deal faster than the real one. */
-const TURNS = 0.0035;
-/** How far a finger has to go until it turns the sky, and how near it has to come to an arc, in pixels. */
-const [SLIDES_PX, FINDS_PX] = [6, 24];
-/** How far a pixel turns it, and how far it can be leaned. */
-const [SPINS, LEANS, LEANS_MOST] = [0.005, 0.006, 1.25];
-/** In seconds: how long a sky takes to grow when it is opened, when its star is touched, and when a year comes near. */
-const GROWS = { opened: 2.6, least: 4, most: 14, yearIn: 14 };
-const [COMES_S, GOLD_S] = [1.6, 2.4];
-/** A year that is small needs no more than this much of its sheet. */
-const SMALL = 0.5;
-const DIM_STARS = 420;
+const TURN = 2 * Math.PI;
+/** In radians: how it is turned at first, and how far it can be leaned. */
+const [FIRST, LEANS_MOST] = [{ yaw: -0.16, pitch: 0.46 }, 1.45];
+/** In radians a second: how the years go round their star. How soon a turn by a hand wears off. */
+const [GOES_ROUND, WEARS_OFF] = [0.006, 2.4];
+/** All of it sways by itself, so far to each side, in radians, and never so far that a year is seen from its edge. */
+const SWAYS = { wide: 0.3, pace: 0.04 };
+/** In seconds: how long a year takes to grow when it is opened, and how soon new sittings are golden. */
+const [GROWS_S, GOLD_S] = [2.6, 2.4];
+/** How far out a year reaches as it begins to grow, and with the trails of the other stars once it has grown. */
+const GROWN = [0.2, 1.75] as const;
+/** In seconds: how long all of the way takes by itself, how long a shorter one does at least, and how much longer for each power of e. How soon another year is there. */
+const [ROUND_S, LEAST_S, STEP_S, COMES_S] = [62, 1.4, 0.5, 1.6];
+/** Nearer than this to where all of a year is seen, or whoever sits, somebody is there. */
+const AT_PLACE = 0.12;
+/** How far an arrow on the keyboard goes, and a wheel for somebody who wants less motion. */
+const [KEY_PUSH, STILL_STEP] = [1.6, 0.22];
+/** So many points are as many as most graphics cards can do. */
+const MOST_POINTS = 3.2e6;
+/** How soon the sky goes over to the song, and back. And how often a still one looks where the song is, in milliseconds. */
+const [FOLLOWS, LISTENS_MS] = [1.6, 200];
 
 const canvas = find<HTMLCanvasElement>(document, "[data-sky]");
-const pen = canvas.getContext("2d")!;
 const foot = {
+  whole: find(document, ".foot"),
   one: find(document, "[data-one]"),
   told: find(document, "[data-told]"),
   words: find(document, "[data-words]"),
   write: find<HTMLTextAreaElement>(document, "[data-write]"),
-  none: find(document, "[data-none]"),
-  deeds: find(document, "[data-deeds]"),
+  says: find(document, "[data-says]"),
+  ragas: [...document.querySelectorAll<HTMLElement>("[data-raga]")],
+  empty: find(document, "[data-empty]"),
+  sit: find(document, "[data-sit]"),
+  home: find(document, "[data-home]"),
+  travel: find(document, "[data-travel]"),
+  before: find(document, "[data-before]"),
   pen: find(document, "[data-pen]"),
   away: find(document, "[data-away]"),
   undo: find(document, "[data-undo]"),
-  before: find(document, "[data-before]"),
   next: find(document, "[data-next]"),
+  hear: find(document, "[data-hear]"),
   picture: find<HTMLButtonElement>(document, "[data-picture]"),
-  empty: find(document, "[data-empty]"),
-  source: find(document, "[data-source]"),
 };
+const says = [...foot.says.querySelectorAll<HTMLElement>("blockquote")];
 
 const kept = (): Sat[] => recall<unknown[]>("sats", []).filter(isSat);
 /* A stick may have burned down since the altar was last open, or does while somebody is here. */
@@ -46,171 +69,234 @@ const incense = incenseHere();
 incense.look();
 let sats = kept();
 let years: SkyYear[] = [];
-const tellYears = (): void => void (years = yearsOf(sats, Date.now(), -new Date().getTimezoneOffset()));
-tellYears();
+let brought = new Map<number, PrasadName>();
 /** What has come since somebody last looked. They see it arrive. */
 const seenUntil = recall<number>("sky-seen", sats.at(-2)?.at ?? 0);
 const fresh = new Set(sats.map(({ at }) => at).filter((at) => at > seenUntil));
 if (sats.length) keep("sky-seen", Math.max(seenUntil, sats.at(-1)!.at));
 
+const drawing: Drawing = (() => {
+  try {
+    return new Heavens(canvas);
+  } catch {
+    /* A canvas that was asked for one kind of drawing can't do another. */
+    const other = canvas.cloneNode() as HTMLCanvasElement;
+    canvas.replaceWith(other);
+    return new Plain(other);
+  }
+})();
+const surface = find<HTMLCanvasElement>(document, "[data-sky]");
+const heavens = drawing instanceof Heavens ? drawing : undefined;
+
+/** Hands the sky what it is made of. */
+function tellYears(): void {
+  const [now, ahead] = [Date.now(), -new Date().getTimezoneOffset()];
+  years = yearsOf(sats, now, ahead);
+  brought = new Map(Object.entries(prasadOf(sats, now, ahead).lies).flatMap(([name, all]) => all.map((at) => [at, name as PrasadName] as const)));
+  drawing.years(years, fresh, brought);
+}
+tellYears();
+
 let view: View = layOut(innerWidth, innerHeight);
-let sharp = 1;
+let detail = 1;
+const ways = { home: () => Math.log(view.home), seated: () => Math.log(seatedFrom(view)) };
+const way = new Way(ways.home());
 let front = years.length - 1;
 let at = front;
 let chosen: Sat | undefined;
 /** What was just taken out, until something else is touched. */
 let gone: Sat | undefined;
-let hand = { spin: 0, lean: 0 };
-let turned = 0;
-let growth: { along: number; takes: number } | undefined = less.matches || !years.length ? undefined : { along: 0, takes: GROWS.opened };
+let turn = { ...FIRST };
+let pace = { yaw: 0, pitch: 0 };
+let [turned, time] = [0, 0];
+let growth = less.matches || !heavens || !years.length ? 1 : 0;
 let goldFor = less.matches ? GOLD_S : 0;
-const stars = Array.from({ length: DIM_STARS }, (_, i) => [Math.sqrt((i * 0.754877666) % 1), ((i * 0.569840296) % 1) * ROUND, ((i * 0.3819660113) % 1)] as const);
+/** What is heard of whom: a year, or one sitting. And how far the sky has gone over to it. */
+type Heard = { year: SkyYear; whole: YearSong } | { sat: Sat };
+let song: Heard | undefined;
+let sings = 0;
+let sung = { nth: -1, out: 0 };
 
 /* ---- Drawing ---- */
 
-const sheets = new Map<number, { key: string; sheet: HTMLCanvasElement }>();
-/** One year on a sheet of its own. It is drawn again only when something in it has changed. */
-function sheetOf(i: number, days: number, isFront: boolean): HTMLCanvasElement {
-  const year = years[i]!;
-  const edge = view.edge * (isFront ? 1 : SMALL);
-  const key = [year.from, days, edge, sharp, year.sats.map(({ at, minutes, words }) => `${at} ${minutes} ${words ? 1 : 0}`).join()].join("|");
-  const before = sheets.get(i);
-  if (before?.key === key) return before.sheet;
-  const sheet = before?.sheet ?? document.createElement("canvas");
-  const size = Math.ceil(edge * 2 * SHEET * sharp);
-  sheet.width = sheet.height = size;
-  const on = sheet.getContext("2d")!;
-  on.setTransform(sharp, 0, 0, sharp, size / 2, size / 2);
-  drawYear(on, { ...year, days, sats: days < year.days ? year.sats.filter((sat) => dayOf(sat) - year.from < days) : year.sats }, edge);
-  sheets.set(i, { key, sheet });
-  return sheet;
-}
-
-/** How many days of the year in front are there yet, while it grows. */
-const grown = (): number => {
-  const { days } = years[front]!;
-  return growth ? Math.max(1, Math.round(days * smooth(growth.along))) : days;
-};
-
-function drawOne(i: number, isWide: boolean): void {
-  const pose = poseOf(i - at, isWide);
-  if (pose.shown <= 0) return;
-  const isFront = i === front;
-  const near = (pose.size - 0.25) / 0.75;
-  const { edge } = view;
-  pen.save();
-  pen.translate(view.x + pose.x * edge, view.y + pose.y * edge);
-  pen.rotate(pose.turn + hand.spin * Math.max(0, near));
-  pen.scale(pose.size, pose.size * pose.flat * (near > 0 ? Math.cos(hand.lean * near) : 1));
-  pen.rotate(turned * (isFront ? 1 : 2));
-  pen.globalAlpha = pose.shown;
-  pen.globalCompositeOperation = "lighter";
-  const reach = edge * SHEET;
-  const sheet = sheetOf(i, isFront ? grown() : years[i]!.days, isFront);
-  pen.drawImage(sheet, -reach, -reach, reach * 2, reach * 2);
-  const far = Math.min(1, 1 - near);
-  if (far > 0.3) {
-    /* From far away the light runs together. */
-    pen.globalAlpha = pose.shown * (far - 0.3) * 1.2;
-    pen.drawImage(sheet, -reach, -reach, reach * 2, reach * 2);
-    pen.globalAlpha = pose.shown * far;
-    const core = pen.createRadialGradient(0, 0, 0, 0, 0, edge * 0.5);
-    core.addColorStop(0, "rgb(255 226 176 / 0.95)");
-    core.addColorStop(0.25, "rgb(250 190 120 / 0.4)");
-    core.addColorStop(1, "rgb(250 180 110 / 0)");
-    pen.fillStyle = core;
-    pen.fillRect(-edge / 2, -edge / 2, edge, edge);
-  }
-  if (isFront && !growth) {
-    const year = years[i]!;
-    const breath = less.matches ? 1 : 0.82 + 0.18 * Math.sin(performance.now() / 620);
-    for (const sat of year.sats) {
-      if (sat === chosen) drawGold(pen, year, sat, edge, 1);
-      else if (fresh.has(sat.at)) drawGold(pen, year, sat, edge, 0.85 * breath, smooth(Math.min(1, goldFor / GOLD_S)));
-    }
-  }
-  pen.restore();
-}
+const turnNow = (): typeof turn => ({ yaw: turn.yaw + SWAYS.wide * Math.sin(time * SWAYS.pace), pitch: turn.pitch });
 
 function draw(): void {
-  const [wide, high] = [innerWidth, innerHeight];
-  pen.setTransform(sharp, 0, 0, sharp, 0, 0);
-  pen.globalCompositeOperation = "source-over";
-  const dark = pen.createRadialGradient(view.x, view.y, 0, view.x, view.y, view.edge * 1.9);
-  dark.addColorStop(0, "#1a1714");
-  dark.addColorStop(1, "#0b0a0a");
-  pen.fillStyle = dark;
-  pen.fillRect(0, 0, wide, high);
-  const time = less.matches ? 0 : performance.now() / 1000;
-  const far = Math.hypot(wide, high) * 0.62;
-  for (const [out, round, bright] of stars) {
-    pen.fillStyle = `rgb(236 232 222 / ${(0.12 + 0.5 * bright * bright) * (0.8 + 0.2 * Math.sin(time * 1.4 + bright * 40))})`;
-    const size = 0.5 + bright * 0.9;
-    pen.fillRect(view.x + Math.cos(round + turned) * out * far, view.y + Math.sin(round + turned) * out * far, size, size);
-  }
-  const isWide = wide > high;
-  for (let i = Math.max(0, Math.floor(at) - 2); i <= Math.min(years.length - 1, Math.ceil(at) + 2); i++) drawOne(i, isWide);
-  pen.save();
-  pen.translate(view.x, view.y);
-  const beat = 1 + 0.03 * Math.sin(time * 0.9);
-  pen.scale(beat, beat);
-  drawEye(pen, view.edge * HUB * 0.38);
-  pen.restore();
+  const year = years[front];
+  const breath = less.matches ? 1 : 0.82 + 0.18 * Math.sin(time * 1.6);
+  const nth = year && chosen ? year.sats.indexOf(chosen) : -1;
+  drawing.draw({
+    eye: { ...turnNow(), away: way.away },
+    far: way.far,
+    turned,
+    time,
+    at,
+    front,
+    chosen: nth < 0 ? undefined : nth,
+    fresh: 0.85 * breath * smooth(goldFor / GOLD_S),
+    whole: growth < 1 ? GROWN[0] + (GROWN[1] - GROWN[0]) * smooth(growth) : ALL,
+    sings,
+    ...sung,
+    isStill: less.matches,
+  });
 }
 
+const detailFor = keepDetail();
 let drawnAt = performance.now();
 function step(now: number): void {
   requestAnimationFrame(step);
   if (less.matches) return;
-  const passed = Math.min(0.05, (now - drawnAt) / 1000);
+  const took = now - drawnAt;
+  const passed = Math.min(0.05, took / 1000);
   drawnAt = now;
-  turned -= passed * TURNS;
-  if (growth) {
-    growth.along += passed / growth.takes;
-    if (growth.along >= 1) growth = undefined;
-  } else goldFor += passed;
-  const way = front - at;
-  at = Math.abs(way) < 0.002 ? front : at + Math.sign(way) * Math.min(Math.abs(way), (passed / COMES_S) * (0.25 + 2.2 * Math.min(1, Math.abs(way))));
+  const fine = detailFor(took);
+  if (fine !== detail) {
+    detail = fine;
+    fit();
+  }
+  time += passed;
+  turned += passed * GOES_ROUND;
+  const isResting = way.isResting;
+  way.step(passed);
+  if (!hands.isHeld()) {
+    lean(pace.yaw * passed, pace.pitch * passed);
+    const wears = Math.exp(-passed * WEARS_OFF);
+    pace = { yaw: pace.yaw * wears, pitch: pace.pitch * wears };
+  }
+  if (growth < 1) growth += passed / GROWS_S;
+  else goldFor += passed;
+  const goes = front - at;
+  at = Math.abs(goes) < 0.002 ? front : at + Math.sign(goes) * Math.min(Math.abs(goes), (passed / COMES_S) * (0.25 + 2.2 * Math.min(1, Math.abs(goes))));
+  listen(passed);
+  if (!isResting) place();
   draw();
 }
+
+/** The sky goes along with what is heard: with each note its sitting lights up, and a ring goes out through the days. */
+function listen(passed = 0): void {
+  const now = singer.at;
+  const isYear = song && "year" in song && song.year.from === years[front]?.from;
+  sings += ((isYear && now !== undefined ? 1 : 0) - sings) * (less.matches ? 1 : 1 - Math.exp(-passed * FOLLOWS));
+  if (!song || !("year" in song) || now === undefined) return;
+  const { year, whole } = song;
+  const last = whole.notes.findLast((note) => note.sat !== undefined && note.at <= now);
+  const day = whole.dayAt(now);
+  sung = { nth: last ? year.sats.findIndex(({ at }) => at === last.sat) : -1, out: now < whole.lead ? 0 : outOf(day, year) };
+  const { raga } = whole.ragas.findLast((one) => one.at <= now) ?? {};
+  if (raga) sayRaga(raga);
+}
+
 /** A sky for someone who wants less motion is drawn when something in it has changed. */
-const refresh = (): void => {
+function refresh(): void {
   if (!less.matches) return;
   at = front;
+  place();
+  listen();
   draw();
-};
+}
 
+const fit = (): void => drawing.fit(view, Math.min(devicePixelRatio || 1, 2, Math.sqrt(MOST_POINTS / (view.wide * view.high))) * detail);
 function size(): void {
+  const before = [ways.home(), ways.seated()];
+  const placeOf = (far: number): number => before.findIndex((place) => between(far, place) < AT_PLACE);
+  const [here, goal] = [placeOf(way.far), way.goal];
   view = layOut(innerWidth, innerHeight);
-  sharp = Math.min(2, devicePixelRatio || 1);
-  canvas.width = Math.round(innerWidth * sharp);
-  canvas.height = Math.round(innerHeight * sharp);
+  /* Whoever is at a place, or on the way to one, comes to where that is now. */
+  const moved = [ways.home(), ways.seated()].map((place, i) => place - before[i]!);
+  if (goal !== undefined) way.aim(goal + (moved[placeOf(goal)] ?? 0));
+  else if (here >= 0) way.goTo(way.far + moved[here]!);
+  fit();
+  place();
   draw();
+}
+
+/* ---- Where somebody is ---- */
+
+/** How far it is from one place to another, the shorter way round. */
+function between(one: number, other: number): number {
+  const out = wrap(one - other);
+  return Math.min(out, ROUND - out);
+}
+const atHome = (): boolean => between(way.far, ways.home()) < AT_PLACE;
+
+function goTo(far: number, seconds = LEAST_S + STEP_S * Math.abs(far - way.far)): void {
+  pace = { yaw: 0, pitch: 0 };
+  if (less.matches) way.goTo(far);
+  else way.travelTo(far, seconds);
+  place();
+  refresh();
+}
+function goHome(): void {
+  way.stop();
+  if (atHome()) return place();
+  const [out, into] = [toward(way.far, ways.home(), 1), toward(way.far, ways.home(), -1)];
+  goTo(out - way.far < way.far - into ? out : into);
+}
+/** All the way round, and home again. Somebody who wants less motion goes from one place on it to the next. */
+function travel(): void {
+  if (way.isTravelling) {
+    way.stop();
+    return place();
+  }
+  choose(undefined);
+  if (!less.matches) return goTo(toward(way.far, ways.home(), 1), ROUND_S);
+  const stops = [ways.home(), Math.log(300), ways.seated()].map((far) => toward(way.far, far, 1));
+  goTo(Math.min(...stops));
+}
+
+let [placed, isTravelling] = [-2, false];
+/** Says what the book does of where they are, and shows the way back. */
+function place(): void {
+  const isAway = !atHome();
+  foot.empty.hidden = sats.length > 0 || isAway || one() !== undefined;
+  const nth = one() || singing() || !foot.empty.hidden ? undefined : saidAt(way.far);
+  if (placed !== (nth ?? -1)) says.forEach((words, i) => words.toggleAttribute("data-on", i === nth));
+  placed = nth ?? -1;
+  if (isTravelling !== way.isTravelling) {
+    isTravelling = way.isTravelling;
+    foot.travel.toggleAttribute("data-speaking", isTravelling);
+    rename(foot.travel, isTravelling ? "Stay here" : "Travel out, and all the way round");
+  }
+  foot.whole.toggleAttribute("data-bright", isBright(way.far));
+  foot.home.hidden = !isAway || one() !== undefined;
+  foot.sit.hidden = isAway || one() !== undefined;
+  foot.picture.hidden = isAway || !sats.length || one() !== undefined || !less.matches && way.isTravelling;
 }
 
 /* ---- What it says ---- */
 
+const one = (): Sat | undefined => chosen ?? gone;
+const singing = (): boolean => song !== undefined;
 const dateOf = (day: number, how: Intl.DateTimeFormatOptions): string => new Date(day * DAY_MS).toLocaleDateString("en-US", { ...how, timeZone: "UTC" });
 const names = JSON.parse(find(document, "[data-names]").textContent) as Record<string, string>;
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
-const said = (sat: Sat): string => `${dateOf(dayOf(sat), { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. ${partOfDay(hourOf(sat))}. ${capital(inExactWords(sat.minutes))}${sat.by && names[sat.by] ? ` with ${names[sat.by]}` : ""}.`;
+const said = (sat: Sat): string =>
+  `${dateOf(dayOf(sat), { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. ${partOfDay(hourOf(sat))}. ${capital(inExactWords(sat.minutes))}${sat.by && names[sat.by] ? ` with ${names[sat.by]}` : ""}. ${lightAway((Date.now() - sat.at) / 1000)}`;
+
+/** The words of the raga that is heard now, or of none. */
+function sayRaga(raga?: string): void {
+  for (const words of foot.ragas) words.hidden = words.dataset["raga"] !== raga;
+}
 
 function tell(words = ""): void {
-  const one = chosen ?? gone;
-  foot.one.hidden = !words && !one;
+  const isOne = one() !== undefined;
+  foot.one.hidden = !words && !isOne;
   foot.told.textContent = words || (gone ? "It is out of the sky." : chosen ? said(chosen) : "");
   const isWriting = !foot.write.hidden;
   foot.words.textContent = chosen?.words ?? "";
   foot.words.hidden = isWriting || !chosen?.words;
-  foot.deeds.hidden = !one;
-  foot.none.hidden = one !== undefined;
-  foot.picture.hidden = !sats.length;
+  for (const deed of [foot.before, foot.next]) deed.hidden = !isOne;
   for (const deed of [foot.pen, foot.away]) deed.hidden = !chosen;
   foot.undo.hidden = !gone;
-  foot.empty.hidden = sats.length > 0 || one !== undefined;
-  foot.source.hidden = !sats.length || !foot.one.hidden;
+  foot.travel.hidden = isOne || !heavens;
+  foot.hear.hidden = !sats.length || gone !== undefined;
+  foot.says.hidden = !foot.one.hidden || singing();
+  foot.hear.toggleAttribute("data-speaking", singing());
+  rename(foot.hear, singing() ? "Stop" : chosen ? "Hear this sitting" : "Hear this year");
   foot.pen.setAttribute("aria-pressed", String(isWriting));
   rename(foot.pen, isWriting ? "Done" : "Write what came to you");
+  if (!singing()) sayRaga();
+  place();
   refresh();
 }
 
@@ -219,25 +305,28 @@ function choose(sat: Sat | undefined): void {
   chosen = sat;
   gone = undefined;
   if (sat) {
-    growth = undefined;
-    fresh.delete(sat.at);
+    growth = 1;
+    if (fresh.delete(sat.at)) drawing.years(years, fresh, brought);
     front = years.findIndex((year) => year.sats.includes(sat));
+    const away = fromYear(way.far);
+    if (way.isTravelling || away > view.home * 2 || away < view.home / 4) goHome();
   }
   tell();
 }
 
 /** From one sitting to the next, whichever year it is in. */
-function go(way: 1 | -1): void {
+function go(forth: 1 | -1): void {
   if (!sats.length) return;
-  const from = chosen ?? gone;
-  if (!from) return choose(way > 0 ? sats[0] : sats.at(-1));
-  const next = way > 0 ? sats.find(({ at }) => at > from.at) : sats.findLast(({ at }) => at < from.at);
+  const from = one();
+  if (!from) return choose(forth > 0 ? sats[0] : sats.at(-1));
+  const next = forth > 0 ? sats.find(({ at }) => at > from.at) : sats.findLast(({ at }) => at < from.at);
   if (next) choose(next);
 }
 
 function comeTo(year: number): void {
   choose(undefined);
   front = year;
+  goHome();
   tell(`${spanOf(years[year]!)}.`);
 }
 
@@ -251,6 +340,36 @@ foot.picture.addEventListener("click", async () => {
   await giveAway(await pictureOf(year, spanOf(year)), `my-sky-${dateOf(year.from, { year: "numeric" })}.png`);
 });
 
+/* ---- What is heard ---- */
+
+function hush(): void {
+  singer.stop();
+  song = undefined;
+}
+const singer = new Singer(() => {
+  song = undefined;
+  tell();
+});
+foot.hear.addEventListener("click", async () => {
+  if (singing()) {
+    hush();
+    return tell();
+  }
+  const year = years[front]!;
+  const what: Heard = chosen ? { sat: chosen } : { year, whole: songOf(year, [...brought.keys()]) };
+  song = what;
+  sung = { nth: -1, out: 0 };
+  tell();
+  if ("sat" in what) sayRaga(ragaOf(what.sat).id);
+  try {
+    await singer.sing("sat" in what ? phraseOf(what.sat) : what.whole);
+  } catch {
+    if (song !== what) return;
+    song = undefined;
+    tell("The instruments need a signal the first time. Try again in a moment.");
+  }
+});
+
 /* ---- What is kept ---- */
 
 /** Sittings may have come since, from the altar in another tab. */
@@ -259,8 +378,10 @@ function lookAgain(): void {
   sats = kept();
   if (sats.some(({ at }) => !known.has(at) && at !== gone?.at)) goldFor = less.matches ? GOLD_S : 0;
   for (const { at } of sats) if (!known.has(at) && at !== gone?.at) fresh.add(at);
+  /* A year's song is of the sittings it had. */
+  if (song && "year" in song && sats.length !== known.size) hush();
   tellYears();
-  front = Math.max(0, Math.min(front, years.length - 1));
+  front = Math.min(Math.max(0, front), years.length - 1);
   const before = chosen;
   chosen = before && sats.find((sat) => sat.at === before.at);
 }
@@ -278,14 +399,16 @@ addEventListener("pageshow", ({ persisted }) => {
   lookAgain();
   tell();
 });
-/* A phone may have wiped the sheets while nobody looked. */
+/* The graphics card may have been taken away while nobody looked. */
+const lookAtCard = regain({ isGone: () => drawing.isGone, mayBeginAgain: () => Boolean(foot.write.hidden) });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return;
-  sheets.clear();
-  refresh();
+  if (!document.hidden) refresh();
 });
 
-const stopWriting = (): void => void (foot.write.hidden = true);
+function stopWriting(): void {
+  foot.write.hidden = true;
+  if (drawing.isGone) lookAtCard();
+}
 foot.pen.addEventListener("click", () => {
   if (!foot.write.hidden) {
     stopWriting();
@@ -311,22 +434,32 @@ foot.write.addEventListener("keydown", (event) => {
 });
 foot.away.addEventListener("click", () => {
   if (!chosen) return;
-  const one = chosen;
+  const sat = chosen;
+  hush();
   stopWriting();
-  change((all) => withoutSat(all, one.at));
-  [chosen, gone] = [undefined, one];
+  change((all) => withoutSat(all, sat.at));
+  [chosen, gone] = [undefined, sat];
   tell();
   foot.undo.focus({ preventScroll: true });
 });
 foot.undo.addEventListener("click", () => {
   if (!gone) return;
-  const one = gone;
-  change((all) => withSat(all, one));
-  choose(sats.find(({ at }) => at === one.at));
+  const sat = gone;
+  change((all) => withSat(all, sat));
+  choose(sats.find(({ at }) => at === sat.at));
   foot.away.focus({ preventScroll: true });
 });
 foot.before.addEventListener("click", () => go(-1));
 foot.next.addEventListener("click", () => go(1));
+foot.home.addEventListener("click", goHome);
+foot.travel.addEventListener("click", travel);
+
+setInterval(() => {
+  if (!less.matches || !singer.isSinging) return;
+  const before = `${sung.nth} ${sings}`;
+  listen();
+  if (`${sung.nth} ${sings}` !== before) draw();
+}, LISTENS_MS);
 
 const LOOKS_EVERY_MS = 3000;
 setInterval(() => {
@@ -339,76 +472,112 @@ setInterval(() => {
 
 /* ---- The hand ---- */
 
-const turnedNow = (): Turned => ({ ...hand, turned });
-type Under = { eye: true } | { year: number } | { sat: Sat } | undefined;
-function under(x: number, y: number): Under {
-  const { edge } = view;
-  if (Math.hypot(x - view.x, y - view.y) < Math.max(FINDS_PX, edge * HUB * 0.5)) return years.length ? { eye: true } : undefined;
-  for (let i = Math.max(0, front - 2); i <= Math.min(years.length - 1, front + 2); i++) {
-    if (i === front) continue;
-    const pose = poseOf(i - front, innerWidth > innerHeight);
-    if (Math.hypot(x - view.x - pose.x * edge, y - view.y - pose.y * edge) < Math.max(FINDS_PX, pose.size * edge)) return { year: i };
-  }
-  const year = years[front];
-  if (!year) return undefined;
-  const { out, turn } = placeIn(view, turnedNow(), x, y);
-  const sat = nearestArc(year, out, turn, FINDS_PX / edge);
-  return sat && { sat };
+function lean(right: number, down: number): void {
+  turn = { yaw: (turn.yaw + right) % TURN, pitch: Math.max(-LEANS_MOST, Math.min(LEANS_MOST, turn.pitch + down)) };
+}
+function whatIs(x: number, y: number): Under {
+  /* On paper there is no way in. */
+  const what = under({ view, turn: heavens ? turnNow() : { yaw: 0, pitch: 0 }, turned: heavens ? turned : 0, far: heavens ? way.far : ways.home(), front, years }, x, y);
+  return what === "middle" && !heavens ? undefined : what;
 }
 
-let held: { id: number; x: number; y: number; spin: number; lean: number; slides: boolean } | undefined;
-canvas.addEventListener("pointerdown", (event) => {
-  if (!event.isPrimary) return;
-  canvas.setPointerCapture(event.pointerId);
-  held = { id: event.pointerId, x: event.clientX, y: event.clientY, ...hand, slides: false };
-});
-canvas.addEventListener("pointermove", (event) => {
-  if (held?.id !== event.pointerId) {
-    if (event.pointerType === "mouse") canvas.toggleAttribute("data-over", under(event.clientX, event.clientY) !== undefined);
-    return;
-  }
-  const [right, down] = [event.clientX - held.x, event.clientY - held.y];
-  held.slides ||= Math.hypot(right, down) > SLIDES_PX;
-  if (!held.slides) return;
-  hand = { spin: held.spin - right * SPINS, lean: Math.max(-LEANS_MOST, Math.min(LEANS_MOST, held.lean + down * LEANS)) };
-  refresh();
-});
-canvas.addEventListener("pointercancel", () => (held = undefined));
-canvas.addEventListener("pointerup", (event) => {
-  if (held?.id !== event.pointerId) return;
-  const { slides } = held;
-  held = undefined;
-  if (slides) return;
-  /* Whoever can't wait for it to grow sees all of it. */
-  if (growth) return void (growth = undefined);
-  const what = under(event.clientX, event.clientY);
-  if (!what) return choose(undefined);
-  if ("sat" in what) return choose(what.sat);
-  if ("year" in what) return comeTo(what.year);
-  /* The star in the middle shows how it all came. */
-  hand = { spin: 0, lean: 0 };
-  choose(undefined);
-  if (!less.matches) growth = { along: 0, takes: Math.max(GROWS.least, Math.min(GROWS.most, (years[front]!.days / 365) * GROWS.yearIn)) };
+const hands = follow(surface, {
+  holds() {
+    way.stop();
+    pace = { yaw: 0, pitch: 0 };
+    place();
+  },
+  turns(right, down, seconds) {
+    lean(right, down);
+    pace = { yaw: right / seconds, pitch: down / seconds };
+    refresh();
+  },
+  pinches(before, now) {
+    if (!heavens) return;
+    way.pinch(before, now);
+    place();
+    refresh();
+  },
+  pushes(by) {
+    if (!heavens) return;
+    if (less.matches) way.goTo(way.far + Math.sign(by) * Math.min(STILL_STEP, Math.abs(by)));
+    else way.push(by);
+    pace = { yaw: 0, pitch: 0 };
+    place();
+    refresh();
+  },
+  touches(x, y) {
+    /* Whoever can't wait for it to grow sees all of it. */
+    if (growth < 1) return void (growth = 1);
+    const what = whatIs(x, y);
+    if (what === undefined) return choose(undefined);
+    if (what === "middle") {
+      choose(undefined);
+      return goTo(nextIn(way.far, ways.home(), ways.seated()));
+    }
+    if ("sat" in what) return choose(what.sat);
+    comeTo(what.year);
+  },
+  finds: (x, y) => whatIs(x, y) !== undefined,
 });
 addEventListener("keydown", (event) => {
-  if ((event.target as Element).closest("textarea")) return;
+  if ((event.target as Element).closest("textarea") || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "ArrowLeft") go(-1);
   else if (event.key === "ArrowRight") go(1);
-  else if (event.key === "Escape" && (chosen ?? gone)) {
+  else if (heavens && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
     event.preventDefault();
-    choose(undefined);
+    const by = event.key === "ArrowDown" ? 1 : -1;
+    if (less.matches) way.goTo(way.far + by * STILL_STEP);
+    else way.push(by * KEY_PUSH);
+    place();
+    refresh();
+  } else if (event.key === "Escape" && (one() || !atHome())) {
+    event.preventDefault();
+    if (one()) choose(undefined);
+    else goHome();
   }
 });
 
+/** The altar leads here with `#at=` and when somebody began to sit, for what came back from that. */
+function lookAtAsked(): void {
+  const asked = Number(new URLSearchParams(location.hash.slice(1)).get("at"));
+  const sat = sats.find(({ at }) => at === asked);
+  if (sat) choose(sat);
+}
+
 addEventListener("resize", size);
+addEventListener("hashchange", lookAtAsked);
 size();
 tell();
+lookAtAsked();
 requestAnimationFrame(step);
 less.addEventListener("change", () => {
-  growth = undefined;
+  growth = 1;
   goldFor = GOLD_S;
+  way.stop();
   refresh();
 });
+if (heavens)
+  void fetch(GALAXIES)
+    .then(async (found) => {
+      if (!found.ok) return;
+      heavens.galaxies(new Int16Array(await found.arrayBuffer()));
+      refresh();
+    })
+    /* Without a signal there is a sky without them. */
+    .catch(() => undefined);
 
-/** For looking at it in a test: where a sitting is in the window now. */
-Object.assign(window, { whereIs: (i: number) => { const sat = sats[i]!; const year = years[front]!; return touched(view, turnedNow(), { out: reachOf(dayOf(sat) - year.from, year.days), turn: turnedAt(sat) + turnedFor(sat.minutes) / 2 }); } });
+/** For looking at it in a test: where a sitting is in the window now, and the way out and in. */
+Object.assign(window, {
+  whereIs: (i: number) => {
+    const sat = sats[i]!;
+    const [x, y, z] = spotOf(years[front]!, sat, 0.5);
+    const [c, s] = [Math.cos(turned), Math.sin(turned)];
+    return seen(view, { ...turnNow(), away: fromYear(way.far) }, [x * c + y * s, y * c - x * s, z]);
+  },
+  lookFrom: (away: number) => {
+    way.goTo(Math.log(away));
+    place();
+    refresh();
+  },
+});

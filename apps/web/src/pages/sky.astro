@@ -1,36 +1,54 @@
 ---
-import { loadContent } from "@yogananda/content";
+import { loadBook, loadContent } from "@yogananda/content";
+import { RAGAS } from "@yogananda/core";
 import { ABOUT } from "../about/words.ts";
 import { pageOf } from "../book/chapter.ts";
 import Icon from "../icons/Icon.astro";
 import Page from "../layouts/Page.astro";
 import Ways from "../layouts/Ways.astro";
 import { json } from "../line/spoken.ts";
+import { SAYS } from "../sky/says.ts";
 import "../sky/sky.css";
 
 const names = Object.fromEntries(loadContent().masters.map(({ id, name }) => [id, name]));
+const units = new Map(loadBook().flatMap(({ blocks }) => blocks.flatMap((block) => block.units.map(({ id, text }) => [id, text] as const))));
+const says = SAYS.map(({ unit, words = units.get(unit)!, isGalaxies }) => ({ words, isGalaxies, href: pageOf(unit) }));
 ---
 
 <Page {...ABOUT["sky"]!} card="altar" isPrivate>
   <Ways altar />
   <main class="heaven">
     <h1>Your sky</h1>
-    <canvas tabindex="0" role="img" aria-label="Every time you sat, as an arc of the sky around the star of the spiritual eye. The left and right arrows go from one to the next." data-sky></canvas>
+    <canvas tabindex="0" role="img" aria-label="Every time you sat, as an arc of the sky around the star of the spiritual eye. The left and right arrows go from one to the next. The down arrow goes out, past all your years to the galaxies, and to somebody who sits with all of them inside. The up arrow goes back in." data-sky></canvas>
     <div class="foot">
+      <div class="says" data-says>
+        {
+          says.map(({ words, isGalaxies, href }) => (
+            <blockquote>
+              <a class="wick bare" href={href}>“{words}”</a>
+              {isGalaxies && <small>45,000 real galaxies, each where it was measured</small>}
+            </blockquote>
+          ))
+        }
+      </div>
       <div data-one hidden>
         <p class="told" role="status" data-told></p>
         <p class="words" data-words hidden></p>
         <textarea rows="1" maxlength="600" aria-label="What came to you" placeholder="What came to you?" data-write hidden></textarea>
       </div>
+      {Object.values(RAGAS).map(({ id, says: words }) => <blockquote data-raga={id} hidden><a class="wick bare" href={pageOf("aoay.1946.ch15.b47.u2")}>{words}</a></blockquote>)}
       <p class="empty" data-empty hidden>It is dark here until you sit. Then the sky turns, and its stars leave their light.</p>
-      <blockquote data-source hidden><a class="wick bare" href={pageOf("aoay.1946.ch26.b14.u1")}>“. . . inner constellations revolving around the sun of the omniscient spiritual eye . . .”</a></blockquote>
-      <div class="row" data-none><a class="glyph" href="/#incense" aria-label="Sit with the incense"><Icon name="incense" /></a><button type="button" class="glyph" aria-label="Keep this year as a picture" data-picture hidden><Icon name="picture" /></button></div>
-      <div class="row" data-deeds hidden>
-        <button type="button" class="glyph" aria-label="The one before" data-before><Icon name="back" /></button>
-        <button type="button" class="glyph" aria-label="Write what came to you" aria-pressed="false" data-pen><Icon name="write" /></button>
-        <button type="button" class="glyph" aria-label="Take it out of the sky" data-away><Icon name="away" /></button>
+      <div class="row">
+        <a class="glyph" href="/#incense" aria-label="Sit with the incense" data-sit><Icon name="incense" /></a>
+        <button type="button" class="glyph" aria-label="Back to your year" data-home hidden><Icon name="sky" /></button>
+        <button type="button" class="glyph" aria-label="Travel out, and all the way round" data-travel hidden><Icon name="travel" /></button>
+        <button type="button" class="glyph" aria-label="The one before" data-before hidden><Icon name="back" /></button>
+        <button type="button" class="glyph" aria-label="Write what came to you" aria-pressed="false" data-pen hidden><Icon name="write" /></button>
+        <button type="button" class="glyph" aria-label="Take it out of the sky" data-away hidden><Icon name="away" /></button>
         <button type="button" class="glyph" aria-label="Put it back" data-undo hidden><Icon name="undo" /></button>
-        <button type="button" class="glyph" aria-label="The next one" data-next><Icon name="on" /></button>
+        <button type="button" class="glyph" aria-label="Hear this year" data-hear hidden><Icon name="hear" /><Icon name="stop" /></button>
+        <button type="button" class="glyph" aria-label="The next one" data-next hidden><Icon name="on" /></button>
+        <button type="button" class="glyph" aria-label="Keep this year as a picture" data-picture hidden><Icon name="picture" /></button>
       </div>
     </div>
   </main>

@@ -1,75 +1,100 @@
-/** Where the sky lies in the window: its middle and how far its edge is from there, in pixels. */
+import { LENS, YEAR } from "./worlds.ts";
+
+/** Where the sky lies in the window: its middle, half of what is narrower, and how far the eye is from a year, or from whoever sits, when all of it is seen. */
 export interface View {
+  wide: number;
+  high: number;
   x: number;
   y: number;
-  edge: number;
+  half: number;
+  home: number;
+  seated: number;
 }
 
-/** A place in the sky as `reachOf` and `turnedAt` have it: 0 is the middle and 1 the edge, and a turn goes round from the top. */
-export interface Place {
-  out: number;
-  turn: number;
+/** From where it is looked at: how far it has been turned by a hand, in radians, and how far away the eye is. */
+export interface Eye {
+  yaw: number;
+  pitch: number;
+  away: number;
 }
 
-/** How a hand has turned it, and how far it has gone round by itself, in radians. */
-export interface Turned {
-  spin: number;
-  lean: number;
-  turned: number;
+export type Spot = [x: number, y: number, z: number];
+
+/** A window lower than this has less room for words. */
+const LOW_PX = 500;
+/** How much higher than the heart the head is, with the light around it. */
+const HEAD = 1.25;
+const TURN = 2 * Math.PI;
+/** An eye that is in the plane of a disc sees none of it. */
+const NO_WAY = 1e-6;
+
+/** A page that is opened out of sight may have no size at first. */
+export function layOut(innerWide: number, innerHigh: number): View {
+  const [wide, high] = [Math.max(1, innerWide), Math.max(1, innerHigh)];
+  const isLow = high < LOW_PX;
+  const [y, half] = [high * (isLow ? 0.42 : 0.455), Math.min(wide, high) / 2];
+  /* The part of it that is leaned toward the eye looks larger. */
+  const edge = Math.min(wide * 0.455, isLow ? high * 0.36 : y * 0.92);
+  const unit = Math.min(y / HEAD, wide * 0.36, high * (isLow ? 0.29 : 0.34));
+  return { wide, high, x: wide / 2, y, half, home: (LENS * half) / edge, seated: (LENS * half) / unit };
+}
+/** How far the eye is from the year, when it sees whoever holds it. */
+export const seatedFrom = ({ seated }: View): number => seated / YEAR;
+
+/** How the sky is turned, one column after another, as the graphics card has it. */
+export function turnedAs({ yaw, pitch }: Pick<Eye, "yaw" | "pitch">): number[] {
+  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
+  return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
 }
 
-/** How a year lies beside the one in front, in radii of that one. */
-export interface Pose {
+/** Where in the window a place is seen, in pixels, and how far it is from the eye. */
+export function seen({ x, y, half }: View, eye: Eye, [a, b, c]: Spot): { x: number; y: number; deep: number } {
+  const m = turnedAs(eye);
+  const along = (row: number): number => m[row]! * a + m[3 + row]! * b + m[6 + row]! * c;
+  const deep = eye.away - along(2);
+  return { x: x + ((LENS * along(0)) / deep) * half, y: y - ((LENS * along(1)) / deep) * half, deep };
+}
+
+/** Which place of a year's disc is seen there, if any. */
+export function onDisc({ x, y, half }: View, eye: Eye, atX: number, atY: number): [x: number, y: number] | undefined {
+  const m = turnedAs(eye);
+  const way = [(atX - x) / half / LENS, (y - atY) / half / LENS, -1] as const;
+  /* Turned back, which is the same as its rows and columns exchanged. */
+  const back = ([a, b, c]: readonly [number, number, number]): Spot => [0, 3, 6].map((i) => m[i]! * a + m[i + 1]! * b + m[i + 2]! * c) as Spot;
+  const [from, to] = [back([0, 0, eye.away]), back(way)];
+  const far = -from[2] / to[2];
+  if (!(far > NO_WAY && Number.isFinite(far))) return undefined;
+  return [from[0] + to[0] * far, from[1] + to[1] * far];
+}
+
+/** The same as `reachOf` and `turnedAt` have it: 0 is the middle and 1 the edge, and a turn goes round from the top. `turned` is how far the sky has gone round by itself. */
+export function placeIn(view: View, eye: Eye, turned: number, atX: number, atY: number): { out: number; turn: number } | undefined {
+  const at = onDisc(view, eye, atX, atY);
+  if (!at) return undefined;
+  const turn = (Math.atan2(at[0], at[1]) - turned) / TURN;
+  return { out: Math.hypot(...at), turn: turn - Math.floor(turn) };
+}
+
+/** A year beside the one in front, in radii of that one. */
+export interface Beside {
   x: number;
   y: number;
+  z: number;
   size: number;
-  turn: number;
-  /** How much of its height is seen. */
-  flat: number;
   shown: number;
 }
-
-const WHOLE = 2 * Math.PI;
-const TOP = -WHOLE / 4;
-
-export function layOut(wide: number, high: number): View {
-  const isWide = wide > high;
-  return { x: wide / 2, y: high * (isWide ? 0.42 : 0.4), edge: Math.min(wide * 0.46, high * (isWide ? 0.36 : 0.33)) };
+const SHOWN = 6;
+/** The ones before wind away to one side, and the ones after to the other: how far round each is from the last, how far out the first is, and the next. */
+const [WINDS, NEAREST, FURTHER, SMALLER] = [0.85, 4.2, 1.1, 0.72];
+function standing(away: number): Beside {
+  if (away === 0) return { x: 0, y: 0, z: 0, size: 1, shown: 1 };
+  const nth = Math.abs(away);
+  const [turn, out] = [(away < 0 ? 2.6 : -0.55) + WINDS * (nth - 1), NEAREST + FURTHER * (nth - 1)];
+  return { x: Math.cos(turn) * out, y: Math.sin(turn) * out * 0.8, z: 2.2 * Math.sin(away * 1.9), size: SMALLER, shown: nth <= SHOWN ? 1 : 0 };
 }
-
-/** The two years before the one in front, and the two after it. */
-const BESIDE = {
-  wide: new Map([[-1, [-1.72, -0.5, 0.25, 0.5]], [-2, [1.72, -0.66, 0.2, -0.7]], [1, [1.9, 0.74, 0.23, 0.8]], [2, [-1.98, 0.72, 0.17, -0.35]]]),
-  upright: new Map([[-1, [-0.66, -1.3, 0.2, 0.5]], [-2, [0.74, -1.36, 0.15, -0.7]], [1, [0.9, 1.14, 0.16, 0.8]], [2, [-0.86, 1.2, 0.13, -0.35]]]),
-};
-const FLAT = 0.46;
-
-const mix = (from: number, to: number, how: number): number => from + (to - from) * how;
-
-function standing(away: number, isWide: boolean): Pose {
-  if (away === 0) return { x: 0, y: 0, size: 1, turn: 0, flat: 1, shown: 1 };
-  const beside = BESIDE[isWide ? "wide" : "upright"];
-  const [x, y, size, turn] = beside.get(away) ?? beside.get(Math.sign(away) * 2)!;
-  return { x: x!, y: y!, size: size!, turn: turn!, flat: FLAT, shown: beside.has(away) ? 1 : 0 };
-}
-
-/** How the year stands that is so many years from the one in front. Between two whole numbers it is on its way. */
-export function poseOf(away: number, isWide: boolean): Pose {
-  const [here, next] = [standing(Math.floor(away), isWide), standing(Math.ceil(away), isWide)];
-  const way = away - Math.floor(away);
-  return Object.fromEntries((Object.keys(here) as (keyof Pose)[]).map((part) => [part, mix(here[part], next[part], way)])) as unknown as Pose;
-}
-
-export function touched({ x, y, edge }: View, { spin, lean, turned }: Turned, { out, turn }: Place): { x: number; y: number } {
-  const round = turn * WHOLE + TOP + turned;
-  const [u, v] = [Math.cos(round) * out * edge, Math.sin(round) * out * edge * Math.cos(lean)];
-  return { x: x + u * Math.cos(spin) - v * Math.sin(spin), y: y + u * Math.sin(spin) + v * Math.cos(spin) };
-}
-
-export function placeIn({ x, y, edge }: View, { spin, lean, turned }: Turned, atX: number, atY: number): Place {
-  const [right, down] = [atX - x, atY - y];
-  const u = right * Math.cos(spin) + down * Math.sin(spin);
-  const v = (down * Math.cos(spin) - right * Math.sin(spin)) / Math.cos(lean);
-  const turn = (Math.atan2(v, u) - turned - TOP) / WHOLE;
-  return { out: Math.hypot(u, v) / edge, turn: turn - Math.floor(turn) };
+/** Where the year stands that is so many years from the one in front. Between two whole numbers it is on its way. */
+export function besideOf(away: number): Beside {
+  const [here, next, along] = [standing(Math.floor(away)), standing(Math.ceil(away)), away - Math.floor(away)];
+  const mix = (part: keyof Beside): number => here[part] + (next[part] - here[part]) * along;
+  return { x: mix("x"), y: mix("y"), z: mix("z"), size: mix("size"), shown: mix("shown") };
 }
