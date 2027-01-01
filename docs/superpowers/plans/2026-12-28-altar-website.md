@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 40, and more as they are recorded, saving, the saints' lamps and the backup file. It waits for a real phone too.
+**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 40, and more as they are recorded, saving, the saints' lamps and the backup file. It waits for a real phone too.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -12,7 +12,7 @@
 | 5 | **The lines.** Gather about 450 candidates from the approved sources, each checked against its text. The author picks at `npm run pick`. | The author has picked 366. |
 | 6 | **The altar site.** Today's line, read or heard, day pages with share cards, the year, saving. | Every date has a page and a voice, and saves survive a reload. |
 | 7 | **The book.** Reader, sentence saving, lamps, the backup file. A last read through the sentence splits, then their ids are frozen. | A daily line opens the book at its sentence. A backup restores in another browser. |
-| 8 | **Launch.** | The author has said go, and the old short links are gone. The book and the four altar portraits were cleared by the author on 2026-12-29. |
+| 8 | **Launch.** Done 2026-12-31. | The author has said go, and the old short links are gone. The book and the four altar portraits were cleared by the author on 2026-12-29. |
 
 **Alongside, from step 3: the voice.** The author has picked: the untrained clone, directed line by line. All 366 lines are recorded, softly, 54 minutes in all, and approved on 2026-12-29. The same day the author heard chapter 10 in the storyteller's voice, corrected five names, and asked for the whole book in the quiet voice of the lines, with a choice of speeds. So chapter 10 is recorded again that way, 30.6 minutes, with the names matched to how the author says them in their own episodes, and waits for the author's ear. The author has heard it and cleared the book on 2026-12-29, so the other 47 chapters are being recorded the same way: about 21 hours, two and a half days of the Mac mini's time. All 48 are directed (2026-12-29), and the mini has every phrase. `tools/voice/standing.py` says how far it is. Chapters 1 to 12 were finished by the next afternoon, six hours of sound. The author corrected four names in chapter 1, and since then every take is also chosen by how its names sound: the wrong sounds in each name are counted, and a phrase whose takes all get one wrong is recorded again. The sound lives beside the site's files, about 640 MB at 64 kbps. Cloudflare takes no file over 25 MiB, and chapter 12 is longer than that, so the build cuts each chapter into pieces of 2 MiB and `worker/pieces.ts` sends them as one file, or only the part a player asks for. That is simpler than R2, which would need a bucket, an upload beside every deploy, and a second place for the sound to be out of date.
 
@@ -28,22 +28,20 @@
 
 ## The old short links
 
-The address used to serve eleven short links, and `/d/` links to Temple of Joy. The author said on 2026-12-31 that all of them can go. Their code is gone from the Worker, and an old address now gets the page for one that isn't there. The live table goes after the new site is up, because the old Worker reads it until then.
+The address used to serve eleven short links, and `/d/` links to Temple of Joy. The author said on 2026-12-31 that all of them can go, and that day they did: the code, the live table and the two Umami settings that belonged to them. An old address now gets the page for one that isn't there.
 
 ## Launch day
 
-The author says go first. Then, in this order:
+The author said go on 2026-12-31, and the site went live that evening. Every kind of address was asked for on the live site, the book's first page was used by mouse and by finger, a chapter and a chant were heard in a browser, no page broke the content security policy, the altars opened with no signal, Umami counted a visit, and Cloudflare's check for people knew the address.
 
-1. `npm run content:release` says 0 problems, and every test passes.
-2. Merge the pull request. Run `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web` for `0003`, which the old Worker doesn't notice.
-3. `npm run deploy -w @yogananda/web`.
-4. Drop the table of old links: add the migration `0004`, which is only `DROP TABLE short_links;`, and run `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web`. It isn't there yet on purpose. `npm run offerings:open` applies whatever waits, and the old Worker would break without the table.
-5. Delete the secrets `UMAMI_HOST` and `UMAMI_WEBSITE_ID`. They belonged to the old links. The site's own count is in its pages.
-6. Look at the live site: an altar, a day, a chapter heard from the middle, the map, an address that isn't there, and the altar with no signal.
-7. The author tries it on a real phone. They decided on 2026-12-31 to do that once it is live.
-8. The author welcomes one real offering and turns one down. The bot's secrets are set already, so offerings are open from the first minute.
-9. Look at one error line in Cloudflare, and see that it holds no visitor's address.
-10. The author gives Google `/sitemap.xml` in Search Console.
+Still to do:
+
+1. The author tries it on a real phone.
+2. The author welcomes one real offering and turns one down. Offerings are open.
+3. Look at the first error line that shows up in Cloudflare, and see that it holds no visitor's address. If it does, turn the logs off. Nothing had gone wrong on the first evening, so there was none to look at. The new Worker keeps no line for an ordinary visit.
+4. The author gives Google `/sitemap.xml` in Search Console.
+
+To publish again: every test passes, then `npm run deploy -w @yogananda/web`, with the author's OK. Cloudflare only takes the files that are new.
 
 ## Needed from the author
 
