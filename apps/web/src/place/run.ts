@@ -147,10 +147,14 @@ for (const thing of document.querySelectorAll<HTMLElement>("[data-thing=keepsake
   });
 }
 
-/* What has come back from sitting says a few words when it is found, and stirs. */
+/* What has come back from sitting says a few words when it is found, and stirs. Touched once more meanwhile, it leads to the sitting that brought it. */
+const AGAIN_S = 0.6;
 const blessings = new Map([...(five?.section.querySelectorAll<HTMLElement>("[data-prasad]") ?? [])].map((thing) => [thing.dataset["thing"] as PrasadName, thing]));
 blessings.forEach((thing, name) =>
   thing.addEventListener("click", () => {
+    const since = sinceTouched(name) ?? Infinity;
+    const brought = sitting.prasad.lies[name]?.at(-1);
+    if (brought !== undefined && since > AGAIN_S && since < wonderLasts(false)) return location.assign(`/sky/#at=${brought}`);
     five!.say(PRASAD[name].says);
     wake(name);
   }),
