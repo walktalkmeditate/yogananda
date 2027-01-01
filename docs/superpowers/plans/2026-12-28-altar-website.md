@@ -43,6 +43,14 @@ Still to do:
 
 To publish again: every test passes, then `npm run deploy -w @yogananda/web`, with the author's OK. Cloudflare only takes the files that are new.
 
+## On its side
+
+Asked for by the author on 2026-12-31, after trying the site on a phone: many people keep theirs from turning, and then never see all five in one row. An upright phone or tablet shows a button that lays an altar, or the listening room, on its side. The reading pages have none, because a book reads better upright.
+
+- Where a browser can turn the screen, it does, and the page fills it. That is Chrome, Samsung Internet and Firefox on Android.
+- Safari can't on any iPhone or iPad. There an altar is shown in a frame that lies on its side (`/sideways/`), so that every measure and every touch in it is right by itself. Its Umami visit was counted when it stood upright. The listening room turns only itself, so that its voice goes on.
+- A phone that turns by itself sees no button.
+
 ## Needed from the author
 
 - A recording of the names that the author's own episodes don't have, once every chapter's names are listed. (Voice)
