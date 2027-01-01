@@ -38,10 +38,11 @@ The address used to serve eleven short links, and `/d/` links to Temple of Joy. 
 
 The author said go on 2026-12-31, and the site went live that evening. Every kind of address was asked for on the live site, the book's first page was used by mouse and by finger, a chapter and a chant were heard in a browser, no page broke the content security policy, the altars opened with no signal, Umami counted a visit, and Cloudflare's check for people knew the address.
 
+The author tried an offering through Telegram on 2027-01-01, and it works.
+
 Still to do:
 
-1. The author welcomes one real offering and turns one down. Offerings are open.
-2. Look at the first error line that shows up in Cloudflare, and see that it holds no visitor's address. If it does, turn the logs off. Nothing had gone wrong on the first evening, so there was none to look at. The new Worker keeps no line for an ordinary visit.
+1. Look at the first error line that shows up in Cloudflare, and see that it holds no visitor's address. If it does, turn the logs off. Nothing had gone wrong on the first evening, so there was none to look at. The new Worker keeps no line for an ordinary visit.
 
 The author tried it on their phone that evening, and then the button that lays it on its side, and both work. They don't want to give Google the sitemap by hand.
 
