@@ -1,4 +1,4 @@
-import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -20,6 +20,7 @@ import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
 import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
+import { StandOfFive } from "../world/stand-five.ts";
 import type { StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
@@ -129,19 +130,46 @@ for (const thing of document.querySelectorAll<HTMLElement>("[data-thing]")) {
 const touchedAt = new Map<string, number>();
 const sinceTouched = (id: string) => (touchedAt.has(id) ? (performance.now() - touchedAt.get(id)!) / 1000 : undefined);
 const wonderOf = (id: string) => wonder(sinceTouched(id), less.matches);
+/** A second touch doesn't begin it again halfway. */
+const wake = (id: string, hasAfter = false) => {
+  if ((sinceTouched(id) ?? Infinity) < wonderLasts(hasAfter)) return;
+  touchedAt.set(id, performance.now());
+  if (less.matches) for (const turn of STILL_TURNS_S) setTimeout(refresh, turn * 1000 + 50);
+  navigator.vibrate?.(8);
+  refresh();
+};
 for (const thing of document.querySelectorAll<HTMLElement>("[data-thing=keepsake]")) {
   const { id } = thing.closest("[data-place]")!;
   thing.addEventListener("click", () => {
     const { says, hasAfter = false } = KEEPSAKES[id]!;
     altars.get(id)!.say(says);
-    /* A second touch doesn't begin it again halfway. */
-    if ((sinceTouched(id) ?? Infinity) < wonderLasts(hasAfter)) return;
-    touchedAt.set(id, performance.now());
-    if (less.matches) for (const turn of STILL_TURNS_S) setTimeout(refresh, turn * 1000 + 50);
-    navigator.vibrate?.(8);
-    refresh();
+    wake(id, hasAfter);
   });
 }
+
+/* What has come back from sitting says a few words when it is found, and stirs. */
+const blessings = new Map([...(five?.section.querySelectorAll<HTMLElement>("[data-prasad]") ?? [])].map((thing) => [thing.dataset["thing"] as PrasadName, thing]));
+blessings.forEach((thing, name) =>
+  thing.addEventListener("click", () => {
+    five!.say(PRASAD[name].says);
+    wake(name);
+  }),
+);
+const laidAt = new Map<PrasadName, string>();
+/** Lays a place to touch over each of them, wherever it lies now. */
+const layBlessings = () => {
+  const stand = five && worldOf(five)?.stand;
+  /* Without the graphics card there is nothing to touch. */
+  const seen = stand instanceof StandOfFive ? stand.prasad() : new Map<PrasadName, { x: number; y: number }>();
+  blessings.forEach((thing, name) => {
+    const at = seen.get(name);
+    const laid = at ? `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)` : "";
+    if (laidAt.get(name) === laid) return;
+    laidAt.set(name, laid);
+    thing.hidden = !at;
+    thing.style.transform = laid;
+  });
+};
 
 /* The chest stands a little open while there is much in it that no copy has. */
 const chest = five?.section.querySelector<HTMLElement>("[data-thing=chest]");
@@ -334,6 +362,7 @@ const catchUp = () => {
   if (!sitting.burns && bells.isPlaying) bells.end(undefined);
   describeIncense();
   refresh();
+  void dressAgain().catch((error: unknown) => console.error(error));
 };
 addEventListener("pageshow", ({ persisted }) => persisted && catchUp());
 addEventListener("storage", ({ key }) => (key === null || ["incense", "sats", "sit"].some((name) => key === KEPT_UNDER + name)) && catchUp());
@@ -402,7 +431,7 @@ const telling = (id: string): Telling => {
       stir: inviting.now?.id === thing ? inviting.now.along : 0,
       near: nears.get(`${id} ${thing}`)?.now ?? 0,
       ...(thing === "keepsake" ? { after: wonderOf(id).after } : {}),
-      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : thing === "chest" && isChestFull ? AJAR : 0,
+      open: thing === "keepsake" ? wonderOf(id).full : thing in PRASAD ? wonderOf(thing).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : thing === "chest" && isChestFull ? AJAR : 0,
     }),
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
     ...(!altar.holdsAll && id === sitting.place && { sitting: { left: sitting.share, glows: 1 - 0.92 * quiet.dims } }),
@@ -428,15 +457,17 @@ function bringPictures(section: HTMLElement): void {
     delete picture.dataset["src"];
   }
 }
-/** What each place that stands is dressed for. */
-const dressedFor = new Map<string, string | undefined>();
+/** What each place that stands is dressed for, and what had come back from sitting when it was. */
+const dressedFor = new Map<string, { day: string | undefined; prasad: string }>();
+const prasadAt = (id: string) => (id === "altar" ? sitting.prasad : undefined);
 const ready = (id: string): Promise<void> => {
   if (!stage) return Promise.resolve();
   const known = madeReady.get(id);
   if (known) return known;
   bringPictures(altars.get(id)!.section);
   const { occasion } = altars.get(id)!;
-  const making = stage.add(id, makePlace(id, document.getElementById(id)!, occasion)).then(() => void dressedFor.set(id, occasion?.id));
+  const prasad = prasadAt(id);
+  const making = stage.add(id, makePlace(id, document.getElementById(id)!, occasion, prasad)).then(() => void dressedFor.set(id, { day: occasion?.id, prasad: JSON.stringify(prasad) }));
   madeReady.set(id, making);
   /* What didn't load is asked for again the next time. */
   making.catch(() => madeReady.delete(id));
@@ -745,20 +776,23 @@ const showToday = () => {
   refresh();
   void dressAgain().catch((error: unknown) => console.error(error));
 };
-/** A day that is kept has begun or ended while the page stands open. Whatever is in front is dressed first. */
+/** A day that is kept has begun or ended while the page stands open, or something has come back from sitting. Whatever is in front is dressed first, but not while somebody sits. */
 let isDressing = false;
 async function dressAgain(): Promise<void> {
-  if (isDressing || !stage) return;
+  if (isDressing || !stage || sitting.burns) return;
   isDressing = true;
   try {
     for (const id of new Set([journey.here, ...dressedFor.keys()])) {
       const { occasion } = altars.get(id)!;
-      if (!dressedFor.has(id) || dressedFor.get(id) === occasion?.id) continue;
+      const before = dressedFor.get(id);
+      if (!before || (before.day === occasion?.id && before.prasad === JSON.stringify(prasadAt(id)))) continue;
       await stage.untilQuiet(id);
       madeReady.delete(id);
       await ready(id);
-      if (occasion) greeted.delete(id);
-      if (journey.here === id && (occasion || altars.get(id)!.waits)) arrived(id);
+      if (before.day !== occasion?.id) {
+        if (occasion) greeted.delete(id);
+        if (journey.here === id && (occasion || altars.get(id)!.waits)) arrived(id);
+      }
       refresh();
     }
   } finally {
@@ -808,6 +842,7 @@ const frame = (now: number) => {
   const words = worldOf(here())?.land.says?.();
   if (words) here().say(words);
   glint();
+  layBlessings();
   keepNamesApart();
   drawnAt = now;
   room.breathe(now);
@@ -820,6 +855,7 @@ function drawStill(): void {
     near?.step(0);
     rememberLook(now);
     glint();
+    layBlessings();
     keepNamesApart();
     flower?.settle();
   });

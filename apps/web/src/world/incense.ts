@@ -1,5 +1,5 @@
 import { type Ring, RINGS } from "@yogananda/core";
-import { BoxGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, type ShaderMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
+import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, type ShaderMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { turned } from "./brass.ts";
 import { stuff } from "./stuff.ts";
 import type { BellNow, StickNow } from "./telling.ts";
@@ -9,6 +9,8 @@ import { footShadow, type Mood, type Thing, Warmth } from "./things.ts";
 export const [TALL, ASH, RIM] = [0.95, 0.165, 0.2];
 /** How high the ash is heaped, once the cup is full of it. */
 const HEAPED = 0.062;
+/** Ash heaped this far, 0 to 1. Lifting a whole heap through the ash would show it below the cup, which is narrower there, and a flattened one would be lit as if it were steep. */
+const heapOf = (how: number): BufferGeometry => turned([[0.161, 0], [0.15, 0.2], [0.118, 0.58], [0.07, 0.87], [0.03, 0.98], [0, 1]].map(([out, high]) => [out!, high! * HEAPED * how]), 40);
 /** Where each of the three sticks is set in the ash, and how far it leans. */
 const SET: { x: number; z: number; leans: number }[] = [{ x: 0, z: 0.01, leans: 0.05 }, { x: 0.05, z: -0.035, leans: 0.12 }, { x: -0.05, z: -0.02, leans: -0.05 }];
 /** How far out a bell hangs from its stick, how far down its thread, and how large it is. */
@@ -139,6 +141,7 @@ export class Incense implements Thing {
   private readonly hanging: Hanging[];
   private readonly embers = { value: 1 };
   private readonly heap: Mesh;
+  private heaped = 1;
   private now: StickNow | undefined;
 
   constructor() {
@@ -151,7 +154,8 @@ export class Incense implements Thing {
   n = bumped(n, fine, 0.0016);`,
     }));
     ash.position.y = ASH;
-    this.heap = new Mesh(turned([[0.161, 0], [0.15, 0.2], [0.118, 0.58], [0.07, 0.87], [0.03, 0.98], [0, 1]].map(([out, high]) => [out!, high! * HEAPED]), 40), ash.material);
+    this.heap = new Mesh(heapOf(1), ash.material);
+    this.heap.position.y = ASH;
     const paste = this.warmth.of("albedo = vec3(0.17, 0.088, 0.045) * (0.55 + 0.9 * noise3(vAt * 700.0)); albedo = mix(albedo, vec3(0.03, 0.02, 0.016), smoothstep(0.985, 1.0, vUv.y));");
     const glowing = stuff({
       uniforms: { uEmber: this.embers },
@@ -188,8 +192,11 @@ export class Incense implements Thing {
       this.at(i, height, ember.position);
     });
     this.heap.visible = now.ash > 0;
-    /* It comes up through the ash that was there. */
-    this.heap.position.y = ASH - HEAPED * (1 - now.ash);
+    if (now.ash !== this.heaped) {
+      this.heaped = now.ash;
+      this.heap.geometry.dispose();
+      this.heap.geometry = heapOf(now.ash);
+    }
     this.embers.value = now.glows;
     this.hanging.forEach((one, i) => {
       const bell = now.bells[i];

@@ -2,6 +2,7 @@ import {
   BoxGeometry,
   BufferGeometry,
   CircleGeometry,
+  Color,
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
@@ -16,7 +17,7 @@ import {
   TorusGeometry,
   Vector3,
 } from "three";
-import { pageTurn } from "@yogananda/core";
+import { BEADS, pageTurn } from "@yogananda/core";
 import { ofMetal, turned } from "./brass.ts";
 import eyeLight from "./glsl/eye.glsl?raw";
 import type { Life } from "./life.ts";
@@ -284,32 +285,39 @@ export class Mala implements Thing {
   private readonly beads: InstancedMesh;
   private readonly place = new Matrix4();
   private readonly tassel: Mesh;
-  private static readonly MANY = 108;
+  /** The guru bead comes after them. It is larger, and is warm once all the others are. */
+  private static readonly GURU = new Matrix4().makeTranslation(0.17, 0.055, 0.37).multiply(new Matrix4().makeScale(1.68, 1.68, 1.68));
 
-  constructor() {
+  /** `told` is how many of its beads have been warmed, each by a time somebody sat. */
+  constructor(told = 0) {
     const seed = this.warmth.of(`
   vec3 d = normalize(vOwn);
   float cuts = noise3(d * 5.0 + 3.0) * 0.6 + abs(sin(atan(d.x, d.z) * 2.5)) * 0.4;
-  albedo = vec3(0.24, 0.085, 0.03) * (0.4 + 0.95 * cuts);
+  float warm_ = vTint.r - 1.0;
+  albedo = mix(vec3(0.24, 0.085, 0.03), vec3(0.5, 0.2, 0.05), warm_) * (0.4 + 0.95 * cuts);
   n = bumped(n, cuts, 0.0016);
-  gloss = 0.3;`);
-    this.beads = new InstancedMesh(new SphereGeometry(0.031, 12, 9), seed, Mala.MANY);
+  gloss = 0.3 + 0.25 * warm_;
+  glows = mix(EMBER, FIRE, 0.75) * warm_ * (0.06 + 0.2 * (1.0 - cuts)) * (0.8 + 0.2 * sin(uTime * 0.5712)) * mix(0.45, 1.0, uLamps);`);
+    this.beads = new InstancedMesh(new SphereGeometry(0.031, 14, 10), seed, BEADS + 1);
     this.beads.frustumCulled = false;
-    const guru = new Mesh(new SphereGeometry(0.052, 16, 12), seed);
-    guru.position.set(0.17, 0.055, 0.37);
+    const [cold, warm] = [new Color(1, 1, 1), new Color(2, 1, 1)];
+    /* The last ones lie on top, and are warmed first. */
+    for (let i = 0; i < BEADS; i += 1) this.beads.setColorAt(i, BEADS - i <= told ? warm : cold);
+    this.beads.setColorAt(BEADS, told >= BEADS ? warm : cold);
+    this.beads.setMatrixAt(BEADS, Mala.GURU);
     this.tassel = new Mesh(
       new CylinderGeometry(0.014, 0.052, 0.2, 14, 5, true).rotateX(-Math.PI / 2 + 0.16).translate(0.02, 0, 0.1),
       this.warmth.of("albedo = vec3(0.6, 0.2, 0.05) * (0.45 + 0.75 * noise(vec2(vUv.x * 60.0, vUv.y * 3.0))); gloss = 0.12;", { bothSides: true }),
     );
     this.tassel.position.set(0.18, 0.024, 0.42);
-    this.group.add(this.beads, guru, this.tassel, footShadow(1.1, 0.95));
+    this.group.add(this.beads, this.tassel, footShadow(1.1, 0.95));
     this.lay(0, 0);
   }
 
   /** The rounds lie over each other, and `run` is how far a ripple has gone along them, and `high` how far it lifts them. */
   private lay(run: number, high: number): void {
-    for (let i = 0; i < Mala.MANY; i += 1) {
-      const t = i / Mala.MANY;
+    for (let i = 0; i < BEADS; i += 1) {
+      const t = i / BEADS;
       const turn = t * Math.PI * 2 * 3 + 1.1;
       const round = Math.floor(t * 3);
       const wide = 0.33 - 0.045 * Math.sin(turn * 0.5 + 0.6) + 0.025 * Math.sin(turn * 2 + round);

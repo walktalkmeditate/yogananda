@@ -30,6 +30,16 @@ describe("somebody's incense", () => {
     kept.set("incense-length", "35");
     expect([open().setting.minutes, open().isSet]).toEqual([35, false]);
   });
+  it("brings something back in the morning, and not the day it was lit", () => {
+    const incense = open();
+    incense.set({ minutes: 40 });
+    incense.light();
+    later(41);
+    incense.look();
+    expect(incense.prasad.lies).toEqual({});
+    later(24 * 60);
+    expect(incense.prasad.lies).toEqual({ mustard: [BEGAN], grain: [BEGAN] });
+  });
   it("has been set once anything about it was", () => {
     open().set({ between: 2 });
     expect(open().isSet).toBe(true);

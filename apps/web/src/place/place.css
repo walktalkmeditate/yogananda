@@ -391,6 +391,7 @@
   }
 }
 .flower {
+  z-index: 2;
   /* The sheet it is drawn on, in blossom.ts. */
   aspect-ratio: 3.5 / 2.3;
   height: auto;
@@ -403,6 +404,24 @@
 .five .front {
   height: max(9svh, calc(100svh - var(--c) * 3.55));
   max-height: 12.5svh;
+}
+
+/* What has come back from sitting is small, and nothing but itself shows that it is there. What can be lifted comes before it. */
+.five :is(.lamp, .stick) {
+  z-index: 2;
+}
+.prasad {
+  position: absolute;
+  z-index: 1;
+  top: -0.75rem;
+  left: -0.75rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 /* One master: his picture on the ledge, and his place beside it. */
@@ -885,7 +904,7 @@
     visibility 1.6s;
 }
 /* Hands are held to the flame, and nothing on the altar itself is under them. */
-[data-blessing] :is(.icons *, .thing) {
+[data-blessing] :is(.icons *, .thing, .prasad) {
   pointer-events: none !important;
 }
 [data-carrying],
