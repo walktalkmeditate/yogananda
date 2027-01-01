@@ -19,7 +19,7 @@ import Scenes from "../../listen/Scenes.astro";
 import Ways from "../../layouts/Ways.astro";
 
 export const getStaticPaths = (() => {
-  const [book, { saints, sources, pictures, scenes }] = [loadBook(), loadContent()];
+  const [book, { saints, sources, pictures, scenes, journey, way }] = [loadBook(), loadContent()];
   return book.map((chapter, i) => ({
     params: { chapter: String(chapter.number) },
     props: {
@@ -30,11 +30,12 @@ export const getStaticPaths = (() => {
       after: book[i + 1],
       pictures: pictures.filter(({ before, after }) => (before ?? after)!.startsWith(`${chapter.id}.`)),
       scenes: scenes[chapter.number],
+      places: [...new Set(way[chapter.number])].map((id) => journey.find((stop) => stop.id === id)!),
     },
   }));
 }) satisfies GetStaticPaths;
 
-const { chapter, title, saint, before, after, pictures, scenes } = Astro.props;
+const { chapter, title, saint, before, after, pictures, scenes, places } = Astro.props;
 const recording = recordingOf(chapter);
 const starts = new Map(recording?.sentences.map(([id, from]) => [id, from]));
 const sung = recording ? behindTheBook() : [];
@@ -116,6 +117,7 @@ const begins = chapter.blocks.flatMap(({ units }) => units.map(({ text }) => tex
       <nav class="turn" aria-label="Chapters">
         {after && <a href={`/book/${after.number}/`} rel="next"><span>Chapter {after.number}</span><b class="wick bare">{after.title}</b></a>}
         {before && <a href={`/book/${before.number}/`} rel="prev"><span>Chapter {before.number}</span><b class="wick bare">{before.title}</b></a>}
+        <a href={`/book/map/#${places[0]!.id}`}><span>On the map</span><b class="wick bare">{new Intl.ListFormat("en").format(places.map(({ name }) => name))}</b></a>
         <a href="/book/"><span>All 48</span><b class="wick bare">The chapters</b></a>
       </nav>
     </footer>

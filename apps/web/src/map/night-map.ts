@@ -1,8 +1,9 @@
-import type { Stop } from "@yogananda/core";
+import type { Leg, Stop } from "@yogananda/core";
 import { LinearSRGBColorSpace, Scene, Camera as ThreeCamera, WebGLRenderer } from "three";
 import { keepDetail } from "../scenes/detail.ts";
 import { Ground, seen } from "./ground.ts";
 import { Lamps, type Where, whereAll } from "./lamps.ts";
+import { Thread } from "./thread.ts";
 import { type Camera, cameraOf, seenAt, type View, viewBetween, viewBeyond, viewOf, viewOver, type Window } from "./view.ts";
 
 /** How finely it is drawn at most: points of the screen for one of the page, and in all. */
@@ -22,6 +23,14 @@ export interface Shown {
   /** Whether it is before us, and not behind the edge of the earth. */
   isSeen: boolean;
 }
+/** What there is on the map, and how much of it someone has come to already. */
+export interface Journey {
+  stops: Stop[];
+  legs: Leg[];
+  /** How much of each lamp burns, and which stretches of the way are known. */
+  burns: number[];
+  known: boolean[];
+}
 interface Given {
   still(): boolean;
   /** Tells where every lamp is in the window, in pixels, each time the picture is drawn. */
@@ -34,6 +43,7 @@ const ease = (t: number): number => t * t * t * (t * (6 * t - 15) + 10);
 export class NightMap {
   private readonly where: Where[];
   private readonly lamps: Lamps;
+  private readonly thread: Thread;
   private readonly scene = new Scene();
   private readonly nobody = new ThreeCamera();
   private readonly fires: { burns: number; to: number; pace: number }[];
@@ -53,14 +63,14 @@ export class NightMap {
     private readonly canvas: HTMLCanvasElement,
     private readonly renderer: WebGLRenderer,
     private readonly ground: Ground,
-    stops: Stop[],
-    burns: number[],
+    { stops, legs, burns, known }: Journey,
     private readonly given: Given,
   ) {
     this.where = whereAll(stops);
     this.lamps = new Lamps(this.where, ground);
+    this.thread = new Thread(legs, stops, known);
     this.fires = burns.map((one) => ({ burns: one, to: one, pace: 0 }));
-    this.scene.add(ground.group, this.lamps.points);
+    this.scene.add(ground.group, this.thread.mesh, this.lamps.points);
     this.scene.matrixWorldAutoUpdate = false;
     addEventListener("pointermove", ({ clientX, clientY, pointerType }) => {
       if (pointerType === "mouse") [this.hand.toX, this.hand.toY] = [(clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1];
@@ -72,11 +82,10 @@ export class NightMap {
     });
   }
 
-  /** `burns` says how much of each lamp burns to begin with. */
-  static async open(canvas: HTMLCanvasElement, stops: Stop[], burns: number[], given: Given): Promise<NightMap> {
+  static async open(canvas: HTMLCanvasElement, journey: Journey, given: Given): Promise<NightMap> {
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power", stencil: false });
     renderer.outputColorSpace = LinearSRGBColorSpace;
-    const map = new NightMap(canvas, renderer, await Ground.load(), stops, burns, given);
+    const map = new NightMap(canvas, renderer, await Ground.load(), journey, given);
     map.fit();
     await renderer.compileAsync(map.scene, map.nobody);
     if (!given.still()) map.fly({ ...map.view, up: map.view.up * COMES_FROM }, map.view, SINKS_S);
@@ -137,6 +146,12 @@ export class NightMap {
     this.draw(performance.now());
   }
 
+  /** Draws one more stretch of the way the book goes. */
+  drawLeg(k: number): void {
+    this.thread.draw(k, this.given.still());
+    if (this.given.still()) this.draw(performance.now());
+  }
+
   private burn(seconds: number): void {
     this.fires.forEach((fire, i) => {
       if (fire.burns !== fire.to) {
@@ -190,6 +205,7 @@ export class NightMap {
     seen.uFine.value = ratio;
     this.burn(seconds);
     this.lamps.step(camera);
+    this.thread.step(this.lamps.at, now / 1000, seconds, this.given.still());
     this.renderer.render(this.scene, this.nobody);
     this.canvas.dataset["drawn"] = "";
     this.given.drawn(

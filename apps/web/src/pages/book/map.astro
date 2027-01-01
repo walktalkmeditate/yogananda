@@ -10,7 +10,7 @@ import { json } from "../../line/spoken.ts";
 import { FILES } from "../../map/files.ts";
 import "../../map/map.css";
 
-const { journey, sentences } = loadContent();
+const { journey, way, sentences } = loadContent();
 const titles = new Map(loadBook().map(({ number, title }) => [number, title]));
 const book = sentences["aoay-1946"]!;
 /** Marks inside its own become single ones. */
@@ -66,7 +66,7 @@ const stops = journey.map((stop) => ({
       </p>
     </main>
   </div>
-  <script type="application/json" data-stops set:html={json(journey)} />
+  <script type="application/json" data-journey set:html={json({ stops: journey, way })} />
 </Page>
 
 <script>

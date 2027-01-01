@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { Chapter, Line, Scene } from "@yogananda/core";
+import type { Chapter, Line, Scene, Stop, Way } from "@yogananda/core";
 import { parse } from "yaml";
 import type { Content, Sign } from "./check.ts";
 
@@ -46,6 +46,13 @@ function scenesIn(folder: string): Record<number, Scene[]> {
   }));
 }
 
+/** The places of the book, each with the chapters that come to it. */
+function journeyIn(file: string): { journey: Stop[]; way: Way } {
+  const { places, way } = readYaml<{ places: Omit<Stop, "chapters">[]; way: Way }>(file);
+  const chaptersAt = (id: string): number[] => Object.entries(way).flatMap(([chapter, all]) => (all.includes(id) ? [Number(chapter)] : []));
+  return { journey: places.map((place) => ({ ...place, chapters: chaptersAt(place.id) })), way };
+}
+
 function drawingOf(content: string, id: string): string {
   const path = join(content, "signs", `${id}.svg`);
   return existsSync(path) ? readFileSync(path, "utf8").trim() : "";
@@ -65,7 +72,7 @@ export function load(root: string): Content {
     pictures: readYaml(join(content, "pictures.yaml")),
     scenes: scenesIn(join(content, "scenes")),
     chants: readYaml(join(content, "chants.yaml")),
-    journey: readYaml(join(content, "journey.yaml")),
+    ...journeyIn(join(content, "journey.yaml")),
     signs: readYaml<Omit<Sign, "drawing">[]>(join(content, "signs.yaml")).map((sign) => ({ ...sign, drawing: drawingOf(content, sign.id) })),
   };
 }

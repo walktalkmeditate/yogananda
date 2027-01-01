@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { burning, directionTo, type Stop, stopOf } from "../src/journey.ts";
+import { burning, directionTo, legsOf, type Stop } from "../src/journey.ts";
 
 const stop = (id: string, chapters: number[]): Stop => ({ id, name: id, chapters, says: "" });
 const benares = stop("benares", [3, 10, 31, 32, 35]);
@@ -13,10 +13,15 @@ describe("a lamp on the map", () => {
   });
 });
 
-describe("where a chapter happens", () => {
-  it("is the first place that has it", () => {
-    const stops = [stop("gorakhpur", [1, 25]), stop("lahore", [1, 2]), stop("bareilly", [2])];
-    expect([1, 2, 40].map((chapter) => stopOf(stops, chapter)?.id)).toEqual(["gorakhpur", "lahore", undefined]);
+describe("the way the book goes", () => {
+  const way = { 1: ["gorakhpur", "lahore"], 2: ["lahore", "bareilly"], 3: ["benares"], 4: ["benares"] };
+  const legs = legsOf(way);
+  it("leads from place to place in the order of its chapters", () => {
+    expect(legs.map(({ from, to }) => [from, to])).toEqual([["gorakhpur", "lahore"], ["lahore", "bareilly"], ["bareilly", "benares"]]);
+  });
+  it("is known to whoever has finished the chapters at both ends of it", () => {
+    const known = (...finished: number[]) => legs.filter(({ needs }) => needs.every((one) => finished.includes(one))).map(({ to }) => to);
+    expect([known(1), known(1, 2), known(1, 3), known(1, 2, 3)]).toEqual([["lahore"], ["lahore", "bareilly"], ["lahore"], ["lahore", "bareilly", "benares"]]);
   });
 });
 

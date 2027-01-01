@@ -1,4 +1,4 @@
-import { allDays, DARK, LANDS, type Line, NOBODY, placeIn, type Scene, type Stop } from "@yogananda/core";
+import { allDays, DARK, LANDS, type Line, NOBODY, placeIn, type Scene, type Stop, type Way } from "@yogananda/core";
 
 /** Why we may use something. */
 /** `cleared` is for what was looked into and may be used, where the grounds are kept outside this repo. */
@@ -96,8 +96,9 @@ export interface Content {
   /** What is seen while a chapter is heard, by its number. */
   scenes: Record<number, Scene[]>;
   chants: ChantGroup[];
-  /** Where the book happens. */
+  /** Where the book happens, and the way it goes. */
   journey: Stop[];
+  way: Way;
 }
 
 /** The altar after the five, which holds no one's picture. */
@@ -217,22 +218,25 @@ function checkScenes({ scenes, sentences, masters, pictures }: Content): string[
   });
 }
 
-function checkJourney({ journey, sentences }: Content): string[] {
+function checkJourney({ journey, way, sentences }: Content): string[] {
   const ids = Object.values(sentences).flatMap((source) => Object.keys(source));
   const chapters = [...new Set(ids.flatMap((id) => placeIn(id)?.chapter ?? []))];
-  const somewhere = new Set(journey.flatMap((stop) => stop.chapters));
+  const known = new Set(journey.map(({ id }) => id));
   return [
+    ...Object.entries(way).flatMap(([chapter, places]) => [
+      ...(chapters.includes(Number(chapter)) ? [] : [`On the map, the book has no chapter ${chapter}`]),
+      ...places.filter((place) => !known.has(place)).map((place) => `On the map, chapter ${chapter} goes to ${place}, which isn't there`),
+    ]),
     ...journey.flatMap(({ id, at, chapters: here, says }, i) => {
       const problems: string[] = [];
       if (journey.findIndex((other) => other.id === id) !== i) problems.push("it is there twice");
       if (at && (Math.abs(at[0]) > 90 || Math.abs(at[1]) > 180)) problems.push(`${at.join(", ")} is nowhere on earth`);
       if (!here.length) problems.push("no chapter happens there");
-      for (const chapter of here) if (!chapters.includes(chapter)) problems.push(`the book has no chapter ${chapter}`);
       if (!ids.includes(says)) problems.push(`there is no sentence ${says}`);
       else if (!here.includes(placeIn(says)!.chapter)) problems.push(`${says} is in a chapter that happens elsewhere`);
       return problems.map((problem) => `On the map, ${id}: ${problem}`);
     }),
-    ...(journey.length ? chapters.filter((chapter) => !somewhere.has(chapter)).map((chapter) => `Chapter ${chapter} is nowhere on the map`) : []),
+    ...(journey.length ? chapters.filter((chapter) => !way[chapter]?.length).map((chapter) => `Chapter ${chapter} is nowhere on the map`) : []),
   ];
 }
 

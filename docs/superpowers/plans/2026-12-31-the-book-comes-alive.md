@@ -49,4 +49,6 @@ India at night, seen from above: the snows along the top, the rivers as thin sil
 - **31 places,** in `content/journey.yaml`: where a chapter truly happens, by the book's own words, and by its spelling. A chapter can have two. Each lamp says one sentence of the book about its place.
 - **Beyond the snows** lie Konnersreuth, London, Boston, Santa Rosa and Encinitas, low over the horizon, each in the direction a straight line over the earth would take. Chapter 26, on Kriya Yoga, happens in no place, so its light is the spiritual eye above them all, and it is called Within, as on the altar.
 - **A lamp burns brighter** the more of its chapters are finished, and lights the land around it. A chapter is finished when the voice has read it to its end, or when a reader has come to its last words. This stays on the device and goes along in a backup. Nothing is counted.
+- **A thread of light** draws the way the book goes, from lamp to lamp, as far as its chapters are finished, and a spark goes along it. The way is written in `content/journey.yaml`, chapter by chapter, and the lamps follow from it.
+- **Each chapter ends with a way to the map,** among the rows that lead on from it, and names its places.
 - **Touching a lamp** brings the view down to it, and its chapters open from there. Without a drawing (an old device, no scripts) the page is a list of the places.

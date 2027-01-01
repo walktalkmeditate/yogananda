@@ -7,7 +7,7 @@ vi.mock("../../src/map/ground.ts", () => ({}));
 const { drawnTogether, whereAll } = await import("../../src/map/lamps.ts");
 const { cameraOf, limbToward, seenAt, viewOver } = await import("../../src/map/view.ts");
 
-const journey = parse(written) as Stop[];
+const { places: journey } = parse(written) as { places: Stop[] };
 const where = whereAll(journey);
 const of = (id: string) => where[journey.findIndex((stop) => stop.id === id)]!;
 

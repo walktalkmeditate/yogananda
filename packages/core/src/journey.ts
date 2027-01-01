@@ -15,7 +15,25 @@ export type LatLon = [lat: number, lon: number];
 /** How much of its lamp burns, from 0 to 1. */
 export const burning = ({ chapters }: Stop, finished: ReadonlySet<number>): number => chapters.filter((one) => finished.has(one)).length / chapters.length;
 
-export const stopOf = <T extends Stop>(stops: T[], chapter: number): T | undefined => stops.find(({ chapters }) => chapters.includes(chapter));
+/** The places of each chapter, by its number and in its own order. */
+export type Way = Record<number, string[]>;
+
+/** A stretch of the way the book goes, between two places. */
+export interface Leg {
+  from: string;
+  to: string;
+  /** The chapters that have to be finished before someone knows it. */
+  needs: number[];
+}
+
+/** From the first place of the book to its last. */
+export function legsOf(way: Way): Leg[] {
+  const stays = Object.entries(way).flatMap(([chapter, places]) => places.map((place) => ({ place, chapter: Number(chapter) })));
+  return stays.slice(1).flatMap(({ place, chapter }, i) => {
+    const before = stays[i]!;
+    return before.place === place ? [] : [{ from: before.place, to: place, needs: [...new Set([before.chapter, chapter])] }];
+  });
+}
 
 const DEGREE = Math.PI / 180;
 

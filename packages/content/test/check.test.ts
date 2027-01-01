@@ -27,6 +27,7 @@ const content = (line: Partial<Line>, more: Partial<Content> = {}): Content => (
   scenes: {},
   chants: [],
   journey: [],
+  way: {},
   ...more,
 });
 
@@ -281,16 +282,20 @@ describe("the places on the map", () => {
   const book = { sentences: { book: { "aoay.1946.ch01.b1.u1": "One.", "aoay.1946.ch02.b1.u1": "Two." } }, lines: [] };
   const gorakhpur: Stop = { id: "gorakhpur", name: "Gorakhpur", at: [26.76, 83.37], chapters: [1], says: "aoay.1946.ch01.b1.u1" };
   const bareilly: Stop = { id: "bareilly", name: "Bareilly", at: [28.35, 79.42], chapters: [2], says: "aoay.1946.ch02.b1.u1" };
-  const problems = (...journey: Stop[]) => check(content({}, { ...book, journey }));
+  const way = { 1: ["gorakhpur"], 2: ["bareilly"] };
+  const problems = (journey: Stop[], more: Partial<Content> = {}) => check(content({}, { ...book, journey, way, ...more }));
   it("have every chapter among them", () => {
-    expect(problems(gorakhpur, bareilly)).toEqual([]);
-    expect(problems(gorakhpur)).toEqual(["Chapter 2 is nowhere on the map"]);
+    expect(problems([gorakhpur, bareilly])).toEqual([]);
+    expect(problems([gorakhpur], { way: { 1: ["gorakhpur"] } })).toEqual(["Chapter 2 is nowhere on the map"]);
+  });
+  it("are all known that the way leads to", () => {
+    expect(problems([gorakhpur, bareilly], { way: { ...way, 2: ["bareilly", "benares"] } })).toEqual(["On the map, chapter 2 goes to benares, which isn't there"]);
   });
   it("are somewhere on earth, each once", () => {
-    expect(problems(gorakhpur, { ...bareilly, at: [283.5, 79.42] }, gorakhpur)).toEqual(["On the map, bareilly: 283.5, 79.42 is nowhere on earth", "On the map, gorakhpur: it is there twice"]);
+    expect(problems([gorakhpur, { ...bareilly, at: [283.5, 79.42] }, gorakhpur])).toEqual(["On the map, bareilly: 283.5, 79.42 is nowhere on earth", "On the map, gorakhpur: it is there twice"]);
   });
   it("say a sentence of a chapter that happens there", () => {
-    expect(problems(gorakhpur, { ...bareilly, says: gorakhpur.says })).toEqual(["On the map, bareilly: aoay.1946.ch01.b1.u1 is in a chapter that happens elsewhere"]);
-    expect(problems(gorakhpur, { ...bareilly, says: "aoay.1946.ch09.b1.u1" })).toEqual(["On the map, bareilly: there is no sentence aoay.1946.ch09.b1.u1"]);
+    expect(problems([gorakhpur, { ...bareilly, says: gorakhpur.says }])).toEqual(["On the map, bareilly: aoay.1946.ch01.b1.u1 is in a chapter that happens elsewhere"]);
+    expect(problems([gorakhpur, { ...bareilly, says: "aoay.1946.ch09.b1.u1" }])).toEqual(["On the map, bareilly: there is no sentence aoay.1946.ch09.b1.u1"]);
   });
 });

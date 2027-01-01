@@ -1,4 +1,4 @@
-import { burning, placeIn, type Stop, stopOf } from "@yogananda/core";
+import { burning, type Leg, legsOf, placeIn, type Stop, type Way } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { finished, place } from "../book/kept.ts";
 import { whereAll } from "./lamps.ts";
@@ -10,7 +10,8 @@ const find = <T extends HTMLElement>(selector: string): T => document.querySelec
 const all = <T extends HTMLElement>(selector: string): T[] => [...document.querySelectorAll<T>(selector)];
 const less = matchMedia("(prefers-reduced-motion: reduce)");
 
-const stops = JSON.parse(find("[data-stops]").textContent!) as Stop[];
+const { stops, way } = JSON.parse(find("[data-journey]").textContent!) as { stops: Stop[]; way: Way };
+const legs = legsOf(way);
 const isInTheSky = whereAll(stops).map(({ kind }) => kind !== "here");
 const canvas = find<HTMLCanvasElement>("[data-night]");
 const [sea, turns] = [find("[data-sea]"), find("[data-turns]")];
@@ -129,8 +130,9 @@ addEventListener("popstate", show);
 
 /* ---- The lamps ---- */
 
-/** After someone has come, the lamps they have earned since the last time are lit before them, one after another. */
-const [LIGHTS_AFTER_MS, NEXT_MS, ALL_WITHIN_MS] = [1500, 420, 4000];
+/** After someone has come, the way they have gone since the last time is drawn before them, and then its lamps are lit. */
+const [LIGHTS_AFTER_MS, LAMP_AFTER_MS, NEXT_MS, ALL_WITHIN_MS] = [1500, 800, 420, 4000];
+const isKnown = ({ needs }: Leg, done: ReadonlySet<number>): boolean => needs.every((one) => done.has(one));
 
 function tellWhatIsFinished(done: ReadonlySet<number>): void {
   for (const chapter of all("[data-chapter]")) {
@@ -140,7 +142,7 @@ function tellWhatIsFinished(done: ReadonlySet<number>): void {
   }
   stops.forEach((stop, i) => towns[i]!.toggleAttribute("data-lit", burning(stop, done) > 0));
   const stopped = placeIn(place()?.at ?? "");
-  const here = stopped && stopOf(stops, stopped.chapter);
+  const here = stopped && stops.find(({ id }) => id === way[stopped.chapter]?.[0]);
   if (!here) return;
   const [chapter, town] = [find<HTMLAnchorElement>("[data-your-chapter]"), find<HTMLAnchorElement>("[data-your-place]")];
   [chapter.href, chapter.textContent] = [`/book/${stopped.chapter}/#${stopped.anchor}`, `chapter ${stopped.chapter}`];
@@ -150,7 +152,11 @@ function tellWhatIsFinished(done: ReadonlySet<number>): void {
 
 function lightNew(before: ReadonlySet<number>, done: ReadonlySet<number>): void {
   const lit = stops.flatMap((stop, i) => (burning(stop, done) > burning(stop, before) ? [i] : []));
-  lit.forEach((i, k) => setTimeout(() => map?.light(i, burning(stops[i]!, done)), LIGHTS_AFTER_MS + k * Math.min(NEXT_MS, ALL_WITHIN_MS / lit.length)));
+  const drawn = legs.flatMap((leg, k) => (isKnown(leg, done) && !isKnown(leg, before) ? [k] : []));
+  const inTurn = <T>(all: T[], then: (one: T) => void, after: number): void =>
+    all.forEach((one, k) => setTimeout(() => then(one), after + k * Math.min(NEXT_MS, ALL_WITHIN_MS / all.length)));
+  inTurn(drawn, (k) => map?.drawLeg(k), LIGHTS_AFTER_MS);
+  inTurn(lit, (i) => map?.light(i, burning(stops[i]!, done)), LIGHTS_AFTER_MS + (drawn.length ? LAMP_AFTER_MS : 0));
   keep("map", [...done]);
 }
 
@@ -160,7 +166,7 @@ async function open(): Promise<void> {
   show();
   try {
     await document.fonts.ready;
-    map = await NightMap.open(canvas, stops, stops.map((stop) => burning(stop, before)), { still: () => less.matches, drawn: placeTowns });
+    map = await NightMap.open(canvas, { stops, legs, burns: stops.map((stop) => burning(stop, before)), known: legs.map((leg) => isKnown(leg, before)) }, { still: () => less.matches, drawn: placeTowns });
     map.choose(chosen);
     lightNew(before, done);
   } catch (error) {
