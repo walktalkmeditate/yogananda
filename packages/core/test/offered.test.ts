@@ -36,6 +36,10 @@ describe("a note that was offered", () => {
     const back = readBackup(backup({ saves, saints: [], finished: [] }, 0))!;
     expect(back.saves).toEqual(saves);
   });
+  it.each(["short", "k".repeat(65), `${"k".repeat(42)}/`])("isn't an offering with a key that the site never makes: %s", (key) => {
+    const file = backup({ saves: offeredAs(saves, one, { ...offered, key }), saints: [], finished: [] }, 0);
+    expect(noteOn(readBackup(file)!.saves, one)).toEqual({ words: "It taught me patience.", sign: "kites", on: 5 });
+  });
   it("is still offered when a newer copy of it comes from another device", () => {
     const newer = write([], one, { words: "Written on the phone." }, 9);
     expect(noteOn(merged({ saves, saints: [], finished: [] }, { saves: newer, saints: [], finished: [] }).saves, one)).toEqual({ words: "Written on the phone.", on: 9, offered });

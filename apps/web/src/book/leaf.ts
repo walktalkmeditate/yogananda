@@ -59,7 +59,8 @@ export function turnTo(leaf: Leaf, page: Document): Leaf {
   main.dataset["turned"] = "";
   leaf.main.replaceWith(main);
   document.title = page.title;
-  history.replaceState(null, "", pageOf(Number(main.dataset["chapter"])));
+  /* Umami puts its own in place of the page's, and would be told that somebody heard a chapter to its end. This goes around it. */
+  History.prototype.replaceState.call(history, null, "", pageOf(Number(main.dataset["chapter"])));
   scrollTo(0, 0);
   return leafOf(main);
 }

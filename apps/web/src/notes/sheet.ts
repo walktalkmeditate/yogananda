@@ -176,7 +176,7 @@ takeItBack.addEventListener("click", async () => {
   const { key } = noteOn(saves(), was)!.offered!;
   const isBack = await whileOpen(takeItBack, async () => ((await takeBack(key)) ? "" : NO_SIGNAL));
   if (!isBack) return;
-  told.textContent = "It’s taken back, and nobody else can see it. Your note is still here.";
+  told.textContent = "It’s taken back. Nobody else can see it here, though the keeper of the altar may have read it. Your note is still here.";
   offerIt.focus();
 });
 away.addEventListener("click", () => {

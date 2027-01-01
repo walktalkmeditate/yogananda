@@ -51,8 +51,10 @@ The five are `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET`, `TELEGRAM_TOKEN`, `TELEGRA
 
 Then look at one error line in Cloudflare's logs. If it has a visitor's address in it, turn the logs off altogether, because Cloudflare's documentation doesn't say.
 
+An offering that is taken back is gone from the site and its database, but the message in the author's Telegram stays. The page says so.
+
 ## Risks
 
-- **Reading takes the author's time.** If too many come, the site can say “Offerings are resting” and take no new ones, and notes go on working.
+- **Reading takes the author's time.** If too many come, the site can say “Offerings are resting” and take no new ones, and notes go on working. If somebody floods it, this turns down everything that waits: `npx wrangler d1 execute yogananda-db --remote --command "UPDATE offerings SET state = 'declined' WHERE state = 'waiting'"`.
 - **People may write about pain.** The page shouldn't pretend that someone will answer. A line under the form says that the author reads these but can't reply.
 - **Turnstile is made for web pages.** The apps will need their own check, decided when they are built.

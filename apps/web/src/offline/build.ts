@@ -26,8 +26,10 @@ export function offline(): AstroIntegration {
         const askedFor = ASKED_FOR.filter((path) => existsSync(inside(path)));
         const asked = await Promise.all(askedFor.map((path) => readFile(inside(path), "utf8")));
         const needs = [...PAGES, ...askedFor, ...whatTheyNeed(pages, files).map((name) => `/_astro/${name}`)];
+        /* A page is kept together with its headers, so they are part of what makes a version. */
+        const headers = await readFile(inside("/_headers"), "utf8");
         const keeper = (await readFile(new URL("./keeper.js", import.meta.url), "utf8")).replace("export function", "function");
-        const version = createHash("sha256").update([keeper, ...needs, ...pages, ...asked].join("\n")).digest("hex").slice(0, 12);
+        const version = createHash("sha256").update([keeper, headers, ...needs, ...pages, ...asked].join("\n")).digest("hex").slice(0, 12);
         await writeFile(inside("/sw.js"), `${keeper}\nkeepTheAltar(self, ${JSON.stringify({ version, needs, atOnce: ALTARS })});\n`);
         logger.info(`${needs.length} files open with no signal`);
       },

@@ -152,7 +152,8 @@ function isAtHand(): boolean {
 /* While the page moves under a resting hand, the page calls. */
 addEventListener("scroll", () => (pointed !== undefined && isAtHand() ? turn() : point(undefined)), { passive: true });
 document.addEventListener("focusin", ({ target }) => (target as Element).matches(":focus-visible") && point(chapterIn(target)));
-document.addEventListener("focusout", () => point(undefined));
+/* From a chapter the keyboard goes on to what its lamp holds out, and the light stays. */
+document.addEventListener("focusout", ({ target, relatedTarget }) => chapterIn(relatedTarget) === chapterIn(target) || point(undefined));
 
 /* ---- Taking hold of the pillar ---- */
 

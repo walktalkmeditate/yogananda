@@ -28,20 +28,20 @@
 
 ## The old short links
 
-The address used to serve eleven short links, and `/d/` links to Temple of Joy. The author said on 2026-12-31 that all of them can go. Their code is gone from the Worker, and an old address now gets the page for one that isn't there. The live table goes with migration `0003`, after the new site is up, because the old Worker reads it until then.
+The address used to serve eleven short links, and `/d/` links to Temple of Joy. The author said on 2026-12-31 that all of them can go. Their code is gone from the Worker, and an old address now gets the page for one that isn't there. The live table goes after the new site is up, because the old Worker reads it until then.
 
 ## Launch day
 
 The author says go first. Then, in this order:
 
 1. `npm run content:release` says 0 problems, and every test passes.
-2. Merge the pull request.
+2. Merge the pull request. Run `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web` for `0003`, which the old Worker doesn't notice.
 3. `npm run deploy -w @yogananda/web`.
-4. `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web`. It drops the table of old links.
+4. Drop the table of old links: add the migration `0004`, which is only `DROP TABLE short_links;`, and run `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web`. It isn't there yet on purpose. `npm run offerings:open` applies whatever waits, and the old Worker would break without the table.
 5. Delete the secrets `UMAMI_HOST` and `UMAMI_WEBSITE_ID`. They belonged to the old links. The site's own count is in its pages.
 6. Look at the live site: an altar, a day, a chapter heard from the middle, the map, an address that isn't there, and the altar with no signal.
-7. `npm run offerings:open`, for which the author has the bot's token.
-8. The author tries it on a real phone, welcomes one real offering and turns one down.
+7. The author tries it on a real phone. They decided on 2026-12-31 to do that once it is live.
+8. The author welcomes one real offering and turns one down. The bot's secrets are set already, so offerings are open from the first minute.
 9. Look at one error line in Cloudflare, and see that it holds no visitor's address.
 10. The author gives Google `/sitemap.xml` in Search Console.
 

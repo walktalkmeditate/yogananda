@@ -38,10 +38,13 @@ function isSave(one: unknown): one is Saved {
   );
 }
 
+/** What an offering can be taken back with. With any other the site would answer nothing, and its note could never be removed. */
+const KEY = /^[\w-]{40,64}$/;
+
 function offeredIn(one: unknown): Offered | undefined {
   if (!isRecord(one)) return undefined;
   const { key, name, on, id } = one;
-  if (typeof key !== "string" || typeof name !== "string" || typeof on !== "number" || !isTextOrNone(id)) return undefined;
+  if (typeof key !== "string" || !KEY.test(key) || typeof name !== "string" || typeof on !== "number" || !isTextOrNone(id)) return undefined;
   return { key, name, on, ...(id !== undefined && { id: id as string }) };
 }
 
