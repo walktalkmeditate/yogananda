@@ -281,7 +281,7 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
 
 /* Incense. It keeps the time of a sitting, which happens here. From near, its length and its bells are set. When it is out, the light on the altar rises. */
 const sitting = incenseHere();
-const bells = new Bells(new Audio(), undefined, new Audio());
+const bells = new Bells(new Audio(), undefined, new Audio(), phone);
 const stickAt = five && find<HTMLElement>(five.section, "[data-incense]");
 const nearSign = five && find<HTMLElement>(five.section, "[data-come-near]");
 const dailyBell = phone && new DailyBell(altars.values(), phone, { ring: () => void bells.hear("clear"), refresh });
@@ -345,7 +345,7 @@ if (five && stickAt && near) {
   nearSign!.addEventListener("pointerenter", () => showTheSign(2600));
   /* A phone lets a page sound only after a touch, and stops what sounds on a page that is left. The bells of a stick that burned on by itself go on from there. */
   addEventListener("pointerup", () => sitting.burns && !bells.isPlaying && bells.begin(sitting.setting, sitting.lit!));
-  if (sitting.burns) void bells.bring(sitting.setting);
+  if (sitting.burns) phone ? bells.begin(sitting.setting, sitting.lit!) : void bells.bring(sitting.setting);
   else if (sitting.isSet) setTimeout(() => void bells.bring(sitting.setting), BRINGS_BELLS_MS);
 }
 /* A master's incense burns for itself. A touch makes it the time of a sitting with him. */

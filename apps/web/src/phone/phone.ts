@@ -1,4 +1,4 @@
-import type { Coming, Turned } from "@yogananda/core";
+import type { Coming, Ring, Turned } from "@yogananda/core";
 
 /** How a phone just moved: how it was turned, for how many seconds, and how it was pushed, across and up, in meters a second and second again. */
 export interface Moved extends Turned {
@@ -14,6 +14,13 @@ export interface Told extends Coming {
   opens: string;
 }
 
+/** A sitting as the phone keeps it, whatever page is open and however dark the screen is: when its incense was lit, how long it burns, and its bells, each so many seconds after that. */
+export interface KeptSitting {
+  at: number;
+  minutes: number;
+  bells: { at: number; ring: Ring }[];
+}
+
 /**
  * What an app adds to the page. apps/phone/phone.js puts it there before anything else runs, and also answers for the phone
  * wherever a browser would: the screen that stays on, a tick in the hand, and a screen that is turned and filled.
@@ -26,6 +33,10 @@ export interface Phone {
   mayTell(): Promise<boolean>;
   /** Tells these lines when their time comes, and none that were planned before. */
   plan(lines: Told[]): Promise<void>;
+  /** Keeps a sitting to its end. One that it keeps already goes on as it is. */
+  sit(sitting: KeptSitting): Promise<void>;
+  /** The sitting is over before its time. */
+  rise(): Promise<void>;
 }
 declare global {
   interface Window {

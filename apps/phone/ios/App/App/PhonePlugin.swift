@@ -6,7 +6,7 @@ import CoreMotion
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "fill", "turn", "move"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "fill", "turn", "move", "sit", "rise"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -22,6 +22,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
         motion.stopDeviceMotionUpdates()
         DispatchQueue.main.async {
             UIApplication.shared.isIdleTimerDisabled = false
+            Sitting.shared.tidy()
             if Screen.shared.isFilled {
                 Screen.shared.isFilled = false
                 Screen.shared.turn(onItsSide: false)
@@ -51,6 +52,27 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
         let on = call.getBool("on", false)
         DispatchQueue.main.async {
             Screen.shared.turn(onItsSide: on)
+            call.resolve()
+        }
+    }
+
+    /// Keeps a sitting to its end, whatever page is open.
+    @objc func sit(_ call: CAPPluginCall) {
+        guard let at = call.getDouble("at"), let minutes = call.getDouble("minutes") else { return call.reject("When, and for how long?") }
+        let bells = (call.getArray("bells", JSObject.self) ?? []).compactMap { bell -> Sitting.Kept.Bell? in
+            guard let ring = bell["ring"] as? String, let at = (bell["at"] as? NSNumber)?.doubleValue else { return nil }
+            return Sitting.Kept.Bell(at: at, ring: ring)
+        }
+        let sitting = Sitting.Kept(lit: Date(timeIntervalSince1970: at / 1000), long: minutes * 60, bells: bells)
+        DispatchQueue.main.async {
+            Sitting.shared.begin(sitting)
+            call.resolve()
+        }
+    }
+
+    @objc func rise(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            Sitting.shared.rise()
             call.resolve()
         }
     }

@@ -1,0 +1,182 @@
+package app.yogananda.altar
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.widget.RemoteViews
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationCompat.ProgressStyle
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
+import kotlin.math.roundToInt
+
+/** Keeps a sitting to its end, however dark the screen is: it rings the bells, and burns the incense on the lock screen. If the phone stops it, the phone begins it again. */
+class SittingService : Service() {
+    /** Each bell rings so many milliseconds after the incense was lit. */
+    private class Sitting(val lit: Long, val long: Long, val moments: LongArray, val rings: Array<String>) {
+        val out get() = lit + long
+
+        constructor(intent: Intent) : this(
+            intent.getLongExtra(LIT, 0),
+            intent.getLongExtra(LONG, 0),
+            intent.getLongArrayExtra(MOMENTS) ?: longArrayOf(),
+            intent.getStringArrayExtra(RINGS) ?: arrayOf(),
+        )
+    }
+
+    private val clock = Handler(Looper.getMainLooper())
+    private val playing = mutableSetOf<MediaPlayer>()
+    private var awake: PowerManager.WakeLock? = null
+    private var kept: Sitting? = null
+
+    override fun onBind(intent: Intent): IBinder? = null
+
+    override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
+        val sitting = Sitting(intent)
+        val now = System.currentTimeMillis()
+        ServiceCompat.startForeground(this, INCENSE, incense(sitting), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        if (sitting.out + FADES_MS < now) {
+            stop()
+            return START_NOT_STICKY
+        }
+        if (kept?.lit == sitting.lit && kept?.long == sitting.long) return START_REDELIVER_INTENT
+        kept = sitting
+        clock.removeCallbacksAndMessages(null)
+        awake?.release()
+        awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "altar:sitting").apply { acquire(sitting.out + 2 * FADES_MS - now) }
+        sitting.moments.zip(sitting.rings).filter { (at) -> sitting.lit + at >= now }.forEach { (at, ring) -> clock.postDelayed({ ring(ring) }, sitting.lit + at - now) }
+        burnDown(sitting)
+        clock.postDelayed({ isOut() }, sitting.out - now)
+        return START_REDELIVER_INTENT
+    }
+
+    override fun onDestroy() {
+        clock.removeCallbacksAndMessages(null)
+        playing.forEach { it.release() }
+        awake?.release()
+    }
+
+    private fun ring(name: String) {
+        val bell = MediaPlayer()
+        playing.add(bell)
+        bell.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        bell.setOnCompletionListener {
+            playing.remove(it)
+            it.release()
+        }
+        assets.openFd("public/voice/bell-$name.mp3").use { bell.setDataSource(it) }
+        bell.prepare()
+        bell.start()
+    }
+
+    /** It is drawn again as often as anyone could see that it is shorter. */
+    private fun burnDown(sitting: Sitting) {
+        val every = maxOf(SHORTEST_MS, sitting.long / STEPS)
+        clock.postDelayed({
+            if (System.currentTimeMillis() < sitting.out) {
+                show(incense(sitting))
+                burnDown(sitting)
+            }
+        }, every)
+    }
+
+    /** The ashes lie there for as long as on the altar, and the last bell has the time it needs to fade. */
+    private fun isOut() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+        val ashes = about("The incense is out").setAutoCancel(true).setTimeoutAfter(ASHES_LIE_MS)
+        show((if (isLive) ashes else ashes.drawn(0f)).build())
+        clock.postDelayed({ stopSelf() }, FADES_MS)
+    }
+
+    private fun stop() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    private fun show(notification: Notification) = getSystemService(NotificationManager::class.java).notify(INCENSE, notification)
+
+    private fun about(title: String): NotificationCompat.Builder {
+        /* A kind that is less important isn't seen on the lock screen. So this one is, and makes no sound. */
+        val kind = NotificationChannel(KIND, "Incense while you sit", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(kind)
+        val home = PendingIntent.getActivity(this, 0, packageManager.getLaunchIntentForPackage(packageName), PendingIntent.FLAG_IMMUTABLE)
+        return NotificationCompat.Builder(this, KIND)
+            .setSmallIcon(R.drawable.flame)
+            .setColor(getColor(R.color.flame))
+            .setContentTitle(title)
+            .setContentIntent(home)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(false)
+    }
+
+    /** Later phones show it live, in a form of their own, and wherever somebody looks. Others show what is drawn here. */
+    private val isLive get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1 && getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+
+    /** How much of the stick is left when each bell rings. The one that rings as it is lit isn't among them. */
+    private fun hung(sitting: Sitting) = sitting.moments.map { 1 - it.toFloat() / sitting.long }.filter { it < 0.97f }
+
+    private fun incense(sitting: Sitting): Notification {
+        val left = ((sitting.out - System.currentTimeMillis()).toFloat() / sitting.long).coerceIn(0f, 1f)
+        val burns = about("Incense").setOngoing(true).setOnlyAlertOnce(true).setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        return (if (isLive) burns.live(left, hung(sitting)) else burns.drawn(left, hung(sitting))).build()
+    }
+
+    /** What is left of the stick is brown. The flame stands where it burns, and a point of brass where each bell hangs that is still to come. */
+    private fun NotificationCompat.Builder.live(left: Float, bells: List<Float>) = setRequestPromotedOngoing(true).setStyle(
+        ProgressStyle()
+            .setProgressSegments(listOf(ProgressStyle.Segment(WHOLE).setColor(getColor(R.color.incense))))
+            .setProgressPoints(bells.filter { it < left }.map { ProgressStyle.Point((it * WHOLE).roundToInt().coerceAtLeast(WHOLE / 100)).setColor(getColor(R.color.brass)) })
+            .setProgressTrackerIcon(IconCompat.createWithResource(this@SittingService, R.drawable.flame_burning))
+            .setProgress((left * WHOLE).roundToInt()),
+    )
+
+    private fun NotificationCompat.Builder.drawn(left: Float, bells: List<Float> = kept?.let(::hung).orEmpty()): NotificationCompat.Builder {
+        val picture = RemoteViews(packageName, R.layout.incense).apply { setImageViewBitmap(R.id.incense, IncensePicture(this@SittingService).draw(left, bells)) }
+        return setStyle(NotificationCompat.DecoratedCustomViewStyle()).setCustomContentView(picture).setCustomBigContentView(picture)
+    }
+
+    companion object {
+        private const val LIT = "lit"
+        private const val LONG = "long"
+        private const val MOMENTS = "moments"
+        private const val RINGS = "rings"
+        private const val KIND = "sitting"
+        private const val INCENSE = 108
+        private const val WHOLE = 1000
+        private const val STEPS = 200
+        private const val SHORTEST_MS = 5_000L
+        private const val FADES_MS = 15_000L
+        private const val ASHES_LIE_MS = 30 * 60_000L
+
+        fun begin(context: Context, lit: Long, long: Long, bells: List<Pair<Long, String>>) {
+            val intent = Intent(context, SittingService::class.java)
+                .putExtra(LIT, lit)
+                .putExtra(LONG, long)
+                .putExtra(MOMENTS, bells.map { it.first }.toLongArray())
+                .putExtra(RINGS, bells.map { it.second }.toTypedArray())
+            ContextCompat.startForegroundService(context, intent)
+        }
+
+        fun rise(context: Context) {
+            context.stopService(Intent(context, SittingService::class.java))
+            context.getSystemService(NotificationManager::class.java).cancel(INCENSE)
+        }
+    }
+}

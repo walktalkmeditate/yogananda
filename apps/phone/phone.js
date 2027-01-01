@@ -136,6 +136,8 @@
     from: SITE,
     mayTell: async () => (await notify("requestPermissions")).display === "granted",
     plan,
+    sit: (sitting) => ask("sit", sitting),
+    rise: () => ask("rise"),
     onMove(hear) {
       if (!hears.length) void begin();
       hears.push(hear);

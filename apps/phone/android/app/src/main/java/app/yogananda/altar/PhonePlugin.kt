@@ -9,6 +9,9 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import org.json.JSONObject
+
+private const val MINUTE_MS = 60_000
 
 /** Answers what the site asks of the phone. `phone.js` is the other side of it. What a browser on Android can do by itself isn't here. */
 @CapacitorPlugin(name = "Phone")
@@ -30,6 +33,25 @@ class PhonePlugin : Plugin() {
 
     @PluginMethod
     fun turn(call: PluginCall) = onScreen(call) { turnIt(call.isOn) }
+
+    /** Keeps a sitting to its end, whatever page is open. */
+    @PluginMethod
+    fun sit(call: PluginCall) {
+        val at = call.number("at") ?: return call.reject("When?")
+        val minutes = call.number("minutes") ?: return call.reject("For how long?")
+        val bells = call.getArray("bells")?.toList<JSONObject>().orEmpty()
+        SittingService.begin(context, at.toLong(), (minutes * MINUTE_MS).toLong(), bells.map { (it.getDouble("at") * 1000).toLong() to it.getString("ring") })
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun rise(call: PluginCall) {
+        SittingService.rise(context)
+        call.resolve()
+    }
+
+    /** Whole or not. `getDouble` gives nothing for a whole number that is as large as a date. */
+    private fun PluginCall.number(name: String): Double? = data.optDouble(name).takeUnless { it.isNaN() }
 
     private val PluginCall.isOn: Boolean get() = getBoolean("on", false) == true
 
