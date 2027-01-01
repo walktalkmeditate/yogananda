@@ -6,7 +6,7 @@
 
 # An early morning in August.
 - { from: b1.u3, place: village }
-- { from: b1.u5, hour: 7.4, over: 30 }
+- { from: b1.u5, hour: 7.4, over: 18 }
 - { from: b2.u2, seen: gandhi }
 - { from: b4.u2, seen: nobody }
 - { from: b7.u1, hour: 8.6, over: 60 }
@@ -33,7 +33,7 @@
 # The skies open.
 - { from: b35.u4, clouds: 1, rain: 1, over: 9 }
 - { from: b36.u1, rain: 0.35, over: 14 }
-- { from: b37.u1, rain: 0, clouds: 0, over: 24 }
+- { from: b37.u1, rain: 0, clouds: 0, over: 7 }
 - { from: b38.u1, seen: sri-yukteswar }
 - { from: b39.u1, seen: nobody }
 
@@ -69,7 +69,7 @@
 
 # The millions who gave him his name.
 - { from: b92.u1, place: village, hour: 5.8, over: 1 }
-- { from: b92.u3, hour: 7.2, over: 60 }
+- { from: b92.u3, hour: 7.2, over: 44 }
 - { from: b94.u1, seen: gandhi }
 - { from: b94.u3, seen: nobody }
 - { from: b95.u1, place: dark }
