@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 is built and waits for a real phone. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 40, and more as they are recorded, saving, the saints' lamps and the backup file. It waits for a real phone too.
+**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 done: the author tried it on their phone on 2026-12-31. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 40, and more as they are recorded, saving, the saints' lamps and the backup file.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -22,7 +22,7 @@
 
 **And the altar you carry,** also with [its own plan](2026-12-29-the-altar-you-carry.md), once the author has said yes to it: the phone, turned sideways, is an altar.
 
-**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too, and the author approved it on 2026-12-31: `brand/icon/README.md`. After launch, the author gives Google the sitemap in Search Console. Google takes days to weeks to show a new icon.
+**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too, and the author approved it on 2026-12-31: `brand/icon/README.md`. Google takes days to weeks to show a new icon.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
@@ -36,10 +36,10 @@ The author said go on 2026-12-31, and the site went live that evening. Every kin
 
 Still to do:
 
-1. The author tries it on a real phone.
-2. The author welcomes one real offering and turns one down. Offerings are open.
-3. Look at the first error line that shows up in Cloudflare, and see that it holds no visitor's address. If it does, turn the logs off. Nothing had gone wrong on the first evening, so there was none to look at. The new Worker keeps no line for an ordinary visit.
-4. The author gives Google `/sitemap.xml` in Search Console.
+1. The author welcomes one real offering and turns one down. Offerings are open.
+2. Look at the first error line that shows up in Cloudflare, and see that it holds no visitor's address. If it does, turn the logs off. Nothing had gone wrong on the first evening, so there was none to look at. The new Worker keeps no line for an ordinary visit.
+
+The author tried it on their phone that evening, and then the button that lays it on its side, and both work. They don't want to give Google the sitemap by hand.
 
 To publish again: every test passes, then `npm run deploy -w @yogananda/web`, with the author's OK. Cloudflare only takes the files that are new.
 
