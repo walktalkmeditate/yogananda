@@ -81,8 +81,6 @@ function inStillness(how: ConstructorParameters<typeof Shy>[0]): () => number {
   };
 }
 const [glass, hush] = [inStillness(LIGHT), inStillness(HUSH)];
-/** The last of it comes only while the star is open, so that one can watch the flames gather, and then a breath of air sets them free. */
-const calm = (): number => Math.max(QUIET * hush(), smooth(starInStillness(still())));
 
 let [starOpen, starSeenAt] = [0, performance.now()];
 const star = () => {
@@ -91,6 +89,8 @@ const star = () => {
   starSeenAt = now;
   return smooth(starOpen);
 };
+/** The last of it comes only while the star is open, so that one can watch the flames gather, and then a breath of air sets them free. */
+const calm = (): number => Math.max(QUIET * hush(), star());
 
 /** The room dims around a flame lifted before the five. A still page has no frames for the light to come back in, so it doesn't. */
 let arati = 0;

@@ -104,6 +104,18 @@ describe("flames side by side", () => {
     expect(far).toBe(0);
     expect(company(near(0), [near(-0.12)]).drawn).toBe(-close!);
   });
+  it("don't bend each other further in a wind than it bends one alone", () => {
+    const [alone, one, other] = [new Flame(natureOf(1)), new Flame(natureOf(1)), new Flame(natureOf(4))];
+    let most = 0;
+    for (const _ of over(6)) {
+      const [a, b] = [near(0, one.sway), near(0.03, other.sway)];
+      alone.step([0.26, 0], STEP);
+      one.step([0.26, 0], STEP, { beside: { ...company(a, [b]), drawn: 0 } });
+      other.step([0.26, 0], STEP, { beside: { ...company(b, [a]), drawn: 0 } });
+      most = Math.max(most, Math.abs(one.lean - alone.lean));
+    }
+    expect(most).toBeLessThan(0.25);
+  });
   it("begin to sway together", () => {
     const together = (apart: number) => {
       const [one, other] = [new Flame(natureOf(1)), new Flame(natureOf(4))];

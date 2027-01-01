@@ -208,7 +208,7 @@ export class StandOfFive implements Stand {
       const cup = this.cups[i]!;
       cup.position.set(at.x, at.y, at.z);
       cup.scale.setScalar(size);
-      return { ...at, size, lit: Math.min(1, age / 1.6) };
+      return { ...at, size, lit: Math.min(1, age / 1.6), own: slot };
     });
     return this.offerings.burn(wicks, wicks.map((wick) => seenFrom(wick, this.eye)), this.wide, passed);
   }

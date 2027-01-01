@@ -47,9 +47,10 @@ export class Flame {
   /** How much of a flare is left, from 1 down to 0. */
   private flaring = 0;
   private time: number;
-  private drawn = 0;
   private tremble = 0;
   private popped = 0;
+  /** How far it would lean just now if there were no wind and no other flame. */
+  sway = 0;
   /** A wisp that has come loose from its tip, on its way from 0 to 1. At 0 there is none. */
   wisp = 0;
   /** Whether its ghee has just spat a spark. */
@@ -66,10 +67,6 @@ export class Flame {
 
   get lean(): number {
     return this.tilt.value;
-  }
-  /** How it leans without what the flames beside it do. */
-  get sway(): number {
-    return this.tilt.value - this.drawn;
   }
   /** How much light it gives, about 1. */
   get glow(): number {
@@ -89,11 +86,10 @@ export class Flame {
     const own = nature ? living(nature, this.time, calm) : undefined;
     this.spits = nature !== undefined && calm < 0.9 && spitsBetween(nature, before, this.time);
     this.popped = this.spits ? 1 : this.popped * Math.exp(-seconds * POP_FADES);
-    [this.wisp, this.tremble] = [own?.wisp ?? 0, own?.tremble ?? 0];
+    [this.sway, this.wisp, this.tremble] = [own?.sway ?? 0, own?.wisp ?? 0, own?.tremble ?? 0];
 
-    this.drawn += (beside.drawn - this.drawn) * (1 - Math.exp(-seconds * 6));
-    const sway = (own?.sway ?? 0) * (1 - beside.together) + beside.sway * beside.together;
-    this.tilt.step(clamp(across * 2.4, -1.5, 1.5) + sway + beside.drawn, seconds);
+    const sway = this.sway * (1 - beside.together) + beside.sway * beside.together;
+    this.tilt.step(clamp(across * 2.4 + sway + beside.drawn, -1.5, 1.5), seconds);
     const gust = Math.abs(across) + Math.max(0, down);
     this.flaring *= Math.exp(-seconds * 0.9);
     const stands = (nature?.tall ?? 1) * (1 + (own?.stretch ?? 0) + 0.12 * this.popped);

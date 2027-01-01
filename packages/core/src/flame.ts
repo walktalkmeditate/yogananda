@@ -86,7 +86,7 @@ export function spitsBetween(nature: Nature, from: number, to: number): boolean 
   return at > before && at <= now;
 }
 
-/** A flame as the ones beside it see it. Lengths are in window heights. */
+/** A flame as the ones beside it see it. Lengths are in window heights. `sway` is only what it does by itself, or two of them would hand the wind back and forth. */
 export interface Near {
   x: number;
   y: number;
