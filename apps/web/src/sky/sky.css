@@ -35,6 +35,7 @@ html {
 .heaven .foot {
   position: absolute;
   inset: auto 0 0;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 0.5rem;

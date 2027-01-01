@@ -28,7 +28,9 @@ const TURN = 2 * Math.PI;
 /** An eye that is in the plane of a disc sees none of it. */
 const NO_WAY = 1e-6;
 
-export function layOut(wide: number, high: number): View {
+/** A page that is opened out of sight may have no size at first. */
+export function layOut(innerWide: number, innerHigh: number): View {
+  const [wide, high] = [Math.max(1, innerWide), Math.max(1, innerHigh)];
   const isLow = high < LOW_PX;
   const [y, half] = [high * (isLow ? 0.42 : 0.455), Math.min(wide, high) / 2];
   /* The part of it that is leaned toward the eye looks larger. */

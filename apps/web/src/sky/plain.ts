@@ -16,6 +16,8 @@ export class Plain implements Drawing {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.pen = canvas.getContext("2d")!;
+    /* A phone may have wiped the sheet while nobody looked. */
+    document.addEventListener("visibilitychange", () => (this.on = undefined));
   }
 
   years(years: SkyYear[]): void {

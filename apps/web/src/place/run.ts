@@ -154,7 +154,7 @@ blessings.forEach((thing, name) =>
   thing.addEventListener("click", () => {
     const since = sinceTouched(name) ?? Infinity;
     const brought = sitting.prasad.lies[name]?.at(-1);
-    if (brought !== undefined && since > AGAIN_S && since < wonderLasts(false)) return location.assign(`/sky/#at=${brought}`);
+    if (brought !== undefined && since > AGAIN_S && since < wonderLasts(false)) return Object.assign(document.createElement("a"), { href: `/sky/#at=${brought}` }).click();
     five!.say(PRASAD[name].says);
     wake(name);
   }),

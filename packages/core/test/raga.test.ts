@@ -109,3 +109,13 @@ describe("the song of a year", () => {
     expect(song.dayAt(song.notes[12]!.at)).toBeCloseTo(12);
   });
 });
+
+describe("somebody who flew west across midnight", () => {
+  it("has a song in the order of their own days, in which each note is held for a while", () => {
+    const [tokyo, honolulu] = [{ at: Date.UTC(2026, 0, 9, 22), minutes: 40, ahead: 540 }, { at: Date.UTC(2026, 0, 10, 8, 30), minutes: 40, ahead: -600 }];
+    const from = Math.floor(Date.UTC(2026, 0, 1) / 86_400_000);
+    const { notes } = songOf({ from, days: 365, sats: [tokyo, honolulu] });
+    expect(notes.every(({ long }) => long > 0)).toBe(true);
+    expect(notes.slice(0, 2).map(({ sat }) => sat)).toEqual([honolulu.at, tokyo.at]);
+  });
+});

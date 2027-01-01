@@ -13,6 +13,9 @@ describe("where the sky lies in the window", () => {
     expect(view.y - edge).toBeGreaterThanOrEqual(-1);
     expect(high - view.y - edge).toBeGreaterThan(high * 0.08);
   });
+  it("is somewhere even in a window that has no size yet", () => {
+    expect(Object.values(layOut(0, 0)).every(Number.isFinite)).toBe(true);
+  });
   it.each(SIZES)("shows all of whoever sits: %i by %i", (wide, high) => {
     const view = layOut(wide, high);
     const unit = (LENS / view.seated) * view.half;

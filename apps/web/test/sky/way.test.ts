@@ -73,4 +73,14 @@ describe("going there", () => {
     way.pinch(100, 200);
     expect(way.far).toBeCloseTo(1);
   });
+  it("can be led to another place on the way there", () => {
+    const way = new Way(1);
+    way.travelTo(5, 4);
+    run(way, 2);
+    expect(way.goal).toBe(5);
+    way.aim(5.3);
+    run(way, 2.1);
+    expect(way.far).toBe(5.3);
+    expect(way.goal).toBeUndefined();
+  });
 });

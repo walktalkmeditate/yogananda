@@ -161,7 +161,8 @@ function height(along: number): number {
  */
 export function songOf({ from, days, sats }: SkyYear, brought: number[] = []): YearSong {
   const beat = Math.min(LONGEST_DAY_S, SHORTENS / Math.sqrt(days));
-  const sat = [...sats].sort((a, b) => a.at - b.at);
+  /* By their own days: whoever flies west can sit on the day before once more. */
+  const sat = [...sats].sort((a, b) => dayOf(a) - dayOf(b) || a.at - b.at);
   const dayIn = (one: Sat): number => dayOf(one) - from;
 
   /* Long times away go by sooner. */

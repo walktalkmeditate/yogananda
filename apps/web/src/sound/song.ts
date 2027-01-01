@@ -155,12 +155,12 @@ export class Singer {
   /** Has to be asked for by a touch itself: a phone lets a page be heard only then. Fails if the notes can't be had. */
   async sing(what: Song | YearSong): Promise<void> {
     this.stop();
+    const song = played(what);
     /* Otherwise an iPhone that is set to be silent plays nothing. */
     const { audioSession } = navigator as { audioSession?: { type: string } };
     if (audioSession) audioSession.type = "playback";
     const context = new AudioContext();
     void context.resume();
-    const song = played(what);
     const now: NonNullable<typeof this.now> = { context, song };
     this.now = now;
     try {

@@ -19,9 +19,10 @@ const FLUTE_ABOVE = 4;
 /** Sa, the home note: D above middle C. */
 const SA = 62;
 const OCTAVE = 12;
-/** What plays at whose altar: how many half steps higher, how loud, and how far to one side. */
-const VOICES: Record<string, [instrument: Instrument, up: number, loud: number, side: number][]> = {
-  none: [["flute", 0, 1, 0]],
+type Voice = [instrument: Instrument, up: number, loud: number, side: number];
+/** What plays at the altar of all five, and at whose own: how many half steps higher, how loud, and how far to one side. */
+const ALONE: Voice[] = [["flute", 0, 1, 0]];
+const VOICES: Record<string, Voice[]> = {
   babaji: [["flute", 0, 1, 0.15]],
   jesus: [["harp", 0, 1.5, -0.2], ["harp", OCTAVE, 0.5, 0.2]],
   "lahiri-mahasaya": [["viola", -OCTAVE, 1, -0.15]],
@@ -138,7 +139,7 @@ export function played(song: Song & Partial<YearSong>): Played {
     const next = notes[i + 1];
     const isLast = !next || next.at - tone.at - tone.long > APART_S;
     const isFresh = tone.from === undefined;
-    return VOICES[tone.by ?? "none"]!.flatMap(([instrument, up, loud, side]) => {
+    return (VOICES[tone.by ?? ""] ?? ALONE).flatMap(([instrument, up, loud, side]) => {
       const [at, pitch] = [tone.at + begins, SA + tone.pitch + up];
       const how = { instrument, pitch, at, long: tone.long, loud: TUNE * loud * tone.loud, side, isTune: true };
       if (instrument === "harp") return strokesOf({ ...how, comes: 0.002, goes: FALLS.plucked });

@@ -1,12 +1,14 @@
 /** How far a finger has to go until it turns the sky, in pixels, and how soon it has to leave again to have touched something. */
 const [SLIDES_PX, TOUCHES_MS] = [6, 450];
+/** A hand that hasn't moved for so long before it leaves lets go of a sky at rest. */
+const RESTS_MS = 60;
 /** In radians: how far a pixel turns it. */
 const TURNS = 0.0052;
 /** How much a wheel pushes, and two fingers on a pad, which a browser tells of as a wheel with the control key, and the most that one turn of it does. */
 const [WHEELS, PADS, MOST, LINE_PX] = [0.022, 0.09, 4, 30];
 
 interface Meant {
-  /** Any hand on the sky stops what goes by itself. */
+  /** A hand that comes, and one that lets go without moving, stop what goes by itself. */
   holds(): void;
   /** In radians, and in radians a second. */
   turns(right: number, down: number, seconds: number): void;
@@ -50,7 +52,10 @@ export function follow(canvas: HTMLCanvasElement, meant: Meant): { isHeld(): boo
     meant.turns((x - before.x) * TURNS, (y - before.y) * TURNS, Math.max(0.004, (at - before.at) / 1000));
   });
   const lift = ({ type, pointerId, clientX: x, clientY: y, timeStamp: at }: PointerEvent): void => {
-    if (!hands.delete(pointerId)) return;
+    const before = hands.get(pointerId);
+    if (!before) return;
+    hands.delete(pointerId);
+    if (at - before.at > RESTS_MS) meant.holds();
     apart = undefined;
     const isTouch = type === "pointerup" && one && !one.slides && at - one.at < TOUCHES_MS;
     one = undefined;
@@ -62,7 +67,6 @@ export function follow(canvas: HTMLCanvasElement, meant: Meant): { isHeld(): boo
     "wheel",
     (event) => {
       event.preventDefault();
-      meant.holds();
       const by = event.deltaMode ? event.deltaY * LINE_PX : event.deltaY;
       meant.pushes(Math.max(-MOST, Math.min(MOST, by * (event.ctrlKey ? PADS : WHEELS))));
     },

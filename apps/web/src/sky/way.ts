@@ -28,6 +28,11 @@ export class Way {
     return !this.trip && Math.abs(this.pace) < 1e-3;
   }
 
+  /** Where a trip leads that is under way. */
+  get goal(): number | undefined {
+    return this.trip?.to;
+  }
+
   push(by: number): void {
     this.trip = undefined;
     this.pace = Math.max(-FASTEST, Math.min(FASTEST, this.pace + by));
@@ -43,6 +48,11 @@ export class Way {
   travelTo(far: number, seconds: number): void {
     this.pace = 0;
     this.trip = { from: this.far, to: far, along: 0, seconds };
+  }
+
+  /** Leads a trip that is under way to another place. */
+  aim(far: number): void {
+    if (this.trip) this.trip.to = far;
   }
 
   /** At once. */

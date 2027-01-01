@@ -280,7 +280,7 @@ export class Heavens implements Drawing {
     if (near > 0.003) {
       const others = near * smooth(1.6, 4, away);
       let mayMake = true;
-      /* The one in front is made first, and then one more in each picture. */
+      /* The one in front is made first, and then one more in each picture. A still sky may have no next one. */
       for (const i of all.map((_, i) => i).sort((a, b) => Math.abs(a - front) - Math.abs(b - front))) {
         const place = beside[i]!;
         /* One that leaves the middle, or comes there, is seen on its way. */
@@ -288,7 +288,7 @@ export class Heavens implements Drawing {
         if (shown < 0.003) continue;
         const before = this.drawn.get(i);
         const year = this.yearAt(i, mayMake || i === front);
-        if (year !== before) mayMake = false;
+        if (year !== before) mayMake = now!.isStill;
         if (year) this.drawYear(year, place, away, shown, i === front);
       }
     }

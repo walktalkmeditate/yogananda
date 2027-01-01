@@ -51,6 +51,9 @@ describe("a song", () => {
     expect(notesIn("sri-yukteswar")).toEqual(["cello"]);
     expect(notesIn("yogananda").sort()).toEqual(["flute", "viola"]);
   });
+  it("is played on the flute for an altar that it doesn't know", () => {
+    expect(notesIn("krishna")).toEqual(["flute"]);
+  });
   it("of one sitting waits for the drone, and strikes its home note as it begins", () => {
     const { begins, strokes } = played(phraseOf(sat()));
     expect(begins).toBeGreaterThan(1);

@@ -31,14 +31,14 @@ const [GROWS_S, GOLD_S] = [2.6, 2.4];
 const GROWN = [0.2, 1.75] as const;
 /** In seconds: how long all of the way takes by itself, how long a shorter one does at least, and how much longer for each power of e. How soon another year is there. */
 const [ROUND_S, LEAST_S, STEP_S, COMES_S] = [62, 1.4, 0.5, 1.6];
-/** Nearer than this to the year it is enough to see all of it. */
-const AT_HOME = 0.12;
+/** Nearer than this to where all of a year is seen, or whoever sits, somebody is there. */
+const AT_PLACE = 0.12;
 /** How far an arrow on the keyboard goes, and a wheel for somebody who wants less motion. */
 const [KEY_PUSH, STILL_STEP] = [1.6, 0.22];
 /** So many points are as many as most graphics cards can do. */
 const MOST_POINTS = 3.2e6;
-/** How soon the sky goes over to the song, and back. */
-const FOLLOWS = 1.6;
+/** How soon the sky goes over to the song, and back. And how often a still one looks where the song is, in milliseconds. */
+const [FOLLOWS, LISTENS_MS] = [1.6, 200];
 
 const canvas = find<HTMLCanvasElement>(document, "[data-sky]");
 const foot = {
@@ -173,9 +173,9 @@ function step(now: number): void {
 }
 
 /** The sky goes along with what is heard: with each note its sitting lights up, and a ring goes out through the days. */
-function listen(passed: number): void {
+function listen(passed = 0): void {
   const now = singer.at;
-  const isYear = song && "year" in song && song.year === years[front];
+  const isYear = song && "year" in song && song.year.from === years[front]?.from;
   sings += ((isYear && now !== undefined ? 1 : 0) - sings) * (less.matches ? 1 : 1 - Math.exp(-passed * FOLLOWS));
   if (!song || !("year" in song) || now === undefined) return;
   const { year, whole } = song;
@@ -191,14 +191,20 @@ function refresh(): void {
   if (!less.matches) return;
   at = front;
   place();
+  listen();
   draw();
 }
 
 const fit = (): void => drawing.fit(view, Math.min(devicePixelRatio || 1, 2, Math.sqrt(MOST_POINTS / (view.wide * view.high))) * detail);
 function size(): void {
-  const isHome = atHome();
+  const before = [ways.home(), ways.seated()];
+  const placeOf = (far: number): number => before.findIndex((place) => between(far, place) < AT_PLACE);
+  const [here, goal] = [placeOf(way.far), way.goal];
   view = layOut(innerWidth, innerHeight);
-  if (isHome) way.goTo(ways.home());
+  /* Whoever is at a place, or on the way to one, comes to where that is now. */
+  const moved = [ways.home(), ways.seated()].map((place, i) => place - before[i]!);
+  if (goal !== undefined) way.aim(goal + (moved[placeOf(goal)] ?? 0));
+  else if (here >= 0) way.goTo(way.far + moved[here]!);
   fit();
   place();
   draw();
@@ -206,12 +212,12 @@ function size(): void {
 
 /* ---- Where somebody is ---- */
 
-/** How far they are from where all of the year is seen, the shorter way round. */
-function fromHome(): number {
-  const out = wrap(way.far - ways.home());
+/** How far it is from one place to another, the shorter way round. */
+function between(one: number, other: number): number {
+  const out = wrap(one - other);
   return Math.min(out, ROUND - out);
 }
-const atHome = (): boolean => fromHome() < AT_HOME;
+const atHome = (): boolean => between(way.far, ways.home()) < AT_PLACE;
 
 function goTo(far: number, seconds = LEAST_S + STEP_S * Math.abs(far - way.far)): void {
   pace = { yaw: 0, pitch: 0 };
@@ -221,7 +227,8 @@ function goTo(far: number, seconds = LEAST_S + STEP_S * Math.abs(far - way.far))
   refresh();
 }
 function goHome(): void {
-  if (atHome()) return;
+  way.stop();
+  if (atHome()) return place();
   const [out, into] = [toward(way.far, ways.home(), 1), toward(way.far, ways.home(), -1)];
   goTo(out - way.far < way.far - into ? out : into);
 }
@@ -302,7 +309,7 @@ function choose(sat: Sat | undefined): void {
     if (fresh.delete(sat.at)) drawing.years(years, fresh, brought);
     front = years.findIndex((year) => year.sats.includes(sat));
     const away = fromYear(way.far);
-    if (away > view.home * 2 || away < view.home / 4) goHome();
+    if (way.isTravelling || away > view.home * 2 || away < view.home / 4) goHome();
   }
   tell();
 }
@@ -393,12 +400,15 @@ addEventListener("pageshow", ({ persisted }) => {
   tell();
 });
 /* The graphics card may have been taken away while nobody looked. */
-regain({ isGone: () => drawing.isGone, mayBeginAgain: () => foot.write.hidden && !singing() });
+const lookAtCard = regain({ isGone: () => drawing.isGone, mayBeginAgain: () => Boolean(foot.write.hidden) });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
 });
 
-const stopWriting = (): void => void (foot.write.hidden = true);
+function stopWriting(): void {
+  foot.write.hidden = true;
+  if (drawing.isGone) lookAtCard();
+}
 foot.pen.addEventListener("click", () => {
   if (!foot.write.hidden) {
     stopWriting();
@@ -444,6 +454,13 @@ foot.next.addEventListener("click", () => go(1));
 foot.home.addEventListener("click", goHome);
 foot.travel.addEventListener("click", travel);
 
+setInterval(() => {
+  if (!less.matches || !singer.isSinging) return;
+  const before = `${sung.nth} ${sings}`;
+  listen();
+  if (`${sung.nth} ${sings}` !== before) draw();
+}, LISTENS_MS);
+
 const LOOKS_EVERY_MS = 3000;
 setInterval(() => {
   const before = recall<unknown[]>("sats", []).length;
@@ -485,6 +502,8 @@ const hands = follow(surface, {
     if (!heavens) return;
     if (less.matches) way.goTo(way.far + Math.sign(by) * Math.min(STILL_STEP, Math.abs(by)));
     else way.push(by);
+    pace = { yaw: 0, pitch: 0 };
+    place();
     refresh();
   },
   touches(x, y) {
@@ -507,7 +526,6 @@ addEventListener("keydown", (event) => {
   else if (event.key === "ArrowRight") go(1);
   else if (heavens && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
     event.preventDefault();
-    way.stop();
     const by = event.key === "ArrowDown" ? 1 : -1;
     if (less.matches) way.goTo(way.far + by * STILL_STEP);
     else way.push(by * KEY_PUSH);
