@@ -1,4 +1,4 @@
-from script import as_read, phrases, quiet, said, unbroken
+from script import as_read, in_breaths, phrases, quiet, said, unbroken
 
 SLOW = {"every": "very slow"}
 
@@ -111,3 +111,10 @@ def test_a_name_inside_the_sound_of_another_is_left_alone():
 
 def test_a_shouted_name_keeps_its_ending_quiet():
     assert quiet("MAHATMA GANDHI’S HANDWRITING") == "Mahatma Gandhi's Handwriting"
+
+
+def test_a_long_list_that_ends_at_a_dash_is_cut_at_its_commas_too():
+    goods = ", ".join(["sandalwood trays", "old coins", "prayer rugs"] * 14)
+    cut = in_breaths(f"{goods}—booty of three continents.")
+    assert all(len(piece) < 300 for piece in cut)
+    assert " ".join(cut) == f"{goods}— booty of three continents."
