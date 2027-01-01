@@ -60,6 +60,7 @@ It was a plain list. The author asked for it to be "alive and animated", with "a
 - **A pillar of lamps,** as temples in India have, stands in still water under the stars. It has 48 lamps, one for each chapter, and they wind up around it. The lamp of a finished chapter burns. The great flame on top always burns.
 - **A light climbs to the chapter whose turn it is,** and the pillar turns so that its lamp is in front. The chapter is the one that the page has come to, or that a hand points at, or that the keyboard has reached.
 - **Whoever the chapter is about comes out of the dark** beside it, in their own photograph, or the place does. `content/faces.yaml` says who. Yogananda is there first, before any chapter.
+- **Its lamp holds out what the chapter tells of.** The author asked for "all sorts of spiritual objects of significance". The book chose them: 93 of the signs that were drawn for the offerings, each from a story in that chapter. Sparks leave the lamp and gather into the thing, and it leads to its sentence. `holds` in `content/faces.yaml` says which, the one that means the most first.
 - **The pillar can be pulled and touched** to go through the book.
 - **Lamps earned since the last visit** are lit as the reader watches, one after another. Once all 48 burn, the spiritual eye opens above the flame.
 - **The page ends with the book's last words.** They lead to where they stand.

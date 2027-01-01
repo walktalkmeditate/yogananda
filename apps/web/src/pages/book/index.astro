@@ -55,6 +55,11 @@ const last = book.at(-1)!.blocks.at(-1)!.units.at(-1)!;
     }
   </div>
   <Ways here="book" altar />
+  <a class="thing" href="/book/1/" data-thing>
+    <canvas aria-hidden="true"></canvas>
+    <span class="name" data-name></span>
+    <span class="story" data-story></span>
+  </a>
   <div class="index">
     <header>
       <h1>{title}</h1>
@@ -67,7 +72,7 @@ const last = book.at(-1)!.blocks.at(-1)!.units.at(-1)!;
       <ol>
         {
           chapters.map(({ number, title, place, minutes, saint, face }) => (
-            <li id={`chapter-${number}`} data-chapter={number} data-seen={face.seen}>
+            <li id={`chapter-${number}`} data-chapter={number} data-seen={face.seen} data-holds={face.holds.join(" ")}>
               <a href={`/book/${number}/`}>
                 <span class="number">{number}</span>
                 <span class="title"><b class="wick bare">{title}</b><span class="unseen" data-is-finished hidden>, finished</span></span>

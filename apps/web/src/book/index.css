@@ -111,6 +111,62 @@ body {
   transition: opacity 0.9s 0.5s;
 }
 
+/* What the lamp holds out stands beside it, on its way to the words, and goes up and down with the light. */
+.thing {
+  --size: min(8.6rem, calc(var(--pillar) / 2 - 3.6rem));
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: calc(var(--pillar) * 0.75 + 1.2rem);
+  display: grid;
+  justify-items: center;
+  width: calc(var(--pillar) / 2 - 3.2rem);
+  margin-top: calc(var(--size) / -2);
+  /* Its name stays above the pillar's foot. */
+  translate: -50% min(var(--climbs, 50svh), 78svh - var(--size) / 2 - 2rem);
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  color: var(--stone-ink-quiet);
+  transition: visibility 0.2s;
+}
+/* Until it has gathered there is nothing to touch, and only its sparks are seen. */
+.thing:not([data-shown]) {
+  visibility: hidden;
+}
+.thing canvas {
+  visibility: visible;
+}
+.thing canvas {
+  width: calc(var(--size) * 2.4);
+  height: calc(var(--size) * 2.4);
+  margin: calc(var(--size) * -0.7);
+  pointer-events: none;
+}
+.thing :is(.name, .story) {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.thing .name {
+  margin-top: 0.5rem;
+}
+.thing[data-shown] .name,
+.thing[data-shown]:is(:hover, :focus-visible) .story {
+  opacity: 1;
+  transition: opacity 0.9s 0.3s;
+}
+.thing[data-shown]:is(:hover, :focus-visible) .name {
+  color: var(--lit);
+}
+.thing .story {
+  position: absolute;
+  top: 100%;
+  padding-top: 0.3rem;
+  pointer-events: none;
+}
+
 .index {
   position: relative;
   z-index: 1;
@@ -232,6 +288,7 @@ body {
     --pillar: min(6.4rem, 25vw);
     --words: calc(100vw - var(--pillar) - 1.1rem);
     --face: 38svh;
+    --thing: clamp(4rem, 17.5vw, 8rem);
     --reading: calc(var(--face) + 13svh);
   }
   .stands {
@@ -267,6 +324,17 @@ body {
   .faces [data-kind="place"] img {
     width: min(var(--shape) * (var(--face) - 6rem), 72vw);
   }
+  /* On a phone it floats by the face, in the corner that the oval leaves dark. */
+  .thing {
+    --size: var(--thing);
+    top: calc(var(--face) + 0.3rem - var(--size) / 2);
+    left: calc(var(--pillar) + 0.4rem + var(--size) / 2);
+    width: var(--size);
+    translate: -50%;
+  }
+  .thing :is(.name, .story) {
+    display: none;
+  }
   .index header {
     min-height: 0;
     padding: calc(var(--face) + 6svh) 0 2.2rem;
@@ -286,6 +354,16 @@ body {
   }
   .index .last {
     padding: 12svh 1rem 4rem 2.1rem;
+  }
+}
+/* On a phone, what the chapter's lamp holds out has the corner on the left, and the face and its name have what remains. */
+@media (max-width: 34rem) and (orientation: portrait) {
+  .faces figure:not([data-kind]) {
+    left: calc(50% + 1.1rem);
+  }
+  .faces figcaption {
+    max-width: calc(100vw - var(--pillar) - var(--thing) - 2.2rem);
+    margin-left: var(--thing);
   }
 }
 /* A phone on its side. */
@@ -316,7 +394,7 @@ body {
 }
 
 /* Where nothing can be drawn, or nothing runs, the page is the list alone. */
-:root:not([data-pillar]) :is(.dark, .faces) {
+:root:not([data-pillar]) :is(.dark, .faces, .thing) {
   display: none;
 }
 :root:not([data-pillar]) .index {

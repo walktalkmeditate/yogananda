@@ -5,7 +5,7 @@ import shared from "../world/glsl/air.glsl?raw";
 import carving from "../world/glsl/carving.glsl?raw";
 import eyeLight from "../world/glsl/eye.glsl?raw";
 import flame from "../world/glsl/flame.glsl?raw";
-import { angleOf, AROUND, CHAPTERS, climb, FIRST, NEXT, TALL } from "./climb.ts";
+import { angleOf, AROUND, CHAPTERS, climb, FIRST, heightOf, NEXT, TALL } from "./climb.ts";
 import flamesFrag from "./glsl/flames.frag.glsl?raw";
 import flamesVert from "./glsl/flames.vert.glsl?raw";
 import night from "./glsl/night.frag.glsl?raw";
@@ -186,6 +186,12 @@ export class Pillar {
   }
   get between(): number {
     return NEXT * this.unit;
+  }
+
+  /** Where the light is that climbs, in pixels of the window. */
+  get lightAt(): { x: number; y: number } {
+    const { left, width } = this.given.stands();
+    return { x: left + width / 2 + Math.sin(FACES) * 0.48 * this.all.uGirth.value * this.unit, y: this.foot - heightOf(this.all.uClimbs.value) * this.unit };
   }
 
   /** A chapter is finished, and its lamp is lit. */

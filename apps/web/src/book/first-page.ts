@@ -4,6 +4,7 @@ import { chapterAt, chapterNear, CHAPTERS } from "../pillar/climb.ts";
 import { Pillar } from "../pillar/pillar.ts";
 import { keptChapters } from "./keeping.ts";
 import { finished, place, saints } from "./kept.ts";
+import { Things } from "./things.ts";
 
 const root = document.documentElement;
 const find = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
@@ -12,6 +13,7 @@ const less = matchMedia("(prefers-reduced-motion: reduce)");
 const rows = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
 const figures = new Map([...document.querySelectorAll<HTMLElement>("[data-face]")].map((one) => [one.dataset["face"]!, one]));
 const stands = find("[data-stands]");
+const thing = find<HTMLAnchorElement>("[data-thing]");
 const rowOf = (chapter: number): HTMLElement => rows[chapter - 1]!;
 
 /* ---- What this device remembers ---- */
@@ -93,6 +95,7 @@ function showFace(id: string): void {
 }
 
 let pillar: Pillar | undefined;
+let things: Things | undefined;
 
 function turn(): void {
   const at = scrollY + line;
@@ -102,6 +105,7 @@ function turn(): void {
     pillar.calls = chapter;
     if (less.matches) pillar.ask();
   }
+  things?.call(Math.round(chapter));
   const next = isBefore ? undefined : Math.round(chapter);
   if (next === now && shown) return;
   if (now) rowOf(now).removeAttribute("data-now");
@@ -118,10 +122,21 @@ const point = (chapter: number | undefined): void => {
   turn();
 };
 const chapterIn = (target: EventTarget | null): number | undefined => Number((target as Element | null)?.closest<HTMLElement>("[data-chapter]")?.dataset["chapter"]) || undefined;
+/** A hand that only passes over a chapter doesn't call the light. One that leaves them has so long to come to what the lamp holds out, before the page calls it back. */
+const [RESTS_MS, LEAVES_MS] = [110, 450];
+let goes: { to: number | undefined; after: ReturnType<typeof setTimeout> } | undefined;
+function pointSoon(chapter: number | undefined): void {
+  if (goes && goes.to === chapter) return;
+  clearTimeout(goes?.after);
+  goes = chapter === pointed ? undefined : { to: chapter, after: setTimeout(() => {
+    goes = undefined;
+    point(chapter);
+  }, chapter ? RESTS_MS : LEAVES_MS) };
+}
 addEventListener("pointermove", ({ target, clientX: x, clientY: y, pointerType }) => {
   if (pointerType !== "mouse") return;
   if (pillar) pillar.hand = { x, y };
-  if (chapterIn(target) !== pointed) point(chapterIn(target));
+  pointSoon(thing.contains(target as Node) ? pointed : chapterIn(target));
 });
 root.addEventListener("pointerleave", () => {
   if (pillar) pillar.hand = undefined;
@@ -189,6 +204,8 @@ async function open(): Promise<void> {
     turn();
     await pillar.open();
     lightNew();
+    things = new Things(thing, rows.map((row) => row.dataset["holds"]!.split(" ")), { still: () => less.matches, light: () => pillar!.lightAt });
+    turn();
   } catch (error) {
     console.error(error);
     pillar = undefined;

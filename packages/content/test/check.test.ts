@@ -303,12 +303,20 @@ describe("the places on the map", () => {
 
 describe("the faces beside the chapters", () => {
   const picture: Picture = { file: "atsix.jpg", before: "aoay.1946.ch01.b1", alt: "A boy" };
-  const problems = (faces: Content["faces"]) => check(content({}, { sentences: { book: { "aoay.1946.ch01.b1.u1": "One.", "aoay.1946.ch02.b1.u1": "Two." } }, lines: [], pictures: [picture], faces }));
+  const signs = [1, 2].map((chapter) => ({ id: ["kites", "amulet"][chapter - 1]!, name: "A thing", story: "It is there.", at: `aoay.1946.ch0${chapter}.b1.u1`, drawing: "<svg/>" }));
+  const problems = (faces: Content["faces"]) => check(content({}, { sentences: { book: { "aoay.1946.ch01.b1.u1": "One.", "aoay.1946.ch02.b1.u1": "Two." } }, lines: [], pictures: [picture], signs, faces }));
   it("are masters, pictures of the book, or places with their name", () => {
-    expect(problems([{ chapter: 1, seen: "atsix" }, { chapter: 2, seen: "street", says: "Calcutta" }])).toEqual([]);
-    expect(problems([{ chapter: 1, seen: "nessie" }, { chapter: 2, seen: "street" }])).toEqual(["The face of chapter 1: there is no picture of nessie", "The face of chapter 2: say where street is"]);
+    expect(problems([{ chapter: 1, seen: "atsix", holds: ["kites"] }, { chapter: 2, seen: "street", says: "Calcutta", holds: ["amulet"] }])).toEqual([]);
+    expect(problems([{ chapter: 1, seen: "nessie", holds: ["kites"] }, { chapter: 2, seen: "street", holds: ["amulet"] }])).toEqual(["The face of chapter 1: there is no picture of nessie", "The face of chapter 2: say where street is"]);
   });
   it("are there for every chapter, one for each", () => {
-    expect(problems([{ chapter: 1, seen: "atsix" }, { chapter: 1, seen: "lahiri" }])).toEqual(["The face of chapter 1: it has two", "Chapter 2 has no face"]);
+    expect(problems([{ chapter: 1, seen: "atsix", holds: ["kites"] }, { chapter: 1, seen: "lahiri", holds: ["kites"] }])).toEqual(["The face of chapter 1: it has two", "Chapter 2 has no face"]);
+  });
+  it("have a thing beside them, and each thing is told of in that chapter", () => {
+    expect(problems([{ chapter: 1, seen: "atsix", holds: [] }, { chapter: 2, seen: "atsix", holds: ["amulet", "kites", "sword"] }])).toEqual([
+      "The face of chapter 1: its lamp holds nothing",
+      "The face of chapter 2: kites is not a sign from this chapter",
+      "The face of chapter 2: sword is not a sign from this chapter",
+    ]);
   });
 });

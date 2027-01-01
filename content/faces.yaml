@@ -1,51 +1,52 @@
 # Who or what comes out of the dark beside each chapter on the book's first page. `seen` is a master, one of the 1946
 # pictures (pictures.yaml), or a place of the listening room (scenes/README.md). Nobody is shown as someone else: where a
-# chapter's people have no picture, it is a place it goes to. A place needs its name in `says`.
-- { chapter: 1, seen: atsix }
-- { chapter: 2, seen: mother }
-- { chapter: 3, seen: pranabananda }
-- { chapter: 4, seen: ananta }
-- { chapter: 5, seen: uma }
-- { chapter: 6, seen: street, says: "Harrison Road, Calcutta" }
-- { chapter: 7, seen: badhuri }
-- { chapter: 8, seen: bose }
-- { chapter: 9, seen: mmahasaya }
-- { chapter: 10, seen: sri-yukteswar }
-- { chapter: 11, seen: friends }
-- { chapter: 12, seen: yukteswar }
-- { chapter: 13, seen: village, says: "A village in Bengal" }
-- { chapter: 14, seen: sri-yukteswar }
-- { chapter: 15, seen: puri }
-- { chapter: 16, seen: sri-yukteswar }
-- { chapter: 17, seen: sri-yukteswar }
-- { chapter: 18, seen: serampore }
-- { chapter: 19, seen: sri-yukteswar }
-- { chapter: 20, seen: father1 }
-- { chapter: 21, seen: srinagar, says: "Srinagar, Kashmir" }
-- { chapter: 22, seen: math }
-- { chapter: 23, seen: sri-yukteswar }
-- { chapter: 24, seen: yogananda }
-- { chapter: 25, seen: sisters }
-- { chapter: 26, seen: lahiri-mahasaya }
-- { chapter: 27, seen: ranchi }
-- { chapter: 28, seen: kashi }
-- { chapter: 29, seen: tagore }
-- { chapter: 30, seen: ships, says: "Ships on the Hooghly, Calcutta" }
-- { chapter: 31, seen: lahiri-mahasaya }
-- { chapter: 32, seen: lahiri }
-- { chapter: 33, seen: babaji }
-- { chapter: 34, seen: cave }
-- { chapter: 35, seen: lahiri-mahasaya }
-- { chapter: 36, seen: babaji }
-- { chapter: 37, seen: congress }
-- { chapter: 38, seen: burbank }
-- { chapter: 39, seen: neumann }
-- { chapter: 40, seen: gurus }
-- { chapter: 41, seen: south, says: "The temple gate at Srirangam, South India" }
-- { chapter: 42, seen: festival }
-- { chapter: 43, seen: sri-yukteswar }
-- { chapter: 44, seen: gandhi }
-- { chapter: 45, seen: amoyima }
-- { chapter: 46, seen: giribala }
-- { chapter: 47, seen: dickinson }
-- { chapter: 48, seen: encinitas }
+# chapter's people have no picture, it is a place it goes to. A place needs its name in `says`. `holds` are the things out
+# of the chapter that its lamp holds out, by their signs (signs.yaml), the one that means the most first.
+- { chapter: 1, seen: atsix, holds: [kites, camera, parrot] }
+- { chapter: 2, seen: mother, holds: [amulet] }
+- { chapter: 3, seen: pranabananda, holds: [sandals] }
+- { chapter: 4, seen: ananta, holds: [beads, mountains] }
+- { chapter: 5, seen: uma, holds: [jasmine, tangerine] }
+- { chapter: 6, seen: street, says: "Harrison Road, Calcutta", holds: [tiger] }
+- { chapter: 7, seen: badhuri, holds: [yogi, frog] }
+- { chapter: 8, seen: bose, holds: [fern, snail] }
+- { chapter: 9, seen: mmahasaya, holds: [bioscope] }
+- { chapter: 10, seen: sri-yukteswar, holds: [sheets, skull] }
+- { chapter: 11, seen: friends, holds: [sweets, coins, taj] }
+- { chapter: 12, seen: yukteswar, holds: [lion, cobra, whale, dog] }
+- { chapter: 13, seen: village, says: "A village in Bengal", holds: [stone] }
+- { chapter: 14, seen: sri-yukteswar, holds: [wave, broom] }
+- { chapter: 15, seen: puri, holds: [cauliflower, clouds, harmonium, cymbals, drum, peacock] }
+- { chapter: 16, seen: sri-yukteswar, holds: [bangle, stars] }
+- { chapter: 17, seen: sri-yukteswar, holds: [sapphires] }
+- { chapter: 18, seen: serampore, holds: [watch] }
+- { chapter: 19, seen: sri-yukteswar, holds: [jug] }
+- { chapter: 20, seen: yukteswar, holds: [hookah] }
+- { chapter: 21, seen: srinagar, says: "Srinagar, Kashmir", holds: [hill, strawberries, houseboat, grapes] }
+- { chapter: 22, seen: math, holds: [kali] }
+- { chapter: 23, seen: sri-yukteswar, holds: [bicycle] }
+- { chapter: 24, seen: yogananda, holds: [robe] }
+- { chapter: 25, seen: sisters, holds: [pearl] }
+- { chapter: 26, seen: lahiri-mahasaya, holds: [tortoise, monkey] }
+- { chapter: 27, seen: ranchi, holds: [honey, fawn] }
+- { chapter: 28, seen: kashi, holds: [hand] }
+- { chapter: 29, seen: tagore, holds: [flute] }
+- { chapter: 30, seen: ships, says: "Ships on the Hooghly, Calcutta", holds: [atoms] }
+- { chapter: 31, seen: lahiri-mahasaya, holds: [lightning, train, kitten] }
+- { chapter: 32, seen: lahiri, holds: [lamp] }
+- { chapter: 33, seen: babaji, holds: [staff, fire] }
+- { chapter: 34, seen: cave, holds: [palace, bowl] }
+- { chapter: 35, seen: lahiri-mahasaya, holds: [balloon] }
+- { chapter: 36, seen: babaji, holds: [banyan, ant] }
+- { chapter: 37, seen: congress, holds: [ship, torch] }
+- { chapter: 38, seen: burbank, holds: [rose, cactus, walnut, potato] }
+- { chapter: 39, seen: neumann, holds: [fishbowl, car] }
+- { chapter: 40, seen: gurus, holds: [conch, garland, cane] }
+- { chapter: 41, seen: south, says: "The temple gate at Srirangam, South India", holds: [gopuram, elephant] }
+- { chapter: 42, seen: festival, holds: [bell, camel] }
+- { chapter: 43, seen: sri-yukteswar, holds: [rainbow, mango, mermaid] }
+- { chapter: 44, seen: gandhi, holds: [charkha, neem, cow] }
+- { chapter: 45, seen: amoyima, holds: [marigold] }
+- { chapter: 46, seen: giribala, holds: [hut, cart] }
+- { chapter: 47, seen: dickinson, holds: [cup, tree] }
+- { chapter: 48, seen: encinitas, holds: [lotus, palm] }

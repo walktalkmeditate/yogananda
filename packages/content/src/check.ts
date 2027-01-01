@@ -55,6 +55,8 @@ export interface Face {
   seen: string;
   /** What a place is called. */
   says?: string;
+  /** The signs of the things its lamp holds out. */
+  holds: string[];
 }
 
 /** A small drawing a reader can take as their own. Touching it opens the sentence where its story is, or the day whose line it's from. */
@@ -250,17 +252,22 @@ function checkJourney({ journey, way, sentences }: Content): string[] {
   ];
 }
 
-function checkFaces({ faces, masters, pictures, sentences }: Content): string[] {
+function checkFaces({ faces, masters, pictures, signs, sentences }: Content): string[] {
   const chapters = [...new Set(Object.values(sentences).flatMap((source) => Object.keys(source).flatMap((id) => placeIn(id)?.chapter ?? [])))];
   const people = [...masters.map(({ id }) => id), ...pictures.map(({ file }) => file.replace(/\.jpg$/, ""))];
   const places: string[] = [...LANDS];
   return [
-    ...faces.flatMap(({ chapter, seen, says }, i) => {
+    ...faces.flatMap(({ chapter, seen, says, holds }, i) => {
       const problems: string[] = [];
       if (!chapters.includes(chapter)) problems.push("the book has no such chapter");
       if (faces.findIndex((other) => other.chapter === chapter) !== i) problems.push("it has two");
       if (!people.includes(seen) && !places.includes(seen)) problems.push(`there is no picture of ${seen}`);
       if (!people.includes(seen) && places.includes(seen) && !says) problems.push(`say where ${seen} is`);
+      if (!holds?.length) problems.push("its lamp holds nothing");
+      for (const thing of holds ?? []) {
+        const at = signs.find(({ id }) => id === thing)?.at;
+        if (!at || placeIn(at)?.chapter !== chapter) problems.push(`${thing} is not a sign from this chapter`);
+      }
       return problems.map((problem) => `The face of chapter ${chapter}: ${problem}`);
     }),
     ...(faces.length ? chapters.filter((chapter) => !faces.some((one) => one.chapter === chapter)).map((chapter) => `Chapter ${chapter} has no face`) : []),

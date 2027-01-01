@@ -165,6 +165,10 @@ The tanpura opens the chants, on a sheet of the letter's paper. The chant is sun
 
 One thing out of his own story, among flowers, with a clay lamp beside it: five loaves and two fishes, an empty bowl, a Gita, mangoes and a bangle, a silver amulet. Touched, it does once what the story tells, and says the words it is told in. The words are quoted exactly, with where they are from.
 
+### What a lamp of the book holds out
+
+On the book's first page each chapter's lamp holds out the things that chapter tells of: an amulet, a bangle, a conch, a spinning wheel. Sparks leave the lamp, gather into the thing, and are let go again when the light moves on, or after seven seconds where there is another. They are the same drawings as the signs of the mala. Each is a link to the sentence where its story is told, and only what the book itself tells of is ever shown there.
+
 ### The letter
 
 The day's line. It leans by the master who speaks today, sealed, and is the brightest thing there. Touched, it comes up, unfolds twice, and holds the words, where they are from, and what can be done with them. A story opens on a sheet of the same paper.
