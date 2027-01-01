@@ -3,10 +3,11 @@ import type { AstroIntegration } from "astro";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
+import { SIDEWAYS } from "../altar/sideways.ts";
 import { BELL } from "../sound/bell.ts";
 import { whatTheyNeed } from "./needs.ts";
 
-const ALTARS = PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`));
+const ALTARS = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), SIDEWAYS];
 /** What opens with no signal after one visit to the altar. */
 const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/year/", "/about/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */

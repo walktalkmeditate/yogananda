@@ -1,7 +1,9 @@
 import { lightAt, Shy } from "@yogananda/core";
+import { rename } from "../icons/names.ts";
 import { room } from "../scenes/room.ts";
 import { StaysAwake } from "./awake.ts";
 import { keep, recall } from "./keep.ts";
+import { sidewaysOf, turnScreen, upright } from "./sideways.ts";
 
 /** A phone lying on its side, as it stands in a holder. */
 const ON_ITS_SIDE = matchMedia("(orientation: landscape) and (max-height: 34rem) and (pointer: coarse)");
@@ -18,6 +20,9 @@ const SHOWS_WAY_OUT_MS = 5000;
 /** Long enough to read how to put the altar on a Home Screen, which is said once. */
 const SHOWS_HOME_MS = 14_000;
 const FROM_HOME_SCREEN = matchMedia("(display-mode: standalone)");
+const UPRIGHT = upright();
+/** Whether this altar lies on its side in a phone that stays upright: src/pages/sideways.astro. */
+const IS_IN_FRAME = window.parent !== window;
 
 interface Page {
   /** How long the visitor has been still, in seconds. */
@@ -29,15 +34,26 @@ interface Page {
 export function letItStand(page: Page): void {
   const root = document.documentElement;
   const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
-  const [open, leaves, dusk, said, fill, home] = [find("[data-stand]"), find("[data-leave]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]"), find("[data-stand-home]")];
+  const [open, leaves, dusk, said, fill, home, turn] = [find("[data-stand]"), find("[data-leave]"), find("[data-dusk]"), find("[data-stand-said]"), find("[data-fill]"), find("[data-stand-home]"), find("[data-turn]")];
   const settling = new Shy(SETTLES);
-  const screen = new StaysAwake(document, navigator.wakeLock, (on) => (said.textContent = on ? "" : "This browser may let the screen go dark. A phone that is charging stays on longer."));
+  const screen = new StaysAwake(document, navigator.wakeLock, (on) => {
+    /* Before the first touch some browsers refuse whatever they will agree to after it. */
+    const isSure = navigator.userActivation?.hasBeenActive !== false;
+    said.textContent = on || !isSure ? "" : "This browser may let the screen go dark. A phone that is charging stays on longer.";
+  });
   let looking: number | undefined;
   let hides = 0;
   let began = 0;
+  let hasTurned = IS_IN_FRAME;
 
   const isStanding = () => looking !== undefined;
-  const canFill = () => document.fullscreenEnabled === true && !document.fullscreenElement;
+  const canFill = () => !IS_IN_FRAME && document.fullscreenEnabled === true && !document.fullscreenElement;
+
+  const showTurn = () => {
+    turn.hidden = !hasTurned && !UPRIGHT.matches;
+    leaves.hidden = !isStanding() || hasTurned;
+    rename(turn, hasTurned ? "Stand it up again" : "Turn it on its side");
+  };
 
   const showWayOut = () => {
     if (!isStanding()) return;
@@ -70,25 +86,27 @@ export function letItStand(page: Page): void {
 
   const stand = () => {
     if (isStanding()) return;
-    leaves.hidden = dusk.hidden = false;
+    dusk.hidden = false;
     open.hidden = true;
     began = performance.now();
     looking = window.setInterval(look, LOOKS_EVERY_MS);
+    showTurn();
     void screen.keep();
     tellOfHomeScreen();
     showWayOut();
   };
 
   const leave = () => {
-    if (!isStanding()) return;
+    if (!isStanding() || IS_IN_FRAME) return;
     clearInterval(looking);
     clearTimeout(hides);
     looking = undefined;
     room.rest = 0;
     settling.here = 0;
     dusk.style.opacity = "0";
-    leaves.hidden = fill.hidden = dusk.hidden = home.hidden = true;
-    open.hidden = false;
+    fill.hidden = dusk.hidden = home.hidden = true;
+    open.hidden = hasTurned = false;
+    showTurn();
     delete root.dataset["standing"];
     root.style.removeProperty("--wander");
     void screen.letGo();
@@ -99,6 +117,17 @@ export function letItStand(page: Page): void {
     if (canFill()) void root.requestFullscreen({ navigationUI: "hide" }).catch(() => undefined);
   };
 
+  const turnIt = async () => {
+    if (IS_IN_FRAME) return window.parent.location.replace(location.pathname);
+    if (hasTurned) return leave();
+    if (!(await turnScreen(document, window.screen.orientation))) return location.assign(sidewaysOf(location.pathname));
+    hasTurned = true;
+    stand();
+    showTurn();
+  };
+
+  turn.addEventListener("click", () => void turnIt());
+  UPRIGHT.addEventListener("change", showTurn);
   open.addEventListener("click", () => {
     stand();
     fillTheScreen();
@@ -108,10 +137,19 @@ export function letItStand(page: Page): void {
   ON_ITS_SIDE.addEventListener("change", () => (ON_ITS_SIDE.matches ? stand() : leave()));
   document.addEventListener("fullscreenchange", () => {
     fill.hidden = !isStanding() || !canFill();
-    if (!document.fullscreenElement && !ON_ITS_SIDE.matches) leave();
+    if (document.fullscreenElement) return;
+    hasTurned = IS_IN_FRAME;
+    showTurn();
+    if (!ON_ITS_SIDE.matches) leave();
   });
   addEventListener("keydown", (event) => (event.key === "Escape" ? leave() : showWayOut()));
   addEventListener("pointerup", showWayOut);
   addEventListener("pointermove", (event) => event.pointerType === "mouse" && showWayOut());
-  if (ON_ITS_SIDE.matches) stand();
+  if (IS_IN_FRAME) {
+    root.dataset["sideways"] = "";
+    /* Whatever isn't an altar is read upright again. */
+    document.head.append(Object.assign(document.createElement("base"), { target: "_top" }));
+  }
+  showTurn();
+  if (ON_ITS_SIDE.matches || IS_IN_FRAME) stand();
 }

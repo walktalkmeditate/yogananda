@@ -1,5 +1,7 @@
 import { callsBetween, type Cue, type LandName, placesFrom, type Shown, shownAt } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
+import { turnScreen, upright } from "../altar/sideways.ts";
+import { rename } from "../icons/names.ts";
 import type { voice } from "../line/voice.ts";
 import type { Stage } from "../world/stage.ts";
 import type { Telling } from "../world/telling.ts";
@@ -53,6 +55,10 @@ export class ListeningRoom {
   private readonly words: HTMLElement;
   private readonly faces: HTMLElement;
   private readonly moonlight: HTMLElement;
+  private readonly turn: HTMLButtonElement;
+  private readonly upright = upright();
+  /** Whether the whole screen was turned for the room, or only the room in an upright phone. */
+  private turned: "screen" | "room" | undefined;
 
   constructor(
     private readonly section: HTMLElement,
@@ -61,10 +67,14 @@ export class ListeningRoom {
     private readonly lowered: () => number,
   ) {
     const find = <T extends HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
-    [this.canvas, this.words, this.faces, this.moonlight] = [find<HTMLCanvasElement>("[data-world]"), find("[data-spoken]"), find("[data-faces]"), find(".moonlight")];
+    [this.canvas, this.words, this.faces, this.moonlight, this.turn] = [find<HTMLCanvasElement>("[data-world]"), find("[data-spoken]"), find("[data-faces]"), find(".moonlight"), find<HTMLButtonElement>("[data-turn]")];
     this.canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
     this.canvas.addEventListener("webglcontextrestored", () => this.stage?.restart());
     addEventListener("resize", () => this.stage?.remeasure());
+    this.turn.addEventListener("click", () => void (this.turned ? this.standUp() : this.layDown()));
+    this.upright.addEventListener("change", () => (this.turned === "room" ? this.standUp() : this.showTurn()));
+    document.addEventListener("fullscreenchange", () => !document.fullscreenElement && this.turned === "screen" && this.standUp());
+    this.showTurn();
     for (const stirs of ["pointerdown", "pointermove", "keydown", "focusin"]) addEventListener(stirs, () => this.isOpen && this.showBar());
   }
 
@@ -97,9 +107,34 @@ export class ListeningRoom {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.hides);
     this.section.hidden = true;
+    this.standUp();
     this.words.replaceChildren();
     delete document.documentElement.dataset["listening"];
     this.stayAwake(false);
+  }
+
+  private async layDown(): Promise<void> {
+    const hasTurned = await turnScreen(document, screen.orientation);
+    if (!this.isOpen) {
+      if (hasTurned) void document.exitFullscreen();
+      return;
+    }
+    this.turned = hasTurned ? "screen" : "room";
+    if (!hasTurned) document.documentElement.dataset["sideways"] = "";
+    this.showTurn();
+  }
+
+  private standUp(): void {
+    if (this.turned === "screen" && document.fullscreenElement) void document.exitFullscreen();
+    delete document.documentElement.dataset["sideways"];
+    this.turned = undefined;
+    this.showTurn();
+  }
+
+  private showTurn(): void {
+    this.turn.hidden = !this.turned && !this.upright.matches;
+    rename(this.turn, this.turned ? "Stand it up again" : "Turn it on its side");
+    this.stage?.remeasure();
   }
 
   /** The screen stays on only while there is something to hear. */

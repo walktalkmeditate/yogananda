@@ -1,0 +1,34 @@
+---
+/* Lays an altar on its side in a phone that stays upright, for browsers that can't turn the screen. Which one is after the #. */
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="The altar on its side" description="An altar lying on its side, for a phone that stays upright." isPrivate>
+  <iframe title="The altar" data-altar></iframe>
+</Page>
+
+<script>
+  import { altarIn } from "../altar/sideways.ts";
+
+  document.querySelector<HTMLIFrameElement>("[data-altar]")!.src = altarIn(location.hash);
+</script>
+
+<style>
+  iframe {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  /* A phone that does turn shows it as it is. */
+  @media (orientation: portrait) {
+    iframe {
+      inset: 0 auto auto 100%;
+      width: 100dvh;
+      height: 100vw;
+      transform-origin: 0 0;
+      rotate: 90deg;
+    }
+  }
+</style>

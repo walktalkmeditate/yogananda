@@ -1,4 +1,5 @@
 import { Group } from "three";
+import sheets from "../../lands/sheets.json";
 import { chance, flock, SHY_AFTER_S } from "./animals.ts";
 import type { Land } from "./land.ts";
 import { mist } from "./mist.ts";
@@ -7,8 +8,10 @@ import { grounded, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 
 const [HORIZON, MIDDLE] = [620, 750];
-/** The last row of the trees in front. */
-const TREES_END = 1150;
+/** The first and last rows of the trees in front. */
+const [, TREES_TOP, , TREES_END] = sheets["valley-trees"].box as [number, number, number, number];
+/** The printer's caption is below this row, left of these columns. The leaves above go on over it. */
+const CAPTION = { row: 1106, from: 500, to: 440 };
 const [SNOWS_AWAY, TREES_AWAY] = [140, 5];
 const GLIMMERS = 22;
 const smooth = (from: number, to: number, value: number) => {
@@ -23,6 +26,7 @@ export async function makeCountry(): Promise<Land> {
   const group = new Group();
   /* The wind goes through the tops of the trees, and their feet stay where they are. */
   const wind = `
+  uv.y -= 2.0 * max(0.0, vPhoto.y - ${CAPTION.row.toFixed(1)}) / ${(TREES_END - TREES_TOP).toFixed(1)} * smoothstep(${CAPTION.from.toFixed(1)}, ${CAPTION.to.toFixed(1)}, vPhoto.x);
   float high = smoothstep(1050.0, 150.0, vPhoto.y);
   float gust = 0.5 + 0.5 * sin(uTime * 0.31 + vPhoto.x * 0.002);
   uv.x += (1.0 - 0.8 * uCalm) * high * (0.0011 * sin(uTime * 0.7 + vPhoto.x * 0.006) + 0.0009 * gust * (noise(vPhoto * 0.05 + vec2(uTime * 1.3, 0.0)) - 0.5));

@@ -17,6 +17,8 @@ export const LAMPS_AT = 0.075;
 const [UPPER, LOWER] = [0.012, 0.15];
 /** Whatever lies farthest back on the ledge stands this far before the pictures. */
 const FARTHEST_BACK = 0.21;
+/** The ledge goes this far behind the pictures, out of sight under their step. Any farther, and a high eye sees it over the step, before the land. */
+const LEDGE_BEHIND = 0.05;
 
 const PICTURE_TALL = 14 / 11;
 
@@ -175,7 +177,7 @@ export class AltarOfFive {
     this.eye.position.set(0, center.top + unit * 0.42, 0.004);
     this.eye.scale.setScalar(unit * 0.15);
 
-    this.ledge.scale.set(wide + 1, 0.5, edge + 0.45);
+    this.ledge.scale.set(wide + 1, 0.5, edge + LEDGE_BEHIND);
     this.ledge.position.set(0, this.ledgeTop - 0.503, edge - 0.012);
     this.cloth.lay({ wide, top: this.ledgeTop, edge, back: 0, low: seenAt({ x: 0, y: front.bottom + 0.006 }, edge, eye).y, seenAt: 0.5 - front.bottom });
 
