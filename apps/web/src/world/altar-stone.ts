@@ -12,6 +12,8 @@ import { type Eye, seenAt } from "./window-camera.ts";
 
 /** The carved frame's width, as a share of its picture's, and how far the lamps stand before the pictures. */
 export const FRAME = 0.105;
+/** How large the carved eye over the altar is, in widths of the middle picture. */
+export const EYE = 0.15;
 export const LAMPS_AT = 0.075;
 /** The step the pictures stand on ends here, and the one for their lamps here. */
 const [UPPER, LOWER] = [0.012, 0.15];
@@ -175,7 +177,7 @@ export class AltarOfFive {
     this.arch.position.z = -0.02;
     this.group.add(this.arch);
     this.eye.position.set(0, center.top + unit * 0.42, 0.004);
-    this.eye.scale.setScalar(unit * 0.15);
+    this.eye.scale.setScalar(unit * EYE);
 
     this.ledge.scale.set(wide + 1, 0.5, edge + LEDGE_BEHIND);
     this.ledge.position.set(0, this.ledgeTop - 0.503, edge - 0.012);

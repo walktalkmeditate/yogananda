@@ -1,7 +1,7 @@
 ---
 import { ABOUT } from "../about/words.ts";
 import type { Content } from "@yogananda/content";
-import { ONE_ALTAR } from "@yogananda/core";
+import { ONE_ALTAR, PRASAD, PRASAD_NAMES } from "@yogananda/core";
 import { pictureNamed } from "../altar/picture.ts";
 import Chants from "../chants/Chants.astro";
 import type { Group } from "../chants/made.ts";
@@ -58,6 +58,8 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
     <a class="thing" data-thing="mirror" href="/within/" aria-label="The altar within"><Icon name="sit" /><span class="name">Within</span></a>
     <button type="button" class="thing flower" data-gift><span class="name" aria-hidden="true">The flower</span></button>
   </div>
+  {/* What has come back from sitting. Nothing tells of it but the thing itself. */}
+  {PRASAD_NAMES.map((name) => <button type="button" class="prasad" data-thing={name} aria-label={PRASAD[name].name} data-prasad hidden />)}
   <button type="button" class="glyph come-near" aria-label="Come near, to set the incense and its bells" data-come-near><Icon name="incense" /></button>
   <div class="front"><p class="said" role="status" data-said></p><p class="sung" aria-hidden="true" data-sung></p></div>
   <Near />

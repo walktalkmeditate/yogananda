@@ -405,6 +405,21 @@
   max-height: 12.5svh;
 }
 
+/* What has come back from sitting is small, and nothing but itself shows that it is there. */
+.prasad {
+  position: absolute;
+  z-index: 2;
+  top: -1rem;
+  left: -1rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
 /* One master: his picture on the ledge, and his place beside it. */
 .one {
   --h: min(56svh, 40vw);

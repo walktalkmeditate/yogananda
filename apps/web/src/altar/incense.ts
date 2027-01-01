@@ -1,4 +1,4 @@
-import { ashOf, bellsOf, inWords, isSat, leftOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type SkyYear, type Standing, standingOf, STICK, type Stick, USUAL, withSat, yearsOf } from "@yogananda/core";
+import { ashOf, bellsOf, inWords, isSat, leftOf, type Prasad, prasadOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type SkyYear, type Standing, standingOf, STICK, type Stick, USUAL, withSat, yearsOf } from "@yogananda/core";
 import { SETTLES_S } from "../sound/bells.ts";
 import type { BellNow } from "../world/telling.ts";
 import { keep, recall } from "./keep.ts";
@@ -45,6 +45,12 @@ export class Sitting {
     const now = this.device.now();
     this.sky = yearsOf(sats, now, this.device.ahead(now)).at(-1);
     this.ash = ashOf(sats);
+  }
+
+  /** What has come back from all the times they sat, as it lies there this morning. */
+  get prasad(): Prasad {
+    const now = this.device.now();
+    return prasadOf(this.device.recall<unknown[]>("sats", []).filter(isSat), now, this.device.ahead(now));
   }
 
   get hasSky(): boolean {

@@ -1,19 +1,21 @@
-import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type SkyYear } from "@yogananda/core";
-import { Group } from "three";
+import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
+import { Group, type Mesh } from "three";
 import { air } from "./air.ts";
-import { AltarOfFive, LAMPS_AT } from "./altar-stone.ts";
+import { AltarOfFive, EYE, LAMPS_AT } from "./altar-stone.ts";
 import { garlandOn, wornOn, wreathOn } from "./dress.ts";
 import { Festive } from "./festive.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
 import { Garland } from "./garland.ts";
 import { Incense, TALL } from "./incense.ts";
-import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
+import { across, middle, onWindow, type Pane, paneOf, pixelOf, tall, type Window } from "./layout.ts";
 import { Alive } from "./life.ts";
 import { looseEmber, openStar, show, wokenEye } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
+import { carvedLotus } from "./lotus.ts";
 import { OwnSky } from "./own-sky.ts";
 import { Portrait } from "./portrait.ts";
+import { Blessed } from "./prasad.ts";
 import { wayUp } from "./rising.ts";
 import type { Stand, Stepped } from "./stand.ts";
 import { marbleReady } from "./stone.ts";
@@ -27,8 +29,9 @@ import { REACHES } from "./toran.ts";
 import { VESSELS } from "./vessels.ts";
 import { type Eye, seenAt, seenFrom } from "./window-camera.ts";
 
+const NOTHING_YET: Prasad = { lies: {}, grown: 0, beads: 0, petals: 0 };
 const LETTER_AT = 0.062;
-const CENTER = ONE_ALTAR.indexOf("jesus");
+const [CENTER, BABAJI] = [ONE_ALTAR.indexOf("jesus"), ONE_ALTAR.indexOf("babaji")];
 /** How far the light of each lamp on the altar carries. */
 const [LAMP_REACH, OFFERING_REACH] = [0.5, 0.95];
 const LAMP_POWER = 0.62;
@@ -86,10 +89,14 @@ export class StandOfFive implements Stand {
   private eye: Eye = { x: 0, y: 0, far: 1.5 };
   private wide = 1;
   private floor = 0;
+  /** What has come back from sitting here. */
+  private readonly blessed: Blessed;
+  private readonly lotus: Mesh;
 
   constructor(
     private readonly section: HTMLElement,
     occasion?: Occasion,
+    prasad: Prasad = NOTHING_YET,
   ) {
     const worn = occasion && wornOn(occasion);
     this.petal = PETALS[worn?.falls ?? "marigold"]!;
@@ -97,8 +104,11 @@ export class StandOfFive implements Stand {
     this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
-    this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
+    this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(prasad.beads), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
     this.group.add(this.stone.group, this.letter.group, this.offering.group, this.incense.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    this.blessed = new Blessed(prasad, this.incense.group);
+    this.lotus = carvedLotus(prasad.petals);
+    this.group.add(this.blessed.group, this.lotus);
     const icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
     const today = dayNumber(new Date());
@@ -189,6 +199,14 @@ export class StandOfFive implements Stand {
     this.woken.scale.setScalar(unit * 0.155);
     this.star.position.set(0, center.top + unit * 0.42, -0.06);
     this.star.scale.setScalar(Math.max(...pictures.map(({ right }) => right)) * 0.8);
+    this.lotus.position.set(0, center.top + unit * 0.42, 0.003);
+    this.lotus.scale.setScalar(unit * EYE);
+    this.blessed.setOut(pictures, lamps, LAMPS_AT, eye);
+  }
+
+  /** Where what has come back from sitting lies, in the page's pixels. */
+  prasad(): Map<PrasadName, { x: number; y: number }> {
+    return new Map(this.blessed.seen(this.eye).map(([name, at]) => [name, pixelOf(at, this.window)]));
   }
 
   /** The great arch on one side, from beside the carved eye, which stays free, outward. */
@@ -286,6 +304,7 @@ export class StandOfFive implements Stand {
 
     const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, power: (wick.power ?? 1) * (1 - STONE_WITHIN * telling.inward), lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
     const burning = this.flames.burn(wicks, wicks.map((wick) => seenFrom(wick, eye)), this.wide, passed);
+    this.blessed.step(telling.mood, living, burning[BABAJI]?.lean ?? 0);
     const { incense } = telling;
     let tip: Stepped["tip"];
     this.incense.group.visible = incense !== undefined;

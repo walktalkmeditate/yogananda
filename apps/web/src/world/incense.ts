@@ -152,6 +152,7 @@ export class Incense implements Thing {
     }));
     ash.position.y = ASH;
     this.heap = new Mesh(turned([[0.161, 0], [0.15, 0.2], [0.118, 0.58], [0.07, 0.87], [0.03, 0.98], [0, 1]].map(([out, high]) => [out!, high! * HEAPED]), 40), ash.material);
+    this.heap.position.y = ASH;
     const paste = this.warmth.of("albedo = vec3(0.17, 0.088, 0.045) * (0.55 + 0.9 * noise3(vAt * 700.0)); albedo = mix(albedo, vec3(0.03, 0.02, 0.016), smoothstep(0.985, 1.0, vUv.y));");
     const glowing = stuff({
       uniforms: { uEmber: this.embers },
@@ -188,8 +189,8 @@ export class Incense implements Thing {
       this.at(i, height, ember.position);
     });
     this.heap.visible = now.ash > 0;
-    /* It comes up through the ash that was there. */
-    this.heap.position.y = ASH - HEAPED * (1 - now.ash);
+    /* It rises from the ash that was there. Lifting all of it would show it below the cup, which is narrower there. */
+    this.heap.scale.y = Math.max(0.01, now.ash);
     this.embers.value = now.glows;
     this.hanging.forEach((one, i) => {
       const bell = now.bells[i];
