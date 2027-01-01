@@ -59,6 +59,7 @@ const months = MONTHS.map((name, i) => ({
     }
     <div class="river" aria-hidden="true"></div>
   </main>
+  <p class="colophon"><a class="wick bare" href="/about/">About this altar</a></p>
 
   <aside class="told" data-telling aria-hidden="true">
     <p class="when"></p>
@@ -201,6 +202,12 @@ const months = MONTHS.map((name, i) => ({
   .lines .who {
     font-size: 1rem;
     line-height: 1.6;
+  }
+  .colophon {
+    margin-top: -4.5rem;
+    padding-bottom: 1.5rem;
+    text-align: center;
+    color: var(--stone-ink-quiet);
   }
   .river {
     height: 11rem;

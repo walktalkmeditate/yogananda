@@ -19,6 +19,7 @@ import { Stage } from "../world/stage.ts";
 import type { Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
+import { SAINTS_AND_SAGES, TOLD_THERE } from "../about/elsewhere.ts";
 import { FINGER, placeGlints } from "./glints.ts";
 import { Journey } from "./journey.ts";
 import { keepLook } from "./keep-look.ts";
@@ -558,6 +559,9 @@ altars.forEach((altar) => {
       find(dialog, "[data-text]").textContent = story.text;
       find(dialog, "[data-sure]").textContent = story.sure;
       find(dialog, "[data-source]").textContent = story.source;
+      const beyond = find(dialog, "[data-beyond]");
+      beyond.hidden = !TOLD_THERE.includes(altar.id);
+      find<HTMLAnchorElement>(beyond, "a").href = `${SAINTS_AND_SAGES}saints-and-sages/${altar.id}`;
       dialog.showModal();
     });
   }

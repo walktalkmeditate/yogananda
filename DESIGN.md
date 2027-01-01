@@ -185,6 +185,10 @@ One short sentence on a small dark label before the cloth, since no cloth is qui
 
 A still flame with the spiritual eye in it. It is in `brand/icon`, with every form that a phone, a tab or a store asks for. It is the same for the site and the apps, and nothing is ever added to it.
 
+### About this altar
+
+One quiet page, as the last one of an old book says who made it and how: where everything comes from, how little the site knows about whoever visits, that its code is open, and who walks beside it. One lamp stands over the words, and three smaller ones, for the sister sites, are lit from it. Nothing on an altar points to it until someone asks: it is behind the button with a question mark, and at the foot of the book's first page and of the year. A master's story ends with a way to his page in Saints & Sages.
+
 ### Cards
 
 The picture a page is shared with is a photograph of its own altar, taken from the site by `tools/cards`, with words in Eczar on the right where the land grows darker, and the site's name on the dark label the altars speak on. When the altars change, they are photographed again.

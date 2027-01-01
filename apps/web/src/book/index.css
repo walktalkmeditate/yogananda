@@ -284,6 +284,12 @@ body {
   color: var(--stone-ink);
 }
 
+/* The maker's words, as at the end of an old book. */
+.index .colophon {
+  padding: 0 0 3.5rem 2.6rem;
+  color: var(--stone-ink-quiet);
+}
+
 /* An upright window: the face stands over the words, and they go into the dark beneath it. */
 @media (max-width: 60rem) and (orientation: portrait) {
   :root {
@@ -362,6 +368,9 @@ body {
   }
   .index .last {
     padding: 12svh 1rem 4rem 2.1rem;
+  }
+  .index .colophon {
+    padding-left: 2.1rem;
   }
 }
 /* On a phone, what the chapter's lamp holds out has the corner on the left, and the face and its name have what remains. */

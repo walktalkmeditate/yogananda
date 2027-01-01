@@ -8,7 +8,7 @@ import { whatTheyNeed } from "./needs.ts";
 
 const ALTARS = PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`));
 /** What opens with no signal after one visit to the altar. */
-const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/year/", "/no-signal/"];
+const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/year/", "/about/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
 const ASKED_FOR = ["/signs.json", "/favicon.svg", BELL];
 const IS_TEXT = /\.(?:css|js)$/;

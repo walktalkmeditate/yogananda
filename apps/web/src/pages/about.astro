@@ -1,0 +1,208 @@
+---
+import { loadContent } from "@yogananda/content";
+import { ABOUT } from "../about/words.ts";
+import { CODE, LICENSE, SAINTS_AND_SAGES, TOLD_THERE } from "../about/elsewhere.ts";
+import Page from "../layouts/Page.astro";
+import Ways from "../layouts/Ways.astro";
+
+const { lines, masters } = loadContent();
+const told = masters.filter(({ id }) => TOLD_THERE.includes(id));
+/** Each lamp is so many times as large as the smallest one. */
+const [GREAT, BESIDE] = [3, 1.9];
+---
+
+<Page {...ABOUT["about"]!} card="altar">
+  <Ways altar />
+  <main>
+    <header>
+      <canvas data-lamp={GREAT} style={`--size: ${GREAT}`} aria-hidden="true"></canvas>
+      <h1>About this altar</h1>
+      <p>Five masters, a line for every day of the year, and one whole book to read and to hear. It’s here for anyone who wants to sit down for a while in front of something true. It’s free, there is nothing to sign up for, and it will never ask you to come back.</p>
+    </header>
+
+    <section>
+      <h2>Where everything comes from</h2>
+      <dl>
+        <dt>The lines</dt>
+        <dd>All {lines.length} are quoted exactly, and each says where it’s from: the King James Bible, and books by Yogananda printed between 1923 and 1946.</dd>
+        <dt>The book</dt>
+        <dd><i>Autobiography of a Yogi</i>, the first edition of 1946, with the pictures it had then.</dd>
+        <dt>The faces</dt>
+        <dd>The altar portraits of the four gurus come from Ananda. The face of Jesus is a detail of a painting by Heinrich Hofmann, from 1889.</dd>
+        <dt>The lands</dt>
+        <dd>Photographs from the last years of the 1800s, in the <a class="wick" href="https://www.loc.gov/pictures/collection/pgz/">Library of Congress</a>, and three older ones by Samuel Bourne. Only what moves in life moves here: the sky, the water, the mist and the fire.</dd>
+        <dt>The cloths</dt>
+        <dd>Silks, shawls and altar cloths from Kashmir, Benares, Bengal and beyond, in the <a class="wick" href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a>. The oldest was woven about 1,400 years ago.</dd>
+        <dt>The map</dt>
+        <dd>Heights from NOAA, and coasts and rivers from <a class="wick" href="https://www.naturalearthdata.com/">Natural Earth</a>.</dd>
+        <dt>The chants</dt>
+        <dd>Played note for note from the songbook <i>Ananda Chants</i>.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Open source</h2>
+      <p>The code is open to everyone. Read it, learn from it, or build an altar of your own with it. The book, the portraits and the chants belong to their own sources, and aren’t part of it.</p>
+      <p><a class="wick" href={CODE}>The code on GitHub</a>, under the <a class="wick" href={LICENSE}>MIT license</a></p>
+    </section>
+
+    <section>
+      <h2>What it knows about you</h2>
+      <p>Very little. What you save and write, the lamps you light and your place in the book stay on your device. There are no accounts, no ads and no cookies.</p>
+      <p>Visits are counted: which page was opened, the site that led to it, the kind of device and its language, and roughly where in the world it is. Never which sentence you opened, or what you finished.</p>
+      <p>If you offer a note to others, it goes with the name you chose to the keeper of this altar, by way of Telegram, and Cloudflare checks that a person sent it. It’s shown here only once they have welcomed it.</p>
+    </section>
+
+    <section class="beside">
+      <h2>Who walks beside it</h2>
+      <ul>
+        <li>
+          <canvas data-lamp={BESIDE} style={`--size: ${BESIDE}`} aria-hidden="true"></canvas>
+          <h3><a class="wick bare" href={SAINTS_AND_SAGES}>Saints &amp; Sages</a></h3>
+          <p>The masters of every tradition, in their own words. {told.map(({ id, name }, i) => <><a class="wick" href={`${SAINTS_AND_SAGES}saints-and-sages/${id}`}>{name}</a>{i < told.length - 2 ? ", " : i === told.length - 2 ? " and " : ""}</>)} are there too.</p>
+        </li>
+        <li>
+          <canvas data-lamp={BESIDE} style={`--size: ${BESIDE}`} aria-hidden="true"></canvas>
+          <h3><a class="wick bare" href="https://walktalkmeditate.org/">walk · talk · meditate</a></h3>
+          <p>A pilgrimage that begins at your own door, alone or with a friend: a walk, a talk, and then a sit.</p>
+        </li>
+        <li>
+          <canvas data-lamp={BESIDE} style={`--size: ${BESIDE}`} aria-hidden="true"></canvas>
+          <h3><a class="wick bare" href="https://pilgrimapp.org/">Pilgrim</a></h3>
+          <p>A quiet app to walk with, for iPhone and Android. Like this altar, it keeps what is yours on your device.</p>
+        </li>
+      </ul>
+    </section>
+
+    <p class="own">This altar is its own work. It isn’t affiliated with or endorsed by Self-Realization Fellowship.</p>
+  </main>
+</Page>
+
+<script>
+  import { SmallLamp } from "../lamps/small.ts";
+
+  /** One lamp lights the next. */
+  const NEXT_MS = 420;
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>("header [data-lamp]")) new SmallLamp(canvas, Number(canvas.dataset["lamp"]), true);
+  const beside = [...document.querySelectorAll<HTMLCanvasElement>(".beside [data-lamp]")].map((canvas) => new SmallLamp(canvas, Number(canvas.dataset["lamp"]), false));
+  const watch = new IntersectionObserver((seen) => {
+    if (!seen.some(({ isIntersecting }) => isIntersecting)) return;
+    watch.disconnect();
+    beside.forEach((lamp, i) => setTimeout(() => lamp.set(true), (i + 1) * NEXT_MS));
+  }, { threshold: 0.3 });
+  watch.observe(document.querySelector(".beside ul")!);
+</script>
+
+<style>
+  :global(body) {
+    min-height: 100svh;
+    /* The light of the lamp falls on the words, and fades on its way down. */
+    background: radial-gradient(60rem 46rem at 50% 9rem, #2a2018, rgb(28 24 20 / 0.6) 45%, transparent) #121110;
+  }
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3.5rem clamp(1.25rem, 5vw, 2rem) 5rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+  }
+  canvas {
+    display: block;
+    width: calc(80px * var(--size));
+    height: calc(68px * var(--size));
+    pointer-events: none;
+  }
+  header {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+  h1 {
+    margin-top: 0.4rem;
+    font-size: clamp(2.2rem, 1.5rem + 2.8vw, 3.4rem);
+    font-weight: 500;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  header p {
+    margin-top: 1rem;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  section {
+    margin-top: 3.75rem;
+  }
+  h2 {
+    margin-bottom: 0.9rem;
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  p + p {
+    margin-top: 0.8rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0.9rem 1.25rem;
+  }
+  dt {
+    color: var(--flame);
+  }
+  dd {
+    text-wrap: pretty;
+  }
+  ul {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+  li canvas {
+    grid-row: 1 / 3;
+  }
+  h3 {
+    align-self: end;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  li p {
+    align-self: start;
+    color: var(--stone-ink-quiet);
+  }
+  .own {
+    margin-top: 4.5rem;
+    font-size: 1rem;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--stone-ink-quiet);
+  }
+  @media (max-width: 40rem) {
+    dl {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    dd + dt {
+      margin-top: 1rem;
+    }
+    li {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+    li canvas {
+      grid-row: auto;
+    }
+    .beside h2 {
+      text-align: center;
+    }
+  }
+</style>

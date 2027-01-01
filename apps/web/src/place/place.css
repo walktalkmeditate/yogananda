@@ -591,6 +591,21 @@
 .corner [data-names][aria-pressed="true"] svg {
   fill: none;
 }
+/* Whoever asks what everything is can also ask about the whole. */
+.corner .colophon {
+  position: absolute;
+  top: calc(100% + 2.1rem);
+  right: 0;
+  padding: 0.55rem 0.7rem 0.45rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  background-color: rgb(20 17 13 / 0.88);
+  background-origin: content-box;
+  border-radius: 0.4rem;
+}
+:root:not([data-names]) .corner .colophon {
+  visibility: hidden;
+}
 
 @media (max-aspect-ratio: 4/5) {
   .five {
