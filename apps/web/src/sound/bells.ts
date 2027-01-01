@@ -67,6 +67,8 @@ export class Bells {
       const sound = await this.page.bring(ring);
       if (!sound) return;
       this.sounds.set(ring, sound);
+      /* Another stick may have been lit while it came. */
+      if (this.sitting && player === this.player) return;
     }
     const address = this.alone.get(ring) ?? this.page.address([{ at: 0, sound: this.sounds.get(ring)! }]);
     this.alone.set(ring, address);

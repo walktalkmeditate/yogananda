@@ -305,6 +305,37 @@
 .icon.jesus .picture {
   width: var(--c);
 }
+/* The star that is carved over the altar leads to one's own sky. */
+.star-way {
+  position: absolute;
+  bottom: calc(100% + var(--c) * 0.42);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: max(2.75rem, calc(var(--c) * 0.34));
+  aspect-ratio: 1;
+  color: var(--stone-ink);
+  border-radius: 50%;
+  translate: -50% 50%;
+}
+.star-way:focus-visible {
+  outline: 2px solid var(--flame);
+}
+.icon .star-way .name {
+  top: calc(50% + var(--c) * 0.17);
+  bottom: auto;
+}
+.star-way svg {
+  display: none;
+  width: 60%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+[data-flat] .star-way svg {
+  display: block;
+}
 .icon .lamp {
   width: calc(var(--lamp) * 0.95);
   height: var(--lamp);

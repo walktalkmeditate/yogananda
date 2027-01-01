@@ -28,12 +28,16 @@ export class Sitting {
     const before = device.recall("incense-length", USUAL.minutes);
     this.setting = settingIn(device.recall<unknown>("sit", null)) ?? { ...USUAL, minutes: before };
     this.stick = device.recall<Stick | null>("incense", null) ?? undefined;
+    this.hasSky = device.recall<Sat[]>("sats", []).length > 0;
   }
 
   /** Whether they have ever set how they like to sit. */
   get isSet(): boolean {
     return this.device.recall<unknown>("sit", null) !== null;
   }
+
+  /** Whether any sitting was kept here. */
+  hasSky: boolean;
 
   get lit(): Stick | undefined {
     return this.stick;
@@ -114,9 +118,10 @@ export class Sitting {
   look(): void {
     const { stick } = this;
     if (!stick || this.burns || stick.isKept) return;
-    const sats = this.device.recall<Sat[]>("sats", []);
-    this.device.keep("sats", withSat(sats, { at: stick.at, minutes: satFor(stick, this.device.now()), ahead: this.device.ahead(stick.at) }));
+    const sats = withSat(this.device.recall<Sat[]>("sats", []), { at: stick.at, minutes: satFor(stick, this.device.now()), ahead: this.device.ahead(stick.at) });
+    this.device.keep("sats", sats);
     this.put({ ...stick, isKept: true });
+    this.hasSky = sats.length > 0;
   }
 
   /** Puts a new one where the last one burned down. */

@@ -171,6 +171,12 @@
   right: calc(100% + 0.1rem);
   left: auto;
 }
+.near .row .glyph:not([hidden]) ~ .glyph:has(~ .glyph:not([hidden]))::after {
+  top: auto;
+  bottom: calc(100% + 0.15rem);
+  left: 50%;
+  translate: -50% 0;
+}
 .near .lights {
   width: 3.5rem;
   height: 3.5rem;

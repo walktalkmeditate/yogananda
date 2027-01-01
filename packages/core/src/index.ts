@@ -35,6 +35,7 @@ export * from "./scenes.ts";
 export * from "./settings.ts";
 export * from "./shy.ts";
 export * from "./sitting.ts";
+export * from "./sky.ts";
 export * from "./star.ts";
 export * from "./storm.ts";
 export * from "./sun.ts";

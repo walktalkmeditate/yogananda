@@ -10,7 +10,7 @@ import { whatTheyNeed } from "./needs.ts";
 
 const ALTARS = [...PLACES.map((place) => (place === "altar" ? "/" : `/${place}/`)), SIDEWAYS];
 /** What opens with no signal after one visit to the altar. */
-const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/year/", "/about/", "/no-signal/"];
+const PAGES = [...ALTARS, "/book/", "/mala/", "/saved/", "/sky/", "/year/", "/about/", "/no-signal/"];
 /** What those pages ask for that isn't one of the built files. */
 const ASKED_FOR = ["/signs.json", "/favicon.svg", BELL, ...RINGS.map(bellAt)];
 const IS_TEXT = /\.(?:css|js)$/;

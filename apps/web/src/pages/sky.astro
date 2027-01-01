@@ -1,0 +1,37 @@
+---
+import { ABOUT } from "../about/words.ts";
+import { pageOf } from "../book/chapter.ts";
+import Icon from "../icons/Icon.astro";
+import Page from "../layouts/Page.astro";
+import Ways from "../layouts/Ways.astro";
+import "../sky/sky.css";
+---
+
+<Page {...ABOUT["sky"]!} card="altar" isPrivate>
+  <Ways altar />
+  <main class="heaven">
+    <h1>Your sky</h1>
+    <canvas tabindex="0" role="img" aria-label="Every time you sat, as an arc of the sky around the star of the spiritual eye. The left and right arrows go from one to the next." data-sky></canvas>
+    <div class="foot">
+      <div data-one hidden>
+        <p class="told" role="status" data-told></p>
+        <p class="words" data-words hidden></p>
+        <textarea rows="1" maxlength="600" aria-label="What came to you" placeholder="What came to you?" data-write hidden></textarea>
+      </div>
+      <p class="empty" data-empty hidden>It is dark here until you sit. Then the sky turns, and its stars leave their light.</p>
+      <blockquote data-source hidden><a class="wick bare" href={pageOf("aoay.1946.ch26.b14.u1")}>“. . . inner constellations revolving around the sun of the omniscient spiritual eye . . .”</a></blockquote>
+      <div class="row" data-none><a class="glyph" href="/#incense" aria-label="Sit with the incense"><Icon name="incense" /></a></div>
+      <div class="row" data-deeds hidden>
+        <button type="button" class="glyph" aria-label="The one before" data-before><Icon name="back" /></button>
+        <button type="button" class="glyph" aria-label="Write what came to you" aria-pressed="false" data-pen><Icon name="write" /></button>
+        <button type="button" class="glyph" aria-label="Take it out of the sky" data-away><Icon name="away" /></button>
+        <button type="button" class="glyph" aria-label="Put it back" data-undo hidden><Icon name="undo" /></button>
+        <button type="button" class="glyph" aria-label="The next one" data-next><Icon name="on" /></button>
+      </div>
+    </div>
+  </main>
+</Page>
+
+<script>
+  import "../sky/sky.ts";
+</script>

@@ -15,6 +15,9 @@ interface Props {
 }
 const { masters, chants, here = false } = Astro.props;
 
+/** The star over the altar is carved above this one. */
+const CENTER = "jesus";
+
 const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   const master = masters.find((one) => one.id === id);
   if (!master) throw new Error(`No master called ${id}`);
@@ -34,6 +37,7 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
             <span class="name">{master.name}</span>
           </a>
           <div class="lamp" data-lamp />
+          {master.id === CENTER && <a class="star-way" href="/sky/" aria-label="Your sky"><Icon name="sky" /><span class="name" aria-hidden="true">Your sky</span></a>}
         </div>
       ))
     }

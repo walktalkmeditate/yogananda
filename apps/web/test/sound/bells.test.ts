@@ -76,6 +76,12 @@ describe("the bells of a sitting", () => {
     await new Promise((done) => setTimeout(done));
     expect([made.at(-1), player.paused, player.src, second.src]).toEqual([[0], false, "sitting 2", ""]);
   });
+  it("go on for a stick that is lit before the last bell of the one before it has come", async () => {
+    bells.end("yoga");
+    bells.begin(set, { at: 0, minutes: 20 });
+    await new Promise((done) => setTimeout(done));
+    expect(made.at(-1)).toEqual([SETTLES_S, 600, 1200]);
+  });
   it("are fewer on a stick that was broken shorter", async () => {
     await bells.bring(set);
     now = 4 * MINUTE;

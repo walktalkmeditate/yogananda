@@ -94,16 +94,22 @@ interface Comes {
   isUpright?: boolean;
   isInFrame?: boolean;
   path?: string;
+  hash?: string;
 }
 /** Where someone is taken who comes to an altar, if they are taken anywhere. */
-function taken({ kept = "true", isUpright = true, isInFrame = false, path = "/babaji/" }: Comes = {}): string | undefined {
+function taken({ kept = "true", isUpright = true, isInFrame = false, path = "/babaji/", hash = "" }: Comes = {}): string | undefined {
   let to: string | undefined;
-  layDown({ recall: () => kept, isUpright, isInFrame, path, go: (address) => (to = address) });
+  layDown({ recall: () => kept, isUpright, isInFrame, path, hash, go: (address) => (to = address) });
   return to;
 }
 
 test("an altar lies on its side again for someone who left it so", () => {
   expect(taken()).toBe("/sideways/#/babaji/");
+});
+
+test("the incense is seen from near on an altar that lies on its side too", () => {
+  const to = taken({ path: "/", hash: "#incense" })!;
+  expect(altarIn(new URL(to, "https://altar.test").hash)).toBe("/#incense");
 });
 
 test("an altar stands for someone who never turned it", () => {
@@ -126,5 +132,5 @@ test("a phone that keeps nothing still shows the altar", () => {
   const refuses = () => {
     throw new DOMException("no", "SecurityError");
   };
-  expect(() => layDown({ recall: refuses, isUpright: true, isInFrame: false, path: "/", go: () => undefined })).not.toThrow();
+  expect(() => layDown({ recall: refuses, isUpright: true, isInFrame: false, path: "/", hash: "", go: () => undefined })).not.toThrow();
 });

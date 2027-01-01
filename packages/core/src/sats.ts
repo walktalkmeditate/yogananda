@@ -11,6 +11,8 @@ export interface Sat {
   words?: string;
 }
 
+/** A sitting on a date before or after these was never sat, and a sky with it in would have no end. */
+const DATES = { first: Date.UTC(1970), last: Date.UTC(2100) };
 /** No place on Earth has a clock further ahead or behind than this. */
 const MOST_AHEAD = 15 * 60;
 
@@ -19,7 +21,8 @@ export const isSat = (one: unknown): one is Sat => {
   const { at, minutes, ahead, words } = one as Record<string, unknown>;
   return (
     typeof at === "number" &&
-    Number.isFinite(at) &&
+    at >= DATES.first &&
+    at < DATES.last &&
     Number.isInteger(minutes) &&
     (minutes as number) > 0 &&
     (minutes as number) <= STICK.most &&
@@ -42,3 +45,13 @@ export function allSats(here: Sat[], there: Sat[]): Sat[] {
 }
 
 export const withSat = (sats: Sat[], sat: Sat): Sat[] => allSats(sats, [sat]);
+
+export const withoutSat = (sats: Sat[], at: number): Sat[] => sats.filter((sat) => sat.at !== at);
+
+/** With something written about one of them, or nothing any more. */
+export const withWords = (sats: Sat[], at: number, words: string): Sat[] =>
+  sats.map((sat) => {
+    if (sat.at !== at) return sat;
+    const { words: _, ...bare } = sat;
+    return words.trim() ? { ...bare, words: words.trim() } : bare;
+  });

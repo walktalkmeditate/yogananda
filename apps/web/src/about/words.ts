@@ -55,6 +55,10 @@ export const ABOUT: Record<string, About> = {
     title: "About this altar: its sources and its open source code",
     description: "Where the lines, the faces, the lands and the cloths of the altar come from, how little it knows about you, its open source code, and who walks beside it.",
   },
+  sky: {
+    title: "Your sky: every time you sat, as the stars turned",
+    description: "Light the incense on the altar and sit, and the sky turns. Each sitting leaves an arc of starlight here, and a year of them is a galaxy. Only you can see it.",
+  },
   mala: {
     title: "A mala of 108 beads, to tell on your phone",
     description: "Tell 108 beads with your thumb, in the dark, with no sound and nothing counted. Each bead is carved with a sign of its own, and has a story.",

@@ -31,7 +31,7 @@ const COULD_BE: Record<keyof Settings, (one: unknown) => boolean> = {
   silence: isNumber,
   sideways: (one) => typeof one === "boolean",
   sit: (one) => settingIn(one) !== undefined,
-  mala: isOf({ day: "string", pulls: "number" }),
+  mala: (one) => isOf({ day: "string", pulls: "number" })(one) && Number.isInteger((one as Unknown)["pulls"]),
   name: (one) => typeof one === "string" && one.length <= 60,
 };
 export const SETTINGS = Object.keys(COULD_BE) as (keyof Settings)[];

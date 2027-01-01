@@ -53,6 +53,17 @@ describe("a sitting", () => {
     incense.look();
     expect(sats()).toEqual([{ at: BEGAN, minutes: 40, ahead: 330 }]);
   });
+  it("makes a sky, but not if it was over within a minute", () => {
+    const incense = open();
+    incense.light();
+    later(0.4);
+    incense.end();
+    expect([sats(), incense.hasSky]).toEqual([[], false]);
+    incense.light();
+    later(3);
+    incense.end();
+    expect(incense.hasSky).toBe(true);
+  });
   it("isn't kept again after somebody has taken it out of their sky", () => {
     const incense = open();
     incense.light();

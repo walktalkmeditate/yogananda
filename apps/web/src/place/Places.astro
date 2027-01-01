@@ -27,6 +27,7 @@ if ((${layDown.toString()})({
   isUpright: matchMedia("${UPRIGHT}").matches,
   isInFrame: window.parent !== window,
   path: location.pathname,
+  hash: location.hash,
   go: (address) => location.replace(address),
 })) root.style.visibility = "hidden";
 ${here ? `(${showLastLook.toString()})(${JSON.stringify(here)}, {

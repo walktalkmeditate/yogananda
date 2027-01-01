@@ -60,6 +60,10 @@ export interface Telling {
   glass: number;
   mood(thing: string): Mood;
   incense?: StickNow | undefined;
+  /** In seconds: how long ago the incense went out. */
+  outFor?: number | undefined;
+  /** Whether somebody has sat here before, and so has a sky. */
+  hasSky?: boolean;
   offered: Afloat[];
   /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
   voice?: number;

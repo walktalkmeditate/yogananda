@@ -1,4 +1,5 @@
 import { PLACES } from "@yogananda/core";
+import { NEAR } from "./near.ts";
 
 /** `lock` is missing from TypeScript's own list, because Safari doesn't have it. */
 interface Turning {
@@ -43,26 +44,28 @@ interface Comes {
   isUpright: boolean;
   isInFrame: boolean;
   path: string;
+  /** What is after the # of its address. */
+  hash: string;
   go(address: string): void;
 }
 /**
  * Lays an altar on its side for someone who left one so, before anything of it is seen, and says whether it does.
  * The page has this function in it word for word, so it can't use anything from outside itself.
  */
-export function layDown({ recall, isUpright, isInFrame, path, go }: Comes): boolean {
+export function layDown({ recall, isUpright, isInFrame, path, hash, go }: Comes): boolean {
   try {
     if (!isUpright || isInFrame || recall("altar.sideways") !== "true") return false;
-    go(`/sideways/#${path}`);
+    go(`/sideways/#${path}${hash}`);
     return true;
   } catch {
     return false;
   }
 }
 
-/** Which page stands in the frame. Only an altar may. */
+/** Which page stands in the frame. Only an altar may, and the incense on it from near. */
 export function altarIn(hash: string): string {
   const path = hash.slice(1);
-  return ALTARS.includes(path) || A_DAY.test(path) ? path : "/";
+  return ALTARS.includes(path) || A_DAY.test(path) || path === `/${NEAR}` ? path : "/";
 }
 
 /** Where something is in a room that lies on its side and is this high, if this is where it is on the page. */

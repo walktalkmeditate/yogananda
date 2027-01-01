@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bellsOf, breakAt, inWords, leftOf, lightAfter, satFor, setOn, standingOf, type Setting, settingIn, USUAL } from "../src/incense.ts";
+import { bellsOf, breakAt, emberAfter, inExactWords, inWords, leftOf, lightAfter, satFor, setOn, standingOf, type Setting, settingIn, USUAL } from "../src/incense.ts";
 
 const MINUTE = 60_000;
 
@@ -28,6 +28,9 @@ describe("a stick of incense", () => {
   });
   it("still has a few minutes when it is nearly out", () => {
     expect(inWords(0.4)).toBe("a few minutes");
+  });
+  it("is told to the minute once it has been sat", () => {
+    expect([1, 9, 20, 23, 30, 47, 60, 61, 90, 132, 180].map(inExactWords)).toEqual(["one minute", "nine minutes", "twenty minutes", "twenty-three minutes", "thirty minutes", "forty-seven minutes", "an hour", "an hour and one minute", "an hour and a half", "two hours and twelve minutes", "three hours"]);
   });
 });
 
@@ -107,5 +110,19 @@ describe("the light when it is out", () => {
   });
   it("doesn't come for a stick that is still burning", () => {
     expect(lightAfter(-5)).toBe(0);
+  });
+});
+
+describe("the ember that rises", () => {
+  it("isn't there while the stick burns, nor as long as it takes to notice", () => {
+    expect([-60, 0, 1].map((seconds) => emberAfter(seconds).along)).toEqual([undefined, undefined, undefined]);
+  });
+  it("is on its way for a few seconds, and then the star shines", () => {
+    expect(emberAfter(4).along).toBeGreaterThan(0.3);
+    expect(emberAfter(4).star).toBe(0);
+    expect(emberAfter(9)).toEqual({ along: undefined, star: 1 });
+  });
+  it("leaves the altar as it was after a minute", () => {
+    expect(emberAfter(61)).toEqual({ along: undefined, star: 0 });
   });
 });

@@ -8,6 +8,7 @@ import { readyTheFlame } from "../altar/held.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { letItStand } from "../altar/stand.ts";
 import { Sitting } from "../altar/incense.ts";
+import { NEAR } from "../altar/near.ts";
 import { takesInHand } from "../altar/stick.ts";
 import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
@@ -27,7 +28,7 @@ import { Journey } from "./journey.ts";
 import { keepLook } from "./keep-look.ts";
 import { Reading } from "./letter.ts";
 import { layNames } from "./names.ts";
-import { NEAR, Near } from "./near.ts";
+import { Near } from "./near.ts";
 import { Quiet } from "./quiet.ts";
 import { moved, stillness } from "./stillness.ts";
 
@@ -383,7 +384,7 @@ const telling = (id: string): Telling => {
       open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : thing === "chest" && isChestFull ? AJAR : 0,
     }),
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
-    ...(altar.holdsAll && { incense: stickNow() }),
+    ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, hasSky: sitting.hasSky }),
     offered: altar.offered,
     held: carrying.altar === id ? carrying.flame : undefined,
     feast: altar.feast,
@@ -766,11 +767,13 @@ function putAwayTheLastLook(): void {
 }
 
 /* Drawing. */
-let drawnAt = performance.now();
+let [drawnAt, framedAt] = [performance.now(), performance.now()];
 const frame = (now: number) => {
   requestAnimationFrame(frame);
   if (less.matches || document.hidden) return;
-  const seconds = Math.min(0.05, Math.max(0, now - drawnAt) / 1000);
+  /* A frame in which nothing is drawn takes its time too. */
+  const seconds = Math.min(0.05, Math.max(0, now - framedAt) / 1000);
+  framedAt = now;
   room.calm = calm();
   dimTheRoom(seconds);
   quiet.step(seconds);

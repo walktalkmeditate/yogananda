@@ -1,6 +1,7 @@
 import { inWords, MOST_BETWEEN, type Ring, RINGS, STICK } from "@yogananda/core";
 import { takesInHand } from "../altar/stick.ts";
 import type { Sitting, Which } from "../altar/incense.ts";
+import { NEAR } from "../altar/near.ts";
 import { rename } from "../icons/names.ts";
 import { room } from "../scenes/room.ts";
 import type { Bells } from "../sound/bells.ts";
@@ -9,7 +10,6 @@ import type { Stage } from "../world/stage.ts";
 import { type Drift, nearTo, partWay, seenAtRest, seenWhile } from "../world/window-camera.ts";
 import { find, less, smooth } from "./clock.ts";
 
-export const NEAR = "#incense";
 /** In seconds: how long the way there takes, and the way back. */
 const [COMES_S, GOES_S] = [1.5, 1.35];
 /** How much is seen around the incense, in the height of a whole stick, and how high its foot stands in the window, as a share of it. */
@@ -293,6 +293,7 @@ export class Near {
     this.grip.ariaValueText = sitting.inWords;
     for (const way of ["[data-tip]", "[data-light]"]) find(this.view, way).hidden = sitting.burns;
     find(this.view, "[data-put-out]").hidden = !sitting.burns;
+    find(this.view, "[data-to-sky]").hidden = !sitting.hasSky;
     const more = this.view.querySelector<HTMLElement>("[data-between]");
     if (more) {
       more.hidden = sitting.burns;

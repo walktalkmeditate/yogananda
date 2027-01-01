@@ -107,6 +107,10 @@ describe("bringing a backup back", () => {
     const [here, there] = [{ at: 4, minutes: 40, ahead: 0 }, { at: 9, minutes: 25, ahead: 0 }];
     expect(merged({ ...nothing, sats: [here] }, { ...nothing, sats: [there, here] }).sats).toEqual([here, there]);
   });
+  it("takes no half beads", () => {
+    const settings = { mala: { day: "2027-01-01", pulls: 1.5 } };
+    expect(readBackup(JSON.stringify({ ...(JSON.parse(backup(nothing, 1)) as object), settings }))?.settings).toEqual({});
+  });
   it("keeps the round on the mala that has come further", () => {
     const round = (day: string, pulls: number) => ({ ...nothing, settings: { mala: { day, pulls } } });
     const [before, now, more] = [round("2027-01-01", 90), round("2027-01-02", 12), round("2027-01-02", 40)];

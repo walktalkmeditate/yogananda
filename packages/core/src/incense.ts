@@ -44,17 +44,22 @@ export function standingOf(minutes: number, left: number): Standing {
 /** How many whole minutes somebody sat with a stick. A clock that is off by a hair takes no minute away. */
 export const satFor = (stick: Stick, now: number): number => Math.floor(stick.minutes - leftOf(stick, now) + 0.001);
 
-const FIVES = ["a few", "five", "ten", "fifteen", "twenty", "twenty-five", "thirty", "thirty-five", "forty", "forty-five", "fifty", "fifty-five"];
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty"];
 const HOURS = ["an hour", "two hours", "three hours"];
-const HALF = 6;
 
-export function inWords(minutes: number): string {
-  const fives = Math.round(minutes / 5);
-  const [hours, over] = [Math.floor(fives / FIVES.length), fives % FIVES.length];
-  if (!hours) return `${FIVES[over]} minutes`;
+/** A whole number of minutes, from one on. */
+export function inExactWords(minutes: number): string {
+  const [hours, over] = [Math.floor(minutes / 60), minutes % 60];
+  const number = ONES[over] ?? [TENS[Math.floor(over / 10)], ONES[over % 10]].filter(Boolean).join("-");
+  const rest = `${number} minute${over === 1 ? "" : "s"}`;
+  if (!hours) return rest;
   const whole = HOURS[hours - 1] ?? `${hours} hours`;
-  return over ? `${whole} and ${over === HALF ? "a half" : `${FIVES[over]} minutes`}` : whole;
+  return over ? `${whole} and ${over === 30 ? "a half" : rest}` : whole;
 }
+
+/** To the next five minutes, as a stick is broken. */
+export const inWords = (minutes: number): string => (minutes < STICK.every / 2 ? "a few minutes" : inExactWords(Math.round(minutes / STICK.every) * STICK.every));
 
 /** The bells there are to choose from. */
 export const RINGS = ["temple", "yoga", "clear", "burma", "echo"] as const;
@@ -113,4 +118,13 @@ const smooth = (from: number, to: number, value: number): number => {
 /** When it is out the light on the altar rises, so that closed eyes can tell without a bell. 0 to 1, by seconds since. */
 export function lightAfter(seconds: number): number {
   return smooth(0, 9, seconds) * (1 - smooth(16, 32, seconds));
+}
+
+/** In seconds after a stick went out: when its ember leaves it, and when it comes to the star over the altar. */
+const [LEAVES, COMES] = [1.2, 7.6];
+
+/** The ember that rises from a stick that went out: how far along it is, while it is on its way, and how bright the star is that it came to. */
+export function emberAfter(seconds: number): { along: number | undefined; star: number } {
+  const along = (seconds - LEAVES) / (COMES - LEAVES);
+  return { along: along > 0 && along < 1 ? along : undefined, star: smooth(COMES - 0.4, COMES + 1.4, seconds) * (1 - smooth(40, 60, seconds)) };
 }
