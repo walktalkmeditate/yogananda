@@ -51,7 +51,7 @@ export class Stage {
   private preparing = 0;
 
   constructor(
-    private readonly canvas: HTMLCanvasElement,
+    private canvas: HTMLCanvasElement,
     private readonly given: Given,
   ) {
     this.picture = new Picture(canvas);
@@ -211,6 +211,22 @@ export class Stage {
     uMelt.value = crossing ? 0 : world.melted;
     this.picture.draw(world.seen(crossing?.comes ?? this.near), crossing);
     if (!this.picture.isGone) this.canvas.dataset["drawn"] = "";
+  }
+
+  /** Whether the browser has taken the graphics card, and not given it back yet. */
+  get isGone(): boolean {
+    return this.picture.isGone;
+  }
+
+  /** Goes on without the graphics card that was taken: puts a new canvas in place of the one there is, and gives it back. */
+  renew(): HTMLCanvasElement {
+    const fresh = this.canvas.cloneNode() as HTMLCanvasElement;
+    delete fresh.dataset["drawn"];
+    this.canvas.replaceWith(fresh);
+    this.canvas = fresh;
+    this.picture.renew(fresh);
+    this.restart();
+    return fresh;
   }
 
   /** The browser took the graphics card back and has given it again. */

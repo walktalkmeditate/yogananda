@@ -18,6 +18,7 @@ import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
 import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
+import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
 import type { StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
@@ -53,7 +54,7 @@ const BRINGS_BELLS_MS = 5000;
 const [REST_AFTER_FIRST_MS, BETWEEN_PLACES_MS] = [1800, 350];
 
 const root = document.documentElement;
-const canvas = find<HTMLCanvasElement>(document, "[data-world]");
+let canvas = find<HTMLCanvasElement>(document, "[data-world]");
 const lines = JSON.parse(find(document, "script[data-lines]").textContent) as Spoken[];
 const sections = [...document.querySelectorAll<HTMLElement>("[data-place]")];
 const carrying = new Carrying(() => less.matches);
@@ -807,6 +808,14 @@ const first = here().id;
 /** After this long the altar has come up over its last look, as place.css has it. */
 const COVERED_MS = 1000;
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+/** Without the graphics card there are still the pictures, the words and an icon for each thing. */
+function standPlain(error: unknown): void {
+  console.error(error);
+  stage = undefined;
+  root.dataset["flat"] = "";
+  altars.forEach(({ section }) => bringPictures(section));
+  canvas.dataset["drawn"] = "";
+}
 async function open(): Promise<void> {
   let front = here();
   try {
@@ -820,11 +829,7 @@ async function open(): Promise<void> {
     } while (front !== here());
     stoodSince = performance.now();
   } catch (error) {
-    console.error(error);
-    stage = undefined;
-    root.dataset["flat"] = "";
-    altars.forEach(({ section }) => bringPictures(section));
-    canvas.dataset["drawn"] = "";
+    standPlain(error);
   }
   front.kindle();
   if (location.hash === NEAR && front.id === "altar") near?.come();
@@ -851,13 +856,30 @@ const sizes = new ResizeObserver(() => {
 });
 sizes.observe(find(document, "[data-window]"));
 less.addEventListener("change", refresh);
-canvas.addEventListener("webglcontextlost", (event) => {
-  event.preventDefault();
-  delete canvas.dataset["drawn"];
-});
-canvas.addEventListener("webglcontextrestored", () => {
-  stage?.restart();
-  refresh();
+const watchTheCanvas = () => {
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
+    delete canvas.dataset["drawn"];
+  });
+  canvas.addEventListener("webglcontextrestored", () => {
+    stage?.restart();
+    refresh();
+  });
+};
+watchTheCanvas();
+regain({
+  isGone: () => stage?.isGone ?? false,
+  /* Everything that was lit and set is kept, but not what somebody hears, holds or reads just now. */
+  mayBeginAgain: () => !voice.saying && !bells.isPlaying && chanting?.stage === undefined && !carrying.flame && !reading.isOpen && !document.querySelector("dialog[open]"),
+  goOn() {
+    try {
+      canvas = stage!.renew();
+      watchTheCanvas();
+    } catch (error) {
+      standPlain(error);
+    }
+    refresh();
+  },
 });
 letItStand({ still, hour });
 void open();

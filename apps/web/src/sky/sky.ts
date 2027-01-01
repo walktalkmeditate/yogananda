@@ -260,6 +260,12 @@ addEventListener("pageshow", ({ persisted }) => {
   lookAgain();
   tell();
 });
+/* A phone may have wiped the sheets while nobody looked. */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  sheets.clear();
+  refresh();
+});
 
 const stopWriting = (): void => void (foot.write.hidden = true);
 foot.pen.addEventListener("click", () => {

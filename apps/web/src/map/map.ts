@@ -1,6 +1,7 @@
 import { burning, type Leg, legsOf, placeIn, type Stop, type Way } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { finished, place } from "../book/kept.ts";
+import { regain } from "../world/regain.ts";
 import { whereAll } from "./lamps.ts";
 import { type Box, cornerOf, placeNames, type Side, type Wants } from "./names.ts";
 import { NightMap, type Shown } from "./night-map.ts";
@@ -14,6 +15,7 @@ const { stops, way } = JSON.parse(find("[data-journey]").textContent!) as { stop
 const legs = legsOf(way);
 const isInTheSky = whereAll(stops).map(({ kind }) => kind !== "here");
 const canvas = find<HTMLCanvasElement>("[data-night]");
+regain();
 const [sea, turns] = [find("[data-sea]"), find("[data-turns]")];
 const [header, ...sections] = all("[data-words]");
 const towns = all<HTMLAnchorElement>("[data-town]");

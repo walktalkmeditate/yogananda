@@ -46,6 +46,11 @@ export class Bells {
     return Math.abs((this.page.now() - this.begun) / 1000 - this.player.currentTime) > OFF_S;
   }
 
+  /** Whether a sitting's recording plays now. */
+  get isPlaying(): boolean {
+    return this.sitting !== undefined && !this.player.paused;
+  }
+
   /** Brings along the sounds that will be wanted. A phone lets a page play something only at the touch itself, and there is no time then. */
   async bring(setting: Setting): Promise<void> {
     await Promise.all(
