@@ -524,6 +524,7 @@ export class Stick implements Thing {
   private readonly warmth = new Warmth();
   private readonly stick: Mesh;
   private readonly ember: Mesh;
+  private readonly glow = { value: 1 };
 
   constructor() {
     const cup = new Mesh(turned([[0, 0], [0.13, 0], [0.14, 0.02], [0.07, 0.05], [0.06, 0.08], [0.15, 0.12], [0.18, 0.2], [0.165, 0.2], [0.13, 0.14], [0, 0.13]]), this.warmth.brass());
@@ -531,7 +532,7 @@ export class Stick implements Thing {
       new CylinderGeometry(0.011, 0.011, 1, 8).translate(0, 0.5, 0),
       this.warmth.of("float bare = smoothstep(0.1, 0.07, vUv.y); albedo = mix(vec3(0.1, 0.055, 0.035) * (0.6 + 0.8 * noise3(vAt * 400.0)), vec3(0.42, 0.24, 0.1), bare);"),
     );
-    this.ember = new Mesh(new SphereGeometry(0.019, 12, 10), stuff({ surface: "albedo = vec3(0.1); glows = mix(EMBER * 5.0, FIRE * 4.0, 0.3 + 0.3 * sin(uTime * 1.9)) * (0.7 + 0.3 * noise(vec2(uTime * 2.0, 4.0)));" }));
+    this.ember = new Mesh(new SphereGeometry(0.019, 12, 10), stuff({ uniforms: { uGlow_: this.glow }, also: ["uniform float uGlow_;"], surface: "albedo = vec3(0.1); glows = mix(EMBER * 5.0, FIRE * 4.0, 0.3 + 0.3 * sin(uTime * 1.9)) * (0.7 + 0.3 * noise(vec2(uTime * 2.0, 4.0))) * uGlow_;" }));
     this.group.add(cup, this.stick, this.ember, footShadow(0.5, 0.4));
   }
 
@@ -542,8 +543,10 @@ export class Stick implements Thing {
     this.ember.position.set(Math.sin(Math.atan(leans)) * tall, 0.06 + tall, 0);
   }
 
-  set burns(burns: boolean) {
-    this.ember.visible = burns;
+  /** How brightly it glows. Where nothing is left of it there is only the cup. */
+  set glows(glows: number) {
+    this.stick.visible = this.ember.visible = glows > 0;
+    this.glow.value = glows;
   }
 
   be({ near }: Mood): void {

@@ -64,6 +64,53 @@ describe("a sitting", () => {
     incense.end();
     expect(incense.hasSky).toBe(true);
   });
+  it("is kept before another stick is lit in the place of the one that burned down", () => {
+    open().light();
+    later(200);
+    const next = open();
+    next.light();
+    expect(sats()).toEqual([{ at: BEGAN, minutes: 20, ahead: 330 }]);
+  });
+  it("isn't stretched by another tab that didn't hear of its end", () => {
+    const older = open();
+    older.light();
+    later(3);
+    open().end();
+    later(30);
+    older.look();
+    expect([sats(), older.burns]).toEqual([[{ at: BEGAN, minutes: 3, ahead: 330 }], false]);
+  });
+  it("goes on in a browser that keeps nothing", () => {
+    const incense = new Sitting({ recall: (_, otherwise) => otherwise, keep: () => undefined, now: () => now, ahead: () => 0 });
+    incense.light();
+    later(5);
+    incense.look();
+    expect(incense.burns).toBe(true);
+  });
+  it("knows at whose altar it was sat", () => {
+    const incense = open();
+    incense.light("babaji");
+    expect(incense.place).toBe("babaji");
+    incense.shorten(10);
+    later(4);
+    incense.end();
+    expect([sats(), incense.place]).toEqual([[{ at: BEGAN, minutes: 4, ahead: 330, by: "babaji" }], "babaji"]);
+    incense.clear();
+    expect(incense.place).toBe("altar");
+  });
+  it("lasts as long as the one stick there, of which so much is left", () => {
+    const incense = open();
+    incense.set({ minutes: 30 });
+    incense.light("babaji");
+    expect(incense.share).toBe(0.5);
+    later(15);
+    expect(incense.share).toBe(0.25);
+    incense.clear();
+    incense.set({ minutes: 120 });
+    incense.light("babaji");
+    later(15 + 60);
+    expect(incense.share).toBe(0.5);
+  });
   it("isn't kept again after somebody has taken it out of their sky", () => {
     const incense = open();
     incense.light();

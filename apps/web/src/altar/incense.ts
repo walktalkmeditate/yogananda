@@ -1,6 +1,7 @@
-import { bellsOf, inWords, leftOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type Standing, standingOf, STICK, type Stick, USUAL, withSat } from "@yogananda/core";
+import { ashOf, bellsOf, inWords, isSat, leftOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type SkyYear, type Standing, standingOf, STICK, type Stick, USUAL, withSat, yearsOf } from "@yogananda/core";
 import { SETTLES_S } from "../sound/bells.ts";
 import type { BellNow } from "../world/telling.ts";
+import { keep, recall } from "./keep.ts";
 
 /** Its ashes lie there this long after it is out, unless they are touched. Then a new one stands in their place. */
 const ASHES_MS = 30 * 60_000;
@@ -28,7 +29,26 @@ export class Sitting {
     const before = device.recall("incense-length", USUAL.minutes);
     this.setting = settingIn(device.recall<unknown>("sit", null)) ?? { ...USUAL, minutes: before };
     this.stick = device.recall<Stick | null>("incense", null) ?? undefined;
-    this.hasSky = device.recall<Sat[]>("sats", []).length > 0;
+    this.lookUp();
+  }
+
+  /** What was lit, set and sat on another page in the meantime. A browser that keeps nothing has nothing to tell. */
+  catchUp(): void {
+    const stick = this.device.recall<Stick | null | undefined>("incense", undefined);
+    if (stick !== undefined) this.stick = stick ?? undefined;
+    this.setting = settingIn(this.device.recall<unknown>("sit", null)) ?? this.setting;
+    this.lookUp();
+  }
+
+  private lookUp(): void {
+    const sats = this.device.recall<unknown[]>("sats", []).filter(isSat);
+    const now = this.device.now();
+    this.sky = yearsOf(sats, now, this.device.ahead(now)).at(-1);
+    this.ash = ashOf(sats);
+  }
+
+  get hasSky(): boolean {
+    return this.sky !== undefined;
   }
 
   /** Whether they have ever set how they like to sit. */
@@ -36,8 +56,9 @@ export class Sitting {
     return this.device.recall<unknown>("sit", null) !== null;
   }
 
-  /** Whether any sitting was kept here. */
-  hasSky: boolean;
+  /** This year of their sittings, if there is any, and how much ash all of them have left. */
+  sky: SkyYear | undefined;
+  ash = 0;
 
   get lit(): Stick | undefined {
     return this.stick;
@@ -96,9 +117,21 @@ export class Sitting {
     this.touchedAt.set(bell, this.device.now());
   }
 
-  light(): void {
+  /** `by` is the master at whose own altar it is lit, if it isn't the one of all five. */
+  light(by?: string): void {
+    this.look();
     this.touchedAt.clear();
-    this.put({ at: this.device.now(), minutes: this.setting.minutes });
+    this.put({ at: this.device.now(), minutes: this.setting.minutes, ...(by !== undefined && { by }) });
+  }
+
+  /** The altar where somebody sits, or has just sat. */
+  get place(): string {
+    return (this.burns || this.isOut ? this.stick?.by : undefined) ?? "altar";
+  }
+
+  /** How much is left where there is one stick for all of it, as a share of a whole one. More than an hour burns down a whole one slowly. */
+  get share(): number {
+    return this.stick ? this.left / Math.max(STICK.whole, this.stick.minutes) : 0;
   }
 
   /** A stick that burns can only be broken shorter. */
@@ -110,18 +143,21 @@ export class Sitting {
   /** Puts it out. What was sat counts. */
   end(): void {
     if (!this.stick || !this.burns) return;
-    this.put({ at: this.stick.at, minutes: (this.device.now() - this.stick.at) / 60_000 });
+    this.put({ ...this.stick, minutes: (this.device.now() - this.stick.at) / 60_000 });
     this.look();
   }
 
   /** Keeps the sitting, if it is over. Once is enough: whoever takes it out of their sky doesn't want it back. */
   look(): void {
+    if (!this.stick || this.burns || this.stick.isKept) return;
+    /* It may have been put out on another page before that. */
+    this.catchUp();
     const { stick } = this;
     if (!stick || this.burns || stick.isKept) return;
-    const sats = withSat(this.device.recall<Sat[]>("sats", []), { at: stick.at, minutes: satFor(stick, this.device.now()), ahead: this.device.ahead(stick.at) });
+    const sats = withSat(this.device.recall<Sat[]>("sats", []), { at: stick.at, minutes: satFor(stick, this.device.now()), ahead: this.device.ahead(stick.at), ...(stick.by !== undefined && { by: stick.by }) });
     this.device.keep("sats", sats);
     this.put({ ...stick, isKept: true });
-    this.hasSky = sats.length > 0;
+    this.lookUp();
   }
 
   /** Puts a new one where the last one burned down. */
@@ -147,3 +183,6 @@ export class Sitting {
     return (way > 0 ? Math.floor(fives) + 1 : Math.ceil(fives) - 1) * STICK.every;
   }
 }
+
+/** The incense of whoever uses this browser. */
+export const incenseHere = (): Sitting => new Sitting({ recall, keep, now: Date.now, ahead: (at) => -new Date(at).getTimezoneOffset() });

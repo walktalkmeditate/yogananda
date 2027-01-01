@@ -1,4 +1,4 @@
-import type { Afloat, Ring } from "@yogananda/core";
+import type { Afloat, Ring, SkyYear } from "@yogananda/core";
 import type { Mood } from "./things.ts";
 
 /** A bell on a stick of incense. */
@@ -25,6 +25,8 @@ export interface StickNow {
   /** How brightly it glows. It dims under a finger that ends a sitting. */
   glows: number;
   bells: BellNow[];
+  /** How much ash all of somebody's sittings have left in the cup, 0 to 1. */
+  ash: number;
 }
 
 /** What the voice tells of in a land: how far its wonder has gathered, how near that is, how high the fire burns, and how often someone has called. */
@@ -60,10 +62,12 @@ export interface Telling {
   glass: number;
   mood(thing: string): Mood;
   incense?: StickNow | undefined;
+  /** While somebody sits at a master's own altar: how much of his incense is left, and how brightly it glows. */
+  sitting?: { left: number; glows: number } | undefined;
   /** In seconds: how long ago the incense went out. */
   outFor?: number | undefined;
-  /** Whether somebody has sat here before, and so has a sky. */
-  hasSky?: boolean;
+  /** This year of somebody's own sky, if they have sat here before. It is another one whenever something in it changes. */
+  sky?: SkyYear | undefined;
   offered: Afloat[];
   /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
   voice?: number;

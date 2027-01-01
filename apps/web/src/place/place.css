@@ -306,7 +306,7 @@
   width: var(--c);
 }
 /* The star that is carved over the altar leads to one's own sky. */
-.star-way {
+.icon > .star-way {
   position: absolute;
   bottom: calc(100% + var(--c) * 0.42);
   left: 50%;
@@ -442,6 +442,12 @@
   width: 6svh;
   height: 19svh;
   margin-bottom: 1.6svh;
+}
+/* Wide enough for a thumb, though the stick is thin. */
+.one button.stick::before {
+  content: "";
+  position: absolute;
+  inset: 0 -0.35rem;
 }
 .one .letter-thing {
   width: var(--thing);

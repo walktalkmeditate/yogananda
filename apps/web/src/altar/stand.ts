@@ -123,7 +123,7 @@ export function letItStand(page: Page): void {
     keep(LIES, !hasTurned);
     if (IS_IN_FRAME) return window.parent.location.replace(location.pathname);
     if (hasTurned) return leave();
-    if (!(await turnScreen(document, window.screen.orientation))) return location.assign(sidewaysOf(location.pathname));
+    if (!(await turnScreen(document, window.screen.orientation))) return location.replace(sidewaysOf(location.pathname));
     hasTurned = true;
     stand();
     showTurn();

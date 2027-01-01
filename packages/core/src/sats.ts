@@ -7,6 +7,8 @@ export interface Sat {
   minutes: number;
   /** In minutes: how far the clock where they sat was ahead of UTC. */
   ahead: number;
+  /** The master at whose own altar they sat, if it wasn't at the one of all five. */
+  by?: string;
   /** What they wrote about it. */
   words?: string;
 }
@@ -18,7 +20,7 @@ const MOST_AHEAD = 15 * 60;
 
 export const isSat = (one: unknown): one is Sat => {
   if (typeof one !== "object" || one === null) return false;
-  const { at, minutes, ahead, words } = one as Record<string, unknown>;
+  const { at, minutes, ahead, by, words } = one as Record<string, unknown>;
   return (
     typeof at === "number" &&
     at >= DATES.first &&
@@ -28,7 +30,7 @@ export const isSat = (one: unknown): one is Sat => {
     (minutes as number) <= STICK.most &&
     typeof ahead === "number" &&
     Math.abs(ahead) <= MOST_AHEAD &&
-    (words === undefined || typeof words === "string")
+    [by, words].every((said) => said === undefined || typeof said === "string")
   );
 };
 
@@ -45,6 +47,11 @@ export function allSats(here: Sat[], there: Sat[]): Sat[] {
 }
 
 export const withSat = (sats: Sat[], sat: Sat): Sat[] => allSats(sats, [sat]);
+
+/** The cup is filled this far, 1 - 1/e of it, by so many hours of incense. */
+const FILLS_HOURS = 30;
+/** How much ash lies in the cup: some after the first sitting, and never more than it holds. */
+export const ashOf = (sats: Sat[]): number => 1 - Math.exp(-sats.reduce((all, { minutes }) => all + minutes, 0) / 60 / FILLS_HOURS);
 
 export const withoutSat = (sats: Sat[], at: number): Sat[] => sats.filter((sat) => sat.at !== at);
 

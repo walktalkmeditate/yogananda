@@ -145,7 +145,7 @@ export class Near {
   /** Moves the view on, and lays the places to touch over what is drawn. */
   step(seconds: number): void {
     const to = this.isWanted ? 1 : 0;
-    if (this.along === to && !to) return;
+    if (this.along === to && !to && this.view.hidden) return;
     const way = seconds / (to ? COMES_S : GOES_S);
     this.along = to ? Math.min(1, this.along + way) : Math.max(0, this.along - way);
     const stage = this.page.stage();

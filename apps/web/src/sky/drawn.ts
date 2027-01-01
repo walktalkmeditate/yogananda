@@ -4,6 +4,8 @@ import { seeded } from "../scenes/drawing.ts";
 type Ink = [red: number, green: number, blue: number];
 /** The light of the hour somebody sat in: starlight, the first of the sun, the day, and lamps in the evening. */
 const INKS: [until: number, ink: Ink][] = [[4, [226, 224, 220]], [9, [255, 222, 196]], [16, [250, 244, 228]], [21.5, [255, 205, 158]], [24, [226, 224, 220]]];
+/** A sitting at a master's own altar has the color of his flowers. */
+const FLOWERS: Record<string, Ink> = { jesus: [204, 222, 150], babaji: [255, 128, 118], "lahiri-mahasaya": [255, 180, 66], "sri-yukteswar": [255, 253, 246], yogananda: [255, 120, 150] };
 const MOON: Ink = [226, 224, 220];
 /** The sheet a year is drawn on goes this much further than its edge. The trails of the other stars thin out on the way there. */
 export const SHEET = 1.7;
@@ -17,7 +19,7 @@ const JOINS = 0.75;
 const WHOLE = 2 * Math.PI;
 const TOP = -WHOLE / 4;
 
-const inkOf = (hour: number): Ink => INKS.find(([until]) => hour < until)![1];
+const inkOf = (sat: Sat): Ink => FLOWERS[sat.by ?? ""] ?? INKS.find(([until]) => hourOf(sat) < until)![1];
 const between = (least: number, most: number, one: number): number => Math.max(least, Math.min(most, one));
 const mix = (from: number, to: number, how: number): number => from + (to - from) * how;
 
@@ -67,7 +69,7 @@ export function drawYear(pen: Pen, { from, days, sats }: SkyYear, edge: number):
   for (const sat of sats) {
     const roll = seeded(Math.floor(sat.at / 1000) % 2 ** 31);
     const day = dayOf(sat) - from;
-    const [out, round, long, ink] = [reachOf(day, days) * edge, roundOf(sat), longOf(sat), inkOf(hourOf(sat))];
+    const [out, round, long, ink] = [reachOf(day, days) * edge, roundOf(sat), longOf(sat), inkOf(sat)];
     const strong = shared * mix(0.95, 0.42, (days - day) / days) * (0.72 + 0.28 * roll());
     const [beside, further] = [(roll() - 0.5) * gap * 9, (roll() - 0.5) * gap * 14];
     for (let i = 0; i < trails; i++) {

@@ -1,4 +1,5 @@
 import { asSpoken, backup, type Copied, isCopyDue, type Kept, merged, placeIn, readBackup, type Sat, type Saved, type Settings, SETTINGS, settingsIn, unsave } from "@yogananda/core";
+import { incenseHere } from "../altar/incense.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { finished, keepFinished, keepPlace, keepSaints, place, saints } from "../book/kept.ts";
 import { askAfter, became } from "../notes/offering.ts";
@@ -92,7 +93,10 @@ void askAfter(saves());
 
 /* ---- A copy to keep, and one to bring back ---- */
 
+const incense = incenseHere();
 const here = (): Kept => {
+  /* A stick may have burned down since the altar was last open. */
+  incense.look();
   const at = place();
   return { saves: saves(), saints: saints(), finished: finished(), ...(at && { place: at }), sats: recall<Sat[]>("sats", []), settings: settings() };
 };
