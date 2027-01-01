@@ -1,4 +1,4 @@
-import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene } from "three";
+import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene, Vector3 } from "three";
 import type { Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { air, cloudOver, setHour, smooth } from "./air.ts";
@@ -12,14 +12,16 @@ import type { Stand } from "./stand.ts";
 import { shareShaders } from "./stuff.ts";
 import type { Story, Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
-import { type Drift, type Eye, type MoonSeen, seenFrom, towardMoon } from "./window-camera.ts";
+import { type Drift, type Eye, type MoonSeen, seenAcross, seenFrom, type SheetSeen, towardMoon, withinSheets } from "./window-camera.ts";
 
 /** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
 const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
 /** How far the eye moves with a hand, and how slowly it follows. */
 const LOOKS = { across: 0.07, up: 0.035, follows: 0.9 };
 /** How far it goes as far as somebody turns their phone. That is their own head's way around a lamp, so the eye is there at once. */
-const TURNS = { across: 0.2, up: 0.1 };
+const TURNS = { across: 0.2, up: 0.035 };
+/** It stops this much before the land ends. */
+const SPARE = 0.02;
 /** The eye is never quite still, so there is depth without a hand. */
 const DRIFTS = { across: 0.012, up: 0.005 };
 
@@ -51,6 +53,8 @@ export class PlaceWorld {
   private readonly loose: Loose;
   private readonly base: Eye = { x: 0, y: 0, far: FAR };
   private readonly lean = { x: 0, y: 0 };
+  /** How far the eye can go to each side as a phone is turned, until the land ends. */
+  private reach: [left: number, right: number] = [0, 0];
   private wide = 1;
   private burning: Burning[] = [];
   private moment: Moment = { hour: 12, month: 1, still: 0, looks: { x: 0, y: 0 } };
@@ -77,6 +81,24 @@ export class PlaceWorld {
     this.base.far = this.wide < 0.8 ? FAR_UPRIGHT : FAR;
     this.base.y = this.land.fit(this.wide, this.base.far, this.stand.bare ?? false);
     this.stand.setOut(window, this.base);
+    const [left, right] = withinSheets(this.sheets(), this.wide, this.base.far);
+    this.reach = [Math.max(-TURNS.across, Math.min(0, left + SPARE)), Math.min(TURNS.across, Math.max(0, right - SPARE))];
+  }
+
+  /** The photographs behind the altar, as they stand now. */
+  private sheets(): SheetSeen[] {
+    const sheets: SheetSeen[] = [];
+    const { far } = this.base;
+    this.land.group.updateMatrixWorld(true);
+    this.land.group.traverse((one) => {
+      const cut = one.userData["cut"] as [left: boolean, right: boolean] | undefined;
+      if (!cut) return;
+      const points = (one as Mesh<BufferGeometry>).geometry.getAttribute("position");
+      const all = Array.from({ length: points.count }, (_, i) => new Vector3().fromBufferAttribute(points, i).applyMatrix4(one.matrixWorld)).sort((a, b) => seenAcross(a, far) - seenAcross(b, far));
+      const [left, right] = [all[0]!, all.at(-1)!];
+      sheets.push({ left: { x: left.x, z: left.z, isCut: cut[0] }, right: { x: right.x, z: right.z, isCut: cut[1] } });
+    });
+    return sheets;
   }
 
   /** The place as the eye sees it when nothing leans. */
@@ -86,7 +108,9 @@ export class PlaceWorld {
 
   get now(): Eye {
     const { x, y } = this.moment.turned ?? { x: 0, y: 0 };
-    return { ...this.base, x: this.base.x + this.lean.x + x * TURNS.across, y: this.base.y + this.lean.y + y * TURNS.up };
+    const [left, right] = this.reach;
+    const across = this.lean.x + Math.abs(x) * (x < 0 ? left : right);
+    return { ...this.base, x: this.base.x + (x ? Math.max(left, Math.min(right, across)) : across), y: this.base.y + this.lean.y + y * TURNS.up };
   }
 
   step(telling: Telling, moment: Moment, passed: number): void {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AT_REST, between, type Drift, drifted, type Eye, type Frame, nearTo, partWay, seenAt, seenAtRest, seenFrom, seenWhile, throughWindow, wholeWindow } from "../../src/world/window-camera.ts";
+import { AT_REST, between, type Drift, drifted, type Eye, type Frame, nearTo, partWay, seenAt, seenAtRest, seenFrom, seenWhile, throughWindow, wholeWindow, withinSheets } from "../../src/world/window-camera.ts";
 
 const eye = { x: 0.2, y: -0.1, far: 1.5 };
 const WIDE = 1.6;
@@ -93,5 +93,28 @@ describe("coming near", () => {
     const under = seenAtRest(seenWhile(stick, eye, 1.6, drift), stick.z, eye, 1.6, drift);
     const there = seenFrom(stick, eye);
     expect([under.x, under.y]).toEqual([expect.closeTo(there.x, 9), expect.closeTo(there.y, 9)]);
+  });
+});
+
+describe("how far the eye can go to each side, until a photograph behind the window ends", () => {
+  const far = 1.5;
+  const cut = (x: number, z: number) => ({ x, z, isCut: true });
+  const sheet = (left: number, right: number, z: number, bent = z) => ({ left: cut(left, z), right: cut(right, bent) });
+  it("is where its edge comes to the edge of the window", () => {
+    const [left, right] = withinSheets([sheet(-4, 3.6, -3)], 2, far);
+    expect(seenAt({ x: -1, y: 0 }, -3, { x: right, y: 0, far }).x).toBeCloseTo(-4);
+    expect(seenAt({ x: 1, y: 0 }, -3, { x: left, y: 0, far }).x).toBeCloseTo(3.6);
+  });
+  it("is set by whichever layer ends first", () => {
+    expect(withinSheets([sheet(-4, 4, -3), sheet(-9, 9, -5)], 2, far)).toEqual(withinSheets([sheet(-4, 4, -3)], 2, far));
+  });
+  it("goes on over its neighbors, which may bend toward the eye", () => {
+    const [left, right] = withinSheets([sheet(-4, 4, -3), sheet(-12, -4, -3), sheet(4, 5, -3, -1)], 2, far);
+    expect(right).toBeCloseTo(withinSheets([sheet(-12, 12, -3)], 2, far)[1]);
+    expect(left).toBeCloseTo(withinSheets([sheet(-5, 5, -1)], 2, far)[0]);
+  });
+  it("has nothing to do with a boat, which ends by itself, or with an end that is never seen", () => {
+    const boat = { left: { x: -5, z: -3, isCut: false }, right: { x: 5, z: -3, isCut: false } };
+    expect(withinSheets([boat, sheet(-0.6, 0.5, -1.5)], 2, far)).toEqual([-Infinity, Infinity]);
   });
 });

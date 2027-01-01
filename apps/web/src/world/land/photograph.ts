@@ -90,6 +90,10 @@ interface Making {
   order: number;
 }
 
+/** Whoever cut them out kept this far from the edge of a photograph, in its columns. */
+const KEPT_OFF = 60;
+const COLUMNS = 1500;
+
 /** One part of a photograph, cut out of it. */
 export class Sheet {
   readonly mesh: Mesh<BufferGeometry, ShaderMaterial>;
@@ -139,6 +143,10 @@ void main() {
     );
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = how.order;
+    /* A boat ends by itself. Whatever goes on past the photograph was cut off there. */
+    const isCut = (column: number, own: number): boolean => column !== own || own < KEPT_OFF || own > COLUMNS - KEPT_OFF;
+    const ends = [isCut(left, wholeLeft), isCut(right, wholeRight)];
+    this.mesh.userData["cut"] = how.mirrored === undefined ? ends : ends.reverse();
   }
 
   static async of(name: SheetName, how: Making, photograph = photographAt(files[`../../lands/${name}.webp`]!)): Promise<Sheet> {

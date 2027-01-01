@@ -1,8 +1,9 @@
-import { dayOf, hourOf, inExactWords, isSat, lightAway, partOfDay, phraseOf, type PrasadName, prasadOf, ragaOf, type Sat, type SkyYear, songOf, withoutSat, withSat, withWords, type YearSong, yearsOf } from "@yogananda/core";
+import { dayOf, hourOf, inExactWords, isSat, lightAway, partOfDay, phraseOf, type PrasadName, prasadOf, ragaOf, type Sat, type SkyYear, songOf, Tilting, withoutSat, withSat, withWords, type YearSong, yearsOf } from "@yogananda/core";
 import { incenseHere } from "../altar/incense.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
 import { find, less, smooth } from "../place/clock.ts";
+import { phoneHere } from "../phone/phone.ts";
 import { keepDetail } from "../scenes/detail.ts";
 import { Singer } from "../sound/song.ts";
 import { regain } from "../world/regain.ts";
@@ -25,6 +26,8 @@ const [FIRST, LEANS_MOST] = [{ yaw: -0.16, pitch: 0.46 }, 1.45];
 const [GOES_ROUND, WEARS_OFF] = [0.006, 2.4];
 /** All of it sways by itself, so far to each side, in radians, and never so far that a year is seen from its edge. */
 const SWAYS = { wide: 0.3, pace: 0.04 };
+/** And so far with a phone that is turned in a hand, as if one looked around it. */
+const LOOKS_AROUND = 0.5;
 /** In seconds: how long a year takes to grow when it is opened, and how soon new sittings are golden. */
 const [GROWS_S, GOLD_S] = [2.6, 2.4];
 /** How far out a year reaches as it begins to grow, and with the trails of the other stars once it has grown. */
@@ -119,7 +122,9 @@ let sung = { nth: -1, out: 0 };
 
 /* ---- Drawing ---- */
 
-const turnNow = (): typeof turn => ({ yaw: turn.yaw + SWAYS.wide * Math.sin(time * SWAYS.pace), pitch: turn.pitch });
+const tilting = new Tilting();
+phoneHere()?.onMove(({ seconds, ...turned }) => less.matches || tilting.turned(turned, seconds));
+const turnNow = (): typeof turn => ({ yaw: turn.yaw + SWAYS.wide * Math.sin(time * SWAYS.pace) - tilting.eye.x * LOOKS_AROUND, pitch: turn.pitch + tilting.eye.y * LOOKS_AROUND });
 
 function draw(): void {
   const year = years[front];
