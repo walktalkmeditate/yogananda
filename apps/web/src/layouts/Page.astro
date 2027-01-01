@@ -74,6 +74,8 @@ const here = new URL(Astro.url.pathname, Astro.site);
 
   /* Visits are counted once everything else is here, so that no altar ever waits for it. What comes after the # says which sentence somebody opened, and that is nobody's business. */
   addEventListener("load", () => {
+    /* An altar that is shown on its side was counted when it stood upright. */
+    if (window.parent !== window) return;
     const umami = document.createElement("script");
     /* A copy of its tracker, because a script from elsewhere could read whatever a visitor keeps here. */
     umami.src = "/umami.js";

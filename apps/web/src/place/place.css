@@ -575,6 +575,10 @@
   gap: 0.25rem;
   pointer-events: none;
 }
+/* A phone's lower edge is at the right now, and a swipe from there leaves the browser. */
+[data-sideways] .corner {
+  right: 2.2rem;
+}
 .corner > * {
   pointer-events: auto;
   opacity: 0.75;
@@ -776,6 +780,15 @@
 }
 [data-standing="shown"] .standing-said {
   opacity: 1;
+}
+/* Beside a master's picture, and never over it. */
+@media (min-aspect-ratio: 4/5) {
+  :root:has(.one[data-here]) .standing-said {
+    right: max(1rem, env(safe-area-inset-right));
+    left: auto;
+    width: min(32rem, 50vw);
+    translate: none;
+  }
 }
 
 /* On the way from one place to another, only the places themselves are seen. */

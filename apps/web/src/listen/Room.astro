@@ -1,13 +1,15 @@
 ---
 /* The listening room: the place behind the voice, one sentence at a time, and whoever is told of. listening-room.ts fills it. */
+import Icon from "../icons/Icon.astro";
 import "./room.css";
 ---
 
-<section class="room" data-room aria-hidden="true" hidden>
-  <canvas data-world></canvas>
+<section class="room" data-room hidden>
+  <canvas data-world aria-hidden="true"></canvas>
   <div class="moonlight"></div>
-  <div class="faces" data-faces></div>
+  <div class="faces" data-faces aria-hidden="true"></div>
   <div class="shade"></div>
-  <div class="spoken" data-spoken></div>
+  <div class="spoken" data-spoken aria-hidden="true"></div>
   <div class="lamp"></div>
+  <button type="button" class="glyph below from-right" aria-label="Turn it on its side" data-turn hidden><Icon name="turn" /></button>
 </section>

@@ -1,5 +1,6 @@
-/* The listening room lies over the page, and under the bar. */
+/* The listening room lies over the page, and under the bar. What is in it is measured by the room, because that can lie on its side in an upright phone. */
 .room {
+  container-type: size;
   position: fixed;
   z-index: 2;
   inset: 0;
@@ -31,20 +32,20 @@
   background: linear-gradient(transparent, rgb(5 4 4 / 0.62) 45%, rgb(5 4 4 / 0.8));
 }
 .room .lamp {
-  bottom: max(7.4rem, 14svh);
+  bottom: max(7.4rem, 14cqh);
   left: 50%;
   width: 2.2rem;
   height: 2.9rem;
   translate: -50%;
 }
 .room .spoken {
-  inset: auto 0 calc(max(7.4rem, 14svh) + 4.9rem);
+  inset: auto 0 calc(max(7.4rem, 14cqh) + 4.9rem);
   display: grid;
   align-items: end;
   justify-items: center;
-  padding: 0 clamp(1.25rem, 6vw, 4rem);
+  padding: 0 clamp(1.25rem, 6cqw, 4rem);
   font-family: "Vollkorn Variable", Georgia, serif;
-  font-size: clamp(1.4rem, 1.05rem + 1.5vw, 2.1rem);
+  font-size: clamp(1.4rem, 1.05rem + 1.5cqw, 2.1rem);
   line-height: 1.42;
   text-align: center;
   text-wrap: balance;
@@ -75,7 +76,7 @@
 /* Whoever is told of comes out of the dark, with no edge to the picture. */
 .room .faces figure {
   position: absolute;
-  top: max(5svh, env(safe-area-inset-top));
+  top: max(5cqh, env(safe-area-inset-top));
   left: 50%;
   display: grid;
   justify-items: center;
@@ -89,7 +90,7 @@
   inset: 0;
 }
 .room .faces img {
-  width: min(var(--shape) * min(48svh, 104vw), 94vw);
+  width: min(var(--shape) * min(48cqh, 104cqw), 94cqw);
   height: auto;
   background: none;
   border: 0;
@@ -113,7 +114,7 @@
   margin-top: 0;
 }
 .room .faces figcaption {
-  max-width: 90vw;
+  max-width: 90cqw;
   margin-top: -1.2rem;
   text-align: center;
   font-size: 1rem;
@@ -132,7 +133,7 @@
 }
 
 /* On a phone that lies on its side there is little height, so the lamp stands at the very edge, and makes way for the bar. */
-@media (max-height: 30rem) {
+@container (max-height: 30rem) {
   .room .lamp {
     bottom: 0.7rem;
     height: 2.2rem;
@@ -149,11 +150,50 @@
     top: 0.4rem;
   }
   .room .faces img {
-    width: min(var(--shape) * 60svh, 94vw);
+    width: min(var(--shape) * 60cqh, 94cqw);
   }
   .room .faces figcaption {
     display: none;
   }
+}
+
+.room [data-turn] {
+  top: max(0.4rem, env(safe-area-inset-top));
+  right: max(0.6rem, env(safe-area-inset-right));
+  opacity: 0.75;
+  transition: opacity 0.5s;
+}
+.room [data-turn] svg {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.75));
+}
+.room [data-turn]:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+:root[data-listening="alone"] .room [data-turn]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The room and the bar lie on their side: their left end is at the top of the phone. */
+:root[data-sideways] .room {
+  inset: 0 auto auto 100%;
+  width: 100dvh;
+  height: 100vw;
+  transform-origin: 0 0;
+  rotate: 90deg;
+}
+:root[data-sideways] .room [data-turn] {
+  top: 0.4rem;
+  right: 2.2rem;
+}
+:root[data-sideways] .bar {
+  inset: auto auto 100% 0;
+  width: 100dvh;
+  transform-origin: 0 100%;
+  rotate: 90deg;
+}
+:root[data-sideways] .bar .panel {
+  max-height: calc(100vw - 6.25rem);
 }
 
 /* The page rests while the room is open. The bar fades until it is asked for, but a screen reader still finds it. */

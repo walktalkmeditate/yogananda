@@ -1,5 +1,6 @@
 import type { Point } from "@yogananda/core";
 import { Group } from "three";
+import { uprightBox } from "../altar/sideways.ts";
 import { air } from "./air.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
@@ -45,7 +46,7 @@ export class RoomStand implements Stand {
     this.rain.setOut(this.wide);
     const box = this.section.querySelector(".lamp")!.getBoundingClientRect();
     if (!box.width) return;
-    const pane = paneOf(box, window);
+    const pane = paneOf(this.section.closest("[data-sideways]") ? uprightBox(box, window.high) : box, window);
     const nearer = (eye.far - BEFORE) / eye.far;
     const size = tall(pane) * nearer;
     const at = { x: eye.x + (middle(pane) - eye.x) * nearer, y: eye.y + (pane.bottom + tall(pane) * 0.33 - eye.y) * nearer, z: BEFORE };
