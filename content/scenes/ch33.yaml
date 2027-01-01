@@ -1,0 +1,71 @@
+# What is seen while chapter 33 is read. README.md says how scenes are written, and what each thing means.
+
+# The mountains near Badrinarayan, before sunrise.
+- { from: b1.u1, place: deodars, hour: 5.4, over: 1 }
+- { from: b1.u3, seen: babaji, hour: 7.5, over: 50 }
+- { from: b2.u1, seen: nobody }
+- { from: b3.u1, hour: 16.5, over: 70 }
+
+# "The Moon of Heaven is rising once again."
+- { from: b4.u5, hour: 20, over: 10 }
+- { from: b5.u1, hour: 21.5, over: 40 }
+- { from: b7.u1, seen: jesus }
+- { from: b8.u1, seen: nobody }
+
+# Two masters, one with a body and one without it.
+- { from: b9.u1, place: dark }
+- { from: b11.u1, place: within }
+- { from: b14.u1, place: dark }
+
+# His name is said, and then what he looks like.
+- { from: b15.u1, seen: babaji }
+
+# On foot from peak to peak, or all at once in another place.
+- { from: b17.u1, seen: nobody, place: himalaya, hour: 29.8, over: 1 }
+- { from: b18.u1, hour: 32, over: 30 }
+- { from: b18.u6, place: deodars, hour: 33, over: 2 }
+- { from: b19.u1, hour: 41.6, over: 44 }
+
+# A night around a fire.
+- { from: b20.u2, hour: 45.5, over: 8 }
+- { from: b22.u1, seen: babaji }
+
+# The stranger on the ledge.
+- { from: b24.u1, seen: nobody, place: himalaya, hour: 53.8, over: 2 }
+- { from: b25.u1, hour: 57, over: 40 }
+- { from: b28.u1, seen: babaji }
+- { from: b29.u1, seen: nobody, inward: 1, over: 1.5 }
+- { from: b29.u4, inward: 0, over: 2 }
+- { from: b30.u1, seen: babaji }
+
+# They have gone, and the mountain is left with its long day.
+- { from: b30.u5, seen: nobody }
+- { from: b31.u1, hour: 66, over: 135 }
+- { from: b32.u1, seen: jesus }
+- { from: b33.u1, seen: nobody }
+- { from: b33.u7, place: dark }
+
+# Midnight in Benares.
+- { from: b34.u1, place: benares, hour: 71.4, over: 1 }
+- { from: b34.u2, seen: lahiri-mahasaya }
+- { from: b36.u1, seen: nobody, hour: 72.5, over: 20 }
+
+# Nobody has a picture of Mataji, so there is only the halo she stood in. Then the lights come over the Ganges.
+- { from: b36.u5, moonlight: 0.5, over: 18 }
+- { from: b38.u2, seen: lahiri-mahasaya, moonlight: 1, over: 4 }
+- { from: b39.u1, seen: nobody, moonlight: 0.5 }
+- { from: b39.u2, seen: babaji, moonlight: 1, over: 5 }
+- { from: b42.u1, seen: nobody, moonlight: 0.45 }
+- { from: b45.u1, seen: babaji, moonlight: 1, over: 5 }
+
+# The figures go, and their light a little after them.
+- { from: b48.u1, seen: nobody }
+- { from: b48.u2, moonlight: 0, over: 15 }
+- { from: b49.u1, hour: 77.6, over: 9 }
+- { from: b50.u1, seen: lahiri-mahasaya }
+- { from: b51.u1, seen: nobody, hour: 79, over: 34 }
+
+# "Ages shall come and go." The days go round behind him, and he stays.
+- { from: b53.u1, place: himalaya, hour: 79.6, over: 2 }
+- { from: b53.u2, seen: babaji }
+- { from: b53.u3, hour: 114, over: 13 }

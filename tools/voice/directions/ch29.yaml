@@ -1,0 +1,48 @@
+# Chapter 29, Rabindranath Tagore and I Compare Schools.
+# Two men who love children and singing, under trees. Warm all through, amused about the critics, and at the end the poem,
+# read evenly and without any flag in it. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "warm" }
+3: { note: "warm" }
+5: { note: "smiling" }
+7: { note: "warm" }
+8: { note: "dryly amused" }
+9: { note: "dryly amused" }
+10: { note: "polite, very dry", 1: { after: breath }, 2: { after: beat } }
+11: { note: "remembering" }
+12: { note: "remembering" }
+13: { note: "with quiet joy" }
+
+# Under the trees.
+14: { break: true, note: "remembering", 1: { after: breath }, 4: { note: "reverent" }, 5: { note: "reverent" }, 6: { note: "reverent", after: beat } }
+15: { note: "warm" }
+17: { note: "smiling" }
+18: { note: "peaceful", 0: { after: breath }, 2: { after: breath }, 4: { after: beat } }
+19: { note: "warm" }
+21: { note: "warm" }
+22: { note: "warm", 5: { note: "peaceful", after: beat } }
+23: { note: "peaceful", 1: { after: breath }, 2: { after: beat }, 5: { after: beat } }
+24: { note: "peaceful", 3: { note: "with love", after: held } }
+25: { note: "warm", 0: { after: breath } }
+
+# His poem.
+26:
+  break: true
+  note: "peaceful, very even"
+  0: { after: breath }
+  1: { after: breath }
+  2: { runs_on: true }
+  3: { after: breath }
+  4: { after: breath }
+  5: { after: breath }
+  6: { runs_on: true }
+  7: { after: breath }
+  8: { runs_on: true }
+  9: { after: beat }
+  10: { note: "reverent" }
+  11: { note: "reverent", after: held }
+  12: { note: "even" }

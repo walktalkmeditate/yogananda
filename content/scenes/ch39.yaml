@@ -1,0 +1,68 @@
+# What is seen while chapter 39 is read. README.md says how scenes are written, and what each thing means.
+
+# A voice from ten thousand miles away.
+- { from: b1.u1, place: dark, hour: 6.2, seen: sri-yukteswar }
+- { from: b2.u1, seen: nobody, place: california }
+- { from: b2.u2, hour: 8, over: 24 }
+- { from: b4.u1, hour: 15, over: 12 }
+- { from: b5.u3, seen: mtwash }
+- { from: b5.u5, seen: nobody, hour: 17.6, over: 20 }
+- { from: b7.u1, hour: 20.4, over: 18 }
+
+# Over the ocean, and through London.
+- { from: b8.u1, place: sea, hour: 30, over: 2 }
+- { from: b8.u3, hour: 36, over: 17 }
+- { from: b9.u1, place: london }
+- { from: b9.u2, hour: 41, over: 32 }
+- { from: b9.u5, seen: neumann }
+
+# What he had read of her.
+- { from: b10.u1, place: dark }
+- { from: b11.u1, seen: nobody }
+
+# Konnersreuth. Her door is closed, and it begins to rain.
+- { from: b17.u2, place: bavaria, hour: 62, over: 1 }
+- { from: b18.u3, clouds: 1, rain: 0.7, over: 12 }
+- { from: b20.u1, hour: 65, over: 16 }
+
+# The morning after, in Eichstatt.
+- { from: b23.u1, hour: 80.5, rain: 0, clouds: 0.6, over: 10 }
+- { from: b25.u2, seen: neumann }
+- { from: b27.u1, seen: nobody, hour: 82, over: 50 }
+
+# "I live by God's light." The last clouds go.
+- { from: b33.u1, seen: neumann, clouds: 0, over: 24 }
+- { from: b36.u1, seen: nobody }
+- { from: b37.u1, hour: 86, over: 130 }
+- { from: b48.u1, seen: neumann }
+- { from: b48.u4, seen: nobody }
+
+# Two of her brothers, the next day.
+- { from: b49.u1, seen: nbrothers, hour: 106, over: 11 }
+- { from: b49.u3, seen: nobody }
+- { from: b51.u1, hour: 135, over: 10 }
+
+# Friday morning. What he sees in her room is only told.
+- { from: b52.u1, hour: 153.5, over: 8 }
+- { from: b54.u1, inward: 0.7, over: 14 }
+- { from: b54.u2, place: dark }
+
+# He sees what she sees, and then it is gone.
+- { from: b57.u1, place: jerusalem, inward: 0, hour: 155, over: 1 }
+- { from: b57.u2, seen: jesus }
+- { from: b57.u4, seen: nobody, place: dark }
+- { from: b58.u3, place: bavaria }
+
+# Through Europe by car, from noon to evening.
+- { from: b63.u1, hour: 180, over: 15 }
+- { from: b63.u3, hour: 186.4, over: 32 }
+
+# In Jerusalem with open eyes.
+- { from: b64.u1, place: jerusalem, hour: 198, over: 2 }
+- { from: b64.u2, hour: 203, over: 48 }
+- { from: b64.u3, seen: jesus }
+- { from: b65.u1, seen: nobody }
+
+# Egypt, one more night, and the morning on which India is there.
+- { from: b66.u1, place: egypt, hour: 209, over: 2 }
+- { from: b66.u2, hour: 222.4, over: 9 }

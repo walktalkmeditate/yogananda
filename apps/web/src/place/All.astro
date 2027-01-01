@@ -1,0 +1,39 @@
+---
+/* All seven places on one page, with one of them in front. */
+import { loadContent } from "@yogananda/content";
+import { placeData, siteData } from "../about/data.ts";
+import { ABOUT } from "../about/words.ts";
+import LookControl from "../altar/LookControl.astro";
+import { chantGroups } from "../chants/made.ts";
+import { SHEETS_OF } from "../lands/of.ts";
+import Page from "../layouts/Page.astro";
+import Five from "./Five.astro";
+import One from "./One.astro";
+import Places from "./Places.astro";
+
+interface Props {
+  here: string;
+}
+const { here } = Astro.props;
+const { title, description } = ABOUT[here]!;
+const { masters, lines, stories, sources } = loadContent();
+for (const { id, name } of masters) if (!lines.some(({ master }) => master === id)) throw new Error(`${name} has no lines`);
+const files = import.meta.glob<string>("../{lands,cloths}/*.webp", { eager: true, query: "?url", import: "default" });
+const needs = [...SHEETS_OF[here]!.map((name) => `lands/${name}`), ...["marble", "plant", here].map((name) => `cloths/${name}`)].map((name) => files[`../${name}.webp`]!);
+const storiesOf = (place: string) => stories.filter(({ master }) => master === place);
+---
+
+<Page title={title} description={description} card={here} data={here === "altar" ? siteData(description) : placeData(here, title)} needs={needs}>
+  <h1 class="heard">{title}</h1>
+  <Places content={{ masters, sources }} lines={lines} here={here}>
+    <Five masters={masters} chants={chantGroups()} here={here === "altar"} />
+    {masters.map((master) => <One id={master.id} name={master.name} master={master} masters={masters} stories={storiesOf(master.id)} here={here === master.id} />)}
+    <One id="within" name="The altar within" masters={masters} stories={storiesOf("within")} here={here === "within"} />
+  </Places>
+  <LookControl />
+</Page>
+
+<script>
+  /** Once here, the altar is kept on the phone and opens with no signal. */
+  if (import.meta.env.PROD) addEventListener("load", () => void navigator.serviceWorker?.register("/sw.js").catch(() => undefined));
+</script>

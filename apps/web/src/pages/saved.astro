@@ -1,0 +1,193 @@
+---
+import { loadContent } from "@yogananda/content";
+import Deed from "../controls/Deed.astro";
+import Page from "../layouts/Page.astro";
+import Icon from "../icons/Icon.astro";
+import Ways from "../layouts/Ways.astro";
+import { json, spokenLines } from "../line/spoken.ts";
+
+const content = loadContent();
+const names = Object.fromEntries(content.masters.map(({ id, name }) => [id, name]));
+const days = Object.fromEntries(spokenLines(content.lines, content).map(({ day, text, voice }) => [day, { text, voice }]));
+---
+
+<Page title="Saved" description="The lines you saved, kept on this device." card="altar" isPrivate>
+  <Ways here="saved" altar />
+  <header>
+    <h1>Saved</h1>
+    <p data-kept hidden>Kept on this device. Only you can see them, and others only what you offer.</p>
+  </header>
+  <main>
+    <p class="none" data-none hidden>
+      Nothing is saved yet. When a line or a sentence speaks to you, touch the ribbon <Icon name="save" /> under it, and it will wait for you here. <a class="wick" href="/">Go to the altar</a> or <a class="wick" href="/book/">open the book</a>
+    </p>
+    <ol data-saves></ol>
+    <p class="said" role="status" data-said></p>
+    <section class="copy">
+      <h2>Keep a copy</h2>
+      <p>What you save, the lamps you light and your place in the book live only in this browser. A copy can bring them to another one.</p>
+      <div class="deeds">
+        <Deed icon="keep" data-keep-copy>Download a copy</Deed>
+        <Deed icon="bring" as="label">Bring back a copy<input slot="after" type="file" accept="application/json,.json" data-bring-back /></Deed>
+      </div>
+      <p role="status" data-told></p>
+    </section>
+  </main>
+  <template data-one>
+    <li>
+      <h2></h2>
+      <blockquote><p></p></blockquote>
+      <p class="from"></p>
+      <div class="note" data-note hidden><span data-sign aria-hidden="true"></span><p></p><p class="became" data-became></p></div>
+      <div class="deeds">
+        <button type="button" class="glyph from-left" data-hear aria-label="Hear it" hidden><Icon name="hear" /><Icon name="stop" /></button>
+        <button type="button" class="glyph" data-write aria-label="Write what it means to you"><Icon name="write" /></button>
+        <a class="glyph" data-open aria-label="Open its day"><Icon name="year" /></a>
+        <a class="glyph" data-read aria-label="Read on in the book"><Icon name="book" /></a>
+        <button type="button" class="glyph" data-remove aria-label="Remove it"><Icon name="unsave" /></button>
+      </div>
+    </li>
+  </template>
+  <script type="application/json" data-site set:html={json({ names, days })} />
+</Page>
+
+<script>
+  import "../line/saved.ts";
+</script>
+
+<style>
+  :global(body) {
+    min-height: 100svh;
+    background: linear-gradient(#0f0f0f, #242322 26rem, #161514 60rem);
+  }
+  header,
+  main {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 6vw, 2rem);
+  }
+  header {
+    padding-top: 6rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  header p,
+  .none {
+    margin-top: 0.4rem;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--stone-ink-quiet);
+  }
+  .none a {
+    color: var(--stone-ink);
+  }
+  main {
+    padding-bottom: 5rem;
+  }
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding-top: 2.75rem;
+  }
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--flame);
+  }
+  blockquote p {
+    margin-top: 0.4rem;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+    line-height: 1.32;
+    text-wrap: pretty;
+    white-space: pre-line;
+  }
+  .from {
+    margin-top: 0.6rem;
+    color: var(--stone-ink-quiet);
+  }
+  .note {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.9rem;
+    margin-top: 1.1rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .note[hidden] {
+    display: none;
+  }
+  .became {
+    grid-column: 2;
+    margin-top: -0.6rem;
+    color: var(--stone-ink-quiet);
+  }
+  .became:empty {
+    display: none;
+  }
+  .note span {
+    height: 2rem;
+    color: var(--flame);
+  }
+  .deeds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.2rem;
+  }
+  li .deeds {
+    gap: 0 0.75rem;
+    margin-left: -0.55rem;
+  }
+  .none :global(svg) {
+    width: 1.3em;
+    height: 1.3em;
+    vertical-align: -0.3em;
+    fill: none;
+    stroke: var(--stone-ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .copy {
+    margin-top: 4rem;
+    padding-top: 1.6rem;
+    line-height: 1.5;
+    color: var(--stone-ink-quiet);
+    border-top: 1px solid #3a3733;
+  }
+  .copy h2 {
+    margin-bottom: 0.3rem;
+    font-size: 1.25rem;
+    color: var(--stone-ink);
+  }
+  .deeds :global(.deed:focus-within) {
+    outline: 2px solid var(--flame);
+    outline-offset: 2px;
+    border-radius: 0.4rem;
+  }
+  .deeds input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deeds :is(a, button)[hidden] {
+    display: none;
+  }
+  .said {
+    position: sticky;
+    bottom: 0;
+    padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom));
+    color: var(--stone-ink-quiet);
+    background: linear-gradient(transparent, #161514 1rem);
+  }
+  .said:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,128 @@
+# Chapter 43, The Resurrection of Sri Yukteswar.
+# He comes back, and the two of them laugh. Joy first, so much that he will not let go of his guru; then two hours of
+# teaching about the worlds beyond this one, which is slow, clear and almost playful, and never solemn. Between its parts
+# there is real silence. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "in awe, very even", 0: { after: beat }, 1: { after: breath } }
+2: { note: "in awe, very even" }
+3: { note: "even" }
+4: { note: "in awe, very even", 0: { after: breath }, 1: { after: beat } }
+5: { note: "with trembling joy, very tender", 0: { after: beat } }
+6: { 0: { note: "with complete love", after: held }, 1: { note: "with love" } }
+7: { note: "with trembling joy, very tender", 1: { after: beat } }
+8: { note: "with trembling joy, very tender", 0: { after: beat }, 3: { after: beat } }
+9: { note: "tender", 0: { after: breath }, 1: { after: held } }
+10: { note: "with trembling joy, very tender" }
+11: { note: "tender", 0: { after: beat }, 1: { after: breath }, 2: { after: breath }, 3: { note: "gentle, teaching", after: breath }, 4: { note: "gentle, teaching" }, 5: { note: "gentle, teaching" }, 6: { note: "with love", after: beat } }
+12: { note: "earnest" }
+13: { note: "smiling" }
+14: { note: "smiling", 0: { after: breath }, 3: { note: "tender", after: beat } }
+
+# Hiranyaloka.
+15: { break: true, note: "gentle, teaching", 0: { after: breath }, 1: { after: breath } }
+16: { note: "gentle, teaching" }
+17: { note: "peaceful" }
+18: { note: "gentle, teaching", 0: { after: breath } }
+19: { note: "with love", 2: { after: beat } }
+
+# The astral world.
+20: { break: true, note: "in wonder" }
+21: { note: "in wonder", 0: { after: breath }, 1: { after: breath } }
+22: { note: "peaceful", 0: { after: breath }, 4: { after: beat } }
+23: { note: "gentle, teaching" }
+24: { note: "low, even" }
+25: { note: "in wonder", 0: { after: breath } }
+26: { note: "peaceful", 6: { after: beat } }
+27: { note: "gentle, teaching" }
+28: { note: "gentle, teaching" }
+29: { note: "gentle, teaching", 2: { note: "smiling" } }
+30: { note: "gentle, teaching" }
+31: { note: "gentle, teaching" }
+32: { note: "earnest" }
+33: { note: "gentle, teaching" }
+34: { note: "with quiet joy" }
+35: { note: "with love", 1: { after: beat } }
+36: { note: "gentle, teaching" }
+37: { note: "gentle, teaching" }
+38: { note: "gentle, teaching" }
+39: { note: "gentle, teaching" }
+40: { break: true, 0: { note: "smiling" }, 1: { note: "peaceful" }, 2: { note: "gentle, teaching" }, 3: { note: "reverent", after: beat } }
+41: { note: "peaceful" }
+42: { note: "with love", 1: { after: breath } }
+43: { note: "gentle, teaching" }
+44: { note: "gentle, teaching", 2: { after: breath } }
+45: { note: "gentle, teaching" }
+
+# The three bodies.
+46: { break: true, note: "earnest" }
+47: { note: "gentle, teaching" }
+48: { note: "gentle, teaching" }
+49: { note: "in wonder", 0: { after: breath }, 1: { after: beat } }
+50: { note: "gentle, teaching" }
+51: { note: "gentle, teaching", 5: { after: breath }, 6: { after: beat } }
+52: { note: "gentle, teaching" }
+53: { note: "gentle, teaching" }
+54: { note: "gentle, teaching" }
+55: { note: "gentle, teaching" }
+56: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { note: "peaceful", after: beat } }
+
+# The causal world.
+57: { break: true, note: "earnest" }
+58: { note: "in wonder" }
+59: { note: "in wonder", 0: { after: breath } }
+60: { note: "gentle, teaching" }
+61: { note: "gentle, teaching" }
+62: { note: "with quiet joy", 0: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+63: { note: "peaceful", 0: { after: breath }, 1: { after: breath }, 3: { after: beat } }
+64: { note: "blissful, very even", 0: { after: breath }, 1: { after: held }, 2: { after: beat } }
+65: { note: "in awe", 0: { after: beat } }
+66: { note: "reverent" }
+67: { note: "gentle, teaching" }
+68: { break: true, note: "earnest" }
+69: { note: "gentle, teaching" }
+70: { note: "gentle, teaching" }
+71: { note: "gentle, teaching" }
+72: { note: "level" }
+73: { note: "gentle, teaching" }
+74: { note: "gentle, teaching", 1: { after: beat } }
+75: { note: "tender", 0: { after: beat } }
+76: { note: "humble" }
+77: { note: "reverent" }
+78: { note: "gentle, teaching" }
+79: { note: "gentle, teaching" }
+
+# "You were only dreaming."
+80: { break: true, note: "with love" }
+81: { note: "tender" }
+82: { note: "smiling" }
+83: { note: "with deep feeling held back" }
+84: { note: "smiling", 0: { after: breath }, 1: { after: beat } }
+85: { note: "tender", 0: { after: breath }, 1: { after: breath }, 2: { note: "smiling" }, 3: { after: breath }, 4: { after: breath }, 5: { note: "level, with love", after: beat } }
+86: { note: "reverent" }
+87: { note: "level, with love", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+88: { note: "grateful" }
+89: { note: "tender", 1: { after: beat }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+90: { note: "tender" }
+91: { note: "with trembling joy, very tender" }
+92: { note: "with complete love", 0: { after: beat }, 1: { note: "smiling" }, 2: { after: breath }, 3: { after: held } }
+93: { note: "even" }
+94: { note: "very tender, far away", 0: { after: beat }, 1: { after: beat } }
+95: { note: "very tender, far away", 0: { after: beat } }
+96: { note: "in awe, very even", 0: { after: beat }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+
+# After.
+97: { break: true, note: "peaceful", 0: { after: beat }, 2: { note: "with quiet joy" }, 3: { note: "with quiet joy" }, 4: { note: "with quiet joy" } }
+98: { note: "level", 2: { note: "certain", after: breath }, 3: { after: beat } }
+99: { break: true, note: "even" }
+100: { note: "warm" }
+101: { note: "sorrowful, quiet" }
+102: { note: "smiling" }
+103: { note: "sorrowful, quiet" }
+104: { note: "smiling", 0: { after: breath }, 1: { after: beat } }
+105: { note: "easy, unconcerned" }
+106: { note: "with quiet joy" }
+107: { note: "reverent" }
+108: { note: "with trembling joy, very tender", 0: { after: beat }, 1: { after: held } }

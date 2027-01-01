@@ -1,0 +1,116 @@
+# Chapter 34, Materializing a Palace in the Himalayas.
+# The most tender chapter in the book. A clerk climbs a hill, and someone who has waited thirty years for him calls him by his
+# name. The palace is only a kindness; the meeting is the thing. Babaji's long speech in the cave is nearly in tears, and is
+# never raised. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reverent" }
+2: { note: "warm" }
+3: { note: "remembering" }
+4: { note: "even" }
+5: { note: "remembering" }
+6: { note: "remembering", 2: { after: beat } }
+7: { note: "remembering", 1: { after: breath }, 2: { after: beat } }
+8: { note: "with love", 0: { after: beat }, 2: { after: breath }, 3: { after: beat } }
+10: { 0: { note: "tender", after: breath } }
+11: { note: "uneasy", 0: { after: breath } }
+12: { note: "dryly amused", 0: { after: beat } }
+13: { note: "in wonder" }
+14: { 0: { note: "smiling" } }
+15: { note: "gentle, teaching", 3: { note: "very tender", after: beat } }
+16: { note: "in awe, very even", 1: { after: beat } }
+
+# "Waited for you to return to me."
+17: { note: "with trembling joy, very tender", 0: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+18:
+  note: "with complete love, close to tears"
+  0: { after: held }
+  1: { note: "reverent", after: breath }
+  2: { after: breath }
+  3: { after: beat }
+  4: { after: beat }
+  5: { after: breath }
+  6: { after: beat }
+  7: { after: breath }
+  8: { after: breath }
+  9: { after: beat }
+  10: { after: beat }
+  11: { after: breath }
+  12: { after: breath }
+  13: { after: breath }
+  14: { after: breath }
+  15: { after: beat }
+  16: { note: "very tender, far away", after: held }
+19: { note: "overcome, very quiet", 0: { after: beat }, 2: { after: beat }, 3: { after: beat } }
+20: { note: "even", 2: { note: "smiling" } }
+21: { note: "in wonder" }
+22: { note: "low, even", 3: { note: "peaceful", after: beat } }
+
+# The palace.
+23: { break: true, note: "peaceful" }
+24: { note: "warm" }
+26: { note: "puzzled" }
+27: { note: "warm", 0: { after: breath }, 5: { after: breath }, 7: { note: "in wonder", after: beat } }
+28: { note: "in wonder", 0: { after: breath } }
+29: { note: "peaceful" }
+30: { note: "warm" }
+31: { note: "in wonder" }
+32: { note: "gentle, teaching", 3: { after: breath }, 4: { after: breath } }
+33: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+34: { note: "gentle, teaching", 4: { after: beat } }
+35: { note: "gentle, teaching" }
+36: { note: "gentle, teaching", 3: { after: breath }, 4: { after: beat } }
+37: { note: "even" }
+38: { note: "peaceful", 3: { after: beat } }
+39: { note: "in awe, very even", 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+40: { note: "tender", 0: { note: "smiling" }, 1: { note: "smiling", after: breath }, 2: { after: beat }, 3: { after: beat }, 5: { note: "reverent", after: breath }, 6: { note: "reverent", after: beat } }
+41: { note: "reverent", 1: { after: beat } }
+
+# Morning, on bare ground.
+42: { break: true, note: "peaceful" }
+44: { note: "simple", 0: { after: breath }, 1: { after: beat } }
+45: { note: "in wonder", 0: { after: beat } }
+46: { note: "even" }
+47: { note: "in wonder", 4: { after: breath } }
+48: { note: "gentle, teaching" }
+49: { note: "peaceful", 0: { note: "grateful" } }
+50: { note: "peaceful", 1: { after: beat }, 2: { after: beat }, 4: { after: breath } }
+51: { note: "tender, certain", 0: { after: breath } }
+52: { note: "tender, certain" }
+53: { note: "with great compassion", 1: { after: breath }, 4: { after: breath } }
+54: { note: "with great compassion", 0: { after: breath }, 1: { after: breath }, 4: { after: beat } }
+55: { note: "sorrowful, quiet", 1: { after: beat } }
+56: { note: "level" }
+57: { note: "humble, with deep feeling held back" }
+58: { 0: { note: "with great compassion", after: beat }, 1: { note: "with great compassion", after: beat }, 3: { note: "with great compassion", after: held } }
+59: { note: "reverent", 0: { after: beat } }
+61: { 0: { note: "very tender", after: beat }, 2: { note: "very tender", after: held } }
+62: { note: "peaceful" }
+63: { note: "even" }
+64: { note: "smiling" }
+
+# A trifle.
+65: { break: true, note: "remembering" }
+66: { note: "heavy" }
+67: { note: "warm" }
+69: { note: "cool" }
+70: { note: "ashamed", 0: { after: breath }, 1: { note: "earnest", after: beat } }
+72: { note: "earnest" }
+73: { note: "in awe, very even" }
+74: { note: "stern, level", 0: { after: beat }, 3: { after: breath }, 5: { after: beat } }
+75: { note: "humble, with deep feeling held back" }
+76: { note: "with great compassion", 0: { after: breath }, 2: { after: beat } }
+78: { note: "cool" }
+79: { note: "peaceful" }
+80: { note: "warm", 5: { note: "in awe, very even", after: breath }, 6: { note: "in awe, very even", after: beat } }
+81: { note: "reverent" }
+82: { note: "peaceful", 1: { after: beat } }
+
+# At the Kumbha Mela.
+83: { break: true }
+84: { note: "remembering", 3: { note: "ashamed" } }
+85: { note: "in awe" }
+86: { note: "startled" }
+87: { note: "simple", 0: { after: breath }, 1: { note: "tender", after: beat }, 2: { note: "humble", after: held } }

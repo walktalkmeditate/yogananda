@@ -1,0 +1,77 @@
+# Chapter 5, A "Perfume Saint" Displays His Wonders.
+# Two strangers in one day. The sadhu at the temple speaks in great stone sentences, which only work if they are given
+# time. The Perfume Saint is a comedy of short answers. The explaining at the end is kept simple. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reverent", 0: { after: beat } }
+2: { note: "wistful" }
+4: { note: "dryly amused", 0: { after: breath } }
+
+# The sadhu at the temple.
+5: { note: "level, certain", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+7: { 0: { note: "grateful" }, 2: { note: "grateful" } }
+8: { note: "level, certain", 1: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+9: { note: "respectful" }
+10: { note: "level, certain", 1: { after: breath }, 2: { after: breath } }
+11: { 0: { note: "dryly amused" } }
+12: { note: "level, grave", 0: { after: breath }, 2: { after: breath }, 4: { after: breath }, 6: { after: beat } }
+13: { note: "troubled", 0: { after: beat } }
+15: { note: "level, softer", 0: { after: breath }, 2: { after: breath }, 5: { after: beat } }
+16: { note: "respectful" }
+17: { note: "compassionate", 3: { after: breath }, 5: { note: "pleading", after: beat }, 6: { after: held } }
+19: { note: "compassionate", 0: { after: beat } }
+21: { 0: { note: "kindly", after: breath }, 2: { note: "level, certain" }, 3: { note: "level, certain" }, 4: { note: "level, certain" }, 5: { note: "level, certain" }, 6: { note: "level, certain", after: breath }, 7: { note: "kindly", after: beat } }
+23: { note: "kindly, knowing", 0: { after: beat } }
+
+# The long-winded friend.
+24: { break: true, note: "dryly amused" }
+25: { note: "relentless, cheerful" }
+26: { note: "trapped" }
+27: { note: "with a chuckle held back" }
+28: { note: "with a chuckle held back" }
+29: { 0: { note: "cheerful" }, 2: { note: "cheerful" }, 3: { note: "cheerful" }, 4: { note: "cheerful", after: breath } }
+
+# Gandha Baba.
+30: { break: true, 3: { after: breath } }
+31: { note: "awed" }
+33: { note: "genial" }
+34: { 0: { note: "blunt" } }
+35: { note: "genial" }
+36: { note: "blunt" }
+37: { note: "genial" }
+38: { note: "blunt" }
+39: { note: "genial" }
+40: { note: "blunt" }
+41: { note: "genial" }
+42: { note: "earnest", 1: { after: breath } }
+43: { note: "genial" }
+44: { note: "blunt" }
+45: { note: "proud", 0: { after: beat } }
+46: { note: "wry" }
+47: { note: "genial" }
+48: { note: "earnest", 0: { after: breath }, 1: { after: beat } }
+49: { note: "pleased" }
+51: { note: "genial", 0: { after: breath } }
+52: { note: "simple" }
+53: { note: "calm", 0: { after: beat } }
+54: { note: "surprised" }
+55: { note: "simple" }
+56: { note: "calm", 0: { after: beat } }
+58: { 0: { note: "proud" }, 2: { note: "proud" }, 3: { note: "proud" }, 4: { note: "proud" } }
+59: { note: "wry", 1: { after: breath } }
+61: { note: "teasing" }
+63: { note: "delighted" }
+64: { note: "wry" }
+65: { 0: { note: "delighted" }, 2: { note: "with a chuckle held back" } }
+67: { note: "delighted", 0: { note: "plain" } }
+
+# What it was worth.
+68: { break: true, note: "reflective" }
+69: { note: "gentle, teaching" }
+70: { note: "gentle, teaching" }
+71: { note: "certain", 0: { after: breath }, 1: { after: breath } }
+72: { note: "gentle, teaching", 4: { note: "reverent", after: beat } }
+74: { 0: { note: "gentle, dry" }, 2: { note: "gentle, dry", after: breath }, 3: { note: "certain", after: beat }, 4: { note: "certain", after: beat } }
+75: { note: "remembering", 1: { after: breath }, 2: { note: "with love", after: held } }

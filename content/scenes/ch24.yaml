@@ -1,0 +1,44 @@
+# What is seen while chapter 24 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# The evening before, at the hermitage in Serampore.
+- { from: b1.u1, place: dark, hour: 16.8 }
+- { from: b1.u3, place: hooghly }
+- { from: b1.u6, seen: sri-yukteswar }
+- { from: b3.u1, seen: nobody, hour: 18.2, over: 40 }
+- { from: b5.u1, hour: 21, over: 40 }
+
+# A sunny Thursday in July. A robe of ocher silk, and a new name.
+- { from: b6.u1, hour: 33, over: 11 }
+- { from: b7.u1, seen: sri-yukteswar }
+- { from: b8.u1, seen: nobody, hour: 34.5, over: 80 }
+- { from: b12.u1, seen: yogananda }
+
+# The first time he hears it from his master. The colors of life come, and stay while he sings.
+- { from: b14.u1, seen: nobody, color: 1, over: 8 }
+- { from: b16.u1, place: dark, color: 0 }
+- { from: b16.u4, hour: 5.2 }
+
+# The ten names of the order. His own is the mountain.
+- { from: b17.u2, place: himalaya }
+- { from: b19.u1, hour: 5.9, over: 60 }
+- { from: b20.u1, seen: sri-yukteswar }
+- { from: b20.u3, seen: nobody }
+
+# Yoga is for East and West, as the light of the sun is.
+- { from: b21.u4, hour: 7.2, over: 16 }
+- { from: b22.u1, hour: 9.5, over: 90 }
+
+# The eight steps go inward one by one.
+- { from: b25.u1, inward: 0.5, over: 16 }
+- { from: b26.u1, inward: 1, over: 16 }
+- { from: b26.u2, hour: 16.2 }
+- { from: b27.u1, place: hooghly, inward: 0, over: 7 }
+- { from: b29.u1, hour: 18.4, over: 54 }
+
+# What Dr. Jung has written is only heard.
+- { from: b30.u1, place: dark }
+- { from: b34.u2, hour: 5.1 }
+
+# "The Western day is indeed nearing."
+- { from: b35.u1, place: hooghly }
+- { from: b35.u2, hour: 6.4, over: 34 }

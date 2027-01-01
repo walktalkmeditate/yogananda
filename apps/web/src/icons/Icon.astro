@@ -1,0 +1,10 @@
+---
+import { DRAWINGS, type IconName } from "./drawings.ts";
+
+interface Props {
+  name: IconName;
+}
+const { name } = Astro.props;
+---
+
+<svg class={`icon-${name}`} viewBox="0 0 24 24" aria-hidden="true" set:html={DRAWINGS[name]} />

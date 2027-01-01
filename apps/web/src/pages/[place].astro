@@ -1,0 +1,9 @@
+---
+import { PLACES } from "@yogananda/core";
+import type { GetStaticPaths } from "astro";
+import All from "../place/All.astro";
+
+export const getStaticPaths = (() => PLACES.filter((place) => place !== "altar").map((place) => ({ params: { place } }))) satisfies GetStaticPaths;
+---
+
+<All here={Astro.params.place!} />

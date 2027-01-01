@@ -1,0 +1,29 @@
+---
+import type { Picture } from "@yogananda/content";
+import { isLying, printOf } from "./prints.ts";
+
+interface Props {
+  picture: Picture;
+}
+
+/** The widest a picture is shown, in pixels. Most are smaller, and are shown no larger than they are. */
+const [LYING, STANDING] = [420, 280];
+
+const { file, name, words, alt } = Astro.props.picture;
+const widest = isLying(file) ? LYING : STANDING;
+/* A fine screen gets twice as many points, if the picture has them. */
+const { src, width: sent, height: high } = await printOf(file, widest * 2);
+const width = Math.min(sent, widest);
+---
+
+<figure>
+  <img src={src} width={width} height={Math.round((width * high) / sent)} alt={alt} loading="lazy" decoding="async" />
+  {
+    (name || words) && (
+      <figcaption>
+        {name && <strong>{name}</strong>}
+        {words?.split("\n").map((line) => <p>{line}</p>)}
+      </figcaption>
+    )
+  }
+</figure>

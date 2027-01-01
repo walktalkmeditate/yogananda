@@ -1,0 +1,64 @@
+# Chapter 18, A Mohammedan Wonder-Worker.
+# A tale told in an old room above the river: Sri Yukteswar enjoys it, and lets it be funny, until the fakir meets his
+# teacher again. The confession at the end is read as one, without any scorn. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "even", 0: { after: beat } }
+2: { note: "warm" }
+3: { note: "attention caught" }
+4: { note: "remembering", 0: { after: breath } }
+
+# The boy and the yogi.
+5: { note: "remembering" }
+6: { note: "humble" }
+7: { note: "kindly" }
+9: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath }, 2: { after: beat }, 5: { note: "foretelling", after: beat } }
+10: { 0: { after: beat } }
+11: { note: "remembering" }
+12: { note: "dryly amused", 0: { note: "even", after: breath } }
+13: { note: "dryly amused" }
+14: { note: "dryly amused" }
+15: { note: "dryly amused", 0: { after: breath } }
+16: { note: "peaceful" }
+
+# Four miracles in this room.
+17: { break: true, note: "remembering", 5: { note: "dryly amused" }, 6: { note: "low, even" } }
+18: { note: "low, even" }
+20: { note: "low, even" }
+21: { 0: { after: beat } }
+22: { note: "in wonder" }
+23: { note: "low, even", 2: { note: "dry", after: beat } }
+24: { 0: { note: "plaintive" } }
+25: { note: "low, even" }
+27: { note: "low, even" }
+28: { note: "dryly amused" }
+29: { note: "in wonder" }
+30: { note: "dryly amused" }
+31: { note: "easy, unconcerned" }
+32: { note: "dryly amused" }
+33: { note: "dryly amused" }
+34: { note: "plaintive", 0: { note: "aggrieved" }, 1: { note: "aggrieved" }, 2: { note: "aggrieved" } }
+35: { note: "in wonder", 0: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+
+36: { break: true, note: "puzzled, sincere" }
+37: { note: "gentle, teaching", 0: { after: breath }, 3: { after: breath } }
+38: { note: "smiling" }
+39: { note: "gentle, teaching" }
+40: { note: "smiling" }
+
+# His confession.
+42: { break: true, note: "humble", 0: { after: breath }, 3: { after: beat } }
+43: { note: "low, even" }
+44: { note: "cool" }
+45: { note: "humble" }
+46: { note: "low, even", 2: { note: "plaintive", after: breath } }
+47: { 0: { after: breath } }
+48: { note: "level", 0: { after: held } }
+49: { note: "in awe", 0: { after: breath }, 1: { after: beat } }
+50: { note: "stern, level", 0: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+51: { note: "ashamed", 0: { after: breath }, 1: { after: beat } }
+52: { note: "humble" }
+53: { note: "with great compassion", 0: { after: beat }, 2: { after: breath }, 3: { after: breath }, 4: { after: held } }
+54: { note: "with feeling held back", 0: { after: beat }, 1: { after: breath }, 2: { note: "reverent", after: held } }

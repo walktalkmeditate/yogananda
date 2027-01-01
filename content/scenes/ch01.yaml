@@ -1,0 +1,94 @@
+# What is seen while chapter 1 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 5 }
+
+# A life before this one, in the snows. They are still there while the baby has no words for them.
+- { from: b2.u2, place: himalaya, hour: 5.4, over: 1 }
+- { from: b2.u3, hour: 6.6, over: 55 }
+- { from: b4.u1, place: dark }
+- { from: b4.u3, seen: mother }
+- { from: b4.u4, seen: nobody }
+- { from: b5.u2, place: within, hour: 24, over: 1 }
+- { from: b6.u2, place: dark }
+
+# Gorakhpur, and the family. One day passes there, from the morning to the lamps.
+- { from: b7.u1, place: village, hour: 6.6, over: 1 }
+- { from: b7.u2, hour: 12, over: 100 }
+- { from: b7.u3, seen: atsix }
+- { from: b8.u1, seen: nobody }
+- { from: b9.u1, seen: father1 }
+- { from: b9.u4, seen: mother }
+- { from: b10.u3, seen: nobody }
+- { from: b11.u1, hour: 16.6, over: 12 }
+- { from: b13.u1, hour: 18.4, over: 120 }
+
+# Ten rupees. It turns on what Mother says.
+- { from: b18.u1, seen: mother }
+- { from: b19.u1, seen: nobody }
+- { from: b20.u1, hour: 19.6, over: 60 }
+
+# Father in later years, on his way to the office in Calcutta.
+- { from: b21.u3, place: dark }
+- { from: b21.u4, place: street, hour: 8.6, over: 1 }
+- { from: b21.u5, hour: 16.6, over: 80 }
+- { from: b24.u1, seen: father2 }
+- { from: b25.u1, seen: nobody, place: dark }
+
+# A lazy summer afternoon, and the story Abinash tells: the path home, the field, and who stood in it.
+- { from: b26.u1, place: village, hour: 14, over: 1 }
+- { from: b28.u1, hour: 14.8, over: 35 }
+- { from: b31.u1, hour: 16.4, over: 16 }
+- { from: b32.u1, hour: 17.2, over: 14 }
+- { from: b32.u3, seen: lahiri-mahasaya, moonlight: 0.7, over: 5 }
+- { from: b33.u3, seen: nobody, moonlight: 0, over: 3 }
+- { from: b34.u1, hour: 18.3, over: 35 }
+- { from: b36.u1, place: dark }
+- { from: b36.u2, place: benares, hour: 8, over: 1 }
+- { from: b36.u4, seen: lahiri-mahasaya }
+- { from: b38.u1, seen: nobody }
+- { from: b38.u2, hour: 9.5, over: 25 }
+
+# He has left this world, and his photograph is on the family altar. In meditation it comes alive, and is a picture again.
+- { from: b39.u1, place: dark }
+- { from: b39.u2, seen: lahiri }
+- { from: b40.u3, seen: lahiri-mahasaya, moonlight: 0.8, over: 5 }
+- { from: b40.u4, seen: lahiri, moonlight: 0, over: 5 }
+- { from: b40.u5, seen: nobody }
+
+# The cholera at Ichapur. Light comes from the photograph, and the colors of life with it.
+- { from: b41.u3, place: village, hour: 17.2, over: 1 }
+- { from: b41.u4, inward: 0.6, over: 7 }
+- { from: b42.u1, seen: mother, inward: 0, over: 4 }
+- { from: b43.u1, seen: lahiri, moonlight: 1, over: 4 }
+- { from: b43.u2, color: 0.8, over: 8 }
+- { from: b43.u3, seen: nobody, moonlight: 0, hour: 18, over: 35 }
+- { from: b46.u1, place: dark, color: 0 }
+
+# How the photograph was made. He isn't seen until he lets himself be seen on the plate.
+- { from: b47.u1, place: benares, hour: 15, over: 1 }
+- { from: b48.u2, hour: 32, over: 9 }
+- { from: b49.u2, hour: 41.8, over: 7 }
+- { from: b52.u1, hour: 56, over: 7 }
+- { from: b53.u2, seen: lahiri }
+- { from: b54.u5, place: dark }
+
+# What is behind closed eyes: a light, the saints of the mountains in it, and then only the light.
+- { from: b55.u1, seen: nobody, place: village, hour: 6.2, over: 1 }
+- { from: b55.u2, inward: 1, over: 8 }
+- { from: b56.u3, light: 0.7, over: 3 }
+- { from: b56.u4, place: himalaya, inward: 0.4, light: 0.4, over: 8 }
+- { from: b59.u2, inward: 1, light: 1, over: 10 }
+- { from: b63.u1, place: village, inward: 0, light: 0, hour: 6.5 }
+
+# Under the neem tree with Uma, and what the boy says about tomorrow.
+- { from: b64.u2, seen: uma }
+- { from: b64.u4, seen: nobody, hour: 7.6, over: 50 }
+- { from: b70.u1, seen: atsix }
+- { from: b71.u1, seen: nobody, hour: 30.6, over: 9 }
+- { from: b73.u1, place: dark }
+
+# The kites over the roofs of Lahore, until the sun is low.
+- { from: b74.u1, place: lahore, hour: 15.4, over: 1 }
+- { from: b74.u2, hour: 18, over: 185 }
+- { from: b81.u1, seen: uma }
+- { from: b82.u1, seen: nobody }

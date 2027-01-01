@@ -1,0 +1,56 @@
+# Chapter 20, We Do Not Visit Kashmir.
+# Comedy of errors: every road to the mountains closes, politely. Nobody will say why until the pain comes, and then there
+# is only his lap and his hand. After that it may be funny again. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "earnest" }
+2: { note: "amused" }
+3: { note: "earnest" }
+5: { note: "amused" }
+6: { 1: { after: breath } }
+8: { note: "even", 0: { after: breath }, 1: { after: beat } }
+9: { note: "stubborn" }
+11: { 0: { note: "even" } }
+12: { note: "earnest" }
+13: { note: "even", 0: { after: breath }, 1: { after: beat } }
+14: { note: "exasperated" }
+15: { note: "wry" }
+16: { note: "dryly amused" }
+17: { note: "wry" }
+18: { note: "easy, unconcerned", 0: { after: breath } }
+19: { note: "stubborn" }
+20: { note: "with a chuckle held back" }
+
+# The uncle.
+21: { break: true }
+22: { note: "warm" }
+23: { note: "genial" }
+24: { note: "wry" }
+25: { note: "amused", 0: { after: breath } }
+26: { note: "blustering" }
+27: { note: "wry", 1: { after: beat } }
+28: { note: "ashamed", 2: { after: beat } }
+29: { 0: { note: "with love", after: breath }, 2: { note: "even" }, 3: { note: "even" } }
+30: { note: "ashamed" }
+31: { note: "peaceful", 3: { after: beat } }
+32: { note: "even" }
+
+# What the station held.
+33: { break: true, note: "low, even", 1: { after: breath }, 2: { after: breath } }
+34: { note: "with feeling held back", 0: { after: beat } }
+35: { note: "tender", 0: { after: held } }
+36: { note: "tender", 0: { after: breath }, 1: { after: beat } }
+37: { note: "reflective", 0: { after: beat }, 2: { after: breath } }
+39: { note: "humble" }
+40: { note: "with great compassion", 0: { after: breath }, 1: { after: breath }, 2: { after: held } }
+41: { note: "in wonder" }
+42: { note: "even" }
+
+43: { break: true }
+44: { note: "genial", 2: { after: breath } }
+46: { note: "aggrieved" }
+47: { 0: { note: "smiling" }, 1: { note: "amused" }, 2: { note: "amused" } }
+48: { note: "with love" }
+49: { note: "smiling", 1: { after: held } }

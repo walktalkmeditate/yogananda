@@ -1,0 +1,7 @@
+# A new sentence that begins with “I thought”, which the splitter takes for the one who said the words before it.
+- action: split # “What for?” | I thought his remark ...
+  unit: abf43286b58dc8c6
+  at: 12
+- action: split # ... a burden on me!” | I thought, then, of all ...
+  unit: 31d45dffbf80d984
+  at: 55

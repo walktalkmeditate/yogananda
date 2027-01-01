@@ -1,0 +1,39 @@
+# Every book a line may come from, and why we may use it.
+# whole: true means the site gives all of it to read.
+# basis: public-domain, permission, cleared (looked into, the grounds kept elsewhere) or under-review. A release refuses anything under review.
+aoay-1946:
+  title: Autobiography of a Yogi
+  author: Paramhansa Yogananda
+  edition: First edition, Philosophical Library, New York
+  year: 1946
+  whole: true
+  basis: cleared
+  why: Cleared for this site by its author on 2026-12-29.
+kjv:
+  title: King James Bible
+  author: The translators of 1611
+  edition: The standard text, from Project Gutenberg 10
+  year: 1769
+  basis: public-domain
+  why: Published in 1611 and 1769. Public domain in the US.
+songs-1923:
+  title: Songs of the Soul
+  author: Swami Yogananda
+  edition: First edition, Sat Sanga, Boston
+  year: 1923
+  basis: public-domain
+  why: Published in the US in 1923. Public domain in the US.
+religion-1925:
+  title: The Science of Religion
+  author: Swami Yogananda
+  edition: Fourth edition, Yogoda and Sat Sanga Headquarters, Los Angeles
+  year: 1925
+  basis: public-domain
+  why: Published in the US in 1925. Public domain in the US.
+whispers-1929:
+  title: Whispers from Eternity
+  author: Swami Yogananda
+  edition: First edition, Yogoda and Sat-Sanga, Los Angeles
+  year: 1929
+  basis: public-domain
+  why: Published in the US in 1929. Public domain in the US since 2025.

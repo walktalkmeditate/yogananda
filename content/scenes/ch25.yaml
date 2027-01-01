@@ -1,0 +1,46 @@
+# What is seen while chapter 25 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# A voice in deep meditation, one morning in Gorakhpur.
+- { from: b1.u1, place: dark, hour: 7, inward: 1 }
+- { from: b2.u2, seen: ananta, inward: 0 }
+
+# Away on the first boat, by Burma and the China Sea to Japan.
+- { from: b3.u3, seen: nobody, place: sea }
+- { from: b3.u4, hour: 32, over: 13 }
+- { from: b4.u2, place: dark }
+- { from: b4.u3, hour: 8 }
+
+# In a shop in Shanghai he knows it. A soul goes free among all the stars.
+- { from: b5.u1, place: within, seen: ananta }
+- { from: b6.u1, seen: nobody }
+
+# Calcutta, and Bishnu at the dock.
+- { from: b8.u1, place: ships }
+- { from: b12.u1, place: street, seen: father1, hour: 16.5 }
+- { from: b12.u6, seen: nobody }
+
+# Nalini. She is only heard until the end, for her picture is of a later year.
+- { from: b14.u5, seen: mother }
+- { from: b15.u1, seen: nobody, hour: 17.4, over: 24 }
+- { from: b16.u2, hour: 21, over: 12 }
+- { from: b20.u1, hour: 34, over: 14 }
+- { from: b22.u1, hour: 40, over: 40 }
+- { from: b29.u1, hour: 58, over: 14 }
+
+# Typhoid. He prays for a week with closed eyes, and she opens hers.
+- { from: b34.u1, hour: 67.6, over: 18 }
+- { from: b36.u1, inward: 0.9, over: 9 }
+- { from: b37.u1, hour: 77.6, over: 12 }
+- { from: b39.u1, inward: 0, hour: 79, over: 8 }
+
+# The pearl.
+- { from: b40.u2, place: hooghly, hour: 82 }
+- { from: b41.u1, seen: sri-yukteswar }
+- { from: b43.u1, seen: nobody, hour: 84, over: 60 }
+- { from: b47.u1, hour: 88.6, over: 15 }
+- { from: b49.u1, seen: sri-yukteswar }
+
+# Some years later.
+- { from: b50.u1, seen: nobody, place: street, hour: 89 }
+- { from: b51.u1, seen: sisters }
+- { from: b51.u3, seen: nobody, hour: 90.6, over: 16 }

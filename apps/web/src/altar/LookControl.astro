@@ -1,0 +1,55 @@
+---
+/* For the look test only: add ?look to the address to drag through the day. */
+---
+
+<form class="look" hidden>
+  <label for="look-hour">Time of day</label>
+  <input id="look-hour" type="range" min="0" max="24" step="0.1" />
+  <output for="look-hour"></output>
+</form>
+
+<style>
+  .look {
+    position: fixed;
+    inset: max(0.75rem, env(safe-area-inset-top)) 0.75rem auto auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9375rem;
+    background: rgb(20 20 19 / 0.8);
+    border-radius: 0.5rem;
+  }
+  .look[hidden] {
+    display: none;
+  }
+  input {
+    width: 9rem;
+    accent-color: var(--flame);
+  }
+  output {
+    min-width: 3rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  const query = new URLSearchParams(location.search);
+  const form = document.querySelector<HTMLFormElement>(".look")!;
+  if (query.has("look")) {
+    const slider = form.querySelector("input")!;
+    const now = new Date();
+    slider.value = query.get("hour") ?? String(now.getHours() + now.getMinutes() / 60);
+    const show = () => {
+      const hour = Number(slider.value) % 24;
+      const minutes = Math.floor((hour % 1) * 60);
+      form.querySelector("output")!.textContent = `${Math.floor(hour)}:${String(minutes).padStart(2, "0")}`;
+    };
+    slider.addEventListener("input", () => {
+      show();
+      dispatchEvent(new CustomEvent("altar:hour", { detail: Number(slider.value) }));
+    });
+    show();
+    form.hidden = false;
+  }
+</script>

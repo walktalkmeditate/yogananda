@@ -1,0 +1,56 @@
+# What is seen while chapter 16 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+- { from: b1.u1, place: dark, hour: 16.8 }
+- { from: b2.u1, place: hooghly }
+- { from: b3.u1, seen: sri-yukteswar }
+- { from: b4.u1, seen: nobody }
+
+# They talk about the stars, and while they talk the stars come out.
+- { from: b5.u1, hour: 20.5, over: 110 }
+- { from: b13.u1, seen: sri-yukteswar }
+- { from: b14.u1, seen: nobody }
+- { from: b20.u1, seen: sri-yukteswar }
+
+# The bangle, the next day. A month goes by, and then the pain comes.
+- { from: b21.u1, seen: nobody, hour: 33, over: 6 }
+- { from: b21.u4, hour: 58, over: 7 }
+- { from: b21.u5, inward: 0.6, over: 8 }
+
+# Benares. He waits in a corner until the guests have gone, and by then it is night.
+- { from: b22.u1, place: benares, inward: 0, hour: 64, over: 3 }
+- { from: b22.u3, hour: 68.8, over: 16 }
+- { from: b23.u1, seen: sri-yukteswar }
+
+# The pain is gone. There is only the river, and the moon over it.
+- { from: b28.u1, seen: nobody, hour: 70, over: 60 }
+
+# The family astrologer, years before, and his brother, who believes him.
+- { from: b32.u1, place: street, hour: 89, over: 3 }
+- { from: b33.u1, seen: ananta }
+
+# One night he burns the horoscope.
+- { from: b34.u1, seen: nobody, hour: 93, over: 8 }
+
+# His guru's words come back to him, and then there is only the night over the city.
+- { from: b37.u1, seen: sri-yukteswar }
+- { from: b38.u1, seen: nobody, hour: 97, over: 90 }
+
+# The ages of the world belong to no place.
+- { from: b40.u1, place: dark }
+
+# His guru opens the scriptures to him, one morning.
+- { from: b44.u1, place: hooghly, hour: 6.5, over: 1 }
+- { from: b44.u2, hour: 7.5, over: 120 }
+- { from: b46.u1, seen: sri-yukteswar }
+- { from: b46.u5, seen: nobody }
+
+# The words of Jesus, and his lake.
+- { from: b48.u2, place: galilee }
+- { from: b49.u1, seen: jesus }
+- { from: b49.u3, seen: nobody }
+
+# Adam and Eve. The sun goes down on the long answer.
+- { from: b50.u1, place: hooghly, hour: 15, over: 3 }
+- { from: b51.u1, seen: sri-yukteswar }
+- { from: b51.u4, seen: nobody }
+- { from: b53.u1, hour: 18.7, over: 190 }

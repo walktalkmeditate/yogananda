@@ -1,0 +1,82 @@
+# Chapter 30, The Law of Miracles.
+# Physics told as wonder. The arguments are read slowly enough to be followed, with a rest wherever a thought turns, and the
+# visions in between are still. The three hermits come first, and set the tone for all of it. Five lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "simple", 0: { after: breath }, 1: { note: "tender", after: beat } }
+3: { note: "simple", 0: { note: "mock-solemn" }, 1: { note: "mock-solemn", after: breath }, 3: { note: "in wonder", after: breath }, 4: { note: "in wonder", after: beat } }
+4: { note: "simple" }
+5: { note: "humble", 0: { after: held } }
+6: { note: "even", 0: { after: breath } }
+7: { note: "even", 0: { after: breath } }
+8: { note: "even", 0: { after: beat } }
+
+# The law of maya.
+9: { break: true, note: "gentle, teaching" }
+10: { note: "gentle, teaching", 1: { after: breath }, 2: { after: breath } }
+11: { note: "gentle, teaching" }
+12: { note: "gentle, teaching" }
+13: { note: "gentle, teaching", 0: { after: breath }, 4: { after: beat } }
+14: { note: "gentle, teaching", 2: { note: "peaceful", after: beat } }
+15: { note: "gentle, teaching", 0: { after: breath }, 3: { after: beat } }
+16: { note: "gentle, teaching", 0: { after: breath }, 3: { note: "reverent", after: beat }, 4: { note: "peaceful", after: beat } }
+
+# Light.
+17: { break: true, note: "in wonder", 0: { after: beat }, 3: { after: breath } }
+18: { note: "gentle, teaching", 1: { after: breath }, 5: { after: breath }, 6: { note: "in wonder", after: beat } }
+19: { note: "gentle, teaching" }
+20: { note: "gentle, teaching" }
+21: { note: "reflective", 0: { after: breath }, 3: { after: breath }, 5: { after: breath }, 7: { after: breath }, 8: { after: beat } }
+22: { note: "even" }
+23: { note: "in wonder" }
+24: { note: "even" }
+25: { note: "even" }
+26: { note: "reflective", 0: { after: breath }, 1: { after: beat } }
+27: { note: "gentle, teaching", 2: { after: beat } }
+28: { note: "even", 2: { after: breath } }
+29: { note: "gentle, teaching" }
+
+# The law of miracles.
+30: { break: true, note: "certain", 0: { after: beat } }
+31: { note: "gentle, teaching", 1: { note: "certain", after: beat } }
+32: { note: "gentle, teaching", 2: { after: breath }, 3: { note: "certain", after: beat } }
+33: { note: "reverent", 0: { after: breath }, 1: { after: beat }, 4: { after: breath }, 5: { after: beat } }
+34: { note: "gentle, teaching" }
+35: { note: "gentle, teaching" }
+36: { note: "in wonder", 0: { note: "gentle, teaching", after: breath }, 1: { after: breath }, 4: { note: "reverent", after: beat } }
+37: { note: "reverent", 0: { after: beat } }
+
+# The captain.
+38: { break: true, note: "low, even", 1: { after: breath } }
+39: { note: "low, even" }
+40: { note: "low, even", 1: { after: breath } }
+41: { note: "low, even", 0: { after: beat }, 2: { note: "in wonder", after: breath } }
+42: { note: "puzzled", 0: { after: breath } }
+43: { note: "with deep feeling held back", 0: { after: beat } }
+44: { note: "in awe, very even" }
+45: { note: "with great compassion", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat }, 4: { note: "very tender, far away", after: held } }
+
+# The motion picture.
+46: { break: true, note: "gentle, teaching" }
+47: { note: "gentle, teaching" }
+48: { note: "gentle, teaching", 0: { after: breath }, 2: { note: "in wonder", after: breath } }
+49: { note: "peaceful", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+50: { note: "sorrowful, quiet" }
+51: { note: "sorrowful, quiet", 0: { after: held } }
+52: { note: "low, even" }
+53: { note: "tender", 0: { after: breath }, 3: { after: beat } }
+54: { note: "tender", 0: { note: "sorrowful, quiet", after: breath }, 1: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: breath }, 6: { after: beat }, 7: { after: breath }, 8: { note: "with great compassion", after: held } }
+55: { note: "gentle, teaching", 1: { after: beat } }
+
+# In his own room.
+56: { break: true, note: "peaceful", 1: { after: breath }, 3: { after: beat } }
+57: { note: "in wonder", 0: { after: breath } }
+58: { note: "peaceful", 0: { after: breath }, 2: { after: breath }, 3: { note: "in wonder", after: held } }
+59: { note: "blissful, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+60: { note: "peaceful" }
+61: { note: "humble, with deep feeling held back", 0: { after: beat } }
+62: { note: "wry", 2: { after: breath } }
+63: { note: "smiling", 0: { after: beat } }

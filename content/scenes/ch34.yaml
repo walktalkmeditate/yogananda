@@ -1,0 +1,94 @@
+# What is seen while chapter 34 is read. A scene begins with a sentence, and what it says holds until another scene changes it.
+# Places are photographs of them from around 1890, people are seen only in their own pictures, and nothing is shown that the
+# words don't tell. packages/core/src/scenes.ts says what each thing means. Hours go on past 24, into the next day.
+
+- { from: b1.u1, place: dark, hour: 5 }
+- { from: b3.u1, seen: lahiri-mahasaya }
+- { from: b4.u1, seen: nobody }
+
+# Thirty days on the road, in one: the sun comes up over the mountains, and goes round.
+- { from: b5.u1, place: himalaya, hour: 6.2, over: 1 }
+- { from: b5.u2, hour: 32, over: 9 }
+- { from: b6.u2, hour: 37.4, over: 10 }
+- { from: b6.u3, calls: true }
+- { from: b6.u5, hour: 40.4, over: 12 }
+- { from: b7.u2, seen: babaji }
+- { from: b8.u3, hour: 41.2, over: 30 }
+- { from: b9.u1, seen: cave }
+- { from: b10.u2, seen: babaji }
+- { from: b11.u1, seen: nobody, hour: 41.9, over: 50 }
+- { from: b12.u1, seen: babaji }
+- { from: b13.u1, seen: nobody }
+- { from: b14.u1, seen: babaji }
+
+# The touch on the forehead. The colors of life come back with the memory.
+- { from: b16.u2, seen: nobody, inward: 1, light: 0.55, color: 1, over: 7 }
+- { from: b17.u1, inward: 0, light: 0, over: 5 }
+- { from: b17.u3, seen: babaji }
+- { from: b18.u6, inward: 0.85, light: 0.4, over: 6 }
+- { from: b18.u10, inward: 0, light: 0, hour: 42.3, over: 8 }
+- { from: b19.u1, seen: nobody }
+- { from: b20.u1, seen: babaji }
+
+# The night by the river.
+- { from: b20.u3, seen: nobody }
+- { from: b21.u2, hour: 44, over: 14 }
+- { from: b22.u1, hour: 45.5, over: 16 }
+- { from: b22.u4, hour: 47.8, over: 14 }
+- { from: b25.u2, wonder: 0.42, over: 8 }
+- { from: b27.u4, wonder: 0.6, over: 20 }
+- { from: b27.u8, wonder: 1, near: 0.5, over: 7 }
+- { from: b29.u1, near: 1, over: 14 }
+
+# "All its molecules are held together by the will of God." The palace is let go of a little, and held again.
+- { from: b33.u1, wonder: 0.55, over: 6 }
+- { from: b33.u3, wonder: 1, over: 8 }
+- { from: b33.u5, wonder: 0.45, over: 8 }
+- { from: b34.u1, wonder: 1, over: 7 }
+- { from: b34.u2, wonder: 0.6, over: 6 }
+- { from: b35.u1, wonder: 1, over: 8 }
+
+- { from: b39.u1, near: 2, over: 24 }
+- { from: b39.u4, seen: babaji }
+- { from: b39.u5, seen: nobody }
+- { from: b40.u2, seen: babaji }
+- { from: b41.u1, seen: nobody, fire: 1, near: 0.5, over: 6 }
+- { from: b41.u2, inward: 1, light: 1, over: 8 }
+- { from: b42.u1, inward: 0, light: 0, fire: 0, hour: 53.4, over: 8 }
+- { from: b42.u2, hour: 54.4, over: 24 }
+- { from: b43.u1, hour: 55.4, over: 20 }
+- { from: b43.u2, seen: babaji }
+
+# "Close your eyes."
+- { from: b44.u2, seen: nobody, inward: 1, over: 1.6 }
+- { from: b45.u1, inward: 0, wonder: 0, near: 0, fire: 0, over: 5 }
+- { from: b46.u1, seen: babaji }
+- { from: b46.u2, seen: nobody, hour: 60, over: 60 }
+- { from: b48.u1, seen: babaji }
+- { from: b49.u1, seen: nobody }
+
+# Seven days.
+- { from: b50.u1, hour: 63.5, over: 25 }
+- { from: b50.u3, inward: 1, light: 1, over: 9 }
+- { from: b50.u6, inward: 0, light: 0, hour: 80, over: 7 }
+
+- { from: b51.u1, seen: babaji, hour: 88, over: 140 }
+- { from: b55.u1, seen: nobody }
+- { from: b56.u1, seen: babaji }
+- { from: b57.u1, seen: nobody, hour: 90, over: 60 }
+- { from: b58.u1, seen: babaji }
+- { from: b59.u1, hour: 90.6, over: 20 }
+- { from: b60.u1, seen: nobody, hour: 102, over: 8 }
+- { from: b61.u1, seen: babaji }
+- { from: b62.u1, seen: nobody, hour: 104, over: 14 }
+- { from: b62.u2, place: dark, color: 0 }
+
+# The room in Moradabad.
+- { from: b73.u2, seen: babaji, moonlight: 1, over: 7 }
+- { from: b80.u6, seen: nobody, moonlight: 0, place: within, hour: 96, over: 6 }
+- { from: b83.u1, place: dark }
+
+# The Kumbha Mela.
+- { from: b84.u1, seen: lahiri-mahasaya }
+- { from: b84.u3, seen: nobody }
+- { from: b85.u1, seen: babaji }

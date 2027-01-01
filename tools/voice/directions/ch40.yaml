@@ -1,0 +1,58 @@
+# Chapter 40, I Return to India.
+# Homecoming. The garlands and crowds are only the outside of it; the inside is two men embracing on a patio, as a young
+# American writes it down that night. The rest is a school told with pride and thanks. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "with quiet joy", 0: { after: breath } }
+2: { note: "warm", 2: { note: "earnest" } }
+3: { note: "warm" }
+4: { note: "with quiet joy" }
+5: { note: "tender", 0: { after: beat }, 1: { after: breath }, 2: { after: beat } }
+6: { note: "humble", 0: { after: beat } }
+
+# From the travel diary.
+7: { break: true, note: "remembering" }
+8: { note: "reverent", 2: { after: breath }, 3: { after: beat } }
+9: { note: "reverent", 1: { after: breath }, 2: { after: beat } }
+10: { note: "tender", 0: { after: breath }, 1: { after: breath }, 2: { after: held } }
+11: { note: "reverent" }
+12: { note: "warm", 2: { after: breath } }
+13: { note: "warm", 3: { note: "smiling" } }
+14: { note: "warm" }
+15: { note: "even" }
+16: { note: "peaceful" }
+17: { note: "peaceful" }
+18: { note: "warm" }
+19: { note: "smiling" }
+20: { note: "warm" }
+21: { note: "reverent", 2: { after: beat } }
+
+# The cane.
+22: { break: true, note: "warm" }
+23: { 0: { note: "with love", after: breath } }
+25: { 0: { note: "easy, unconcerned" }, 2: { note: "dryly amused", after: breath }, 3: { note: "dryly amused", after: beat } }
+26: { note: "with love", 0: { after: beat } }
+
+# Ranchi.
+27: { break: true, note: "warm", 2: { note: "grateful" } }
+28: { note: "uneasy" }
+29: { note: "relieved", 0: { note: "even" }, 1: { note: "even" } }
+30: { note: "grateful" }
+31: { note: "even" }
+32: { note: "warm" }
+33: { note: "even" }
+34: { note: "even" }
+35: { note: "gentle, teaching" }
+36: { note: "peaceful" }
+37: { note: "peaceful" }
+38: { note: "even" }
+39: { note: "even" }
+40: { note: "peaceful" }
+41: { note: "even" }
+42: { note: "peaceful" }
+43: { note: "grateful", 1: { after: breath } }
+44: { note: "warm" }
+45: { note: "warm" }
+46: { note: "peaceful", 0: { after: beat }, 1: { after: held } }

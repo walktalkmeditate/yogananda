@@ -1,0 +1,51 @@
+# Chapter 38, Luther Burbank, a Saint Amidst the Roses.
+# Two friends walking in a garden. Burbank is shy and exact, and talks to cacti. Unhurried and sunlit, and at his death
+# simply sad. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm", 0: { after: beat } }
+2: { note: "tender", 0: { after: breath }, 1: { after: breath }, 3: { after: beat } }
+3: { note: "warm" }
+5: { note: "warm" }
+6: { note: "warm" }
+8: { note: "even" }
+10: { note: "tender", 1: { note: "warm" }, 4: { after: beat } }
+11: { note: "warm" }
+12: { note: "peaceful" }
+13: { note: "earnest" }
+14: { note: "earnest" }
+15: { note: "reflective", 1: { after: breath }, 5: { after: breath } }
+16: { note: "tender", 0: { after: beat } }
+
+17: { break: true, note: "warm" }
+18: { note: "smiling" }
+19: { note: "smiling" }
+20: { note: "peaceful" }
+21: { note: "reflective", 3: { note: "smiling" }, 4: { note: "smiling" } }
+22: { note: "warm" }
+23: { note: "level", 0: { after: beat } }
+24: { note: "reverent" }
+25: { note: "humble", 0: { after: breath }, 2: { after: beat } }
+26: { note: "tender", 1: { after: beat } }
+27: { note: "peaceful" }
+28: { note: "warm" }
+30: { note: "grateful" }
+31: { note: "with love", 0: { after: breath }, 1: { after: breath }, 4: { after: beat } }
+
+# His passing.
+32: { break: true, note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat } }
+33: { note: "reverent" }
+34: { note: "tender", 0: { after: breath }, 1: { after: held } }
+35: { note: "even" }
+36: { note: "with love", 0: { after: held } }
+
+# What he wrote.
+37: { break: true, note: "even" }
+38: { note: "even" }
+39: { note: "even" }
+40: { note: "even" }
+41: { note: "level" }
+42: { note: "level" }
+43: { note: "level", 0: { after: beat } }

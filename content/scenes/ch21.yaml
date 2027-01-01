@@ -1,0 +1,61 @@
+# What is seen while chapter 21 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+- { from: b1.u1, place: dark, hour: 9, seen: sri-yukteswar }
+- { from: b2.u1, seen: nobody }
+
+# Simla, and the sour strawberries.
+- { from: b2.u2, place: deodars }
+- { from: b6.u1, seen: sri-yukteswar }
+
+# The same strawberries, many years later, at a dinner near Boston.
+- { from: b7.u1, seen: nobody, place: boston, hour: 18.3, over: 3 }
+- { from: b9.u1, place: dark }
+
+# The road to Kashmir. On its second day the mountains stand there, and the carriage goes on for a week.
+- { from: b9.u3, place: himalaya, hour: 6.5, over: 1 }
+- { from: b9.u4, hour: 13, over: 150 }
+- { from: b11.u2, seen: sri-yukteswar }
+- { from: b13.u1, seen: nobody }
+- { from: b20.u2, hour: 55, over: 20 }
+
+# Srinagar and its bridges.
+- { from: b21.u1, place: srinagar, hour: 56.5, over: 3 }
+
+# Before the old temple he sees a house he has never seen. It is still half in the dark, until he comes to it in Los Angeles.
+- { from: b22.u2, inward: 0.95, over: 7 }
+- { from: b22.u3, seen: mtwash, inward: 0.3, over: 6 }
+- { from: b22.u5, inward: 0, over: 6 }
+
+# Up through the forest and the mist, and out above it.
+- { from: b23.u1, seen: nobody, place: deodars, hour: 80, over: 3 }
+- { from: b23.u4, clouds: 0.6, over: 8 }
+- { from: b24.u1, place: himalaya, clouds: 0, hour: 82.5, over: 4 }
+
+# He has tried to reach these snows since he was a boy.
+- { from: b24.u2, color: 1, over: 9 }
+
+# The gardens and the lake. An afternoon that goes on for as long as he praises them.
+- { from: b26.u1, place: srinagar, color: 0, hour: 87, over: 4 }
+- { from: b27.u1, hour: 90, over: 170 }
+
+# Yellowstone, Yosemite, Niagara: there are no pictures of them here, so there are only the words.
+- { from: b32.u1, place: dark }
+
+# He has to leave, and his guru stays.
+- { from: b34.u1, place: srinagar, hour: 7, over: 1 }
+- { from: b37.u1, seen: sri-yukteswar }
+- { from: b39.u2, seen: nobody }
+
+# The telegrams, at Serampore. When his guru comes home he is half his weight. No picture shows him so, and he isn't seen again.
+- { from: b40.u1, place: hooghly, hour: 19.5, over: 3 }
+- { from: b43.u1, hour: 31, over: 9 }
+
+# How a master takes on the pain of others. The day goes by over it.
+- { from: b44.u1, hour: 44, over: 160 }
+- { from: b48.u1, seen: jesus }
+- { from: b49.u1, seen: nobody }
+- { from: b53.u1, place: dark }
+
+# Morning, and his guru laughs about his small shirts.
+- { from: b58.u1, place: hooghly, hour: 6.2, over: 1 }
+- { from: b58.u2, hour: 7.5, over: 60 }

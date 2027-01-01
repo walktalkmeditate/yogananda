@@ -1,0 +1,109 @@
+# Chapter 10, I Meet My Master, Sri Yukteswar.
+# A comedy that turns holy halfway through. The young man is dry about skulls, examinations and his stomach;
+# from the voice in the attic on, everything slows, and the meeting is almost still. Four lines are held.
+#
+# every: how the whole chapter is read, as the daily lines are. A note is the shade within that.
+# paragraph: note is its shade, break is a rest before it, and a number is one line of it.
+# Notes describe the delivery only. A word for a person ("a father", "young") would change whose voice it is.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "wry, lightly amused" }
+2: { note: "wry, lightly amused", 1: { after: breath } }
+3: { 4: { after: breath }, 6: { after: breath } }
+4: { 2: { after: breath }, 7: { note: "warm", after: beat } }
+5: { 0: { note: "smiling" }, 1: { note: "smiling" } }
+12: { note: "flowing" }
+15: { 2: { after: breath } }
+17: { note: "with a chuckle held back", 0: { after: beat } }
+
+# Leaving home.
+18: { break: true }
+19: { note: "with feeling held back", 4: { after: beat } }
+20: { 0: { note: "pleading" }, 2: { note: "pleading", after: breath } }
+21: { note: "earnest", 2: { after: beat } }
+
+# The hermitage, and hunger.
+22: { break: true }
+24: { 0: { note: "teasing" } }
+25: { note: "earnest, unguarded" }
+28: { note: "even", 3: { after: breath } }
+29: { note: "wry, mock-solemn" }
+30: { note: "wry, mock-solemn" }
+31: { 0: { after: breath } }
+32: { note: "wry, mock-solemn", 4: { after: breath } }
+34: { note: "wry, mock-solemn" }
+35: { note: "wry, mock-solemn", 2: { note: "delighted", after: breath }, 3: { note: "savoring it", after: beat } }
+38: { note: "easy, unconcerned" }
+39: { 0: { note: "easy, unconcerned" }, 1: { note: "easy, unconcerned" }, 2: { note: "easy, unconcerned" }, 3: { note: "easy, unconcerned" } }
+40: { note: "ashamed" }
+41: { note: "puzzled, sincere" }
+# The first real teaching of the chapter, and it comes as a shout.
+42:
+  0: { note: "stern", after: breath }
+  2: { note: "firm, certain" }
+  3: { note: "firm, certain" }
+  4: { note: "firm, certain" }
+  5: { note: "firm, certain" }
+  6: { note: "firm, certain" }
+  7: { note: "firm, certain" }
+  8: { note: "firm, certain" }
+  9: { note: "firm, certain" }
+  10: { note: "firm, each word clear", after: beat }
+43: { note: "struck by it", 2: { after: breath }, 3: { after: beat } }
+
+# The amulet, and the prayer.
+44: { break: true, 3: { after: beat }, 5: { note: "reverent", after: beat } }
+46: { note: "with deep feeling held back" }
+47: { note: "pleading, close to tears", 0: { after: beat } }
+48: { 1: { note: "in wonder", after: breath } }
+49: { 0: { note: "tender, far away", after: held }, 1: { note: "reverent", after: beat } }
+50: { note: "plain" }
+51: { note: "plain" }
+
+# The market, and the man at the end of the lane.
+52: { break: true, note: "flowing", 4: { note: "attention caught", after: beat } }
+53: { note: "in recognition", 0: { after: breath }, 1: { after: beat } }
+54: { note: "doubtful" }
+55: { note: "heavy" }
+56: { 0: { note: "with certainty" } }
+58: { note: "earnest" }
+59: { note: "earnest", 2: { note: "in wonder", after: beat } }
+60: { 0: { note: "overcome", after: beat }, 1: { note: "in wonder" }, 2: { note: "in wonder", after: breath } }
+61: { 0: { note: "with trembling joy, very tender", after: held }, 1: { note: "quiet" }, 2: { note: "with trembling joy, very tender", after: beat } }
+62: { note: "reverent", 1: { after: breath }, 3: { after: breath }, 5: { after: breath }, 6: { after: beat } }
+
+# The balcony over the Ganges.
+63: { break: true, note: "warm" }
+65: { note: "affectionate", 0: { after: beat } }
+66: { note: "sincere" }
+67: { note: "peaceful", 1: { after: beat } }
+# The center of the book.
+68: { 0: { note: "with complete love", after: held } }
+69: { note: "remembering", 0: { after: breath }, 2: { after: beat } }
+70: { 0: { note: "tender, almost shy" } }
+71: { note: "sure, full-hearted", 0: { after: beat } }
+72: { 0: { note: "gentle, teaching" }, 1: { note: "gentle, each phrase given its room", after: held }, 2: { note: "gentle, teaching", after: beat }, 3: { note: "humble", after: beat } }
+74: { 0: { note: "kindly" }, 1: { note: "kindly" } }
+75: { note: "earnest" }
+78: { 1: { note: "gentle, with a smile", after: beat } }
+79: { 2: { note: "amused, teasing" }, 3: { note: "amused, teasing" }, 4: { note: "amused, teasing" } }
+81: { note: "plain, courteous" }
+82: { note: "reflective", 3: { after: beat } }
+83: { 0: { note: "stern", after: breath }, 2: { note: "stern, level" }, 3: { note: "stern, level" }, 4: { note: "stern, level", after: beat } }
+85: { note: "stern, level" }
+86: { note: "stubborn" }
+87: { note: "certain", 0: { after: breath } }
+88:
+  0: { note: "stubborn", after: beat }
+  1: { note: "regretful" }
+  2: { note: "regretful" }
+  3: { note: "regretful", after: breath }
+  4: { note: "regretful", after: beat }
+
+# And back he goes.
+89: { break: true }
+90: { 0: { note: "cool" } }
+93: { note: "sure", 1: { after: breath } }
+94: { note: "smiling" }

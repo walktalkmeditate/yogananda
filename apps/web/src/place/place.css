@@ -1,0 +1,824 @@
+/* Every place fills the window and never scrolls. The stone, the light and the land are drawn behind the page, where the page says things stand. */
+:root:has(.places) {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0b0b0b;
+}
+.window {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  translate: var(--wander, 0 0);
+}
+.world {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.world[data-drawn] {
+  opacity: 1;
+}
+/* The altar as it was seen last, until it is there itself. */
+.last-look {
+  position: absolute;
+  inset: 0;
+  background: 50% 50% / 100% 100% no-repeat;
+}
+[data-looked] .world {
+  transition-duration: 0.7s;
+}
+[data-flat] .last-look {
+  display: none;
+}
+/* A first visit over a slow line begins in the dark, with only the light of a lamp that is on its way. */
+.window::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 75%;
+  background: radial-gradient(50% 60% at 50% 88%, rgb(242 150 62 / 0.2), rgb(242 150 62 / 0.06) 55%, transparent);
+  animation: comes 1.4s 0.35s backwards;
+}
+@keyframes comes {
+  from {
+    opacity: 0;
+  }
+}
+.places {
+  /* A round arch: as tall as half its width, on pictures 11 wide and 14 tall. */
+  --arch: 50% 50% 0 0 / 39.286% 39.286% 0 0;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.place {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  transform-origin: 0 0;
+}
+.place:not([data-here]) {
+  visibility: hidden;
+}
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 11 / 14;
+  isolation: isolate;
+  border-radius: var(--arch);
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--arch);
+}
+/* The pictures wait for their altar, so that nothing stands there unfinished. If it is long in coming, they come without it, and it comes up around them, with its own in the same spots. */
+@media (scripting: enabled) {
+  :root:not([data-flat], [data-alone]) .picture img,
+  [data-looked]:not([data-flat]) .picture img {
+    opacity: 0;
+  }
+  :root:not([data-flat], [data-alone], [data-looked], :has([data-drawn])) :is(.corner, .flower canvas) {
+    opacity: 0;
+    transition: none;
+  }
+}
+:root:not([data-flat]) .window:has([data-drawn]) .picture img {
+  opacity: 0;
+}
+[data-alone] .picture img {
+  transition: opacity 0.7s;
+}
+[data-alone] .window:has([data-drawn]) .picture img {
+  transition: opacity 0s 0.35s;
+}
+.lamp {
+  position: relative;
+  cursor: grab;
+}
+
+/* What a thing is called shows beside it when it is pointed at, or when all the names are asked for. */
+.name {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + 0.1rem);
+  left: 50%;
+  padding: 0.25rem 0.65rem 0.15rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--stone-ink);
+  text-align: center;
+  white-space: nowrap;
+  background: rgb(20 17 13 / 0.88);
+  border-radius: 0.4rem;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+:is(a, button, .thing, .lamp):focus-visible > .name,
+[data-names] .name {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is(a, button, .thing, .lamp):hover > .name {
+    opacity: 1;
+    transition-delay: 0.25s;
+  }
+}
+.thing {
+  position: relative;
+  display: block;
+  width: var(--thing);
+  height: var(--thing);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+/* Icons take the place of things that can't be drawn. */
+[data-flat] .window {
+  background: radial-gradient(ellipse 90% 60% at 50% 74%, #35230f, #0b0b0b);
+}
+.thing > svg {
+  display: none;
+}
+[data-flat] .thing > svg {
+  display: block;
+  width: 100%;
+  height: 60%;
+  margin: 10% 0;
+  fill: none;
+  stroke: var(--stone-ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.by-key {
+  position: absolute;
+  z-index: 3;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--stone-ink);
+  background: #1d1c1a;
+  border: 0;
+  border-radius: 0.4rem;
+}
+.by-key:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* What an altar has to say is cut into the front of its ledge, and wears off. */
+.front {
+  display: grid;
+  place-content: center;
+  padding: 0 1rem env(safe-area-inset-bottom);
+}
+.said {
+  max-width: 34rem;
+  padding: 0.3rem 1rem 0.15rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  background: rgb(20 14 10 / 0.86);
+  border-radius: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.said[data-fresh] {
+  opacity: 1;
+  transition-duration: 0.3s;
+}
+
+/* The words of a chant come where the altar speaks, and each is lit as it is sung. */
+.front > * {
+  grid-area: 1 / 1;
+}
+.sung {
+  position: relative;
+  max-width: 56rem;
+  padding: 0 0.5rem;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.65rem);
+  line-height: 1.3;
+  color: rgb(228 225 218 / 0.55);
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+.sung::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2.6rem -50vw -6rem;
+  background: linear-gradient(rgb(8 5 3 / 0), rgb(8 5 3 / 0.84) 2.8rem);
+}
+.sung[data-shown] {
+  opacity: 1;
+}
+/* A line that is too long for the window is broken between its clauses. */
+.sung span {
+  display: inline-block;
+}
+.sung b {
+  font-weight: inherit;
+  transition: color 0.5s;
+}
+.sung [data-sung-now] {
+  color: #fff0d2;
+}
+/* As the chant goes inward, whatever could draw the eye away steps back. */
+[data-chanting] :is(.beside, .spots),
+[data-chanting] .corner > :not([data-stop-chant]) {
+  opacity: 0;
+  visibility: hidden;
+}
+/* A name is still there for whoever hears the page or goes over it by key. */
+[data-chanting] :not(:focus-visible) > .name,
+.front:has(> .sung[data-shown]) > .said {
+  opacity: 0 !important;
+}
+[data-chanting="silence"] [data-stop-chant] {
+  opacity: 0.35;
+}
+
+/* The altar of five: the pictures on a step, their lamps below them, and in front the ledge where things lie. */
+.five {
+  --c: min(25.5svh, 15.4vw);
+  --lamp: calc(var(--c) * 0.42);
+  --thing: min(12.5svh, 8.6vw);
+  grid-template-rows: 1fr auto auto;
+}
+.icons {
+  display: grid;
+  grid-template-areas: "lahiri-mahasaya babaji jesus sri-yukteswar yogananda";
+  justify-content: center;
+  align-items: end;
+  align-self: end;
+  gap: calc(var(--c) * 0.3);
+}
+.icon {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.icon > a {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+.icon .name {
+  bottom: 0.6rem;
+}
+.icon .picture {
+  width: calc(var(--c) * 0.84);
+}
+.icon.jesus .picture {
+  width: var(--c);
+}
+.icon .lamp {
+  width: calc(var(--lamp) * 0.95);
+  height: var(--lamp);
+  margin-top: calc(var(--c) * 0.075);
+}
+.icon .letter-thing {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% + var(--lamp) * 0.34);
+  width: calc(var(--c) * 0.44);
+  height: calc(var(--c) * 0.31);
+}
+.things {
+  display: grid;
+  /* Five to the left of the lamp and four to its right take the same room, so the lamp stands in the middle. */
+  grid-template-columns: repeat(5, 4fr) 4fr repeat(4, 5fr);
+  justify-items: center;
+  align-items: end;
+  height: calc(var(--thing) * 1.24);
+  padding: 0 max(1vw, calc(50vw - var(--c) * 3.4)) calc(var(--thing) * 0.1);
+}
+.things .stick {
+  cursor: ns-resize;
+}
+.offering {
+  cursor: grab;
+}
+.flower canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  transform-origin: 62% 90%;
+  /* It breathes with everything else on the altar. */
+  animation: breathes 11s ease-in-out infinite;
+}
+@keyframes breathes {
+  50% {
+    transform: rotate(-1.8deg) scale(1.025, 1.045);
+  }
+}
+.flower {
+  /* The sheet it is drawn on, in blossom.ts. */
+  aspect-ratio: 3.5 / 2.3;
+  height: auto;
+  cursor: grab;
+}
+.flower[data-held] {
+  z-index: 3;
+  cursor: grabbing;
+}
+.five .front {
+  height: max(9svh, calc(100svh - var(--c) * 3.55));
+  max-height: 12.5svh;
+}
+
+/* One master: his picture on the ledge, and his place beside it. */
+.one {
+  --h: min(56svh, 40vw);
+  --thing: min(17svh, 11vw);
+  grid-template-rows: 1fr auto;
+}
+.shelf {
+  display: flex;
+  align-items: end;
+  align-self: end;
+  gap: clamp(0.75rem, 2.6vw, 2.5rem);
+  padding: 0 max(6vw, env(safe-area-inset-left));
+}
+.one .picture {
+  flex: none;
+  height: var(--h);
+  margin-bottom: 8.8svh;
+}
+.beside-picture {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  gap: clamp(0.5rem, 1.6vw, 1.75rem);
+}
+.one .lamp {
+  flex: none;
+  width: 10svh;
+  height: 15svh;
+  margin-left: var(--lamp-along, 0);
+  margin-bottom: var(--lamp-up, 1.6svh);
+}
+.one .stick {
+  flex: none;
+  order: -1;
+  width: 6svh;
+  height: 19svh;
+  margin-bottom: 1.6svh;
+}
+.one .letter-thing {
+  width: var(--thing);
+  height: calc(var(--thing) * 0.68);
+  margin-left: clamp(0rem, 1.5vw, 1.5rem);
+  margin-bottom: 1.4svh;
+}
+.one .keepsake {
+  width: calc(var(--thing) * 1.12);
+  height: calc(var(--thing) * 0.86);
+  margin-bottom: 1.6svh;
+  margin-inline: auto clamp(1rem, 5vw, 6rem);
+}
+.one .front {
+  height: 14svh;
+}
+#lahiri-mahasaya {
+  --lamp-up: 9svh;
+}
+#sri-yukteswar {
+  --lamp-up: 27svh;
+}
+#within .shelf {
+  justify-content: center;
+}
+#within .lamp {
+  cursor: pointer;
+}
+
+/* The story behind a picture, and the stories in the land. */
+.behind {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  font: inherit;
+  color: var(--stone-ink);
+  background: none;
+  border: 0;
+  border-radius: var(--arch);
+  cursor: pointer;
+}
+.behind .name {
+  bottom: 0.9rem;
+  max-width: 90%;
+  white-space: normal;
+}
+.spots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.spot {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  color: var(--stone-ink);
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.spot[hidden] {
+  display: none;
+}
+.spot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 3px rgb(255 255 255 / 0.55);
+  opacity: 0.3;
+  animation: glint 5s ease-in-out infinite;
+}
+.spot:nth-child(2)::before {
+  animation-delay: 2.5s;
+}
+@keyframes glint {
+  0%,
+  60%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.8);
+  }
+  80% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+.spot span {
+  position: absolute;
+  bottom: calc(100% + 0.15rem);
+  padding: 0.25rem 0.65rem 0.15rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: rgb(20 17 13 / 0.88);
+  border-radius: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+:is(.spot:is(:hover, :focus-visible), [data-names] .spot) span {
+  opacity: 1;
+}
+
+/* The way to the next master, and back to the one before. */
+.beside {
+  position: absolute;
+  top: 38%;
+  display: grid;
+  align-items: center;
+  width: 2.75rem;
+  height: 4.5rem;
+  color: var(--stone-ink);
+  text-decoration: none;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.beside:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.beside::before {
+  content: "";
+  justify-self: center;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  rotate: 45deg;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.8));
+}
+.before {
+  left: max(0.2rem, env(safe-area-inset-left));
+}
+.after {
+  right: max(0.2rem, env(safe-area-inset-right));
+}
+.after::before {
+  rotate: 225deg;
+}
+.beside span {
+  position: absolute;
+  left: 100%;
+  padding: 0.25rem 0.65rem 0.15rem;
+  white-space: nowrap;
+  background: rgb(20 17 13 / 0.88);
+  border-radius: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.after span {
+  right: 100%;
+  left: auto;
+}
+:is(.beside:is(:hover, :focus-visible), [data-names] .beside) span {
+  opacity: 1;
+}
+
+.corner {
+  position: fixed;
+  z-index: 2;
+  top: max(0.4rem, env(safe-area-inset-top));
+  right: max(0.6rem, env(safe-area-inset-right));
+  left: max(0.6rem, env(safe-area-inset-left));
+  display: flex;
+  gap: 0.25rem;
+  pointer-events: none;
+}
+.corner > * {
+  pointer-events: auto;
+  opacity: 0.75;
+}
+.corner > :is(:hover, :focus-visible, [aria-pressed="true"]) {
+  opacity: 1;
+}
+.corner :nth-child(1 of button:not([hidden])) {
+  margin-left: auto;
+}
+.corner svg {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.75));
+}
+.corner [data-names][aria-pressed="true"] svg {
+  fill: none;
+}
+/* Whoever asks what everything is can also ask about the whole. */
+.corner .colophon {
+  position: absolute;
+  top: calc(100% + 2.1rem);
+  right: 0;
+  padding: 0.55rem 0.7rem 0.45rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  background-color: rgb(20 17 13 / 0.88);
+  background-origin: content-box;
+  border-radius: 0.4rem;
+}
+:root:not([data-names]) .corner .colophon {
+  visibility: hidden;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .five {
+    --c: min(30vw, 14.6svh);
+    --thing: min(18vw, 8.6svh);
+  }
+  .icons {
+    grid-template-areas:
+      "babaji jesus sri-yukteswar"
+      "lahiri-mahasaya . yogananda";
+    gap: calc(var(--c) * 0.62) calc(var(--c) * 0.2);
+  }
+  /* Two rows on the ledge, the nearer one below. */
+  .things {
+    grid-template-areas:
+      "stick stick bowl bowl offering offering mirror mirror flower flower"
+      "tanpura tanpura book book conch conch mala mala chest chest";
+    grid-template-columns: repeat(10, 1fr);
+    height: auto;
+    padding: calc(var(--thing) * 0.12) 1.5vw calc(var(--thing) * 0.08);
+  }
+  .things > .stick {
+    grid-area: stick;
+  }
+  .things > .flower {
+    grid-area: flower;
+  }
+  .things > [data-thing="bowl"] {
+    grid-area: bowl;
+  }
+  .things > [data-thing="tanpura"] {
+    grid-area: tanpura;
+  }
+  .things > [data-thing="offering"] {
+    grid-area: offering;
+  }
+  .things > [data-thing="mirror"] {
+    grid-area: mirror;
+  }
+  .things > [data-thing="book"] {
+    grid-area: book;
+  }
+  .things > [data-thing="conch"] {
+    grid-area: conch;
+  }
+  .things > [data-thing="mala"] {
+    grid-area: mala;
+  }
+  .things > [data-thing="chest"] {
+    grid-area: chest;
+  }
+  /* What it says in two lines reaches up over the ledge. */
+  .five .front {
+    place-content: end center;
+    height: calc(4.6svh + env(safe-area-inset-bottom));
+    padding-bottom: calc(0.35rem + env(safe-area-inset-bottom));
+  }
+
+  .one {
+    --h: min(46svh, 74vw);
+    --thing: min(33vw, 17svh);
+  }
+  /* There is no room above for each name, so each lies over its own thing. */
+  :is(.things, .one .thing) .name {
+    bottom: 0.2rem;
+    width: min-content;
+    max-width: 5.4rem;
+    padding-inline: 0.45rem;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .icon.sri-yukteswar .letter-thing .name,
+  .icon.yogananda .letter-thing .name {
+    right: 0;
+    left: auto;
+    translate: 0 0;
+  }
+  .shelf {
+    display: grid;
+    justify-items: start;
+    gap: 0;
+    padding: 0 7vw;
+  }
+  .one .picture {
+    margin-bottom: 0;
+  }
+  .beside-picture {
+    justify-self: stretch;
+    height: 14svh;
+  }
+  .one .lamp {
+    order: 3;
+    width: 8svh;
+    height: 12svh;
+    margin-left: auto;
+  }
+  .one .stick {
+    order: 4;
+    width: 4.5svh;
+    height: 15svh;
+  }
+  .one .letter-thing {
+    width: 24vw;
+    height: 16.5vw;
+    margin: 0;
+  }
+  .one .keepsake {
+    order: 2;
+    width: 22vw;
+    height: 18.5vw;
+    margin: 0 0 0 5vw;
+  }
+  .one .front {
+    height: calc(8svh + env(safe-area-inset-bottom));
+  }
+  #within .shelf {
+    justify-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flower canvas {
+    animation: none;
+  }
+  .world,
+  .picture img {
+    transition: none !important;
+  }
+  .spot::before {
+    opacity: 0.6;
+    animation: none;
+  }
+}
+
+/* Filling the screen, the altar has nothing over it until it is touched. */
+[data-standing=""] :is(.corner, .beside) {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-standing] .spots {
+  display: none;
+}
+.dusk {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 78% at 50% 62%, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.92) 60%, #000);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s linear;
+}
+.dusk[hidden] {
+  display: none;
+}
+.standing-said {
+  position: fixed;
+  z-index: 3;
+  top: calc(max(0.4rem, env(safe-area-inset-top)) + 3rem);
+  left: 50%;
+  width: min(32rem, 86vw);
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: var(--over-scene);
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+[data-standing="shown"] .standing-said {
+  opacity: 1;
+}
+
+/* On the way from one place to another, only the places themselves are seen. */
+[data-going] :is(.spots, .beside, .said, .name) {
+  opacity: 0 !important;
+  transition: none;
+}
+
+/* One minute: everything steps back but the picture and the flame. */
+[data-sitting] :is(.corner, .beside, .spots, .name, .said, .things, .letter-thing, .behind) {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-sitting] body * {
+  pointer-events: none !important;
+}
+:is(.corner, .beside, .spots, .behind) {
+  transition:
+    opacity 1.6s,
+    visibility 1.6s;
+}
+/* Hands are held to the flame, and nothing on the altar itself is under them. */
+[data-blessing] :is(.icons *, .thing) {
+  pointer-events: none !important;
+}
+[data-carrying],
+[data-carrying] * {
+  cursor: none !important;
+}
+.held {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.inner {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1.4s;
+}

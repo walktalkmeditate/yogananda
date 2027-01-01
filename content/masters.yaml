@@ -1,0 +1,66 @@
+# In altar order, with the portraits that stand on Ananda's altars. `guru` is who lit this lamp: the flame crosses from theirs.
+- id: jesus
+  name: Jesus Christ
+  place: The Sea of Galilee
+  offering: on the lake
+  flower: olive
+  picture:
+    file: jesus.jpg
+    from: >-
+      A detail of Heinrich Hofmann's Christ and the Rich Young Ruler, 1889
+      (Riverside Church, New York), from the Wikimedia Commons scan
+    basis: public-domain
+    alt: >-
+      A painting of Jesus, head and shoulders, bearded, with long wavy dark hair
+      and a faint light behind his head, looking down and to the side.
+- id: babaji
+  name: Babaji
+  place: The snows of the Himalaya
+  offering: on the mountain
+  flower: rhododendron
+  picture:
+    file: babaji.jpg
+    from: Ananda's altar portrait, a finished version of the drawing in Autobiography of a Yogi, chapter 33
+    basis: permission
+    alt: >-
+      A drawing of Babaji as a young man, head and bare shoulders, with long
+      straight dark hair, facing us with his eyes lifted slightly upward.
+- id: lahiri-mahasaya
+  name: Lahiri Mahasaya
+  place: The Ganges at Benares
+  offering: on the river
+  flower: marigold
+  guru: babaji
+  picture:
+    file: lahiri-mahasaya.jpg
+    from: Ananda's altar portrait, from the photograph in Autobiography of a Yogi, chapter 35
+    basis: permission
+    alt: >-
+      Lahiri Mahasaya, head and bare shoulders, white-haired and mustached, a
+      sacred thread over one shoulder, looking out through half-open eyes.
+- id: sri-yukteswar
+  name: Sri Yukteswar
+  place: The Hooghly, by Serampore
+  offering: in the sky
+  flower: jasmine
+  guru: lahiri-mahasaya
+  picture:
+    file: sri-yukteswar.jpg
+    from: Ananda's altar portrait, from the photograph in Autobiography of a Yogi, chapter 12
+    basis: permission
+    alt: >-
+      Sri Yukteswar, head and shoulders, white-haired and white-bearded, in a
+      buttoned robe, looking past us with steady eyes.
+- id: yogananda
+  name: Yogananda
+  place: The Pacific at Encinitas
+  offering: on the sea
+  flower: rose
+  guru: sri-yukteswar
+  picture:
+    file: yogananda.jpg
+    from: Ananda's altar portrait, from the photograph at the front of Autobiography of a Yogi
+    basis: permission
+    alt: >-
+      Yogananda, head and shoulders, with long dark wavy hair and a pale robe,
+      looking directly at us.

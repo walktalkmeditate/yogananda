@@ -1,0 +1,262 @@
+import { type Afloat, dayNumber, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point } from "@yogananda/core";
+import { Group } from "three";
+import { air } from "./air.ts";
+import { AltarOfFive, LAMPS_AT } from "./altar-stone.ts";
+import { garlandOn, wornOn, wreathOn } from "./dress.ts";
+import { Festive } from "./festive.ts";
+import type { Burning } from "./fire.ts";
+import { Flames, type Wick } from "./flames.ts";
+import { Garland } from "./garland.ts";
+import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
+import { Alive } from "./life.ts";
+import { openStar, show, wokenEye } from "./lights-over.ts";
+import { PETALS } from "./loose.ts";
+import { Portrait } from "./portrait.ts";
+import type { Stand, Stepped } from "./stand.ts";
+import { marbleReady } from "./stone.ts";
+import { type Lying, Strewn } from "./strewn.ts";
+import { Tanpura } from "./tanpura.ts";
+import type { Telling } from "./telling.ts";
+import { onTop, put } from "./thing-places.ts";
+import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, Stick, type Thing } from "./things.ts";
+import { untilOver } from "./ties.ts";
+import { REACHES } from "./toran.ts";
+import { VESSELS } from "./vessels.ts";
+import { type Eye, seenAt, seenFrom } from "./window-camera.ts";
+
+const LETTER_AT = 0.062;
+const CENTER = ONE_ALTAR.indexOf("jesus");
+/** How far the light of each lamp on the altar carries. */
+const [LAMP_REACH, OFFERING_REACH] = [0.5, 0.95];
+const LAMP_POWER = 0.62;
+/** Where flowers lie beside each lamp: how far across from it, in widths of its picture, and how far before the pictures. */
+const LAID: [x: number, z: number][] = [[-0.33, 0.1], [-0.24, 0.128], [-0.42, 0.125], [0.27, 0.12], [0.36, 0.098], [-0.15, 0.108]];
+/** On a day that is kept, how far before the others small lamps stand, how large, and how many for each of a picture's widths between two. */
+const ROW = { before: 0.058, size: 0.4, many: 1.7 };
+/** The toran hangs this far before the great arch, and this far to each side of the carved eye, in widths of the middle picture. */
+const [TORAN_AT, EYE_FREE] = [0.035, 0.27];
+/** How much light is gone from a picture while the light is offered, and from one whose lamp isn't lit. */
+const [IN_ARATI, UNLIT] = [0.86, 0.4];
+/** At the innermost of a chant, how much light is gone from a picture, and how much of what the lamps throw on the stone. */
+const [PICTURE_WITHIN, STONE_WITHIN] = [0.26, 0.8];
+
+/** All five on one altar, and what lies before them. */
+export class StandOfFive implements Stand {
+  readonly group = new Group();
+  readonly hosts = true;
+  readonly petal: string;
+  private readonly stone: AltarOfFive;
+  private readonly festive: Festive | undefined;
+  /** Which of the pictures have a wreath today. */
+  private readonly wreathed: number[];
+  private readonly things: Record<string, Thing>;
+  private readonly letter = new Letter();
+  readonly todays = this.letter.group;
+  private readonly offering = new OfferingLamp();
+  private readonly stick = new Stick();
+  private readonly alive = new Alive();
+  private readonly flames = new Flames(ONE_ALTAR.length + 1);
+  private readonly woken = wokenEye();
+  private readonly star = openStar();
+  private readonly cups = Array.from({ length: OFFERED_AT_MOST }, () => VESSELS.cup().group);
+  private readonly portraits: Portrait[];
+  private readonly garlands: Garland[];
+  private readonly strewn: Strewn[];
+  shed?: (at: Point, pace: Point) => void;
+  private wicks: Omit<Wick, "lit">[] = [];
+  private between: number[] = [];
+  private window: Window = { wide: 1, high: 1 };
+  private eye: Eye = { x: 0, y: 0, far: 1.5 };
+  private wide = 1;
+  private floor = 0;
+
+  constructor(
+    private readonly section: HTMLElement,
+    occasion?: Occasion,
+  ) {
+    const worn = occasion && wornOn(occasion);
+    this.petal = PETALS[worn?.falls ?? "marigold"]!;
+    this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
+    const book = new Book();
+    book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
+    this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
+    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.stick.group, this.woken, this.star, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    const icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
+    this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
+    const today = dayNumber(new Date());
+    const wreaths = icons.map((icon) => wreathOn(icon.dataset["icon"]!, icon.dataset["flower"]!, occasion));
+    this.wreathed = wreaths.flatMap((flower, i) => (flower ? [i] : []));
+    this.festive = worn && new Festive(worn, wreaths.flatMap((flower) => flower ?? []), today);
+    if (this.festive) this.group.add(this.festive.group);
+    const flowers = icons.map((icon) => garlandOn(icon.dataset["icon"]!, icon.dataset["flower"]!, occasion));
+    this.garlands = icons.map((_, i) => new Garland(flowers[i]!, dayNumber(new Date()) * 31 + i, (at, pace) => this.shed?.(at, pace)));
+    this.group.add(...this.portraits.map(({ mesh }) => mesh), ...this.garlands.map(({ group }) => group));
+    this.strewn = icons.map((_, i) => new Strewn(flowers[i]!, dayNumber(new Date()) + i * 7, LAID.length));
+    this.group.add(...this.strewn.map(({ mesh }) => mesh));
+    this.woken.renderOrder = 6;
+    this.star.renderOrder = -3;
+  }
+
+  async ready(): Promise<void> {
+    await Promise.all([marbleReady(), this.stone.cloth.ready(), ...this.portraits.map((one) => one.ready())]);
+  }
+
+  private pane(part: Element | null): Pane | undefined {
+    const box = part?.getBoundingClientRect();
+    return box?.width ? paneOf(box, this.window) : undefined;
+  }
+
+  setOut(window: Window, eye: Eye): void {
+    this.window = window;
+    this.eye = eye;
+    this.wide = window.wide / window.high;
+    const panes = (what: string) => [...this.section.querySelectorAll(what)].flatMap((part) => this.pane(part) ?? []);
+    const [pictures, lamps] = [panes(".icon .picture"), panes(".icon .lamp")];
+    const front = this.pane(this.section.querySelector(".front"));
+    if (!front || pictures.length < ONE_ALTAR.length) return;
+    /* The flower may lie before one of the five, far above the ledge. */
+    const highestFoot = Math.max(...panes(".things > .thing:not(.flower)").map(({ bottom }) => bottom));
+    this.stone.setOut({ pictures, lamps, front, highestFoot, wide: this.wide }, eye);
+    const { ledgeTop } = this.stone;
+    pictures.forEach((pane, i) => {
+      this.portraits[i]!.stand(pane);
+      this.garlands[i]!.hang(pane, this.wide);
+    });
+
+    this.wicks = lamps.map((pane): Omit<Wick, "lit"> => {
+      const at = seenAt({ x: middle(pane), y: pane.bottom + tall(pane) * 0.24 }, LAMPS_AT, eye);
+      return { ...at, z: LAMPS_AT, size: tall(pane) * 0.72, reach: LAMP_REACH, power: LAMP_POWER };
+    });
+    lamps.forEach((lamp, i) => {
+      const [unit, bed] = [across(pictures[i]!), seenAt({ x: middle(lamp), y: lamp.bottom }, LAMPS_AT, eye)];
+      this.strewn[i]!.lay(LAID.map(([x, z]): Lying => ({ x: bed.x + x * unit, y: bed.y, z, size: unit * 0.078 })));
+    });
+    this.festive?.setOut({
+      wreathed: this.wreathed.map((i) => pictures[i]!),
+      lines: [-1, 1].map((side) => this.fromTheEye(side, pictures)),
+      at: TORAN_AT,
+      lamps: this.rowsOfLamps(lamps, across(pictures[CENTER]!)),
+      wide: this.wide,
+    });
+    for (const [name, thing] of Object.entries(this.things)) {
+      const pane = this.pane(this.section.querySelector(`[data-thing="${name}"]`));
+      thing.group.visible = pane !== undefined;
+      if (pane) put(thing, onTop(pane, ledgeTop, eye), eye);
+    }
+    const offering = this.pane(this.section.querySelector("[data-thing=offering]"));
+    if (offering) {
+      const at = onTop(offering, ledgeTop, eye);
+      put(this.offering, at, eye);
+      this.wicks.push({ x: at.x, y: at.y + at.scale * OfferingLamp.WICK, z: at.z, size: at.scale * 0.62, reach: OFFERING_REACH, power: 1.3 });
+    }
+    const letter = this.pane(this.section.querySelector("[data-thing=letter]"));
+    this.letter.group.visible = letter !== undefined;
+    if (letter) {
+      const icon = this.section.querySelector("[data-icon]:has([data-thing=letter])");
+      const lamp = this.pane(icon?.querySelector(".lamp") ?? null);
+      const at = seenAt({ x: middle(letter), y: (lamp ?? letter).bottom }, LETTER_AT, eye);
+      this.letter.group.position.set(at.x, at.y, LETTER_AT);
+      this.letter.group.scale.setScalar(across(letter));
+    }
+    const lowest = Math.min(...lamps.map(({ bottom }) => bottom));
+    this.between = lamps.filter(({ bottom }) => bottom - lowest < 0.002).map(middle).sort((a, b) => a - b);
+    this.floor = 0.5 - front.top;
+
+    const center = pictures[CENTER]!;
+    const unit = across(center);
+    this.woken.position.set(0, center.top + unit * 0.42, 0.02);
+    this.woken.scale.setScalar(unit * 0.155);
+    this.star.position.set(0, center.top + unit * 0.42, -0.06);
+    this.star.scale.setScalar(Math.max(...pictures.map(({ right }) => right)) * 0.8);
+  }
+
+  /** The great arch on one side, from beside the carved eye, which stays free, outward. */
+  private fromTheEye(side: number, pictures: Pane[]): Point[] {
+    const line = this.stone.overhead.filter(([x]) => x * side > across(pictures[CENTER]!) * EYE_FREE).sort(([a], [b]) => (a - b) * side);
+    return untilOver(line.map(([x, y]): Point => {
+      const at = seenFrom({ x, y, z: 0 }, this.eye);
+      return [at.x, at.y];
+    }), pictures, REACHES);
+  }
+
+  /** On each step, small lamps between the large ones. */
+  private rowsOfLamps(lamps: Pane[], unit: number): Lying[] {
+    return lamps.flatMap((lamp) => {
+      const next = lamps.filter((one) => Math.abs(one.bottom - lamp.bottom) < 0.002 && middle(one) > middle(lamp)).sort((a, b) => middle(a) - middle(b))[0];
+      if (!next) return [];
+      const many = Math.max(1, Math.round(((middle(next) - middle(lamp)) / unit) * ROW.many));
+      const size = tall(lamp) * 0.72 * ROW.size;
+      const { y } = seenAt({ x: 0, y: lamp.bottom }, LAMPS_AT, this.eye);
+      return Array.from({ length: many }, (_, i): Lying => ({ x: middle(lamp) + ((middle(next) - middle(lamp)) * (i + 1)) / (many + 1), y: y + size * 0.33, z: LAMPS_AT + ROW.before, size }));
+    });
+  }
+
+  /** Lamps this visitor has set stand on the step between the others. */
+  private offered(lamps: Afloat[]): Burning[] {
+    this.cups.forEach((cup, i) => (cup.visible = i < lamps.length));
+    const gaps = Math.max(1, this.between.length - 1);
+    const inEach = Math.ceil(OFFERED_AT_MOST / gaps);
+    return lamps.map(({ slot, age }, i): Burning => {
+      const gap = (slot + Math.floor(gaps / 2)) % gaps;
+      const [left = 0, right = 0] = this.between.slice(gap, gap + 2);
+      const size = (this.wicks[0]?.size ?? 0.1) * 0.42;
+      const x = left + ((right - left) * (Math.floor(slot / gaps) + 1)) / (inEach + 1);
+      const at = { x, y: this.stone.lampFloor + size * 0.33, z: LAMPS_AT + 0.03 };
+      const cup = this.cups[i]!;
+      cup.position.set(at.x, at.y, at.z);
+      cup.scale.setScalar(size);
+      return { ...at, size, lean: 0, height: 1, lit: Math.min(1, age / 1.6), seed: slot * 5 + 2 };
+    });
+  }
+
+  step(telling: Telling, passed: number): Stepped {
+    const { eye } = this;
+    this.stone.shrines.forEach((shrine, i) => (shrine.shine = (telling.lit[i] ?? 0) * Math.max(i === telling.speaks ? 1 : 0.42, telling.awake, telling.open)));
+    const living = (name: string, { group }: Thing) => {
+      const { x, y } = seenFrom(group.position, eye);
+      return this.alive.at(name, x + this.wide / 2, 0.5 - y, passed);
+    };
+    for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name), living(name, thing));
+    this.letter.be(telling.mood("letter"), living("letter", this.letter));
+    this.offering.be(telling.mood("offering"));
+    this.stick.be(telling.mood("incense"));
+    show(this.woken, telling.awake);
+    show(this.star, telling.open);
+
+    const hand = telling.held && { ...onWindow(telling.held, this.window), near: 1 };
+    this.portraits.forEach((portrait, i) => portrait.be({ dim: Math.max(IN_ARATI * telling.arati, PICTURE_WITHIN * telling.inward, UNLIT * (1 - Math.min(1, telling.lit[i] ?? 0)) * (1 - 0.6 * air.uDay.value)), hand }));
+    this.garlands.forEach((garland) => garland.step(eye, this.wide, passed));
+    this.stone.cloth.step(passed);
+
+    const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, power: wick.power * (1 - STONE_WITHIN * telling.inward), lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
+    const burning = this.flames.burn(wicks, wicks.map((wick) => seenFrom(wick, eye)), this.wide, passed);
+    const { incense } = telling;
+    let tip: Stepped["tip"];
+    this.stick.group.visible = incense !== undefined;
+    if (incense) {
+      const pane = paneOf({ left: incense.x - incense.whole / 2, right: incense.x + incense.whole / 2, top: incense.y - incense.whole, bottom: incense.y }, this.window);
+      const at = onTop(pane, this.stone.ledgeTop, eye);
+      put(this.stick, at, eye);
+      this.stick.stand(incense.height, incense.leans);
+      if (incense.burns) {
+        const up = (incense.whole * (incense.height + 0.06)) / this.window.high;
+        tip = { at: [incense.x / this.window.high + up * incense.leans, incense.y / this.window.high - up], z: at.z };
+      }
+      this.stick.burns = incense.burns;
+    }
+    const small = this.festive?.step(eye, this.wide, telling.lit[CENTER] ?? 0, passed, 1 - air.uCalm.value, this.shed) ?? [];
+    return { burning: [...burning, ...small, ...this.offered(telling.offered)], tip, floor: this.floor };
+  }
+
+  flame(i: number) {
+    return this.flames.all[i] ?? this.flames.all[CENTER]!;
+  }
+
+  flare(): void {
+    this.flames.flare();
+  }
+
+  discard(): void {
+    for (const portrait of this.portraits) portrait.discard();
+  }
+}

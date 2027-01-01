@@ -1,0 +1,54 @@
+# What is seen while chapter 3 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 7 }
+
+# Bareilly, and Father with a pass and two letters.
+- { from: b2.u1, place: country, hour: 7, over: 1 }
+- { from: b2.u2, hour: 9, over: 45 }
+- { from: b4.u1, seen: father1 }
+- { from: b6.u1, seen: nobody, place: dark }
+
+# Benares, in the afternoon. The swami is there as if he had waited.
+- { from: b6.u2, place: benares, hour: 15, over: 1 }
+- { from: b6.u4, seen: pranabananda }
+- { from: b8.u1, seen: nobody }
+- { from: b10.u1, hour: 15.8, over: 60 }
+
+# He sits motionless.
+- { from: b14.u1, seen: pranabananda }
+- { from: b14.u5, seen: nobody }
+- { from: b16.u1, hour: 16.4, over: 10 }
+
+# The same half hour at the bathing ghat. He has not left the room, and here he is, and vanishes in the crowd.
+- { from: b23.u2, hour: 16.8, over: 60 }
+- { from: b25.u2, seen: pranabananda, moonlight: 0.7, over: 5 }
+- { from: b28.u1, seen: nobody, moonlight: 0, over: 2 }
+
+- { from: b36.u1, seen: pranabananda }
+- { from: b38.u1, seen: nobody, hour: 17.4, over: 60 }
+- { from: b40.u1, seen: lahiri-mahasaya }
+- { from: b41.u1, seen: nobody }
+
+# Eight years of nights in meditation, and a veil that stays.
+- { from: b42.u2, hour: 25, over: 13 }
+- { from: b42.u6, inward: 0.9, light: 0.5, over: 7 }
+- { from: b42.u7, light: 0.2, over: 6 }
+- { from: b42.u8, hour: 43.4, over: 6 }
+
+# He begs his guru all night, and is heard.
+- { from: b42.u9, inward: 0, light: 0, over: 6 }
+- { from: b42.u10, hour: 51.5, over: 36 }
+- { from: b46.u1, seen: lahiri-mahasaya }
+- { from: b47.u1, seen: nobody }
+- { from: b47.u2, inward: 1, light: 1, over: 7 }
+- { from: b47.u4, hour: 65.4, over: 6 }
+
+# The room again, and the last of the day.
+- { from: b48.u1, inward: 0, light: 0, seen: pranabananda, over: 4 }
+- { from: b49.u1, seen: nobody, hour: 66.5, over: 95 }
+- { from: b57.u2, seen: pranabananda }
+- { from: b58.u3, seen: nobody }
+
+# They walk home as it grows dark, and the lamps are lit.
+- { from: b59.u1, hour: 67.5, over: 10 }
+- { from: b59.u2, hour: 69, over: 34 }

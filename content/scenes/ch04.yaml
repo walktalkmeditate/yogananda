@@ -1,0 +1,78 @@
+# What is seen while chapter 4 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 16 }
+
+# Calcutta, the evening before.
+- { from: b2.u1, place: street, hour: 16.6, over: 1 }
+- { from: b2.u3, hour: 19, over: 45 }
+- { from: b3.u3, inward: 0.6, hour: 20.5, over: 7 }
+
+# The morning comes with rain, and it gets less as they run about for clothes and shoes.
+- { from: b4.u1, inward: 0, hour: 31.5, clouds: 1, rain: 0.7, over: 8 }
+- { from: b4.u3, hour: 37, over: 110 }
+- { from: b7.u5, rain: 0.2, over: 25 }
+
+# The train through Bengal. Dusk at Burdwan, and one of the three is gone.
+- { from: b9.u2, place: village, hour: 39.2, clouds: 0.4, rain: 0, over: 6 }
+- { from: b10.u1, hour: 41, over: 65 }
+- { from: b13.u2, hour: 42.6, clouds: 0.2, over: 14 }
+- { from: b13.u6, hour: 44.5, over: 25 }
+
+# The station agent at Moghul Serai is only heard.
+- { from: b17.u4, place: dark, clouds: 0 }
+- { from: b31.u4, place: village, hour: 10, over: 1 }
+- { from: b32.u1, hour: 14.5, over: 36 }
+
+# Bareilly, a night on the train, and dawn at Hardwar with the mountains in the distance.
+- { from: b34.u2, place: country, hour: 17, over: 5 }
+- { from: b35.u1, hour: 25, over: 11 }
+- { from: b35.u3, hour: 30.2, over: 9 }
+- { from: b35.u5, hour: 32.5, over: 40 }
+
+# Held there for three days. One of them goes by with the officer's story of the sadhu under the tree.
+- { from: b38.u1, hour: 41.4, over: 150 }
+- { from: b45.u3, hour: 43.8, over: 40 }
+- { from: b49.u1, hour: 54.4, over: 12 }
+- { from: b53.u1, hour: 81, over: 10 }
+- { from: b54.u1, seen: ananta }
+- { from: b55.u1, seen: nobody }
+- { from: b55.u3, place: dark }
+
+# Benares. A prayer, and the sadhu at the gate who answers it.
+- { from: b56.u1, place: benares, hour: 9, over: 1 }
+- { from: b56.u2, hour: 12, over: 200 }
+- { from: b61.u2, inward: 0.85, over: 6 }
+- { from: b63.u1, inward: 0, over: 4 }
+
+# Homeward, and how Ananta found them out.
+- { from: b68.u3, place: village, hour: 15, over: 5 }
+- { from: b69.u2, hour: 19.4, over: 220 }
+- { from: b69.u3, seen: ananta }
+- { from: b71.u1, seen: nobody }
+
+# Home. Father has a plan, and the plan is Swami Kebalananda. He sits with the boy in the picture of the four.
+- { from: b79.u1, place: street, seen: father1 }
+- { from: b81.u1, seen: nobody, hour: 20.6, over: 90 }
+- { from: b82.u1, seen: friends }
+- { from: b82.u5, seen: nobody, inward: 0.8, over: 7 }
+- { from: b83.u2, inward: 0, over: 6 }
+
+# The nights at Lahiri Mahasaya's feet.
+- { from: b84.u1, place: benares }
+- { from: b84.u5, seen: lahiri-mahasaya }
+- { from: b85.u1, seen: nobody }
+- { from: b85.u4, inward: 0.9, light: 0.4, over: 8 }
+- { from: b86.u1, inward: 0, light: 0 }
+- { from: b86.u2, hour: 25, over: 150 }
+- { from: b91.u1, seen: lahiri-mahasaya }
+- { from: b92.u1, seen: nobody }
+
+# Ramu was born blind. It is dark for us too, until the master touches his forehead. Then the sun comes up, and there are colors.
+- { from: b94.u2, inward: 1, over: 9 }
+- { from: b95.u1, hour: 53.6, over: 10 }
+- { from: b103.u1, light: 0.6, over: 16 }
+- { from: b104.u1, inward: 0, light: 0, color: 1, hour: 54.6, over: 11 }
+- { from: b104.u3, hour: 55.6, over: 45 }
+- { from: b105.u1, color: 0, over: 22 }
+- { from: b106.u2, seen: lahiri-mahasaya }
+- { from: b107.u1, seen: nobody }

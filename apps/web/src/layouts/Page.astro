@@ -1,0 +1,111 @@
+---
+import "@fontsource-variable/eczar";
+import "../controls/controls.css";
+import { json } from "../line/spoken.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The picture shown when the page is shared, 1200 by 630, by its name in `pages/card`, and what it shows. */
+  card?: string;
+  pictured?: string;
+  /** What kind of thing it is where it is shared. */
+  kind?: "website" | "article" | "book";
+  /** What the page is about, for search engines, as schema.org says it. */
+  data?: Record<string, unknown>[];
+  /** Whether search engines should leave it out, because it is empty for whoever comes from one. */
+  isPrivate?: boolean;
+  /** Files that its scripts will ask for. */
+  needs?: string[];
+}
+const { title, description, card, pictured = title, kind = "website", data = [], isPrivate = false, needs = [] } = Astro.props;
+const picture = card && new URL(`/card/${card}.jpg`, Astro.site);
+const here = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#141413" />
+    <meta name="description" content={description} />
+    {isPrivate && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/icon/180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="canonical" href={here} />
+    <meta name="apple-mobile-web-app-title" content="Altar" />
+    <meta property="og:type" content={kind} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="yogananda.app" />
+    <meta property="og:url" content={here} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {
+      picture && (
+        <>
+          <meta property="og:image" content={picture} />
+          <meta property="og:image:type" content="image/jpeg" />
+          <meta property="og:image:alt" content={pictured} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    {data.length > 0 && <script is:inline type="application/ld+json" set:html={json({ "@context": "https://schema.org", "@graph": data })} />}
+    {needs.map((file) => <link rel="preload" as="fetch" crossorigin="anonymous" href={file} />)}
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<script>
+  /* Escape goes home from every page, unless it had something else to close or put down. The altars see to it themselves. */
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || document.querySelector("dialog[open], [data-place]")) return;
+    /* Whatever hears of the key after this may still have a use for it. */
+    setTimeout(() => event.defaultPrevented || (event.target as Element).closest("input, textarea, select") || location.assign("/"));
+  });
+
+  /* Visits are counted once everything else is here, so that no altar ever waits for it. What comes after the # says which sentence somebody opened, and that is nobody's business. */
+  addEventListener("load", () => {
+    const umami = document.createElement("script");
+    /* A copy of its tracker, because a script from elsewhere could read whatever a visitor keeps here. */
+    umami.src = "/umami.js";
+    Object.assign(umami.dataset, { hostUrl: "https://analytics.walktalkmeditate.org", websiteId: "4c73eff2-946b-4a2f-990b-6b70704b568a", domains: "yogananda.app", excludeSearch: "true", excludeHash: "true" });
+    document.head.append(umami);
+  });
+</script>
+
+<style is:global>
+  :root {
+    --black: #141413;
+    --stone-ink: #e4e1da;
+    --stone-ink-quiet: #a9a69f;
+    --flame: #f2a24a;
+    /* Keeps words readable over a bright sky. */
+    --over-scene: 0 1px 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.65);
+    color-scheme: dark;
+    background: var(--black);
+    color: var(--stone-ink);
+    font-family: "Eczar Variable", Georgia, serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 2px solid var(--flame);
+    outline-offset: 4px;
+  }
+</style>

@@ -1,0 +1,95 @@
+# Chapter 14, An Experience in Cosmic Consciousness.
+# The runaway is given supper instead of a scolding, and then what he ran away to look for. The vision is the quietest
+# thing in the book: told in awe, never proclaimed, with room between its lines. The poem is said to nobody, very evenly.
+# Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 0: { note: "ashamed", after: breath } }
+2: { 0: { note: "simple, warm" }, 1: { note: "with love" } }
+3: { note: "ashamed" }
+4: { note: "with great compassion", 0: { after: breath }, 3: { after: beat } }
+5: { note: "grateful", 0: { after: breath } }
+6: { note: "with love", 0: { after: breath }, 1: { after: beat } }
+
+7: { break: true, note: "rueful" }
+8: { 0: { note: "calling, from far away" } }
+9: { note: "stubborn", 0: { after: breath } }
+11: { note: "stubborn" }
+12: { 0: { note: "firm, dry", after: breath }, 1: { note: "firm", after: breath } }
+13: { note: "meek" }
+14: { 0: { note: "with great compassion", after: beat }, 1: { note: "with love" }, 2: { note: "with love" }, 3: { note: "with great compassion", after: held } }
+15: { 0: { note: "even" }, 1: { note: "peaceful", after: held } }
+
+# The vision.
+16: { break: true, note: "in awe, very even", 0: { after: beat }, 1: { after: breath }, 2: { after: beat }, 3: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+17: { note: "in awe, very even", 0: { after: breath }, 1: { after: breath } }
+18: { note: "in awe, very even", 0: { after: breath }, 1: { after: beat } }
+19: { note: "blissful, very even", 0: { after: beat }, 1: { after: beat }, 2: { after: breath }, 3: { after: beat }, 4: { after: breath }, 5: { after: beat } }
+20: { note: "in awe, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+21: { note: "blissful, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { note: "reverent", after: held } }
+22: { break: true, 0: { note: "even", after: beat }, 1: { note: "sorrowful, quiet" }, 2: { note: "sorrowful, quiet" }, 3: { note: "sorrowful, quiet", after: beat } }
+23: { note: "reverent", 0: { after: breath } }
+24: { note: "calm, kindly", 0: { after: breath }, 1: { after: breath }, 2: { note: "simple, warm", after: beat } }
+25: { note: "peaceful", 0: { after: breath }, 1: { after: beat }, 3: { after: beat } }
+26: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath }, 3: { after: breath } }
+
+# What it left behind.
+27: { break: true, note: "peaceful", 0: { after: breath }, 2: { after: breath }, 4: { after: beat } }
+28: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath }, 5: { after: beat } }
+
+# The poem, "Samadhi." Each sentence of it is one breath, so most lines run on.
+29: { break: true, note: "reverent", 0: { after: beat } }
+30:
+  break: true
+  note: "peaceful, very even"
+  3: { after: breath }
+  5: { after: breath }
+  7: { after: breath }
+  8: { runs_on: true }
+  9: { after: breath }
+  11: { after: breath }
+  15: { after: beat }
+  18: { after: beat }
+  28: { after: beat }
+  29: { after: breath }
+  32: { after: beat }
+  33: { note: "blissful, very even" }
+  34: { note: "blissful, very even", after: beat }
+  35: { note: "blissful, very even", after: breath }
+  36: { note: "blissful, very even", after: beat }
+  39: { runs_on: true }
+  43: { after: breath }
+  44: { after: breath }
+  45: { after: breath }
+  46: { after: breath }
+  47: { runs_on: true }
+  48: { after: beat }
+  50: { after: breath }
+  51: { after: breath }
+  55: { runs_on: true }
+  56: { after: beat }
+  57: { note: "blissful, very even", after: beat }
+  58: { after: breath }
+  59: { after: breath }
+  60: { after: breath }
+  61: { after: beat }
+  63: { after: breath }
+  64: { after: beat }
+  65: { note: "with quiet joy" }
+  66: { note: "with quiet joy", after: beat }
+
+# "When shall I find God?"
+31: { break: true, 1: { after: breath } }
+32: { note: "earnest", 0: { after: breath } }
+33: { 0: { note: "simple, certain", after: held } }
+34: { note: "doubtful" }
+35: { 0: { note: "smiling" }, 1: { note: "dryly amused" }, 2: { note: "gentle, teaching", after: breath }, 3: { note: "gentle, teaching", after: breath }, 4: { note: "gentle, teaching", after: beat } }
+36: { note: "gentle, teaching", 0: { note: "certain", after: beat }, 1: { after: breath } }
+37: { note: "gentle, teaching", 2: { after: beat } }
+38: { note: "gentle, teaching", 1: { after: breath }, 3: { note: "with quiet joy", after: beat } }
+39: { note: "humble" }
+40: { note: "tender", 0: { after: beat }, 1: { note: "gentle, teaching" }, 2: { note: "gentle, teaching" }, 3: { note: "gentle, teaching", after: breath } }
+41: { note: "grateful" }
+42: { note: "gentle, teaching", 0: { after: breath }, 1: { note: "certain", after: beat } }

@@ -1,0 +1,42 @@
+---
+import Icon from "../icons/Icon.astro";
+
+interface Props {
+  /** The page this is on. It isn't linked to itself. */
+  here?: "book" | "year" | "saved" | "mala" | "map";
+  /** Whether to link back to the altars. */
+  altar?: boolean;
+}
+const { here, altar = false } = Astro.props;
+/* The map fills the window, and belongs to the book. */
+const isMap = here === "map";
+---
+
+<nav class="ways" aria-label="The site">
+  {altar && <a class="glyph below from-left" href="/" aria-label="The altar"><Icon name="altar" /></a>}
+  {here !== "book" && <a class="glyph below from-left" href="/book/" aria-label="The book"><Icon name="book" /></a>}
+  {!isMap && here !== "year" && <a class="glyph below from-left" href="/year/" aria-label="The year"><Icon name="year" /></a>}
+  {!isMap && here !== "saved" && <a class="glyph below from-left" href="/saved/" aria-label="Saved"><Icon name="save" /></a>}
+  {!isMap && here !== "mala" && <a class="glyph below from-left" href="/mala/" aria-label="The mala"><Icon name="mala" /></a>}
+</nav>
+
+<script>
+  import "../icons/names.ts";
+</script>
+
+<style>
+  .ways {
+    position: absolute;
+    z-index: 2;
+    top: max(0.4rem, env(safe-area-inset-top));
+    left: max(clamp(0.5rem, 1.8vw, 1.5rem), env(safe-area-inset-left));
+    display: flex;
+    gap: 0.25rem;
+  }
+  .ways :global(svg) {
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.75));
+  }
+  :global([data-page="light"]) .ways :global(svg) {
+    filter: none;
+  }
+</style>

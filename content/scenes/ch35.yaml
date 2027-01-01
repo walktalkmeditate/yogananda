@@ -1,0 +1,81 @@
+# What is seen while chapter 35 is read. README.md says how scenes are written, and what each thing means.
+
+# Jesus and John.
+- { from: b1.u1, place: dark, hour: 5.4 }
+- { from: b1.u2, seen: jesus }
+- { from: b2.u1, seen: nobody, place: galilee }
+- { from: b2.u2, hour: 7.6, over: 120 }
+- { from: b4.u8, hour: 10.5, over: 60 }
+- { from: b6.u1, seen: jesus }
+- { from: b6.u2, inward: 1, over: 7 }
+- { from: b6.u3, seen: nobody, place: dark }
+
+# Another master and disciple.
+- { from: b7.u1, place: himalaya, inward: 0, hour: 15, over: 1 }
+- { from: b7.u2, hour: 19, over: 50 }
+- { from: b7.u5, seen: babaji }
+
+# A remote corner of Benares, and the day begins.
+- { from: b8.u1, seen: nobody, place: benares, hour: 29.6, over: 2 }
+- { from: b8.u2, seen: lahiri-mahasaya, hour: 32, over: 60 }
+- { from: b9.u1, seen: nobody }
+- { from: b12.u2, inward: 0.9, over: 4 }
+- { from: b12.u3, inward: 0, over: 3 }
+
+# Months later the wife comes, and knows him.
+- { from: b16.u1, hour: 57, over: 11 }
+- { from: b17.u1, seen: lahiri-mahasaya, moonlight: 1, over: 5 }
+- { from: b18.u1, seen: nobody, moonlight: 0 }
+- { from: b18.u2, hour: 62, over: 160 }
+
+# What he told his disciples.
+- { from: b22.u1, seen: lahiri-mahasaya }
+- { from: b22.u3, seen: nobody }
+- { from: b22.u5, inward: 0.9, over: 9 }
+- { from: b23.u1, inward: 0, over: 7 }
+- { from: b23.u2, hour: 65.4, over: 130 }
+- { from: b26.u2, seen: lahiri-mahasaya }
+- { from: b27.u1, seen: nobody }
+
+# He gasps, and there is only water. The next morning they read of the ship.
+- { from: b28.u1, place: sea, hour: 66, over: 1 }
+- { from: b29.u1, hour: 78, over: 11 }
+- { from: b30.u2, seen: lahiri-mahasaya }
+- { from: b31.u1, seen: nobody, place: dark }
+- { from: b33.u1, seen: sri-yukteswar }
+
+# The postman of Benares, too full of joy to deliver his letters.
+- { from: b34.u1, seen: nobody, place: benares, hour: 80, over: 1 }
+- { from: b37.u1, seen: lahiri-mahasaya }
+- { from: b38.u1, seen: nobody }
+- { from: b38.u4, color: 1, over: 8 }
+- { from: b41.u1, color: 0, over: 14 }
+- { from: b42.u1, hour: 84, over: 100 }
+- { from: b45.u1, seen: lahiri-mahasaya }
+- { from: b46.u1, seen: nobody, hour: 89, over: 48 }
+
+# He sits in silence, and goes within.
+- { from: b47.u3, seen: lahiri }
+- { from: b48.u1, inward: 1, light: 0.85, over: 14 }
+- { from: b48.u2, seen: nobody, place: dark, light: 0, hour: 105, over: 11 }
+
+# The Arya Mission in Calcutta, and a letter in his hand.
+- { from: b49.u1, place: street, inward: 0, light: 0, over: 5 }
+- { from: b49.u2, hour: 108, over: 120 }
+- { from: b51.u1, seen: lmwriting }
+- { from: b52.u1, seen: nobody }
+- { from: b53.u1, place: dark }
+
+# Nature, and what lies behind it.
+- { from: b55.u1, place: country, hour: 111, over: 1 }
+- { from: b55.u2, hour: 113.8, over: 150 }
+- { from: b57.u1, hour: 115.2, over: 40 }
+
+# Night over Benares, and a new day.
+- { from: b58.u1, place: benares, hour: 116, over: 2 }
+- { from: b58.u2, seen: lahiri-mahasaya }
+- { from: b59.u1, seen: nobody, hour: 121, over: 44 }
+- { from: b60.u2, hour: 124.8, over: 34 }
+- { from: b61.u1, hour: 127, over: 36 }
+- { from: b61.u2, seen: lahiri-mahasaya }
+- { from: b62.u1, seen: nobody }

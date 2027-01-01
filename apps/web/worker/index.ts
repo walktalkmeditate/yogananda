@@ -1,0 +1,36 @@
+import { answerOffering, ringAgain } from "./offerings";
+import { pieced } from "./pieces";
+import { ranged } from "./ranged";
+import type { Env } from "./types";
+
+/** Answers what no file can: a part of a recording, and what readers offer. Every page is a file, which Cloudflare sends without asking here. */
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    try {
+      return await handle(request, env, ctx);
+    } catch (err) {
+      console.error("yogananda worker error", {
+        url: request.url,
+        message: err instanceof Error ? err.message : String(err),
+        stack: err instanceof Error ? err.stack : undefined,
+      });
+      return new Response("Internal error", {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+  },
+  async scheduled(_event, env): Promise<void> {
+    await ringAgain(env);
+  },
+} satisfies ExportedHandler<Env>;
+
+async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const offering = await answerOffering(request, env, ctx);
+  if (offering) return offering;
+
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/voice/")) return env.ASSETS.fetch(request);
+  const long = await pieced(request, (path) => env.ASSETS.fetch(new URL(path, url)));
+  return long ?? ranged(request, await env.ASSETS.fetch(request));
+}

@@ -1,0 +1,78 @@
+# Chapter 6, The Tiger Swami.
+# A huge man tells how he fought a tiger. The fight itself is read low and even: the slower it goes, the closer it feels.
+# Never louder. What matters is what comes after it, when he has won and feels nothing. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "boyish, hopeful" }
+2: { note: "fond, amused" }
+3: { note: "amused" }
+4: { 3: { note: "dryly amused", after: breath } }
+5: { note: "in awe, amused", 3: { after: breath }, 6: { after: breath } }
+7: { note: "in awe" }
+8: { 0: { note: "easy, unconcerned" }, 1: { note: "easy, unconcerned" }, 3: { note: "easy, unconcerned", after: beat } }
+9: { note: "earnest, amused" }
+10: { note: "easy, unconcerned" }
+11: { 0: { after: breath }, 2: { note: "dryly amused" } }
+12: { note: "level, certain" }
+13: { note: "level, certain", 3: { after: breath } }
+15: { note: "level, teaching", 0: { after: breath }, 2: { after: breath } }
+17: { note: "level", 1: { after: beat } }
+19: { note: "level, certain" }
+20: { 0: { note: "boyish, hopeful" }, 1: { note: "dryly amused", after: breath } }
+21: { 0: { note: "smiling", after: breath }, 2: { note: "gentle, teaching" }, 3: { note: "gentle, teaching" }, 4: { note: "gentle, teaching", after: beat } }
+
+# What he was.
+23: { break: true, 1: { after: breath }, 3: { after: breath } }
+24: { note: "remembering, a little ashamed" }
+26: { note: "grave, fatherly", 1: { after: breath } }
+27: { note: "proud, impatient" }
+28: { note: "grave, fatherly", 2: { after: breath } }
+29: { note: "proud, impatient" }
+30: { note: "proud, impatient" }
+31: { note: "proud, impatient", 2: { after: beat } }
+34: { note: "grave, fatherly" }
+35: { note: "calm, foretelling", 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+36: { note: "remembering, a little ashamed" }
+37: { 1: { after: beat } }
+
+# Cooch Behar.
+38: { break: true }
+39: { note: "close, gossiping" }
+40: { note: "close, gossiping" }
+41: { note: "close, gossiping" }
+42: { note: "dryly amused" }
+45: { note: "formal, courteous" }
+47: { note: "bewildered" }
+48: { 0: { note: "dryly amused" } }
+49: { note: "smooth, cold" }
+50: { note: "simple", 0: { after: breath } }
+51: { 0: { note: "smooth, cold" }, 1: { note: "smooth, cold" }, 2: { note: "smooth, cold" } }
+52: { 0: { after: breath } }
+53: { note: "smooth, cold", 0: { after: breath }, 3: { after: beat } }
+55: { note: "smooth, cold" }
+56: { note: "wry" }
+57: { note: "wry", 0: { after: breath } }
+58: { 4: { after: breath } }
+59: { note: "mock-solemn" }
+60: { 3: { after: breath }, 5: { note: "wry", after: breath } }
+
+# The cage.
+63: { break: true, note: "low, even", 2: { after: breath }, 3: { after: breath }, 5: { after: beat } }
+64: { note: "low, even", 0: { after: breath }, 1: { after: breath }, 3: { after: beat } }
+65: { note: "low, even" }
+66: { note: "low, even", 5: { after: breath } }
+67: { note: "low, even", 4: { after: breath }, 5: { after: beat } }
+68: { 0: { note: "amused" } }
+70: { note: "low, even", 2: { after: breath }, 5: { after: beat } }
+71: { note: "low, even", 1: { after: breath }, 3: { after: breath }, 6: { after: beat } }
+72: { 3: { note: "wry" } }
+73: { note: "emptied, quiet", 3: { after: breath }, 4: { after: breath }, 5: { after: held } }
+
+# The other tigers.
+74: { break: true, note: "quiet" }
+75: { 0: { note: "humbled" }, 2: { note: "longing", after: breath }, 3: { after: beat } }
+76: { note: "calm, kindly", 0: { after: breath }, 2: { after: breath }, 3: { after: held } }
+77: { note: "grateful", 1: { after: breath } }
+78: { note: "fond, amused" }

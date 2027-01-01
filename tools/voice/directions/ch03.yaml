@@ -1,0 +1,68 @@
+# Chapter 3, The Saint with Two Bodies.
+# A boy's mystery story: he is baffled, a grown man is baffled, and the swami enjoys it. Light until the swami speaks
+# of his own guru. Then it goes still. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "boyish, hopeful", 0: { after: breath } }
+2: { note: "fond" }
+4: { note: "even" }
+5: { note: "twinkling", 0: { after: beat } }
+
+# The swami's room.
+6: { break: true, note: "warm", 4: { after: breath } }
+7: { 0: { note: "delighted, childlike", after: breath } }
+8: { note: "polite" }
+9: { 1: { note: "delighted, childlike", after: breath }, 3: { note: "astonished" } }
+10: { 0: { note: "easy, unconcerned" }, 1: { note: "astonished" } }
+11: { note: "amused", 2: { after: breath } }
+12: { 1: { note: "puzzled, sincere" }, 2: { note: "puzzled, sincere", after: breath } }
+13: { 1: { note: "peaceful", after: breath }, 2: { note: "peaceful" }, 3: { note: "peaceful" }, 4: { note: "peaceful", after: beat } }
+14: { note: "uneasy", 0: { after: breath } }
+15: { 0: { note: "soothing" }, 1: { note: "soothing", after: breath }, 2: { note: "dryly amused" } }
+16: { 0: { after: beat } }
+17: { 1: { note: "easy, unconcerned", after: breath } }
+18: { note: "astonished" }
+
+# Two men on the stairs.
+19: { break: true }
+20: { 0: { note: "breathless" } }
+21: { note: "friendly" }
+22: { 0: { note: "baffled" } }
+23: { note: "baffled" }
+24: { 1: { note: "friendly" }, 3: { note: "wondering" } }
+25: { 0: { note: "mild" } }
+27: { 0: { note: "mild" }, 2: { note: "mild" }, 3: { note: "mild", after: breath } }
+28: { note: "wondering" }
+30: { note: "matter-of-fact" }
+31: { note: "bewildered", 1: { after: breath } }
+32: { 0: { note: "ruffled" }, 2: { note: "ruffled" }, 3: { note: "ruffled" } }
+33: { 0: { note: "bewildered" }, 1: { after: breath } }
+34: { 1: { note: "astonished" }, 2: { note: "astonished" }, 3: { note: "astonished" }, 4: { after: breath } }
+35: { note: "in wonder, close" }
+36: { 0: { after: beat } }
+37: { note: "mild", 1: { note: "certain", after: breath }, 2: { note: "certain" }, 3: { note: "certain" } }
+38: { note: "reflective", 2: { after: breath } }
+
+# His guru.
+39: { break: true }
+40: { note: "reverent", 0: { after: breath }, 1: { after: held } }
+41: { note: "wondering", 0: { after: breath } }
+42: { note: "remembering", 4: { after: breath }, 6: { note: "longing", after: beat } }
+43: { note: "pleading", 0: { after: beat } }
+44: { note: "calm", 1: { after: breath } }
+45: { note: "pleading", 1: { after: beat } }
+46: { 0: { note: "reverent" }, 1: { note: "kindly" }, 2: { note: "kindly", after: held } }
+47: { note: "with quiet joy", 1: { after: beat }, 3: { after: beat } }
+48: { note: "peaceful", 1: { after: breath } }
+50: { note: "blissful, apologetic", 2: { after: breath } }
+51: { note: "matter-of-fact" }
+52: { note: "puzzled, sincere" }
+53: { note: "matter-of-fact", 0: { after: breath } }
+55: { note: "innocent, amused" }
+56: { 1: { note: "reverent" }, 2: { note: "reverent", after: beat } }
+57: { note: "reverent", 1: { after: breath } }
+58: { 0: { note: "with certainty" }, 1: { note: "with certainty", after: held } }
+59: { break: true, 0: { note: "quiet" } }
+60: { note: "smiling", 2: { after: breath }, 3: { note: "rueful, smiling", after: beat } }

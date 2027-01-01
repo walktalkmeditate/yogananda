@@ -1,0 +1,120 @@
+/* A button or a link that is only an icon. Its name is its aria-label, and shows beside it when it is pointed at. */
+.glyph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.glyph[hidden] {
+  display: none;
+}
+.glyph svg {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+:is(.glyph, .deed) svg {
+  grid-area: 1 / 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+  transition:
+    stroke 0.3s,
+    scale 0.2s;
+}
+.deed svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+:is(.glyph, .deed) .fire {
+  fill: var(--flame);
+  stroke: none;
+}
+/* The light of the lamp falls on whatever is pointed at. */
+.glyph::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(242 162 74 / 0.3), transparent);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.glyph::after {
+  content: attr(aria-label);
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.15rem);
+  left: 50%;
+  padding: 0.3rem 0.7rem 0.2rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: #e4e1da;
+  text-shadow: none;
+  white-space: nowrap;
+  background: #1d1c1a;
+  border-radius: 0.4rem;
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+.glyph.below::after {
+  top: calc(100% + 0.15rem);
+  bottom: auto;
+}
+.glyph.from-left::after {
+  left: 0;
+  translate: 0 0;
+}
+.glyph.from-right::after {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+.glyph:is([data-named], :focus-visible)::before,
+.glyph:is([data-named], :focus-visible)::after {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .glyph:hover::before,
+  .glyph:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+  .glyph:hover::after {
+    transition-delay: 0.35s;
+  }
+}
+/* What is saved, or speaking, is lit. */
+.glyph[aria-pressed="true"] svg {
+  fill: var(--flame);
+  stroke: var(--flame);
+}
+.glyph:is([data-speaking], [data-noted]) {
+  color: var(--flame);
+}
+.glyph[data-inside] .icon-place,
+.glyph:not([data-inside]) .icon-book:not(:only-child),
+:is(.glyph, .deed)[data-speaking] .icon-hear,
+:is(.glyph, .deed):not([data-speaking]) .icon-stop {
+  display: none;
+}

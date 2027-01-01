@@ -1,0 +1,43 @@
+name = "yogananda"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "yogananda.app/*", zone_name = "yogananda.app" },
+]
+
+# Pages are served as files, and an address that isn't there gets 404.html. Recordings go through the
+# worker, which can send a part of a file, as Safari asks, and so does what readers offer.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/voice/*", "/api/*"]
+
+# Errors are kept for a few days. Requests are not: Cloudflare would keep each visitor's address with them.
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+  [observability.logs]
+  invocation_logs = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yogananda-db"
+database_id = "a43fb961-e495-42cb-a276-26d7e01e74fd"
+migrations_dir = "migrations"
+
+# What readers offer about a sentence. The site takes none until these secrets are set:
+# TURNSTILE_SITEKEY, TURNSTILE_SECRET, TELEGRAM_TOKEN, TELEGRAM_SECRET and TELEGRAM_AUTHOR.
+[[ratelimits]]
+name = "OFFERINGS"
+namespace_id = "8108"
+
+  [ratelimits.simple]
+  limit = 4
+  period = 60
+
+# Once a day the author is told of any offering that Telegram couldn't be reached for.
+[triggers]
+crons = ["0 13 * * *"]

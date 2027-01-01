@@ -1,0 +1,63 @@
+# Chapter 45, The Bengali "Joy-Permeated" Mother.
+# Half child, half somewhere else. She is told with delight and without explaining her, and "I was the same" is said the
+# same way every time, simply, with a rest after it. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "earnest" }
+2: { note: "warm" }
+3: { note: "in wonder" }
+4: { note: "warm" }
+5: { note: "warm" }
+6: { 0: { note: "with quiet joy", after: beat }, 1: { note: "smiling" }, 2: { note: "smiling" }, 3: { note: "smiling" } }
+7: { note: "reverent" }
+8: { note: "humble" }
+9: { note: "tender", 0: { after: breath } }
+10: { note: "peaceful", 1: { after: breath }, 2: { after: beat }, 3: { after: beat } }
+11: { note: "reverent", 4: { note: "tender", after: beat } }
+12: { note: "even" }
+13: { note: "tender", 0: { note: "even" }, 1: { note: "even" }, 2: { note: "even" }, 3: { note: "even" } }
+14: { note: "reverent" }
+15: { note: "peaceful" }
+16: { note: "simple" }
+18: { note: "simple" }
+19: { note: "warm" }
+20: { note: "simple", 0: { after: breath } }
+22: { note: "firm" }
+23: { note: "smiling" }
+24: { note: "warm" }
+25: { note: "simple", 0: { after: beat } }
+
+# At Ranchi.
+26: { break: true, note: "warm" }
+27: { note: "with quiet joy", 4: { note: "peaceful", after: beat } }
+28: { note: "tender" }
+29: { note: "warm" }
+30: { note: "simple" }
+31: { note: "smiling" }
+32:
+  note: "simple, peaceful"
+  0: { after: beat }
+  2: { after: beat }
+  3: { after: beat }
+  4: { after: beat }
+  5: { after: beat }
+  6: { after: beat }
+  7: { after: beat }
+33: { note: "low, even" }
+34: { note: "humble, with deep feeling held back", 1: { after: breath }, 2: { after: beat } }
+35: { note: "simple, peaceful", 0: { after: beat }, 1: { after: beat }, 2: { after: held } }
+36: { note: "in awe, very even", 1: { after: breath }, 4: { after: beat }, 5: { note: "smiling" } }
+37: { note: "warm" }
+38: { note: "simple", 0: { after: breath }, 1: { after: beat } }
+39: { note: "smiling" }
+40: { note: "tender", 1: { after: beat } }
+
+# The first commandment.
+41: { break: true, note: "reverent", 0: { after: held } }
+42: { note: "gentle, teaching", 5: { after: beat } }
+43: { break: true, note: "peaceful" }
+44: { note: "simple" }
+45: { note: "reverent", 0: { after: beat } }
+46: { note: "simple, peaceful, far away", 0: { after: held } }

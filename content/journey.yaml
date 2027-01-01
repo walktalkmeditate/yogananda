@@ -1,0 +1,87 @@
+# Where the book happens. The names are spelled as the book spells them, `at` is latitude and longitude, and `says` is a
+# sentence of the book about the place.
+places:
+  - { id: gorakhpur, name: Gorakhpur, at: [26.76, 83.37], says: aoay.1946.ch01.b7.u1 }
+  - { id: lahore, name: Lahore, at: [31.55, 74.34], says: aoay.1946.ch01.b74.u2 }
+  - { id: bareilly, name: Bareilly, at: [28.35, 79.42], says: aoay.1946.ch02.b5.u1 }
+  - { id: benares, name: Benares, at: [25.31, 83.01], says: aoay.1946.ch10.b82.u3 }
+  - { id: hardwar, name: Hardwar, at: [29.95, 78.16], says: aoay.1946.ch04.b35.u3 }
+  - { id: calcutta, name: Calcutta, at: [22.57, 88.36], says: aoay.1946.ch09.b49.u5 }
+  - { id: cooch-behar, name: Cooch Behar, at: [26.32, 89.45], says: aoay.1946.ch06.b38.u1 }
+  - { id: dakshineswar, name: Dakshineswar, at: [22.66, 88.36], says: aoay.1946.ch22.b21.u2 }
+  - { id: serampore, name: Serampore, at: [22.75, 88.34], says: aoay.1946.ch36.b2.u1 }
+  - { id: agra, name: Agra, at: [27.18, 78.02], says: aoay.1946.ch11.b85.u1 }
+  - { id: brindaban, name: Brindaban, at: [27.58, 77.70], says: aoay.1946.ch11.b35.u2 }
+  - { id: tarakeswar, name: Tarakeswar, at: [22.89, 88.02], says: aoay.1946.ch13.b12.u1 }
+  - { id: puri, name: Puri, at: [19.80, 85.83], says: aoay.1946.ch15.b4.u1 }
+  - { id: simla, name: Simla, at: [31.10, 77.17], says: aoay.1946.ch21.b2.u2 }
+  - { id: srinagar, name: Srinagar, at: [34.09, 74.80], says: aoay.1946.ch21.b30.u2 }
+  # "The Science of Kriya Yoga" happens in no place.
+  - { id: within, name: Within, says: aoay.1946.ch26.b1.u3 }
+  - { id: ranchi, name: Ranchi, at: [23.35, 85.33], says: aoay.1946.ch27.b30.u1 }
+  - { id: santiniketan, name: Santiniketan, at: [23.68, 87.68], says: aoay.1946.ch29.b18.u1 }
+  - { id: ghurni, name: Ghurni, at: [23.41, 88.51], says: aoay.1946.ch32.b47.u2 }
+  - { id: badrinarayan, name: Badrinarayan, at: [30.74, 79.49], says: aoay.1946.ch33.b1.u1 }
+  - { id: ranikhet, name: Ranikhet, at: [29.64, 79.43], says: aoay.1946.ch34.b6.u4 }
+  - { id: allahabad, name: Allahabad, at: [25.44, 81.85], says: aoay.1946.ch36.b3.u4 }
+  - { id: boston, name: Boston, at: [42.36, -71.06], says: aoay.1946.ch37.b56.u1 }
+  - { id: santa-rosa, name: Santa Rosa, at: [38.44, -122.71], says: aoay.1946.ch38.b1.u2 }
+  - { id: konnersreuth, name: Konnersreuth, at: [50.00, 12.23], says: aoay.1946.ch39.b17.u2 }
+  - { id: bombay, name: Bombay, at: [18.94, 72.83], says: aoay.1946.ch43.b1.u2 }
+  - { id: mysore, name: Mysore, at: [12.30, 76.65], says: aoay.1946.ch41.b2.u2 }
+  - { id: wardha, name: Wardha, at: [20.75, 78.60], says: aoay.1946.ch44.b22.u4 }
+  - { id: biur, name: Biur, at: [23.19, 87.59], says: aoay.1946.ch46.b10.u4 }
+  - { id: london, name: London, at: [51.51, -0.13], says: aoay.1946.ch47.b6.u1 }
+  - { id: encinitas, name: Encinitas, at: [33.04, -117.29], says: aoay.1946.ch48.b2.u1 }
+
+# The way the book goes: for each chapter, the places where something in it truly happens, in its own order. A town that is
+# only mentioned isn't among them. The thread of light on the map follows this.
+way:
+  1: [gorakhpur, lahore]
+  2: [lahore, bareilly]
+  3: [benares]
+  4: [calcutta, hardwar, benares, calcutta]
+  5: [calcutta]
+  6: [calcutta, cooch-behar]
+  7: [calcutta]
+  8: [calcutta]
+  9: [calcutta, dakshineswar]
+  10: [benares, serampore]
+  11: [agra, brindaban]
+  12: [serampore]
+  13: [tarakeswar]
+  14: [serampore]
+  15: [puri]
+  16: [serampore]
+  17: [serampore]
+  18: [serampore]
+  19: [serampore]
+  20: [serampore]
+  21: [simla, srinagar]
+  22: [dakshineswar]
+  23: [serampore]
+  24: [serampore]
+  25: [gorakhpur, calcutta]
+  26: [within]
+  27: [ranchi]
+  28: [ranchi, calcutta]
+  29: [santiniketan]
+  30: [calcutta]
+  31: [benares]
+  32: [benares, ghurni, benares]
+  33: [badrinarayan]
+  34: [ranikhet]
+  35: [benares]
+  36: [serampore, allahabad, benares]
+  37: [ranchi, calcutta, boston]
+  38: [santa-rosa]
+  39: [konnersreuth]
+  40: [bombay, serampore, ranchi]
+  41: [mysore]
+  42: [serampore, allahabad, agra, brindaban, puri]
+  43: [bombay]
+  44: [wardha]
+  45: [calcutta, ranchi]
+  46: [biur]
+  47: [london]
+  48: [encinitas]

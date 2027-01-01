@@ -1,0 +1,56 @@
+# What is seen while chapter 41 is read. README.md says what each thing means, and how it should feel.
+# Nobody in this chapter has a picture, so it is only the land, the light on it, and the dark for the old stories.
+
+- { from: b1.u1, place: dark, hour: 15.5 }
+
+# Mysore, in the late afternoon. The gate of the temple at Srirangam stands for all of the south.
+- { from: b2.u2, place: south }
+- { from: b5.u2, hour: 16.6, over: 60 }
+
+# Mr. Wright's diary. The sun goes down for as long as he writes about it, and the colors of life come with it.
+- { from: b7.u1, hour: 17.4, color: 1, over: 24 }
+- { from: b8.u2, hour: 17.9, over: 60 }
+- { from: b9.u2, hour: 18.4, over: 18 }
+- { from: b10.u1, hour: 20.4, over: 45 }
+
+# The night goes by, and a plain day comes for the elephant and the old temples.
+- { from: b11.u1, hour: 33, color: 0, over: 18 }
+- { from: b12.u1, hour: 36.5, over: 170 }
+
+# Asoka's words in the rock, and the Greeks.
+- { from: b18.u1, place: dark }
+
+# Dandamis on his bed of leaves, in the forest at Taxila below the northern hills. He sends his answer while the day ends.
+- { from: b20.u4, place: country, hour: 15.5, over: 1 }
+- { from: b23.u1, hour: 17, over: 120 }
+- { from: b27.u2, inward: 0.6, over: 6 }
+- { from: b27.u3, inward: 0, over: 6 }
+- { from: b28.u1, hour: 18.1, over: 50 }
+- { from: b29.u1, hour: 19.8, over: 32 }
+
+# Alexander's questions, Kalanos in the fire, and the laws of the Hindus. There is no picture for them.
+- { from: b30.u1, place: dark }
+
+# An emperor becomes a hermit in the south.
+- { from: b52.u2, place: south, hour: 6.2, over: 1 }
+- { from: b53.u1, hour: 8.5, over: 55 }
+
+# Fifty-six days of hymns, and then the lamps.
+- { from: b55.u1, hour: 17.8, over: 24 }
+- { from: b55.u2, hour: 20, over: 14 }
+
+- { from: b57.u1, place: dark }
+
+# The last days there.
+- { from: b61.u1, place: south, hour: 7, over: 1 }
+- { from: b61.u4, hour: 9.5, over: 60 }
+
+# Sadasiva is carried off by the river, lies under the earth in samadhi, and gets up.
+- { from: b63.u2, inward: 1, light: 0.4, over: 8 }
+- { from: b63.u4, inward: 0, light: 0, over: 2 }
+- { from: b66.u1, place: dark }
+
+# "Lo!" The children are at the festival.
+- { from: b67.u3, place: south, hour: 15.5, over: 1 }
+- { from: b70.u1, hour: 17.4, over: 12 }
+- { from: b70.u3, hour: 18.8, over: 9 }

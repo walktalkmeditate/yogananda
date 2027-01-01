@@ -1,0 +1,72 @@
+# What is seen while chapter 2 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 16 }
+- { from: b1.u2, seen: mother }
+- { from: b2.u1, seen: nobody }
+
+# Calcutta gets ready for the wedding. The rows of colorful lights bring the colors, and the omen takes them away.
+- { from: b2.u2, place: street, hour: 16.4, over: 1 }
+- { from: b2.u3, hour: 18.4, over: 38 }
+- { from: b3.u4, hour: 19.4, color: 0.9, over: 14 }
+- { from: b4.u2, color: 0, over: 7 }
+
+# Midnight in Bareilly. She comes, and is gone.
+- { from: b5.u1, place: country, hour: 24, over: 2 }
+- { from: b5.u3, seen: mother, moonlight: 0.8, over: 5 }
+- { from: b6.u5, seen: nobody, moonlight: 0, over: 2.5 }
+- { from: b8.u1, hour: 27.5, over: 28 }
+- { from: b10.u1, hour: 30.2, over: 9 }
+- { from: b11.u3, place: dark }
+
+# The same street without its lights, and then nothing.
+- { from: b13.u3, place: street, hour: 18, over: 1 }
+- { from: b14.u2, inward: 1, over: 5 }
+- { from: b14.u4, place: dark }
+
+# "The lost beautiful eyes."
+- { from: b15.u1, inward: 0, over: 8 }
+- { from: b15.u2, seen: mother, moonlight: 0.6, over: 5 }
+
+# Every morning at the tree, while it grows light.
+- { from: b16.u1, seen: nobody, moonlight: 0, place: country, hour: 5.2, over: 1 }
+- { from: b16.u2, hour: 6.8, over: 45 }
+- { from: b17.u1, hour: 10.5, over: 50 }
+
+# Love for God comes over him. He runs toward the hills, is brought back, and is at the tree again at dawn.
+- { from: b21.u1, inward: 0.7, over: 7 }
+- { from: b22.u1, inward: 0, hour: 15.6, over: 5 }
+- { from: b22.u3, hour: 29.6, over: 9 }
+- { from: b23.u1, hour: 34, over: 28 }
+
+# Father, alone in his room after the office.
+- { from: b23.u5, seen: father1, hour: 43, over: 25 }
+- { from: b25.u1, seen: nobody, hour: 66.4, over: 26 }
+- { from: b26.u1, hour: 68.5, over: 34 }
+
+# Mother's message. First her voice, and then Benares, where she carried him as a baby.
+- { from: b27.u1, place: dark, seen: mother }
+- { from: b27.u4, seen: nobody, place: benares, hour: 7, over: 1 }
+- { from: b27.u5, hour: 8.5, over: 60 }
+- { from: b28.u2, seen: lahiri-mahasaya }
+- { from: b30.u1, seen: nobody }
+- { from: b31.u1, place: dark }
+- { from: b31.u2, seen: atsix }
+- { from: b32.u1, seen: nobody }
+
+# The sadhu who came to the house in Lahore one morning, and the evening after it.
+- { from: b33.u1, place: lahore, hour: 8, over: 1 }
+- { from: b35.u1, hour: 11, over: 110 }
+- { from: b36.u3, inward: 0.5, over: 5 }
+- { from: b36.u4, inward: 0, over: 5 }
+- { from: b38.u2, hour: 43.2, over: 13 }
+- { from: b38.u3, inward: 0.9, over: 9 }
+- { from: b38.u5, inward: 0, over: 6 }
+- { from: b38.u6, seen: mother }
+
+# The amulet in his hand.
+- { from: b39.u1, seen: nobody, place: dark, inward: 1, light: 0.9, over: 5 }
+- { from: b39.u2, inward: 0, light: 0, over: 8 }
+
+# Those who guide him, and the mountains he goes to only in thought.
+- { from: b39.u3, place: himalaya, hour: 17.4, over: 1 }
+- { from: b39.u4, hour: 19.4, over: 45 }

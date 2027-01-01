@@ -1,0 +1,50 @@
+# Chapter 26, The Science of Kriya Yoga.
+# All teaching, and dense: long sentences about breath, read at the pace of breath. Never as a lecture. The rests are the
+# point, so nearly every thought gets one. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "gentle, teaching", 0: { after: breath }, 2: { after: breath } }
+2: { note: "gentle, teaching" }
+3: { note: "gentle, teaching", 0: { after: breath }, 3: { note: "reverent", after: beat } }
+4: { note: "reverent", 0: { after: breath } }
+5: { note: "reverent", 0: { after: beat } }
+6: { note: "peaceful", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: beat } }
+7: { note: "even" }
+8: { note: "peaceful", 0: { after: breath }, 2: { after: breath } }
+9: { note: "peaceful", 0: { after: beat } }
+10: { note: "reverent", 0: { after: breath }, 1: { after: breath } }
+11: { note: "gentle, teaching" }
+12: { note: "gentle, teaching", 1: { after: breath }, 2: { after: breath } }
+
+# The spine and the stars.
+13: { break: true, note: "gentle, teaching", 0: { after: breath }, 1: { after: beat } }
+14: { note: "gentle, teaching", 1: { after: breath } }
+15: { note: "gentle, teaching", 0: { after: breath }, 1: { after: breath } }
+16: { note: "gentle, teaching" }
+17: { note: "gentle, teaching" }
+18: { note: "gentle, teaching" }
+19: { note: "peaceful", 0: { after: breath }, 1: { after: held } }
+
+# Breath.
+20: { break: true, note: "gentle, teaching", 2: { after: breath } }
+21: { note: "peaceful", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+22: { note: "gentle, teaching" }
+23: { note: "gentle, teaching" }
+24: { note: "gentle, teaching", 0: { after: breath }, 2: { after: beat } }
+25: { note: "gentle, teaching", 3: { note: "smiling", after: breath } }
+26: { note: "gentle, teaching", 3: { after: breath }, 4: { after: beat } }
+27: { note: "peaceful, very even", 0: { after: held } }
+
+# The kingdom.
+28: { break: true, note: "gentle, teaching" }
+29: { note: "gentle, teaching" }
+30: { note: "gentle, teaching" }
+31: { note: "gentle, teaching", 0: { after: breath } }
+32: { note: "gentle, teaching", 3: { note: "certain", after: breath }, 5: { note: "certain", after: beat } }
+33: { note: "reflective", 0: { after: breath }, 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: breath }, 6: { after: beat } }
+34: { note: "gentle, teaching" }
+35: { note: "peaceful", 2: { after: beat } }
+36: { note: "reverent", 0: { after: breath }, 1: { after: breath }, 2: { after: held }, 3: { after: beat } }
+37: { note: "reverent", 0: { after: breath }, 1: { after: held } }

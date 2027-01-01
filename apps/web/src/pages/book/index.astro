@@ -1,0 +1,97 @@
+---
+import { loadBook, loadContent } from "@yogananda/content";
+import { onItsOwn, plainWords } from "@yogananda/core";
+import { bookData } from "../../about/data.ts";
+import { aboutBook } from "../../about/words.ts";
+import { pageOf, recordingOf } from "../../book/chapter.ts";
+import "../../book/index.css";
+import Deed from "../../controls/Deed.astro";
+import Page from "../../layouts/Page.astro";
+import Ways from "../../layouts/Ways.astro";
+import { faceNamed, placeNamed } from "../../listen/faces.ts";
+
+const { sources, saints, faces, journey, way } = loadContent();
+const { title, author } = sources["aoay-1946"]!;
+const book = loadBook();
+/** Twice as wide as they are shown, for a fine screen. */
+const [FACE, PLACE] = [760, 900];
+
+const chapters = book.map((chapter) => {
+  const recording = recordingOf(chapter);
+  const place = journey.find(({ id }) => id === way[chapter.number]![0])!;
+  return {
+    ...chapter,
+    minutes: recording && Math.round(recording.seconds / 60),
+    /* One chapter happens in no place. */
+    place: place.at && place.name,
+    saint: saints.find((saint) => saint.chapter === chapter.number)?.name,
+    face: faces.find((face) => face.chapter === chapter.number)!,
+  };
+});
+/** Whoever wrote it is seen first. */
+const AUTHOR = "yogananda";
+const shown = [{ seen: AUTHOR, says: undefined }, ...chapters.map(({ face }) => face)].filter(({ seen }, i, all) => all.findIndex((other) => other.seen === seen) === i);
+const figures = await Promise.all(shown.map(({ seen, says }) => (says ? placeNamed(seen, says, PLACE) : faceNamed(seen, FACE))));
+const heard = chapters.filter(({ minutes }) => minutes !== undefined).length;
+const last = book.at(-1)!.blocks.at(-1)!.units.at(-1)!;
+---
+
+<Page {...aboutBook(chapters.length, heard)} card="book" pictured={`Yogananda’s altar by the Pacific, and the words ${title}`} kind="book" data={bookData(chapters)}>
+  <script is:inline>
+    document.documentElement.dataset.pillar = "";
+  </script>
+  <div class="dark" aria-hidden="true">
+    <canvas data-night></canvas>
+    <div class="stands" data-stands></div>
+  </div>
+  <div class="faces" aria-hidden="true" data-faces>
+    {
+      figures.map(({ id, name, picture, kind }) => (
+        <figure data-face={id} data-kind={kind} style={`--shape: ${picture.width / picture.height}`}>
+          <img {...(id === AUTHOR ? { src: picture.src } : { "data-src": picture.src })} width={picture.width} height={picture.height} alt="" />
+          <figcaption>{name}</figcaption>
+        </figure>
+      ))
+    }
+  </div>
+  <Ways here="book" altar />
+  <a class="thing" href="/book/1/" data-thing>
+    <canvas aria-hidden="true"></canvas>
+    <span class="name" data-name></span>
+    <span class="story" data-story></span>
+  </a>
+  <div class="index">
+    <header>
+      <h1>{title}</h1>
+      <p>{author}, as it was first printed in 1946</p>
+      <Deed icon="book" first href="/book/1/" data-go-on>Begin the first chapter</Deed>
+      <Deed icon="map" href="/book/map/">See where it happens</Deed>
+    </header>
+
+    <main>
+      <ol>
+        {
+          chapters.map(({ number, title, place, minutes, saint, face }) => (
+            <li id={`chapter-${number}`} data-chapter={number} data-seen={face.seen} data-holds={face.holds.join(" ")}>
+              <a class="opens" href={`/book/${number}/`}>
+                <span class="number">{number}</span>
+                <span class="title"><b class="wick bare">{title}</b><span class="unseen" data-is-finished hidden>, finished</span></span>
+                <span class="more">
+                  {[place, minutes && `${minutes} minutes aloud`].filter(Boolean).join(", ")}<span data-is-kept hidden>, kept here</span>
+                </span>
+                {saint && <span class="saint" data-of={number} hidden>You lit a lamp for {saint}</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="last"><a class="wick bare" href={pageOf(last.id)}>{onItsOwn(plainWords(last.text))}</a></p>
+      <p class="colophon"><a class="wick bare" href="/about/">About this altar</a></p>
+    </main>
+  </div>
+  <script type="application/json" data-saints set:html={JSON.stringify(saints.map(({ chapter }) => chapter))} />
+</Page>
+
+<script>
+  import "../../book/first-page.ts";
+</script>

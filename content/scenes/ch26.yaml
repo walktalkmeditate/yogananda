@@ -1,0 +1,52 @@
+# What is seen while chapter 26 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# Ideas, and few places for them. It opens in Lahiri Mahasaya's city before sunrise, and closes there at nightfall.
+- { from: b1.u1, place: dark, seen: lahiri-mahasaya, hour: 5.1 }
+- { from: b1.u2, seen: nobody }
+- { from: b1.u4, place: benares }
+- { from: b3.u1, hour: 6.6, over: 50 }
+
+# Found again by Babaji, after it had been lost.
+- { from: b4.u1, place: himalaya }
+- { from: b5.u1, seen: babaji }
+- { from: b6.u1, seen: nobody, hour: 8.5, over: 80 }
+
+# And how it was lost before.
+- { from: b7.u4, place: dark }
+
+# The sound that is heard within.
+- { from: b8.u2, place: within }
+- { from: b11.u1, inward: 1, light: 0.5, over: 14 }
+
+# With open eyes in the midst of the day's duties.
+- { from: b11.u3, place: hooghly, inward: 0, light: 0 }
+- { from: b12.u1, seen: sri-yukteswar }
+- { from: b12.u3, seen: nobody }
+
+# The outer universe: the day goes, and the stars stand over the river.
+- { from: b13.u1, hour: 21, over: 40 }
+
+# A thousand years in one day, and a million in three years. The sun goes round and round.
+- { from: b15.u1, hour: 78.2, over: 26 }
+- { from: b16.u1, hour: 80, over: 40 }
+- { from: b18.u1, hour: 84, over: 50 }
+- { from: b20.u1, hour: 90, over: 68 }
+
+# Sleep.
+- { from: b21.u1, hour: 95, over: 30 }
+- { from: b23.u1, place: dark }
+
+# The deep air of the free, over against a million years.
+- { from: b28.u1, hour: 5.4 }
+- { from: b29.u1, place: himalaya }
+- { from: b30.u1, hour: 7, over: 60 }
+- { from: b32.u1, hour: 9.5, over: 70 }
+
+# "Who am I?"
+- { from: b33.u1, place: within }
+- { from: b33.u9, hour: 17.6 }
+
+# The evening fires by the river, and the true one.
+- { from: b34.u1, place: benares }
+- { from: b35.u1, hour: 18.6, over: 40 }
+- { from: b36.u1, hour: 20.4, over: 50 }

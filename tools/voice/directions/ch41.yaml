@@ -1,0 +1,94 @@
+# Chapter 41, An Idyl in South India.
+# Travel by twilight, then an old quarrel: a naked man on a bed of leaves tells the conqueror of the world no. Dandamis is
+# the voice to listen for, calm and dry, wanting nothing. The saint with the severed arm ends it lightly. Three lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "warm" }
+3: { note: "reverent" }
+4: { note: "even" }
+5: { note: "even" }
+6: { note: "peaceful" }
+
+# From the travel diary.
+7: { note: "peaceful" }
+8: { note: "in wonder", 1: { after: breath }, 3: { after: breath } }
+9: { note: "smiling" }
+10: { note: "peaceful", 1: { note: "in wonder" }, 2: { note: "in wonder" } }
+11: { note: "amused" }
+
+# Old stones.
+12: { break: true, note: "even" }
+13: { note: "in wonder" }
+14: { note: "even" }
+15: { note: "even" }
+16: { note: "even" }
+17: { note: "reverent" }
+18: { note: "level", 0: { after: breath }, 1: { after: beat }, 2: { after: beat } }
+19: { note: "even" }
+
+# Dandamis.
+20: { break: true, note: "even" }
+21: { 0: { note: "blustering" }, 2: { note: "blustering" } }
+22: { note: "dryly amused" }
+23: { note: "calm, dry", 0: { after: beat } }
+24: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+25: { note: "calm, dry" }
+26: { note: "calm, dry", 0: { note: "dryly amused" } }
+27: { note: "peaceful", 0: { after: breath }, 3: { after: breath }, 4: { note: "tender", after: held }, 5: { after: beat } }
+28: { note: "reverent", 0: { after: beat }, 1: { after: breath }, 3: { after: beat } }
+29: { note: "level", 0: { after: breath }, 1: { note: "calm, dry", after: held } }
+30: { note: "dryly amused" }
+
+# Riddles.
+31: { break: true, note: "even" }
+32: { note: "cool", 0: { after: breath } }
+33: { note: "calm, dry" }
+34: { note: "cool", 0: { after: breath } }
+35: { note: "calm, dry" }
+36: { note: "cool", 0: { after: breath } }
+37: { 0: { note: "calm, dry", after: breath }, 1: { note: "even" } }
+38: { note: "cool", 0: { after: breath } }
+39: { 0: { note: "calm, dry" } }
+40: { note: "cool", 0: { after: breath } }
+41: { note: "calm, dry" }
+42: { note: "cool", 0: { after: breath } }
+43: { note: "calm, dry" }
+44: { note: "cool", 0: { after: breath } }
+45: { note: "calm, dry", 0: { after: beat } }
+
+# "In Babylon."
+46: { break: true, note: "even" }
+47: { note: "reverent", 0: { note: "even" } }
+48: { note: "peaceful", 0: { after: beat } }
+49: { note: "low, even", 0: { after: breath }, 1: { after: beat } }
+50: { note: "even" }
+51: { note: "even" }
+52: { note: "reverent" }
+53: { note: "even" }
+54:
+  note: "peaceful"
+  8: { after: beat }
+  9: { note: "level", after: beat }
+
+# Kings and castes.
+55: { break: true, note: "even" }
+56: { note: "even" }
+57: { note: "level" }
+58: { note: "even" }
+59: { note: "gentle, teaching" }
+60: { note: "gentle, teaching" }
+61: { note: "warm" }
+
+# Sadasiva.
+62: { break: true, note: "warm" }
+63: { note: "in wonder", 3: { note: "dryly amused", after: breath } }
+64: { note: "low, even", 3: { note: "easy, unconcerned" }, 5: { after: beat } }
+65: { note: "level", 0: { after: held } }
+66: { note: "even" }
+67: { note: "warm", 1: { after: breath }, 2: { after: breath } }
+68: { note: "dry" }
+69: { note: "cool" }
+70: { note: "dryly amused", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }

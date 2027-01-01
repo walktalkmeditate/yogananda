@@ -1,0 +1,84 @@
+# What is seen while chapter 31 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# With Lahiri Mahasaya's widow in Benares. She has no picture, and is only heard.
+- { from: b1.u1, place: dark, hour: 16 }
+- { from: b2.u2, place: benares }
+
+# One night in this very room.
+- { from: b5.u2, hour: 24, over: 8 }
+- { from: b6.u1, seen: lahiri-mahasaya, moonlight: 1, over: 5 }
+- { from: b8.u1, seen: nobody, moonlight: 0, over: 3 }
+- { from: b11.u4, inward: 0.6, over: 3 }
+
+# He touches her forehead. Whirling light, then the eye with its star, and through it.
+- { from: b15.u1, inward: 1, over: 3 }
+- { from: b15.u2, light: 1, over: 14 }
+- { from: b17.u1, place: within, inward: 0, light: 0, over: 9 }
+- { from: b17.u4, place: benares, hour: 28.8 }
+- { from: b18.u1, hour: 32, over: 40 }
+
+# He is gone at her reproach, and comes again out of the air.
+- { from: b21.u1, seen: lahiri-mahasaya }
+- { from: b22.u1, seen: nobody }
+- { from: b25.u3, seen: lahiri-mahasaya, moonlight: 1, over: 5 }
+- { from: b27.u1, seen: nobody, moonlight: 0, over: 3 }
+- { from: b28.u2, hour: 35, over: 30 }
+
+# The photograph, and the storm.
+- { from: b29.u1, seen: mother }
+- { from: b29.u2, seen: nobody }
+- { from: b29.u3, seen: lahiri-mahasaya }
+- { from: b30.u1, seen: nobody, clouds: 0.7, hour: 41, over: 12 }
+- { from: b30.u2, clouds: 1, rain: 1, over: 4 }
+- { from: b32.u1, rain: 0, clouds: 0.3, over: 16 }
+
+# Abhoya at the station in Calcutta, with the train that waits for her.
+- { from: b33.u2, place: street, clouds: 0, hour: 41.4 }
+- { from: b39.u1, place: benares, hour: 55 }
+- { from: b40.u1, seen: lahiri-mahasaya }
+- { from: b41.u1, seen: nobody }
+
+# Her ninth child. A lamp that must burn until dawn, and two women who fall asleep.
+- { from: b44.u1, place: street, hour: 70 }
+- { from: b44.u3, hour: 76, over: 9 }
+- { from: b44.u4, inward: 0.85, over: 6 }
+- { from: b45.u1, inward: 0, over: 1.5 }
+- { from: b45.u3, seen: lahiri-mahasaya, moonlight: 1, over: 4 }
+- { from: b46.u3, seen: nobody, moonlight: 0, over: 3 }
+- { from: b47.u1, hour: 78.6, over: 12 }
+
+# What Kali Kumar Roy saw: the guests who come at night and leave at dawn.
+- { from: b48.u1, place: dark }
+- { from: b49.u1, place: benares, hour: 90.6, over: 1 }
+- { from: b49.u2, hour: 94, over: 12 }
+- { from: b49.u4, hour: 102.5, over: 9 }
+
+# The employer. They cover each other's eyes, and see.
+- { from: b52.u1, hour: 117, over: 14 }
+- { from: b54.u1, inward: 1, over: 12 }
+- { from: b56.u4, inward: 0, over: 4 }
+- { from: b58.u1, seen: lahiri-mahasaya }
+- { from: b59.u1, seen: nobody }
+
+# Trailanga, on the river and on the burning stones.
+- { from: b60.u1, hour: 128, over: 14 }
+- { from: b61.u4, hour: 132, over: 12 }
+- { from: b63.u1, hour: 136, over: 120 }
+- { from: b71.u1, place: dark }
+
+# The entry into Jerusalem.
+- { from: b72.u4, hour: 8 }
+- { from: b73.u1, place: jerusalem }
+- { from: b74.u1, seen: jesus }
+- { from: b75.u1, seen: nobody, hour: 10, over: 80 }
+
+# One morning at a ghat.
+- { from: b77.u1, place: benares, hour: 31.4 }
+
+# Forty years in caves at Badrinath and Kedarnath, and a day near Calcutta when Babaji comes in.
+- { from: b78.u3, place: deodars }
+- { from: b79.u1, place: dark }
+- { from: b79.u2, seen: babaji }
+
+- { from: b80.u1, seen: nobody, place: benares, hour: 41.4 }
+- { from: b82.u1, seen: lahiri-mahasaya, hour: 42.2, over: 30 }

@@ -1,0 +1,53 @@
+# Chapter 2, My Mother's Death and the Mystic Amulet.
+# Grief, told by someone who has long made peace with it. Nothing is played up: the worse the news, the plainer the
+# reading. The mother's message is the heart of it, and is read as she would have said it, near and unhurried.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { 1: { note: "fond" } }
+3: { note: "warm" }
+4: { 0: { note: "warm" }, 1: { after: beat } }
+
+# The midnight.
+5: { break: true, 1: { after: breath }, 2: { note: "tender", after: beat } }
+6: { 0: { note: "urgent, close" }, 2: { note: "urgent, close" }, 3: { note: "urgent, close", after: beat }, 4: { after: breath } }
+7: { 0: { note: "shaken" }, 1: { note: "shaken", after: breath } }
+8: { 0: { note: "dismissing" }, 2: { note: "even" }, 3: { note: "even" } }
+9: { note: "with anguish held back", 1: { after: beat } }
+10: { note: "plain", 0: { after: beat } }
+11: { note: "plain", 4: { note: "with feeling held back" }, 5: { note: "with feeling held back" }, 6: { note: "with feeling held back", after: beat } }
+12: { 0: { note: "pleading", after: breath } }
+13: { 2: { after: beat } }
+14: { note: "with feeling held back", 0: { after: beat }, 1: { after: breath }, 4: { after: breath } }
+15: { note: "with complete tenderness", 0: { after: beat }, 1: { after: held } }
+
+# The sheoli tree.
+16: { break: true, note: "sorrowful, quiet", 3: { note: "in wonder" }, 4: { note: "longing" }, 5: { note: "longing", after: beat } }
+18: { 0: { note: "boyish, certain" } }
+19: { note: "teasing" }
+20: { note: "in wonder", 1: { after: breath } }
+22: { note: "wistful", 3: { note: "sorrowful, quiet", after: beat } }
+23: { note: "tender", 4: { after: breath } }
+24: { note: "far away, faithful", 2: { after: beat } }
+
+# What she left him.
+25: { break: true }
+26: { note: "grave", 5: { after: breath }, 6: { after: beat } }
+27: { note: "tender, near", 0: { after: beat }, 4: { after: breath } }
+28: { note: "tender, near", 3: { after: breath } }
+29: { note: "kindly, certain", 1: { after: held } }
+30: { note: "tender, near" }
+31: { note: "tender, near", 1: { after: breath } }
+32: { note: "tender, near" }
+33: { note: "tender, near" }
+34: { note: "puzzled" }
+35: { note: "tender, near", 1: { after: breath } }
+36: { note: "calm, grave", 1: { after: beat }, 2: { note: "peaceful", after: breath } }
+37: { note: "calm, grave", 1: { after: breath }, 4: { after: breath }, 6: { after: beat } }
+38: { note: "tender, near", 1: { after: breath }, 3: { after: breath }, 5: { note: "peaceful", after: beat }, 6: { note: "with complete tenderness", after: held } }
+
+# The amulet.
+39: { break: true, note: "in wonder", 0: { after: breath }, 3: { note: "guarding a secret", after: beat } }
+40: { note: "guarding a secret" }
+41: { note: "wistful, smiling", 0: { after: beat } }

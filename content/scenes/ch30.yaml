@@ -1,0 +1,67 @@
+# What is seen while chapter 30 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# Tolstoy's three hermits on their island, and a light that follows the ship.
+- { from: b1.u1, place: dark, hour: 16.6 }
+- { from: b2.u1, place: sea }
+- { from: b3.u1, hour: 18.2, over: 28 }
+- { from: b3.u4, hour: 19.6, over: 16 }
+- { from: b9.u1, place: dark }
+
+# Everything has its opposite, as day has night. The sun goes round and round over the same water.
+- { from: b13.u5, hour: 5 }
+- { from: b14.u1, place: sea }
+- { from: b14.u3, hour: 30, over: 20 }
+- { from: b14.u4, hour: 66, over: 17 }
+- { from: b15.u4, place: dark }
+
+# What Ezekiel saw at the gate that looks toward the east.
+- { from: b16.u1, hour: 5.3 }
+- { from: b16.u3, place: jerusalem }
+- { from: b16.u4, hour: 7, over: 26 }
+
+# Light that comes through empty space.
+- { from: b17.u1, place: within }
+
+# "A world of shadows."
+- { from: b21.u1, place: dark }
+- { from: b22.u1, hour: 8.5 }
+
+# Atoms like sunlight on moving water, until that mirage too breaks down.
+- { from: b23.u3, place: sea }
+- { from: b27.u2, place: dark }
+- { from: b31.u1, hour: 6.1 }
+
+# "And there was light."
+- { from: b33.u1, place: himalaya }
+- { from: b33.u3, hour: 7.2, over: 40 }
+- { from: b34.u1, hour: 11, over: 200 }
+
+# A vision in the little attic room. He closes his eyes, and is the captain of a battleship.
+- { from: b38.u1, place: street, hour: 31.4 }
+- { from: b39.u1, inward: 1, over: 4 }
+- { from: b39.u2, place: sea, inward: 0, over: 4 }
+- { from: b39.u3, inward: 0.9, over: 1 }
+- { from: b39.u4, inward: 0, over: 5 }
+- { from: b40.u3, inward: 0.5, over: 2 }
+- { from: b41.u2, inward: 1, over: 6 }
+- { from: b41.u3, place: street, inward: 0, over: 3 }
+- { from: b42.u3, place: sea, inward: 0.6, over: 3 }
+
+# A play of light fills the whole horizon.
+- { from: b44.u1, inward: 0, melts: 1, over: 6 }
+- { from: b46.u1, place: dark, melts: 0, over: 8 }
+
+# The newsreel, and what he sees when he asks why.
+- { from: b49.u3, hour: 16.8 }
+- { from: b50.u1, place: street }
+- { from: b51.u1, inward: 1, over: 6 }
+- { from: b54.u2, inward: 0, hour: 18.4, over: 9 }
+- { from: b54.u5, hour: 20, over: 50 }
+- { from: b55.u1, place: dark }
+
+# His own room, when this chapter was written. The lights gather, and are gone at a word.
+- { from: b56.u3, inward: 1, light: 0.25, over: 10 }
+- { from: b56.u4, light: 0.38, over: 12 }
+- { from: b57.u3, light: 0.52, over: 12 }
+- { from: b60.u1, light: 0.4, over: 30 }
+- { from: b62.u1, inward: 0, light: 0, over: 3 }

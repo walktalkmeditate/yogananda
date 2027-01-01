@@ -1,0 +1,190 @@
+/* The listening room lies over the page, and under the bar. */
+.room {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  color: #efe6d4;
+  background: #050404;
+  animation: comes-up 1.4s;
+}
+.room[hidden] {
+  display: none;
+}
+.room > * {
+  position: absolute;
+}
+.room canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.room canvas:not([data-drawn]) {
+  opacity: 0;
+}
+.room canvas[data-drawn] {
+  transition: opacity 1.2s;
+}
+/* The words have to be read over any sky. */
+.room .shade {
+  inset: 38% 0 0;
+  background: linear-gradient(transparent, rgb(5 4 4 / 0.62) 45%, rgb(5 4 4 / 0.8));
+}
+.room .lamp {
+  bottom: max(7.4rem, 14svh);
+  left: 50%;
+  width: 2.2rem;
+  height: 2.9rem;
+  translate: -50%;
+}
+.room .spoken {
+  inset: auto 0 calc(max(7.4rem, 14svh) + 4.9rem);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0 clamp(1.25rem, 6vw, 4rem);
+  font-family: "Vollkorn Variable", Georgia, serif;
+  font-size: clamp(1.4rem, 1.05rem + 1.5vw, 2.1rem);
+  line-height: 1.42;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 0.6em rgb(5 4 4 / 0.9);
+}
+.room .spoken p {
+  grid-area: 1 / 1;
+  max-width: 44rem;
+  animation: comes-up 0.9s;
+}
+.room .spoken p[data-long="1"] {
+  font-size: 0.86em;
+}
+.room .spoken p[data-long="2"] {
+  max-width: 50rem;
+  font-size: 0.74em;
+}
+.room .spoken p[data-gone] {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.room .spoken small {
+  display: block;
+  font-size: 0.6em;
+  color: #f2a24a;
+}
+
+/* Whoever is told of comes out of the dark, with no edge to the picture. */
+.room .faces figure {
+  position: absolute;
+  top: max(5svh, env(safe-area-inset-top));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: max-content;
+  margin: 0;
+  translate: -50%;
+  opacity: 0;
+}
+.room .faces {
+  inset: 0;
+}
+.room .faces img {
+  width: min(var(--shape) * min(48svh, 104vw), 94vw);
+  height: auto;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  /* Nothing is seen through a face. */
+  mask-image: radial-gradient(closest-side, #000 74%, rgb(0 0 0 / 0.6) 87%, transparent);
+}
+/* A group, or a place, is seen to its sides, and only its edges are lost in the dark. */
+.room .faces [data-kind] img {
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+/* Ink on paper would be a bright patch in the dark, so the words themselves are light. */
+.room .faces [data-kind="written"] {
+  mix-blend-mode: screen;
+}
+.room .faces [data-kind="written"] img {
+  filter: invert(1) contrast(1.3) sepia(0.5) saturate(1.6);
+}
+.room .faces [data-kind] figcaption {
+  margin-top: 0;
+}
+.room .faces figcaption {
+  max-width: 90vw;
+  margin-top: -1.2rem;
+  text-align: center;
+  font-size: 1rem;
+  color: #efe6d4;
+  text-shadow: 0 0 0.5em #050404;
+}
+.room .moonlight {
+  inset: -22% -10% 18%;
+  background: radial-gradient(closest-side, rgb(206 214 226 / 0.62), rgb(160 172 196 / 0.26) 48%, transparent);
+  opacity: 0;
+}
+@keyframes comes-up {
+  from {
+    opacity: 0;
+  }
+}
+
+/* On a phone that lies on its side there is little height, so the lamp stands at the very edge, and makes way for the bar. */
+@media (max-height: 30rem) {
+  .room .lamp {
+    bottom: 0.7rem;
+    height: 2.2rem;
+  }
+  .room .spoken {
+    bottom: 3.5rem;
+    font-size: 1.25rem;
+    transition: translate 0.5s;
+  }
+  :root[data-listening=""] .room .spoken {
+    translate: 0 -3rem;
+  }
+  .room .faces figure {
+    top: 0.4rem;
+  }
+  .room .faces img {
+    width: min(var(--shape) * 60svh, 94vw);
+  }
+  .room .faces figcaption {
+    display: none;
+  }
+}
+
+/* The page rests while the room is open. The bar fades until it is asked for, but a screen reader still finds it. */
+:root[data-listening] {
+  overflow: hidden;
+}
+:root[data-listening] :is(.ways, .look, main) {
+  visibility: hidden;
+}
+:root[data-listening] .bar {
+  /* The room is dark, whatever the page is. */
+  --stone-ink: #e4e1da;
+  --stone-ink-quiet: #a9a69f;
+  --flame: #f2a24a;
+  --lit: #fff0d2;
+  --deep: #090807;
+  --rule: #4a463f;
+  --smoke: 216 208 196;
+  z-index: 3;
+  color: #efe6d4;
+  background: linear-gradient(transparent, rgb(5 4 4 / 0.88) 40%) border-box;
+  border-color: transparent;
+  transition: opacity 0.5s;
+}
+:root[data-listening="alone"] .bar {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .room .spoken p {
+    animation: none;
+  }
+}

@@ -1,0 +1,66 @@
+# What is seen while chapter 13 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# The mountains he longs for, and his master's answer.
+- { from: b1.u1, place: himalaya, hour: 6.2, over: 1 }
+- { from: b2.u1, hour: 7.2, over: 40 }
+- { from: b3.u1, seen: sri-yukteswar, place: dark }
+- { from: b4.u3, seen: nobody }
+
+# He packs in his Calcutta home, and his heart is heavy.
+- { from: b5.u1, place: street, hour: 18.2, over: 1 }
+- { from: b5.u2, hour: 21, over: 24 }
+- { from: b6.u1, hour: 33, over: 10 }
+
+# The shrine at Tarakeswar, where he will not bow.
+- { from: b10.u1, place: village, hour: 36.4, over: 2 }
+- { from: b14.u1, hour: 40.6, over: 24 }
+
+# The wrong road, and the dark.
+- { from: b16.u1, hour: 42, over: 7 }
+- { from: b16.u2, hour: 44, over: 10 }
+- { from: b16.u3, hour: 46, over: 14 }
+- { from: b20.u2, hour: 48.5, over: 60 }
+- { from: b22.u4, inward: 0.8, over: 8 }
+
+# From the first light until midafternoon in the rice fields.
+- { from: b23.u1, inward: 0, hour: 53.8, over: 8 }
+- { from: b23.u2, hour: 55, over: 18 }
+- { from: b23.u4, hour: 60, over: 14 }
+- { from: b24.u1, hour: 63, over: 12 }
+
+# The sleepless saint, who has no picture, comes to meet him.
+- { from: b25.u1, hour: 64.4, over: 260 }
+- { from: b34.u2, seen: sri-yukteswar }
+- { from: b35.u1, seen: nobody }
+
+# "That is your cave." A small room with the door closed, and he wakes from the dream of the snows.
+- { from: b39.u1, inward: 0.7, over: 9 }
+- { from: b40.u2, inward: 0, over: 2 }
+
+# The hamlet at evening. Four hours pass behind closed eyes.
+- { from: b41.u3, hour: 65.4, over: 18 }
+- { from: b42.u2, inward: 0.95, hour: 69, over: 8 }
+- { from: b42.u3, inward: 0, hour: 69.4, over: 7 }
+- { from: b45.u1, hour: 71, over: 100 }
+
+# Forty-five years in caves.
+- { from: b50.u3, inward: 0.6, over: 12 }
+- { from: b52.u1, inward: 0, over: 5 }
+
+# Midnight. The light is the same whether his eyes are closed or open.
+- { from: b54.u2, seen: babaji }
+- { from: b54.u3, hour: 72.2, over: 7 }
+- { from: b54.u4, seen: nobody, inward: 1, light: 1, over: 8 }
+- { from: b54.u5, inward: 0, light: 0, melts: 0.9, over: 6 }
+
+# Dawn, and the farewell.
+- { from: b58.u1, melts: 0, hour: 78.2, over: 9 }
+- { from: b60.u1, hour: 80, over: 40 }
+
+# The shrine again. This time he bows, and the stone opens.
+- { from: b61.u1, hour: 82, over: 10 }
+- { from: b61.u2, inward: 0.95, light: 0.6, over: 9 }
+
+# Home, to the one who is his mountain.
+- { from: b62.u1, place: hooghly, inward: 0, light: 0, hour: 88.8, over: 5 }
+- { from: b62.u2, seen: sri-yukteswar }

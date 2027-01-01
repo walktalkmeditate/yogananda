@@ -1,0 +1,34 @@
+# What is seen while chapter 5 is read. README.md in this folder says what each thing means.
+# Neither the sadhu nor the Perfume Saint has a picture, so they are only heard.
+
+- { from: b1.u1, place: dark, hour: 7 }
+- { from: b2.u1, place: street, hour: 7, over: 1 }
+- { from: b2.u2, hour: 8.6, over: 45 }
+
+# Inside the temple of Kali, a voice in the dark.
+- { from: b5.u1, place: dark }
+
+# They come out into the sunshine.
+- { from: b20.u1, place: street, hour: 10, over: 1 }
+- { from: b21.u1, hour: 11.5, over: 55 }
+- { from: b24.u1, hour: 13.6, over: 110 }
+- { from: b30.u2, hour: 15.6, over: 185 }
+
+# The scent of a rose in his palm, and then of jasmine. The street has colors, until he has thought it over.
+- { from: b54.u1, color: 0.6, over: 8 }
+- { from: b57.u1, color: 1, over: 6 }
+- { from: b59.u1, color: 0, over: 14 }
+- { from: b59.u4, hour: 17.6, over: 14 }
+- { from: b61.u1, hour: 18.8, over: 55 }
+- { from: b66.u1, place: dark }
+
+# A feast at Burdwan.
+- { from: b67.u1, place: village, hour: 18.8, over: 1 }
+- { from: b67.u2, hour: 20, over: 35 }
+
+# How it was done, and what it is worth.
+- { from: b68.u1, place: dark }
+
+# The boy in the streets of Calcutta again, at evening, still looking for one face.
+- { from: b75.u1, place: street, hour: 18.2, over: 1 }
+- { from: b75.u2, hour: 19.6, over: 30 }

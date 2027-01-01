@@ -1,0 +1,77 @@
+# Chapter 35, The Christlike Life of Lahiri Mahasaya.
+# A holy man who keeps accounts and never leaves home. The portrait is as calm as he was. His sayings are the center of it,
+# and each is given its room; the postman makes everybody smile. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reverent", 0: { after: breath } }
+2: { note: "gentle, teaching" }
+3: { note: "reverent" }
+4: { note: "reverent", 0: { after: breath }, 2: { after: breath }, 6: { after: breath }, 9: { after: breath }, 11: { after: beat } }
+5: { note: "gentle, teaching" }
+6: { note: "sorrowful, quiet", 0: { note: "reverent" }, 1: { after: beat }, 3: { after: beat } }
+7: { note: "with love", 0: { after: breath }, 4: { after: beat }, 5: { after: beat } }
+
+# The Ecstatic Babu.
+8: { break: true, note: "peaceful" }
+9: { note: "warm" }
+10: { note: "kindly" }
+11: { note: "uneasy" }
+12: { note: "kindly" }
+13: { note: "easy, unconcerned" }
+14: { note: "doubtful" }
+15: { note: "in wonder" }
+16: { note: "peaceful" }
+17: { note: "reverent", 0: { after: breath } }
+18: { note: "warm" }
+19: { note: "warm" }
+20: { note: "reverent" }
+21: { note: "reverent", 5: { after: breath } }
+
+# What he taught.
+22: { break: true, note: "with great compassion", 0: { after: held }, 1: { after: beat }, 2: { after: breath }, 3: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+23: { note: "even" }
+24: { note: "level", 0: { after: breath }, 1: { after: breath }, 2: { after: beat } }
+25: { note: "even" }
+26: { note: "gentle, teaching", 1: { after: breath }, 2: { after: held }, 3: { after: breath }, 4: { after: breath }, 5: { after: beat }, 6: { note: "smiling" } }
+
+27: { break: true }
+28: { note: "in awe", 0: { after: beat } }
+29: { note: "low, even" }
+30: { 0: { note: "peaceful" }, 1: { note: "with love", after: breath }, 2: { note: "with love", after: beat } }
+31: { note: "even" }
+33: { note: "smiling" }
+
+# The postman.
+34: { break: true }
+35: { note: "aggrieved" }
+37: { note: "with love", 0: { after: breath }, 2: { after: beat } }
+38: { note: "smiling" }
+39: { 0: { note: "with love", after: beat } }
+40: { note: "humble" }
+41: { note: "smiling" }
+
+# His circle.
+42: { break: true, note: "even" }
+43: { note: "even" }
+45: { note: "peaceful", 0: { after: breath }, 1: { after: beat } }
+46: { note: "peaceful" }
+47: { note: "peaceful", 2: { after: breath } }
+48: { note: "reverent", 0: { after: breath }, 1: { after: beat } }
+49: { note: "even" }
+50: { note: "even" }
+51: { note: "reverent", 0: { note: "even" }, 1: { after: breath } }
+52: { note: "even" }
+
+# In a grandson's words.
+53: { break: true, note: "even" }
+54: { note: "even" }
+55: { note: "reflective" }
+56: { note: "reflective", 3: { note: "reverent", after: beat } }
+57: { note: "certain", 0: { after: beat }, 1: { after: breath } }
+58: { note: "reverent" }
+59: { note: "reverent" }
+60: { note: "even" }
+61: { note: "with quiet joy", 0: { after: held }, 1: { note: "gentle, teaching", after: beat } }
+62: { note: "with quiet joy", 0: { after: held } }

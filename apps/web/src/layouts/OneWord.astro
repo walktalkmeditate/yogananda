@@ -1,0 +1,37 @@
+---
+import Deed from "../controls/Deed.astro";
+import Page from "./Page.astro";
+import Ways from "./Ways.astro";
+
+/** A page that says one thing, for whoever can't have the one they asked for, and leads home. */
+interface Props {
+  title: string;
+  description: string;
+}
+---
+
+<Page {...Astro.props} isPrivate>
+  <Ways altar />
+  <main>
+    <h1><slot name="word" /></h1>
+    <p><slot /></p>
+    <Deed icon="altar" first href="/">Go to the altar</Deed>
+  </main>
+</Page>
+
+<style>
+  main {
+    display: grid;
+    gap: 1rem;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: max(9rem, 24vh) clamp(1.25rem, 5vw, 2rem) 4rem;
+    font-size: 1.15rem;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+</style>

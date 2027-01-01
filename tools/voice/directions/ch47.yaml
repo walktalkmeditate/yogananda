@@ -1,0 +1,40 @@
+# Chapter 47, I Return to the West.
+# London, the ocean, and a Christmas tree. The gifts are a merry clutter, and one of them has been waited for since a boy
+# was drowning. His story is told shyly, with the light in it kept still. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "warm" }
+2: { note: "smiling" }
+3: { note: "peaceful" }
+4: { note: "even" }
+5: { note: "warm" }
+6: { note: "warm" }
+7: { note: "tender" }
+8: { note: "smiling" }
+
+# Christmas.
+9: { break: true, note: "warm" }
+10: { note: "warm" }
+11: { note: "smiling" }
+12: { note: "warm" }
+13: { note: "warm" }
+14: { note: "tender" }
+15: { note: "warm" }
+16: { 0: { note: "in wonder, very quiet", after: beat }, 3: { note: "smiling" } }
+17: { note: "peaceful", 0: { after: beat } }
+
+# The silver cup.
+18: { break: true }
+19: { note: "humble" }
+20: { note: "warm" }
+21: { note: "remembering", 0: { note: "humble", after: beat }, 3: { after: breath }, 6: { note: "in awe, very even", after: breath }, 7: { note: "in awe, very even", after: beat } }
+22: { note: "remembering", 2: { after: breath } }
+23: { note: "startled" }
+24: { note: "remembering", 5: { after: beat } }
+25: { note: "tender", 0: { after: breath }, 1: { note: "reverent" }, 2: { after: breath }, 3: { after: held }, 4: { after: beat } }
+26: { note: "remembering", 2: { after: breath }, 5: { note: "in awe, very even" }, 6: { note: "in awe, very even", after: beat } }
+27: { note: "grateful", 0: { after: beat } }
+28: { note: "peaceful", 0: { after: beat } }
+29: { note: "humble", 2: { note: "in awe, very even", after: breath }, 3: { note: "in wonder, very quiet", after: held } }

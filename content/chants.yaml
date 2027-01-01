@@ -1,0 +1,75 @@
+# The chants on the altar's sheet, in their groups. Each is played from its printed notes by tools/chants, and its sound is in private/chants/made.
+# Those of the first group also go on behind the voice that reads the book.
+- name: Yogananda’s own
+  chants:
+    - soul-call
+    - o-god-beautiful
+    - door-of-my-heart
+    - temple-of-silence
+    - thou-art-my-life
+    - blue-lotus-feet
+    - polestar
+    - who-is-in-my-temple
+    - what-lightning-flash
+    - no-birth-no-death
+    - hymn-to-brahma
+    - bubble
+    - ever-new-joy
+    - from-joy-i-came
+    - i-will-drink-thy-name
+    - never-forget-thee
+    - in-samadhi
+    - light-the-lamp
+    - thousands-of-suns
+    - today-my-mind-has-dived
+    - where-is-there-love
+- name: Swami Kriyananda’s
+  chants:
+    - aum-christ-amen
+    - aum-kali
+    - aum-namo-bhagavate
+    - aum-namo-narayana
+    - come-out-of-the-darkness
+    - come-to-me-jesus
+    - determined-no-more-to-play
+    - father-mother-friend
+    - fill-me-with-aum
+    - hare-krishna-vieni-gesu
+    - how-shall-i-love-thee
+    - empty-vessel
+    - i-am-free
+    - i-am-thine
+    - i-awake-in-thy-light
+    - i-want-only-thee
+    - i-will-always-think-of-thee
+    - lord-when-in-darkness
+    - rest-in-god
+    - reveal-thyself
+    - rise-in-freedom
+    - saint-teresa
+    - sing-out-with-joy
+    - sri-gurudeva-aum
+    - sri-yogananda
+    - through-all-trials
+    - thunder-of-aum
+    - thy-light-within-us-shining
+    - thy-will-not-mine
+    - when-i-awake
+    - you-fill-my-heart
+    - you-remain-our-friend
+- name: The old chants of India
+  chants:
+    - aum-chant
+    - aum-namah-shivaya
+    - govinda-jai-jai
+    - hare-rama-hare-krishna
+    - he-bhagavan
+    - narayana-aum
+    - sri-krishna-chaitanya
+    - sri-ram
+    - twameva-mata
+- name: From their disciples
+  chants:
+    - god-christ-guru
+    - jai-guru
+    - what-is-this-life

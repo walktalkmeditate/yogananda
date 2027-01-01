@@ -1,0 +1,426 @@
+/* The book's first page: the pillar of lamps in the night, and whoever a chapter is about, out of the dark. */
+@property --comes {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+:root {
+  /* Where the pillar stands, the words beside it, and the faces. */
+  --pillar: 29vw;
+  --words: min(36rem, 38vw);
+  --under-face: 0px;
+  /* The line that the chapter whose turn it is stands on. */
+  --reading: 46svh;
+}
+body {
+  isolation: isolate;
+  background: #0b0a0a;
+}
+.dark {
+  position: fixed;
+  z-index: -3;
+  inset: 0;
+  overflow: clip;
+  background: #0b0a0a;
+}
+.dark canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.dark canvas[data-drawn] {
+  opacity: 1;
+}
+/* From the pillar's foot to the tip of its flame. A hand can take hold of it here. */
+.stands {
+  position: absolute;
+  top: 7svh;
+  bottom: 13svh;
+  left: calc(var(--pillar) / 2 - 6rem);
+  width: 12rem;
+  cursor: grab;
+  touch-action: none;
+}
+.stands[data-held] {
+  cursor: grabbing;
+}
+/* Once the whole book is finished, the star has to have room above the flame. */
+[data-whole] .stands {
+  top: 15svh;
+}
+
+.faces {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+}
+.faces figure {
+  --comes: 0;
+  position: absolute;
+  top: 48%;
+  left: calc(var(--pillar) + var(--words) + (100vw - var(--pillar) - var(--words)) / 2 - 1rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: max-content;
+  margin: 0;
+  translate: -50% -50%;
+  opacity: 0;
+  transition:
+    opacity 0.55s,
+    --comes 0.55s;
+}
+.faces figure[data-shown] {
+  --comes: 1;
+  opacity: 1;
+  transition:
+    opacity 1.1s 0.2s,
+    --comes 1.9s 0.2s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.faces img {
+  width: min(var(--shape) * 58svh, 31vw);
+  height: auto;
+  /* Lamplight reaches the face first. Nothing is seen through it. */
+  mask-image: radial-gradient(closest-side, #000 calc(34% + var(--comes) * 26%), rgb(0 0 0 / 0.55) calc(48% + var(--comes) * 32%), transparent calc(70% + var(--comes) * 30%));
+}
+.faces [data-kind] img {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+/* Places keep the black and white of memory. */
+.faces [data-kind="place"] img {
+  width: min(var(--shape) * 50svh, 33vw);
+  filter: grayscale(1) brightness(0.82);
+}
+.faces figcaption {
+  max-width: 24rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--stone-ink-quiet);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+/* One name is gone before the next is read. */
+.faces [data-shown] figcaption {
+  opacity: 1;
+  transition: opacity 0.9s 0.5s;
+}
+
+/* What the lamp holds out stands beside it, on its way to the words, and goes up and down with the light. */
+.thing {
+  --size: min(8.6rem, calc(var(--pillar) / 2 - 3.6rem));
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: calc(var(--pillar) * 0.75 + 1.2rem);
+  display: grid;
+  justify-items: center;
+  width: calc(var(--pillar) / 2 - 3.2rem);
+  margin-top: calc(var(--size) / -2);
+  /* Its name stays above the pillar's foot. */
+  translate: -50% min(var(--climbs, 50svh), 78svh - var(--size) / 2 - 2rem);
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  color: var(--stone-ink-quiet);
+  transition: visibility 0.2s;
+}
+/* Until it has gathered there is nothing to touch, and only its sparks are seen. */
+.thing:not([data-shown]) {
+  visibility: hidden;
+}
+.thing canvas {
+  visibility: visible;
+}
+.thing canvas {
+  width: calc(var(--size) * 2.4);
+  height: calc(var(--size) * 2.4);
+  margin: calc(var(--size) * -0.7);
+  pointer-events: none;
+}
+.thing :is(.name, .story) {
+  /* Near the pillar's foot they come before the stone. */
+  text-shadow: 0 0 0.3em #0b0a0a, 0 0 0.6em #0b0a0a, 0 0 1em #0b0a0a;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.thing .name {
+  margin-top: 0.5rem;
+}
+.thing[data-shown] .name,
+.thing[data-shown]:is(:hover, :focus-visible) .story {
+  opacity: 1;
+  transition: opacity 0.9s 0.3s;
+}
+.thing[data-shown]:is(:hover, :focus-visible) .name {
+  color: var(--lit);
+}
+.thing .story {
+  position: absolute;
+  top: 100%;
+  padding-top: 0.3rem;
+  pointer-events: none;
+}
+
+.index {
+  position: relative;
+  width: var(--words);
+  margin-left: var(--pillar);
+  pointer-events: none;
+}
+.index a {
+  pointer-events: auto;
+}
+.index header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 78svh;
+  padding: 6rem 0 3rem;
+  padding-left: 2.6rem;
+}
+.index h1 {
+  font-size: clamp(2.1rem, 1.3rem + 2.9vw, 3.9rem);
+  font-weight: 500;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.index header p {
+  margin-top: 0.6rem;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--stone-ink-quiet);
+}
+/* The words of both begin on one edge. */
+.index .deed {
+  gap: 1.15rem;
+  width: fit-content;
+}
+.index .deed.first {
+  margin-top: 1.2rem;
+}
+
+.index ol {
+  padding: 0;
+  list-style: none;
+}
+.index li {
+  position: relative;
+  scroll-margin-top: calc(var(--reading) - 2.2rem);
+}
+/* The light that has come to a chapter falls on its words. */
+.index li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.6rem -2rem -1.6rem -12rem;
+  background: radial-gradient(closest-side, rgb(242 150 62 / 0.15), rgb(242 150 62 / 0.05) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.index li[data-now]::before {
+  opacity: 1;
+}
+.index .opens {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-content: center;
+  min-height: 4.5rem;
+  padding: 0.55rem 0 0.35rem;
+  color: #c9c4b9;
+  text-decoration: none;
+  transition: color 0.4s;
+}
+.index [data-now] .opens {
+  color: var(--lit);
+}
+.index .number {
+  width: 1.15em;
+  text-align: right;
+  padding-top: 0.1rem;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  color: #8f8a80;
+  transition: color 0.4s;
+}
+.index [data-finished] .number {
+  color: var(--flame);
+  text-shadow: 0 0 0.7em rgb(242 150 62 / 0.75);
+}
+.index .title {
+  font-size: 1.375rem;
+  line-height: 1.28;
+  text-wrap: pretty;
+}
+.index .title b {
+  font-weight: 400;
+}
+.index :is(.more, .saint) {
+  grid-column: 2;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #969187;
+}
+.index .saint {
+  color: var(--flame);
+}
+/* Where the light arrives, and the book ends. */
+.index .last {
+  display: grid;
+  align-content: start;
+  min-height: calc(100svh - var(--reading));
+  padding: 16svh 0 4rem 2.6rem;
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+  line-height: 1.4;
+  text-wrap: balance;
+  color: var(--stone-ink);
+}
+
+/* The maker's words, as at the end of an old book. */
+.index .colophon {
+  padding: 0 0 3.5rem 2.6rem;
+  color: var(--stone-ink-quiet);
+}
+
+/* An upright window: the face stands over the words, and they go into the dark beneath it. */
+@media (max-width: 60rem) and (orientation: portrait) {
+  :root {
+    --pillar: min(6.4rem, 25vw);
+    --words: calc(100vw - var(--pillar) - 1.1rem);
+    --face: 38svh;
+    --thing: clamp(4rem, 17.5vw, 8rem);
+    --reading: calc(var(--face) + 13svh);
+    /* A chapter that the keyboard comes to is never left in the dark under the face. */
+    scroll-padding-top: calc(var(--face) + 6svh);
+  }
+  .index li {
+    scroll-margin-top: calc(7svh - 2.2rem);
+  }
+  .stands {
+    top: 4.6rem;
+    bottom: 5.5svh;
+    left: 0;
+    width: var(--pillar);
+  }
+  [data-whole] .stands {
+    top: 9.6rem;
+  }
+  /* The words go into the dark under the face. It is as dark as the sky behind them. */
+  .faces {
+    z-index: 2;
+    inset: 0 0 auto var(--pillar);
+    height: calc(var(--face) + 6svh);
+  }
+  .faces::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -1.5rem;
+    background: linear-gradient(#060505 calc(100% - 5svh), rgb(6 5 5 / 0));
+    mask-image: linear-gradient(90deg, transparent, #000 1.7rem);
+  }
+  .faces figure {
+    top: calc(1.2rem + var(--face) / 2);
+    left: calc(50% - 0.5rem);
+  }
+  .faces img {
+    width: min(var(--shape) * (var(--face) - 4.6rem), 74vw);
+  }
+  .faces [data-kind] img,
+  .faces [data-kind="place"] img {
+    width: min(var(--shape) * (var(--face) - 6rem), 72vw);
+  }
+  /* On a phone it floats by the face, in the corner that the oval leaves dark. */
+  .thing {
+    --size: var(--thing);
+    z-index: 3;
+    top: calc(var(--face) + 0.3rem - var(--size) / 2);
+    left: calc(var(--pillar) + 0.4rem + var(--size) / 2);
+    width: var(--size);
+    translate: -50%;
+  }
+  .thing :is(.name, .story) {
+    display: none;
+  }
+  .index header {
+    min-height: 0;
+    padding: calc(var(--face) + 6svh) 0 2.2rem;
+  }
+  .index header p {
+    font-size: 1.0625rem;
+  }
+  .index .opens {
+    grid-template-columns: 2.1rem 1fr;
+    min-height: 4.25rem;
+  }
+  .index .title {
+    font-size: 1.25rem;
+  }
+  .index li::before {
+    inset: -1.2rem -1.1rem -1.2rem -5rem;
+  }
+  .index .last {
+    padding: 12svh 1rem 4rem 2.1rem;
+  }
+  .index .colophon {
+    padding-left: 2.1rem;
+  }
+}
+/* On a phone, what the chapter's lamp holds out has the corner on the left, and the face and its name have what remains. */
+@media (max-width: 34rem) and (orientation: portrait) {
+  .faces figure:not([data-kind]) {
+    left: calc(50% + 1.1rem);
+  }
+  .faces figcaption {
+    max-width: calc(100vw - var(--pillar) - var(--thing) - 2.2rem);
+    margin-left: var(--thing);
+  }
+}
+/* A phone on its side. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .index .title {
+    font-size: 1.1875rem;
+  }
+  .index .opens {
+    min-height: 3.75rem;
+  }
+  .stands {
+    top: 3.7rem;
+    bottom: 1.6rem;
+    left: calc(var(--pillar) / 2 - 3.6rem);
+    width: 7.2rem;
+  }
+  [data-whole] .stands {
+    top: 5.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dark *,
+  .faces *,
+  .index *,
+  .index li::before {
+    transition: none !important;
+  }
+}
+
+/* Where nothing can be drawn, or nothing runs, the page is the list alone. */
+:root:not([data-pillar]) :is(.dark, .faces, .thing) {
+  display: none;
+}
+:root:not([data-pillar]) .index {
+  width: auto;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+:root:not([data-pillar]) .index header {
+  min-height: 0;
+  padding: 6rem 0 2rem;
+}

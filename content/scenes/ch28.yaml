@@ -1,0 +1,35 @@
+# What is seen while chapter 28 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# A walk with the boys of Ranchi. A pond, and lunch under a tree.
+- { from: b1.u1, place: dark, hour: 10 }
+- { from: b2.u1, place: village }
+- { from: b3.u1, hour: 13, over: 40 }
+
+# Kashi asks what his fate will be. His face goes with the answer.
+- { from: b7.u1, seen: kashi }
+- { from: b9.u1, seen: nobody }
+- { from: b11.u1, hour: 18.2, over: 16 }
+- { from: b14.u1, hour: 19.2, over: 9 }
+
+# The summer vacation. The boy holds out for fifteen days, and is taken away.
+- { from: b15.u1, hour: 31, over: 10 }
+- { from: b16.u2, hour: 41.6, over: 34 }
+
+# Too late, in Calcutta.
+- { from: b17.u2, place: street, hour: 56 }
+- { from: b20.u2, seen: kashi }
+- { from: b21.u1, seen: nobody }
+
+# To find one light among so many.
+- { from: b21.u2, place: within }
+
+# Half a year later, one morning in the crowd, he answers.
+- { from: b24.u2, place: street, hour: 57.4 }
+- { from: b24.u5, seen: kashi }
+- { from: b25.u3, seen: nobody }
+- { from: b27.u1, hour: 59, over: 90 }
+
+# The child knows him. The colors of life come back.
+- { from: b35.u1, color: 1, hour: 63.6, over: 9 }
+- { from: b36.u1, place: dark, color: 0 }
+- { from: b36.u2, place: himalaya, hour: 6.8, over: 1 }

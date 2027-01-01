@@ -1,0 +1,43 @@
+# What is seen while chapter 46 is read. README.md says what each thing means, and how it should feel.
+# It is one day, from before the sun until the lamps, on the country roads of Bengal. The light goes over it once.
+
+- { from: b1.u1, place: dark, hour: 5.1 }
+- { from: b1.u2, place: village }
+
+# The sun comes up behind the bullock carts.
+- { from: b4.u1, hour: 6.5, over: 34 }
+- { from: b6.u2, hour: 8.6, over: 90 }
+- { from: b9.u1, hour: 10.5, over: 12 }
+- { from: b18.u2, hour: 12.3, over: 34 }
+- { from: b29.u1, hour: 14, over: 30 }
+- { from: b33.u1, hour: 15.6, over: 90 }
+- { from: b37.u1, hour: 16.9, over: 22 }
+- { from: b39.u1, hour: 17.3, over: 170 }
+
+# Biur. She comes to the door.
+- { from: b43.u1, seen: giribala }
+- { from: b44.u1, seen: nobody }
+- { from: b46.u1, seen: giribala }
+- { from: b49.u1, seen: nobody, hour: 17.8, over: 120 }
+- { from: b59.u1, seen: giribala }
+- { from: b62.u1, seen: nobody, hour: 18.5, over: 140 }
+
+# She is twelve, and prays for someone who can teach her. Then it is morning by the Ganges, long ago.
+- { from: b73.u3, inward: 1, over: 5 }
+- { from: b75.u1, hour: 30.8, over: 3 }
+- { from: b75.u2, place: hooghly, inward: 0, over: 7 }
+- { from: b78.u2, hour: 32, over: 20 }
+
+# The light she lives by.
+- { from: b79.u3, inward: 0.9, light: 0.6, over: 5 }
+- { from: b80.u1, inward: 0, light: 0, over: 8 }
+
+# The verandah again, and the last of the day.
+- { from: b82.u1, place: village, hour: 42.8, over: 3 }
+- { from: b84.u1, hour: 43.2, over: 60 }
+- { from: b88.u1, seen: giribala }
+
+# She goes where no question comes. When eyes open, it is night, and every hut has its lamp.
+- { from: b89.u1, seen: nobody, inward: 1, light: 1, over: 9 }
+- { from: b89.u4, hour: 45, over: 5 }
+- { from: b90.u1, inward: 0, light: 0, over: 8 }

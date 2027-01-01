@@ -1,0 +1,89 @@
+# Chapter 31, An Interview with the Sacred Mother.
+# An old woman tells of the night she found out whom she had married, and of the day she scolded him. She is shy, exact and
+# full of love. Then tales of a lamp, a train and a very large swami, told lightly. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "reverent" }
+2: { note: "reverent", 3: { note: "tender", after: breath } }
+3: { note: "tender" }
+4: { note: "reverent" }
+5: { note: "remembering", 0: { after: breath }, 2: { after: breath } }
+6: { note: "in wonder" }
+7: { note: "very tender", 0: { after: breath }, 1: { after: beat }, 2: { note: "reverent" } }
+8: { note: "humble, with deep feeling held back", 0: { after: breath }, 2: { after: breath }, 3: { after: held }, 4: { after: beat } }
+9: { note: "very tender", 0: { after: breath }, 1: { after: breath }, 2: { after: beat }, 3: { note: "reverent" }, 4: { note: "reverent" } }
+11: { note: "reverent, very even", 0: { after: breath }, 1: { after: beat }, 2: { after: breath } }
+13: { note: "humble" }
+14: { note: "tender" }
+15: { note: "in awe, very even", 0: { after: breath }, 1: { after: beat } }
+16: { note: "in awe, very even", 0: { after: breath } }
+17: { note: "blissful, very even", 0: { after: breath }, 1: { after: breath }, 2: { after: beat }, 3: { note: "peaceful" } }
+18: { note: "reverent", 2: { after: beat } }
+
+# The scolding.
+19: { break: true, note: "warm" }
+20: { note: "remembering", 0: { note: "smiling" }, 1: { note: "smiling" }, 2: { note: "smiling" }, 3: { note: "ashamed", after: breath } }
+21: { note: "aggrieved" }
+22: { note: "in awe", 0: { after: beat } }
+23: { note: "peaceful, far away", 0: { after: beat }, 1: { after: held } }
+24: { note: "pleading, close to tears" }
+25: { 0: { note: "simple", after: breath }, 2: { note: "in awe", after: breath }, 3: { note: "in awe" }, 4: { note: "in awe" } }
+26: { note: "with great compassion", 0: { after: breath }, 1: { after: breath } }
+27: { note: "peaceful", 0: { after: beat } }
+28: { note: "warm" }
+
+# "Otherwise it is only a picture."
+29: { break: true, note: "warm", 2: { note: "easy, unconcerned", after: beat } }
+31: { 0: { note: "uneasy", after: breath } }
+32: { note: "in wonder" }
+33: { note: "warm" }
+35: { note: "pleading" }
+36: { note: "dryly amused" }
+37: { note: "even" }
+38: { note: "dryly amused" }
+40: { note: "dryly amused", 0: { after: breath }, 2: { after: beat } }
+41: { note: "smiling" }
+42: { note: "sorrowful, quiet" }
+43: { note: "kindly", 1: { note: "certain", after: breath }, 5: { after: beat } }
+44: { note: "low, even" }
+45: { note: "low, even", 2: { after: beat } }
+46: { note: "low, even", 0: { note: "dry", after: breath }, 3: { after: beat } }
+47: { note: "with quiet joy", 0: { after: beat } }
+
+# The employer.
+48: { break: true, note: "warm" }
+49: { note: "reverent" }
+50: { note: "even" }
+51: { note: "cool" }
+52: { note: "wry" }
+53: { note: "easy, unconcerned", 0: { after: breath } }
+54: { note: "even" }
+56: { note: "even", 4: { note: "level", after: beat } }
+57: { note: "ashamed" }
+58: { note: "level", 0: { after: breath }, 1: { after: beat } }
+59: { note: "low, even", 1: { after: beat } }
+
+# Trailanga.
+60: { break: true, note: "in wonder" }
+61: { note: "in wonder", 5: { after: breath } }
+62: { note: "smiling", 3: { note: "gentle, teaching" }, 4: { note: "gentle, teaching" }, 5: { note: "gentle, teaching" } }
+63: { note: "dryly amused" }
+64: { note: "dryly amused", 2: { after: breath }, 4: { after: beat } }
+65: { note: "low, even" }
+66: { note: "mock-solemn" }
+67: { note: "low, even", 0: { after: breath } }
+68: { note: "pleading" }
+69: { note: "level", 1: { after: breath }, 2: { after: breath }, 3: { note: "dry", after: beat } }
+71: { note: "gentle, teaching" }
+72: { note: "gentle, teaching", 1: { after: breath } }
+73: { note: "reverent" }
+74: { note: "level", 0: { after: held } }
+75: { note: "gentle, teaching" }
+76: { note: "gentle, teaching", 0: { after: breath }, 3: { after: beat } }
+77: { note: "warm" }
+78: { note: "reverent" }
+79: { note: "reverent" }
+81: { note: "cool" }
+82: { note: "with love", 0: { after: breath }, 1: { after: held } }

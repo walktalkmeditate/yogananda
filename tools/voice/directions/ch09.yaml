@@ -1,0 +1,69 @@
+# Chapter 9, The Blissful Devotee and His Cosmic Romance.
+# The tenderest of the saints. Everything Master Mahasaya says is as light as if to a child, and all he ever does is
+# love. The boy's anguish is held back, never acted. The silent street is almost still. Four lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "tender, childlike", 0: { after: breath }, 1: { after: beat } }
+2: { note: "in awe" }
+3: { note: "with anguish held back", 1: { after: breath }, 3: { after: beat } }
+4: { 0: { note: "tender, childlike" } }
+5: { note: "with anguish held back" }
+6: { note: "pleading", 1: { after: beat } }
+8: { note: "with anguish held back" }
+9: { 0: { note: "tender, slow to say it", after: held } }
+10: { note: "in wonder", 0: { after: breath } }
+11: { 0: { note: "with trembling joy" }, 1: { note: "with trembling joy" } }
+
+# The house on Amherst Street.
+12: { break: true, note: "remembering", 1: { after: breath }, 2: { after: beat }, 3: { after: breath } }
+13: { 2: { after: breath } }
+14: { note: "in wonder", 0: { after: breath }, 1: { after: beat } }
+15: { note: "with complete love", 0: { after: beat }, 1: { after: held } }
+16: { note: "in wonder", 0: { after: beat } }
+
+# The second visit.
+17: { break: true, note: "warm", 5: { note: "amused" } }
+18: { note: "mock-solemn", 1: { after: beat } }
+19: { note: "tender, teasing", 0: { after: beat } }
+20: { note: "amused" }
+21: { 0: { note: "a little provoked" }, 1: { note: "a little provoked" }, 2: { note: "amused" } }
+22: { 0: { note: "tender", after: beat }, 2: { note: "tender", after: beat } }
+23: { note: "moved", 1: { after: beat } }
+24: { note: "tender", 0: { after: breath }, 1: { after: beat } }
+25: { note: "with love", 4: { after: breath }, 6: { after: breath } }
+26: { note: "kindly, foretelling", 0: { after: breath }, 1: { after: beat } }
+
+# With him.
+27: { break: true, note: "with love", 2: { after: breath } }
+28: { 0: { note: "shy" }, 3: { after: breath } }
+29: { 0: { note: "tender, childlike", after: breath } }
+30: { 0: { note: "tender, childlike" }, 1: { note: "reverent" } }
+31: { note: "reverent", 2: { after: breath }, 4: { after: beat } }
+32: { note: "peaceful", 2: { after: breath }, 4: { after: beat } }
+33: { note: "tender" }
+34: { note: "with love" }
+35: { 0: { note: "tender, childlike", after: breath } }
+
+# The man at the red gate.
+36: { break: true, 1: { note: "dryly amused" } }
+37: { 0: { note: "close, conspiring" }, 1: { note: "dryly amused" }, 2: { note: "close, conspiring" }, 3: { note: "close, conspiring", after: breath } }
+38: { note: "dryly amused", 1: { after: breath }, 2: { note: "peaceful", after: beat } }
+40: { 0: { note: "disapproving" } }
+41: { 1: { note: "tender", after: beat } }
+
+# Two picture shows.
+42: { break: true, 0: { note: "tender, childlike" } }
+43: { note: "peaceful", 1: { after: breath }, 2: { after: breath }, 3: { after: breath }, 4: { after: beat } }
+44: { note: "dryly amused" }
+45: { 0: { note: "dryly amused" } }
+46: { note: "close, conspiring" }
+47: { note: "with a chuckle held back" }
+48: { 0: { note: "tender, childlike" }, 2: { after: beat } }
+49: { note: "in wonder, almost still", 0: { after: beat }, 2: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+50: { note: "in wonder, almost still", 1: { after: beat } }
+51: { note: "blissful", 1: { after: beat }, 3: { note: "regretful" }, 4: { note: "regretful" }, 5: { note: "regretful", after: beat } }
+52: { 0: { note: "tender, childlike" }, 2: { note: "tender, childlike" }, 3: { note: "tender, childlike", after: held } }
+53: { note: "with love", 1: { after: breath }, 3: { after: beat } }
+54: { note: "remembering, warm", 0: { after: breath } }

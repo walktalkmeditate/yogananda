@@ -1,0 +1,54 @@
+# Chapter 25, Brother Ananta and Sister Nalini.
+# A brother is lost and a sister is given back, twice. The grief is short and very quiet. With Nalini the teasing of two
+# children turns, over the years, into tenderness. Two lines are held.
+
+every: "very slow, very soft"
+0: { note: "clear" }
+
+1: { note: "low, even", 0: { after: held } }
+2: { note: "sorrowful, quiet" }
+3: { note: "sorrowful, quiet", 5: { after: beat } }
+4: { note: "even", 3: { note: "sorrowful, quiet", after: beat } }
+5: { note: "sorrowful, quiet", 0: { after: breath }, 1: { after: beat } }
+7: { note: "cool" }
+9: { note: "sorrowful, quiet" }
+11: { note: "wry" }
+12: { note: "tender", 1: { after: breath }, 2: { after: breath }, 4: { after: beat } }
+
+# Nalini.
+13: { break: true, note: "warm" }
+14: { note: "wry" }
+15: { note: "wry" }
+16: { note: "amused" }
+17: { note: "amused" }
+18: { note: "mock-solemn" }
+19: { note: "amused" }
+21: { note: "amused" }
+22: { note: "even" }
+23: { note: "firm" }
+24: { note: "tender" }
+25: { note: "tender", 0: { after: breath }, 4: { after: breath }, 5: { after: beat } }
+26: { note: "tender" }
+27: { note: "earnest" }
+28: { note: "even" }
+30: { note: "smiling" }
+31: { note: "smiling" }
+32: { 0: { after: breath }, 1: { note: "certain" }, 2: { note: "certain", after: beat } }
+33: { note: "warm" }
+
+# The illness.
+34: { break: true, note: "sorrowful, quiet" }
+35: { note: "sorrowful, quiet" }
+36: { note: "earnest" }
+37: { note: "sorrowful, quiet" }
+38: { note: "certain" }
+39: { note: "tender" }
+41: { note: "foretelling" }
+42: { note: "grateful" }
+43: { note: "humble" }
+45: { note: "puzzled, sincere" }
+46: { note: "gentle, teaching", 1: { after: breath }, 3: { after: beat } }
+47: { note: "in wonder", 1: { after: beat } }
+49: { note: "foretelling" }
+50: { note: "with quiet joy" }
+51: { note: "with love", 0: { after: breath }, 1: { after: breath }, 2: { after: held } }

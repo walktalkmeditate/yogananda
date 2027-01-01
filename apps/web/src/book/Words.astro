@@ -1,0 +1,6 @@
+---
+import { inked } from "@yogananda/core";
+
+const { text } = Astro.props as { text: string };
+---
+{inked(text).map((part) => (part.italic ? <i>{part.text}</i> : part.text))}

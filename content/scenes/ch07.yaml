@@ -1,0 +1,41 @@
+# What is seen while chapter 7 is read. README.md in this folder says what each thing means.
+
+- { from: b1.u1, place: dark, hour: 8 }
+- { from: b2.u1, place: street, hour: 8, over: 1 }
+- { from: b3.u1, hour: 10, over: 150 }
+
+# His breath is like a storm in the room. Then he is still.
+- { from: b5.u3, clouds: 1, over: 9 }
+- { from: b5.u4, inward: 1, clouds: 0, over: 5 }
+- { from: b6.u1, inward: 0, over: 7 }
+
+# After school, at the saint's door.
+- { from: b12.u1, hour: 15.8, over: 9 }
+- { from: b13.u1, seen: badhuri }
+- { from: b14.u1, seen: nobody, hour: 16.4, over: 60 }
+
+# They sit in silence for an hour.
+- { from: b17.u1, seen: badhuri }
+- { from: b18.u1, seen: nobody, inward: 1, over: 5 }
+- { from: b18.u2, hour: 17.4, over: 5 }
+- { from: b19.u1, inward: 0, over: 5 }
+
+# Letters from America, and the light goes.
+- { from: b23.u1, hour: 18.2, over: 100 }
+- { from: b27.u1, seen: badhuri }
+- { from: b27.u3, seen: nobody }
+
+# Evening. The disciples come, and he tells them of Mirabai.
+- { from: b28.u1, hour: 19.2, over: 26 }
+- { from: b29.u1, hour: 22, over: 170 }
+- { from: b35.u1, seen: badhuri }
+- { from: b35.u5, seen: nobody }
+
+# Other afternoons.
+- { from: b38.u1, hour: 40.4, over: 10 }
+- { from: b38.u3, hour: 41.4, over: 15 }
+
+# Years later, before he sails for the West.
+- { from: b39.u1, place: ships }
+- { from: b40.u1, seen: badhuri }
+- { from: b40.u3, seen: nobody, hour: 42.2, over: 12 }

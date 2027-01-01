@@ -1,0 +1,35 @@
+# What is seen while chapter 18 is read. README.md says what each thing means, and ch34.yaml is the example.
+# The wonders are the fakir's tricks, so nothing here takes part in them.
+
+- { from: b1.u1, place: dark, hour: 8 }
+
+# The old brick house by the Ganges.
+- { from: b2.u2, place: hooghly }
+- { from: b4.u1, seen: sri-yukteswar }
+
+# A village in Bengal, where a boy brings water to a dusty monk. Then he keeps at his exercise for twenty years.
+- { from: b5.u1, seen: nobody, place: village, hour: 14, over: 3 }
+- { from: b11.u1, hour: 62, over: 13 }
+
+# The jewelers and the railway clerks of Calcutta.
+- { from: b13.u1, place: street, hour: 64, over: 3 }
+
+# On the balcony over the river. What happened in this house went on until lunch.
+- { from: b16.u1, place: hooghly, hour: 81, over: 3 }
+- { from: b17.u4, seen: sri-yukteswar }
+- { from: b18.u1, seen: nobody, hour: 85, over: 180 }
+- { from: b37.u1, seen: sri-yukteswar }
+- { from: b37.u4, seen: nobody }
+
+# The newspaper with the fakir's confession.
+- { from: b42.u1, place: dark }
+
+# The road outside Calcutta, and the old man who limps.
+- { from: b43.u1, place: village, hour: 17, over: 1 }
+- { from: b43.u2, hour: 18, over: 180 }
+
+# The dark veil lifts, and he sees.
+- { from: b51.u2, color: 1, over: 9 }
+
+# He is left alone, and night comes.
+- { from: b54.u1, color: 0, hour: 19.8, over: 18 }

@@ -1,0 +1,63 @@
+# What is seen while chapter 11 is read. README.md says what each thing means, and ch34.yaml is the example.
+
+# Agra, at his brother's house. The Taj, which Jitendra has come to see, is only a shape in the dusk.
+- { from: b1.u1, place: dark, hour: 18 }
+- { from: b1.u3, seen: ananta }
+- { from: b3.u1, seen: nobody, place: agra }
+- { from: b4.u1, hour: 19.2, over: 100 }
+
+# Ananta will die young.
+- { from: b6.u2, seen: ananta, inward: 0.6, over: 10 }
+- { from: b7.u1, seen: nobody, inward: 0, over: 5 }
+- { from: b12.u2, hour: 21, over: 13 }
+
+# Early breakfast, with the mist still in the gardens, and Ananta's test.
+- { from: b14.u1, hour: 30.2, over: 9 }
+- { from: b16.u1, hour: 31.6, over: 260 }
+- { from: b22.u1, seen: ananta }
+- { from: b23.u1, seen: nobody }
+
+# All the times when he was helped.
+- { from: b23.u3, inward: 0.7, over: 8 }
+- { from: b23.u4, inward: 0, over: 5 }
+
+# Two boys on a train, without a coin.
+- { from: b31.u1, place: dark }
+- { from: b31.u2, seen: friends }
+- { from: b36.u1, seen: nobody }
+
+# Brindaban, a town of temples on its river: a meal for princes, and then the heat of the day.
+- { from: b41.u2, place: benares, hour: 35.4, over: 1 }
+- { from: b47.u1, hour: 36.6, over: 70 }
+- { from: b53.u1, hour: 37.6, over: 16 }
+
+# The young man who has seen them in a vision.
+- { from: b64.u3, inward: 0.6, over: 5 }
+- { from: b65.u1, inward: 0, over: 5 }
+
+# From temple to temple until night, and an initiation near the station.
+- { from: b68.u2, hour: 41.8, over: 12 }
+- { from: b68.u4, hour: 43.8, over: 10 }
+- { from: b70.u1, hour: 45, over: 60 }
+- { from: b73.u1, seen: lahiri-mahasaya }
+- { from: b74.u1, seen: nobody }
+
+# The train back, and Jitendra's tears.
+- { from: b76.u2, place: dark }
+- { from: b76.u4, seen: friends }
+
+# Almost midnight in Agra. Ananta hears it all, and asks to be taught.
+- { from: b78.u1, seen: nobody, place: agra, hour: 47.7, over: 1 }
+- { from: b80.u1, seen: ananta }
+- { from: b82.u1, seen: nobody, inward: 0.85, light: 0.4, over: 8 }
+
+# Morning, and at last the Taj in the sun, in the colors of life.
+- { from: b83.u1, inward: 0, light: 0, hour: 55.4, over: 9 }
+- { from: b85.u1, color: 1, hour: 58.6, over: 10 }
+- { from: b86.u1, place: dark, color: 0 }
+
+# To the one he longs for.
+- { from: b86.u2, seen: sri-yukteswar }
+- { from: b87.u1, seen: nobody }
+- { from: b88.u2, place: hooghly, hour: 89.2, over: 1 }
+- { from: b89.u1, hour: 90.2, over: 36 }
