@@ -9,8 +9,12 @@ type Box = Record<"left" | "right" | "top" | "bottom", number>;
 /** A phone or a tablet that is held upright. Many people keep theirs from ever turning. */
 export const upright = (): MediaQueryList => matchMedia("(orientation: portrait) and (pointer: coarse)");
 
-/** Turns the screen itself, and says whether it did. Only some browsers can, and only while the page fills the screen. */
-export async function turnScreen(page: Document, orientation: Turning | undefined): Promise<boolean> {
+let turning: Promise<boolean> | undefined;
+/** Turns the screen itself, and says whether it did. Asked again on the way, it goes on with the one turn, because a second would break off the first. */
+export const turnScreen = (page: Document, orientation: Turning | undefined): Promise<boolean> => (turning ??= fillAndTurn(page, orientation).finally(() => (turning = undefined)));
+
+/** Only some browsers can, and only while the page fills the screen. */
+async function fillAndTurn(page: Document, orientation: Turning | undefined): Promise<boolean> {
   if (!page.fullscreenEnabled || !orientation?.lock) return false;
   const wasFilled = page.fullscreenElement !== null;
   try {

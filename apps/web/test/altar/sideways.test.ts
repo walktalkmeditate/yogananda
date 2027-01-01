@@ -53,6 +53,18 @@ test("a page that filled the screen before goes on filling it, if the phone won'
   expect(phone.did).toEqual([]);
 });
 
+test("a second tap while the phone is still turning asks for nothing more", async () => {
+  expect(await Promise.all([phone.turn(), phone.turn()])).toEqual([true, true]);
+  expect(phone.did).toEqual(["fills", "turns to landscape"]);
+});
+
+test("a phone that has stood up again can be turned again", async () => {
+  await phone.turn();
+  await phone.exitFullscreen();
+  await phone.turn();
+  expect(phone.did).toEqual(["fills", "turns to landscape", "gives back", "fills", "turns to landscape"]);
+});
+
 test("an iPhone, which lets no page fill the screen, is asked for nothing", async () => {
   const iphone = new Phone(false);
   expect(await iphone.turn()).toBe(false);

@@ -115,6 +115,10 @@ export class ListeningRoom {
 
   private async layDown(): Promise<void> {
     const hasTurned = await turnScreen(document, screen.orientation);
+    if (!this.isOpen) {
+      if (hasTurned) void document.exitFullscreen();
+      return;
+    }
     this.turned = hasTurned ? "screen" : "room";
     if (!hasTurned) document.documentElement.dataset["sideways"] = "";
     this.showTurn();
