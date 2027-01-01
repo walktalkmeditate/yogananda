@@ -6,14 +6,13 @@ routes = [
   { pattern = "yogananda.app/*", zone_name = "yogananda.app" },
 ]
 
-# Pages are served as files. Any other path falls through to the worker, which looks it up as a
-# short link, so this must stay "none": "404-page" would answer before the worker could.
-# Recordings go through the worker, which can send a part of a file, as Safari asks.
+# Pages are served as files, and an address that isn't there gets 404.html. Recordings go through the
+# worker, which can send a part of a file, as Safari asks, and so does what readers offer.
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "none"
-run_worker_first = ["/voice/*"]
+not_found_handling = "404-page"
+run_worker_first = ["/voice/*", "/api/*"]
 
 # Errors are kept for a few days. Requests are not: Cloudflare would keep each visitor's address with them.
 [observability]
@@ -22,8 +21,6 @@ head_sampling_rate = 1
 
   [observability.logs]
   invocation_logs = false
-
-# UMAMI_HOST and UMAMI_WEBSITE_ID are secrets. Without them, tracking is off.
 
 [[d1_databases]]
 binding = "DB"

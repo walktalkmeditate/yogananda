@@ -7,9 +7,7 @@ export default defineConfig({
       main: "./worker/index.ts",
       miniflare: {
         compatibilityDate: "2026-12-01",
-        modulesRules: [{ type: "CompiledWasm", include: ["**/*.wasm"] }],
         d1Databases: ["DB"],
-        bindings: { ALLOW_TEST_HEADERS: "1" },
       },
     }),
   ],

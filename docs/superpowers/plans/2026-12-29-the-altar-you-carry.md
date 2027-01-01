@@ -54,7 +54,7 @@ The wall behind the five opens onto one landscape of all their places, the sun k
 - One pull of the thumb is one bead, however far it goes. When a pull moved the string by its own length, a long one told two beads and a short one none.
 - The guru bead is never crossed. After it the beads come back in the other order, which is what turning a mala around in the hand does.
 - A phone can let a page tap the thumb at each bead. iPhones don't.
-- Any address that isn't one of the site's own pages may be a short link, so the service worker never touches it.
+- The service worker never touches an address that isn't one of the site's own pages.
 - Safari clears a site that hasn't been touched for seven days, but not one on the Home Screen. A traveler's altar belongs on the Home Screen.
 - Turning the phone opens the altar without a tap, but a browser only gives up its own bars after one. So the first touch offers "Hide the browser", and an iPhone, which can't, isn't offered it.
 

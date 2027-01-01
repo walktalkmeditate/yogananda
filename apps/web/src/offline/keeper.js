@@ -1,6 +1,6 @@
 /** A signal too weak to answer within this counts as none, if the page is kept. */
 const PATIENCE_MS = 3000;
-/** Pages that are kept once they have been opened. Any address that is neither one of these nor kept with the altar may be a short link, and is never touched. */
+/** Pages that are kept once they have been opened. Any other address is never touched. */
 const ONCE_OPENED = /^\/(?:book|day)\//;
 const READ = "read";
 const NO_SIGNAL = "/no-signal/";

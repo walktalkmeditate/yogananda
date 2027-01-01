@@ -12,7 +12,7 @@ The website comes first, then the iOS and Android apps. No accounts: whatever yo
 ```sh
 npm install
 npm run dev            # the site alone, at localhost:4321
-npm run preview -w @yogananda/web   # the site with its short links, at localhost:8787
+npm run preview -w @yogananda/web   # the site with its recordings and offerings, at localhost:8787
 npm test && npm run typecheck
 npm run content        # check every line against its source
 npm run pick           # choose the year's lines, at localhost:8790

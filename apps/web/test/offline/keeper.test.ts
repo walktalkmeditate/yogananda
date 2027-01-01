@@ -202,8 +202,7 @@ test("a page that isn't there isn't kept", async () => {
 });
 
 test.each([
-  ["a short link", "/d/someone", "navigate", "GET"],
-  ["another short link", "/retreat", "navigate", "GET"],
+  ["an address that is no page", "/retreat", "navigate", "GET"],
   ["a recording", "/voice/01-01.mp3", "no-cors", "GET"],
   ["something being sent", "/", "navigate", "POST"],
   ["another site", "https://elsewhere.test/", "navigate", "GET"],

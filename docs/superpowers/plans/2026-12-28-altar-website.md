@@ -26,9 +26,24 @@
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 
-## The live short links
+## The old short links
 
-Read from the live database on 2026-12-29: `100`, `austin`, `autobiography`, `ay`, `chants`, `daily`, `dallas`, `meditation`, `pilgrim`, `pranaba` and `radio`. No page takes one of these names. They belong to an old project, and the author said on 2026-12-29 that they can go. That is part of launching: take the short-link code out of the Worker, then the table. The `/d/` links to Temple of Joy are a separate matter, to ask about then.
+The address used to serve eleven short links, and `/d/` links to Temple of Joy. The author said on 2026-12-31 that all of them can go. Their code is gone from the Worker, and an old address now gets the page for one that isn't there. The live table goes with migration `0003`, after the new site is up, because the old Worker reads it until then.
+
+## Launch day
+
+The author says go first. Then, in this order:
+
+1. `npm run content:release` says 0 problems, and every test passes.
+2. Merge the pull request.
+3. `npm run deploy -w @yogananda/web`.
+4. `npx wrangler d1 migrations apply yogananda-db --remote` in `apps/web`. It drops the table of old links.
+5. Delete the secrets `UMAMI_HOST` and `UMAMI_WEBSITE_ID`. They belonged to the old links. The site's own count is in its pages.
+6. Look at the live site: an altar, a day, a chapter heard from the middle, the map, an address that isn't there, and the altar with no signal.
+7. `npm run offerings:open`, for which the author has the bot's token.
+8. The author tries it on a real phone, welcomes one real offering and turns one down.
+9. Look at one error line in Cloudflare, and see that it holds no visitor's address.
+10. The author gives Google `/sitemap.xml` in Search Console.
 
 ## Needed from the author
 

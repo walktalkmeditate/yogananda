@@ -1,12 +1,6 @@
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
-  UMAMI_HOST?: string;
-  UMAMI_WEBSITE_ID?: string;
-  // Test-only flag set via vitest miniflare bindings (never in prod secrets).
-  // When "1", resolveUmami honors x-test-umami-* request headers so each
-  // test can inject its own Umami target without an end-to-end mock.
-  ALLOW_TEST_HEADERS?: string;
   /** How often one place may offer something. */
   OFFERINGS?: Pick<RateLimit, "limit">;
   /* Set only in Cloudflare. Without them the site takes no offerings. */
@@ -36,13 +30,4 @@ export interface OfferingRow {
   told_at: number | null;
   reported_at: number | null;
   report_told_at: number | null;
-}
-
-export interface SlugRow {
-  slug: string;
-  url: string;
-  title: string | null;
-  description: string | null;
-  image_url: string | null;
-  og_source_url: string | null;
 }
