@@ -1,0 +1,275 @@
+/* The incense from near: the altar's own view has come close, and only the places to touch lie over it. */
+.near {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.near[hidden] {
+  display: none;
+}
+[data-near="here"] .near {
+  opacity: 1;
+  transition: opacity 0.9s;
+}
+[data-near] .five > :not(.near),
+[data-near] .corner > :not([data-far], [data-names]),
+:root:not([data-near]) .corner [data-far] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.five > * {
+  transition:
+    opacity 0.5s,
+    visibility 0.5s;
+}
+:root:not([data-near]) .corner [data-far] {
+  display: none;
+}
+.grip {
+  position: absolute;
+  inset: 0;
+  cursor: ns-resize;
+}
+.grip:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: -6px;
+}
+/* What is touched is drawn behind the page, and near.ts says where it is. */
+:is(.tip, .hung, .slide) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+}
+:is(.tip, .hung) {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.hung[hidden] {
+  display: none;
+}
+/* The light of a flame on whatever is pointed at, as on every icon. */
+:is(.tip, .hung)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(242 162 74 / 0.32), transparent);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+:is(.tip, .hung):focus-visible::before,
+.hung[data-heard]::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  :is(.tip, .hung):hover::before {
+    opacity: 1;
+  }
+}
+.near .hung .name {
+  bottom: auto;
+  top: 50%;
+  left: calc(100% - 0.35rem);
+  translate: 0 -50%;
+}
+.hung[data-heard] .name {
+  opacity: 1;
+}
+/* A finger that hasn't found out yet is shown which way the stick goes. */
+.slide {
+  display: grid;
+  place-items: center;
+  color: var(--stone-ink);
+  pointer-events: none;
+  animation: slides 2.6s ease-in-out infinite;
+}
+.slide[hidden] {
+  display: none;
+}
+.slide svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.95)) drop-shadow(0 1px 6px rgb(0 0 0 / 0.8));
+}
+@keyframes slides {
+  0%,
+  100% {
+    opacity: 0.6;
+    translate: 0 0.35rem;
+  }
+  50% {
+    opacity: 1;
+    translate: 0 -0.35rem;
+  }
+}
+/* Where nothing can be drawn, a plain stick stands there, and each bell is its name. */
+.plain {
+  display: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  height: 1px;
+  background: linear-gradient(#a67a52, #4b3220);
+  border-radius: 2px;
+}
+[data-flat] .plain {
+  display: block;
+}
+[data-flat] .near .hung .name {
+  opacity: 1;
+}
+.near .foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 4rem 1rem max(1.1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(8 5 3 / 0.62) 60%);
+  pointer-events: none;
+}
+.near .length {
+  font-size: clamp(1.625rem, 1.1rem + 2.2vmin, 2.375rem);
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: var(--over-scene);
+}
+.near .row {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 3.5rem;
+}
+.near .row > * {
+  pointer-events: auto;
+}
+/* Their names stand beside them, because the length stands above. */
+.near .row .glyph::after {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + 0.1rem);
+  translate: 0 -50%;
+}
+.near .row .glyph:first-child:not(:only-child)::after {
+  right: calc(100% + 0.1rem);
+  left: auto;
+}
+.near .lights {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.near .lights svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  filter: drop-shadow(0 0 10px rgb(242 150 62 / 0.55));
+}
+@media (max-height: 34rem) {
+  .near .foot {
+    gap: 0;
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  }
+  .near .length {
+    font-size: 1.375rem;
+  }
+}
+
+/* The sign beside the incense that leads near. */
+.glyph.come-near {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  margin: -1.375rem 0 0 -1.375rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+:root:not([data-names], [data-quiet]) .five[data-here] .glyph.come-near:is([data-shown], :focus-visible) {
+  opacity: 1;
+  visibility: visible;
+}
+.come-near svg {
+  padding: 0.6rem;
+  box-sizing: content-box;
+  background: rgb(20 17 13 / 0.78);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
+}
+
+/* While somebody sits, nothing lies over the altar. A touch brings it all back. */
+[data-quiet] :is(.corner, .beside, .spots) {
+  opacity: 0;
+  visibility: hidden;
+}
+[data-quiet] :is(.name, .said) {
+  opacity: 0 !important;
+}
+.sits {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  cursor: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.sits[hidden] {
+  display: none;
+}
+/* A finger that stays draws the ring shut, and then the sitting is over. */
+.ring {
+  position: fixed;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.ring[data-shown] {
+  opacity: 1;
+}
+.ring svg {
+  position: absolute;
+  width: 11rem;
+  height: 11rem;
+  margin: -5.5rem;
+  overflow: visible;
+}
+.ring circle {
+  fill: none;
+  stroke: rgb(228 225 218 / 0.22);
+  stroke-width: 1;
+}
+.ring circle:last-of-type {
+  stroke: var(--flame);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgb(242 150 62 / 0.8));
+}

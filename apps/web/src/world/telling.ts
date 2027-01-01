@@ -1,14 +1,30 @@
-import type { Afloat } from "@yogananda/core";
+import type { Afloat, Ring } from "@yogananda/core";
 import type { Mood } from "./things.ts";
 
-/** A stick of incense in the page's pixels: its foot, how tall a whole one is, and how much of one stands there, 0 to 1. */
+/** A bell on a stick of incense. */
+export interface BellNow {
+  /** Which one it is. A thread can also hang there empty. */
+  ring?: Ring | undefined;
+  /** The stick it hangs on, and how high, in whole sticks. The last one hangs on the cup. */
+  stick: number;
+  height: number;
+  onCup: boolean;
+  /** In seconds: how long ago it rang, and how long ago its thread burned through. Less than nothing if that is still to come. */
+  swung: number;
+  fallen: number;
+}
+
+/** The incense in the page's pixels: its foot, how tall a whole stick is, how much of one each has left, 0 to 1, and which of them burns. */
 export interface StickNow {
   x: number;
   y: number;
   whole: number;
-  height: number;
-  leans: number;
+  heights: number[];
+  burning: number;
   burns: boolean;
+  /** How brightly it glows. It dims under a finger that ends a sitting. */
+  glows: number;
+  bells: BellNow[];
 }
 
 /** What the voice tells of in a land: how far its wonder has gathered, how near that is, how high the fire burns, and how often someone has called. */

@@ -600,7 +600,7 @@
 .corner > :is(:hover, :focus-visible, [aria-pressed="true"]) {
   opacity: 1;
 }
-.corner :nth-child(1 of button:not([hidden])) {
+.corner :nth-child(1 of button:not([hidden], [data-far])) {
   margin-left: auto;
 }
 .corner svg {
@@ -780,8 +780,8 @@
   }
 }
 
-/* Filling the screen, the altar has nothing over it until it is touched. */
-[data-standing=""] :is(.corner, .beside) {
+/* Filling the screen, the altar has nothing over it until it is touched. Near the incense, the way back stays. */
+[data-standing=""]:not([data-near]) :is(.corner, .beside) {
   opacity: 0;
   visibility: hidden;
 }

@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { Sitting } from "../../src/altar/incense.ts";
+
+const MINUTE = 60_000;
+const BEGAN = Date.UTC(2027, 0, 1, 12);
+
+let kept: Map<string, string>;
+let now: number;
+const open = (): Sitting =>
+  new Sitting({
+    recall: (key, otherwise) => (kept.has(key) ? JSON.parse(kept.get(key)!) : otherwise),
+    keep: (key, value) => void kept.set(key, JSON.stringify(value)),
+    now: () => now,
+    ahead: () => 330,
+  });
+const sats = (): unknown => JSON.parse(kept.get("sats") ?? "[]");
+const later = (minutes: number): void => void (now = BEGAN + minutes * MINUTE);
+
+beforeEach(() => {
+  kept = new Map();
+  now = BEGAN;
+});
+
+describe("somebody's incense", () => {
+  it("stands there unlit, as long as they set it the last time", () => {
+    open().set({ minutes: 40 });
+    expect([open().setting.minutes, open().standing.heights, open().burns]).toEqual([40, [40 / 60], false]);
+  });
+  it("is as long as it was before bells could be set", () => {
+    kept.set("incense-length", "35");
+    expect([open().setting.minutes, open().isSet]).toEqual([35, false]);
+  });
+  it("has been set once anything about it was", () => {
+    open().set({ between: 2 });
+    expect(open().isSet).toBe(true);
+  });
+  it("burns on while the page is closed", () => {
+    const incense = open();
+    incense.set({ minutes: 40 });
+    incense.light();
+    later(10);
+    expect([open().burns, open().standing.heights]).toEqual([true, [0.5]]);
+  });
+});
+
+describe("a sitting", () => {
+  it("is kept once the stick is out", () => {
+    const incense = open();
+    incense.set({ minutes: 40 });
+    incense.light();
+    later(41);
+    incense.look();
+    incense.look();
+    expect(sats()).toEqual([{ at: BEGAN, minutes: 40, ahead: 330 }]);
+  });
+  it("isn't kept again after somebody has taken it out of their sky", () => {
+    const incense = open();
+    incense.light();
+    later(21);
+    incense.look();
+    kept.set("sats", "[]");
+    open().look();
+    expect(sats()).toEqual([]);
+  });
+  it("is kept by whichever page is opened next, if this one was closed", () => {
+    const incense = open();
+    incense.light();
+    later(600);
+    open().look();
+    expect(sats()).toEqual([{ at: BEGAN, minutes: 20, ahead: 330 }]);
+  });
+  it("isn't kept before it is over", () => {
+    const incense = open();
+    incense.light();
+    later(10);
+    incense.look();
+    expect(sats()).toEqual([]);
+  });
+  it("counts as long as it was, for someone who ends it early", () => {
+    const incense = open();
+    incense.light();
+    later(7.5);
+    incense.end();
+    expect([sats(), incense.burns, Math.round(incense.outFor!)]).toEqual([[{ at: BEGAN, minutes: 7, ahead: 330 }], false, 0]);
+  });
+  it("leaves the stick as long as it was for the next one", () => {
+    const incense = open();
+    incense.set({ minutes: 40 });
+    incense.light();
+    later(7.5);
+    incense.end();
+    incense.clear();
+    expect(incense.standing.heights).toEqual([40 / 60]);
+  });
+  it("that was lit by mistake and put out at once is nothing", () => {
+    const incense = open();
+    incense.light();
+    now += 20_000;
+    incense.end();
+    expect(sats()).toEqual([]);
+  });
+  it("can be made shorter on the way, and goes on counting from its beginning", () => {
+    const incense = open();
+    incense.set({ minutes: 40 });
+    incense.light();
+    later(10);
+    incense.shorten(15);
+    expect([incense.left, incense.setting.minutes]).toEqual([15, 40]);
+    later(25);
+    incense.look();
+    expect(sats()).toEqual([{ at: BEGAN, minutes: 25, ahead: 330 }]);
+  });
+  it("can't be made longer", () => {
+    const incense = open();
+    incense.light();
+    later(10);
+    incense.shorten(50);
+    expect(incense.left).toBe(10);
+  });
+});
+
+describe("the bells on the incense", () => {
+  const hung = (incense: Sitting) => incense.bells.map(({ ring, stick, height, onCup }) => ({ ring, stick, height: Math.round(height * 100) / 100, onCup }));
+
+  it("hang where the ember comes to them, and the last on the cup", () => {
+    const incense = open();
+    incense.set({ minutes: 90, between: 1 });
+    expect(hung(incense)).toEqual([{ ring: "temple", stick: 0, height: 1, onCup: false }, { ring: "burma", stick: 0, height: 0.25, onCup: false }, { ring: "yoga", stick: 1, height: 0, onCup: true }]);
+  });
+  it("leave their thread where there is none, so that one can be hung there again", () => {
+    const incense = open();
+    incense.change("first", undefined);
+    expect(hung(incense)[0]).toEqual({ ring: undefined, stick: 0, height: 0.33, onCup: false });
+    expect(open().setting.first).toBeUndefined();
+  });
+  it("fall as the ember comes to them", () => {
+    const incense = open();
+    incense.set({ minutes: 20, between: 1 });
+    incense.light();
+    later(10.05);
+    expect(incense.bells.map(({ fallen }) => fallen > 0)).toEqual([true, true, false]);
+  });
+  it("swing when they are touched", () => {
+    const incense = open();
+    now += 1000;
+    incense.touched(0);
+    now += 500;
+    expect(incense.bells[0]!.swung).toBeCloseTo(0.5);
+  });
+});

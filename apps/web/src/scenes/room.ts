@@ -36,6 +36,8 @@ class Room {
   /** The altar's own lamps that burn, and the flame in a visitor's hand, for each to feel the others. In window heights. */
   lamps: Near[] = [];
   held: Near | undefined;
+  /** While the view has gone somewhere: where a point of the page would be if it hadn't. */
+  lens: ((x: number, y: number) => Point) | undefined;
   private wide = innerWidth;
   private air = new Air(innerWidth / innerHeight);
   private moves: Move[] = [];
@@ -72,7 +74,7 @@ class Room {
   }
 
   private point(x: number, y: number): Point {
-    return [x / this.high, y / this.high];
+    return this.lens?.(x, y) ?? [x / this.high, y / this.high];
   }
 
   /** Moves the air on to this moment. Every altar asks for this, and the first one each frame does it. */

@@ -1,18 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { backup, merged, readBackup, type Kept } from "../src/backup.ts";
+import { backup, isCopyDue, merged, readBackup, type Kept } from "../src/backup.ts";
 import type { Saved } from "../src/saves.ts";
 
 const saved = (text: string, on: number): Saved => ({ at: ["aoay.1946.ch12.b1.u1"], text, kind: "sentence", from: "Chapter 12", on });
-const nothing: Kept = { saves: [], saints: [], finished: [] };
+const nothing: Kept = { saves: [], saints: [], finished: [], sats: [], settings: {} };
 
 describe("a backup file", () => {
   it("gives back what was put in it", () => {
-    const kept: Kept = { saves: [saved("One.", 5)], saints: [3, 7], finished: [1, 3, 7], place: { at: "aoay.1946.ch12.b1.u1", on: 9 } };
+    const kept: Kept = {
+      saves: [saved("One.", 5)],
+      saints: [3, 7],
+      finished: [1, 3, 7],
+      place: { at: "aoay.1946.ch12.b1.u1", on: 9 },
+      sats: [{ at: 4, minutes: 40, ahead: 0 }],
+      settings: { speed: 1.5, sideways: true, sit: { minutes: 40, first: "temple", between: 1, through: "burma", last: "yoga" } },
+    };
     expect(readBackup(backup(kept, 10))).toEqual(kept);
   });
   it("tells that a chapter is finished by its saint's lamp, if it was made before that was kept", () => {
     const { finished: _, ...before } = JSON.parse(backup({ ...nothing, saints: [3] }, 1)) as Record<string, unknown>;
-    expect(readBackup(JSON.stringify(before))).toEqual({ saves: [], saints: [3], finished: [3] });
+    expect(readBackup(JSON.stringify(before))).toEqual({ ...nothing, saints: [3], finished: [3] });
+  });
+  it("is read as well if it was made before sittings and settings were kept", () => {
+    const { sats: _, settings: __, ...before } = JSON.parse(backup(nothing, 1)) as Record<string, unknown>;
+    expect(readBackup(JSON.stringify(before))).toEqual(nothing);
+  });
+  it("leaves out a sitting or a setting that is damaged, and one it doesn't know", () => {
+    const file = { ...(JSON.parse(backup(nothing, 1)) as object), sats: [{ at: 4, minutes: 40, ahead: 0 }, { at: 4 }, 7], settings: { speed: "fast", sideways: true, wallpaper: "x", behind: { on: 1 } } };
+    expect(readBackup(JSON.stringify(file))).toEqual({ ...nothing, sats: [{ at: 4, minutes: 40, ahead: 0 }], settings: { sideways: true } });
   });
   it("refuses a file that is something else", () => {
     expect([readBackup("not json"), readBackup("[]"), readBackup("{}"), readBackup("null")]).toEqual([undefined, undefined, undefined, undefined]);
@@ -40,7 +55,30 @@ describe("a backup file", () => {
   });
   it("leaves out a lamp or a place that is damaged", () => {
     const file = { ...(JSON.parse(backup(nothing, 1)) as object), saints: [3, "x", 3.5], place: { at: 7 } };
-    expect(readBackup(JSON.stringify(file))).toEqual({ saves: [], saints: [3], finished: [3] });
+    expect(readBackup(JSON.stringify(file))).toEqual({ ...nothing, saints: [3], finished: [3] });
+  });
+});
+
+describe("a copy that is due", () => {
+  const DAY = 86_400_000;
+  const sat = (at: number) => ({ at, minutes: 40, ahead: 0 });
+  const many = (count: number, from = 1) => Array.from({ length: count }, (_, i) => sat(from + i));
+  const copied = { at: 5 * DAY, saints: 2 };
+  it("isn't, for the first few things", () => {
+    expect([0, 1, 6, 7].map((count) => isCopyDue({ ...nothing, sats: many(count) }, undefined, 0))).toEqual([false, false, false, true]);
+  });
+  it("is, once there is much that the last one doesn't have", () => {
+    const here = { ...nothing, saints: [3, 7, 9], saves: [saved("One.", 6 * DAY), saved("Two.", 4 * DAY)] };
+    expect([4, 5].map((count) => isCopyDue({ ...here, sats: [...many(20), ...many(count, 6 * DAY)] }, copied, 7 * DAY))).toEqual([false, true]);
+  });
+  it("is, even if as much was taken away since", () => {
+    expect(isCopyDue({ ...nothing, sats: many(9, 6 * DAY) }, { at: 5 * DAY, saints: 12 }, 7 * DAY)).toBe(true);
+  });
+  it("is after a month, if anything is new", () => {
+    expect([4, 6].map((day) => isCopyDue({ ...nothing, sats: [sat(day * DAY)] }, copied, 36 * DAY))).toEqual([false, true]);
+  });
+  it("has a sitting that was over when it was made", () => {
+    expect(isCopyDue({ ...nothing, sats: [sat(5 * DAY - 41 * 60_000)] }, copied, 36 * DAY)).toBe(false);
   });
 });
 
@@ -64,5 +102,17 @@ describe("bringing a backup back", () => {
   it("goes on from the place read last", () => {
     const [older, newer] = [{ at: "a", on: 1 }, { at: "b", on: 2 }];
     expect([merged({ ...nothing, place: older }, { ...nothing, place: newer }).place, merged({ ...nothing, place: newer }, { ...nothing, place: older }).place, merged(nothing, { ...nothing, place: older }).place]).toEqual([newer, newer, older]);
+  });
+  it("adds its sittings to the ones here", () => {
+    const [here, there] = [{ at: 4, minutes: 40, ahead: 0 }, { at: 9, minutes: 25, ahead: 0 }];
+    expect(merged({ ...nothing, sats: [here] }, { ...nothing, sats: [there, here] }).sats).toEqual([here, there]);
+  });
+  it("keeps the round on the mala that has come further", () => {
+    const round = (day: string, pulls: number) => ({ ...nothing, settings: { mala: { day, pulls } } });
+    const [before, now, more] = [round("2027-01-01", 90), round("2027-01-02", 12), round("2027-01-02", 40)];
+    expect([merged(now, before), merged(before, now), merged(more, now), merged(nothing, now)].map(({ settings }) => settings.mala?.pulls)).toEqual([12, 12, 40, 12]);
+  });
+  it("takes its settings, and leaves alone what it says nothing about", () => {
+    expect(merged({ ...nothing, settings: { speed: 1, sideways: true } }, { ...nothing, settings: { speed: 1.5 } }).settings).toEqual({ speed: 1.5, sideways: true });
   });
 });

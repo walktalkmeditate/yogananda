@@ -7,6 +7,7 @@ import { Festive } from "./festive.ts";
 import type { Burning } from "./fire.ts";
 import { Flames, type Wick } from "./flames.ts";
 import { Garland } from "./garland.ts";
+import { Incense, TALL } from "./incense.ts";
 import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "./layout.ts";
 import { Alive } from "./life.ts";
 import { openStar, show, wokenEye } from "./lights-over.ts";
@@ -18,7 +19,7 @@ import { type Lying, Strewn } from "./strewn.ts";
 import { Tanpura } from "./tanpura.ts";
 import type { Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
-import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, Stick, type Thing } from "./things.ts";
+import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, type Thing } from "./things.ts";
 import { untilOver } from "./ties.ts";
 import { REACHES } from "./toran.ts";
 import { VESSELS } from "./vessels.ts";
@@ -53,7 +54,7 @@ export class StandOfFive implements Stand {
   private readonly letter = new Letter();
   readonly todays = this.letter.group;
   private readonly offering = new OfferingLamp();
-  private readonly stick = new Stick();
+  readonly incense = new Incense();
   private readonly alive = new Alive();
   private readonly flames = new Flames();
   private readonly offerings = new Flames(40);
@@ -83,7 +84,7 @@ export class StandOfFive implements Stand {
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
-    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.stick.group, this.woken, this.star, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.incense.group, this.woken, this.star, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     const icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     this.portraits = icons.map((icon) => new Portrait(icon.querySelector<HTMLImageElement>(".picture img")!));
     const today = dayNumber(new Date());
@@ -223,7 +224,7 @@ export class StandOfFive implements Stand {
     for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name), living(name, thing));
     this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.offering.be(telling.mood("offering"));
-    this.stick.be(telling.mood("incense"));
+    this.incense.be(telling.mood("incense"));
     show(this.woken, telling.awake);
     show(this.star, telling.open);
 
@@ -236,17 +237,18 @@ export class StandOfFive implements Stand {
     const burning = this.flames.burn(wicks, wicks.map((wick) => seenFrom(wick, eye)), this.wide, passed);
     const { incense } = telling;
     let tip: Stepped["tip"];
-    this.stick.group.visible = incense !== undefined;
+    this.incense.group.visible = incense !== undefined;
     if (incense) {
-      const pane = paneOf({ left: incense.x - incense.whole / 2, right: incense.x + incense.whole / 2, top: incense.y - incense.whole, bottom: incense.y }, this.window);
+      const tall = incense.whole / TALL;
+      const pane = paneOf({ left: incense.x - tall / 2, right: incense.x + tall / 2, top: incense.y - tall, bottom: incense.y }, this.window);
       const at = onTop(pane, this.stone.ledgeTop, eye);
-      put(this.stick, at, eye);
-      this.stick.stand(incense.height, incense.leans);
+      put(this.incense, at, eye);
+      this.incense.stand(incense, air.uTime.value);
       if (incense.burns) {
-        const up = (incense.whole * (incense.height + 0.06)) / this.window.high;
-        tip = { at: [incense.x / this.window.high + up * incense.leans, incense.y / this.window.high - up], z: at.z };
+        const burns = this.incense.tip();
+        const seen = seenFrom(burns, eye);
+        tip = { at: [seen.x + this.wide / 2, 0.5 - seen.y], z: burns.z };
       }
-      this.stick.burns = incense.burns;
     }
     const small = this.festive?.step(eye, this.wide, telling.lit[CENTER] ?? 0, passed, 1 - air.uCalm.value, this.shed) ?? [];
     return { burning: [...burning, ...small, ...this.offered(telling.offered, passed)], tip, floor: this.floor };

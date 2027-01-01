@@ -34,6 +34,8 @@ export interface Given {
 export class Stage {
   here = "";
   crossing: Crossing | undefined;
+  /** How the view lies when it has come near something on the altar. */
+  near: Drift | undefined;
   private readonly worlds = new Map<string, PlaceWorld>();
   private readonly picture: Picture;
   private readonly coloring = new Coloring();
@@ -207,7 +209,7 @@ export class Stage {
     uDim.value = 1 + 0.75 * telling.risen;
     uBlooms.value = 0.24 + 0.3 * telling.risen;
     uMelt.value = crossing ? 0 : world.melted;
-    this.picture.draw(world.seen(crossing?.comes), crossing);
+    this.picture.draw(world.seen(crossing?.comes ?? this.near), crossing);
     if (!this.picture.isGone) this.canvas.dataset["drawn"] = "";
   }
 
