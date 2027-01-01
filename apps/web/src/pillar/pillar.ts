@@ -1,7 +1,6 @@
-import { Flame, natureOf } from "@yogananda/core";
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, LinearSRGBColorSpace, Mesh, PlaneGeometry, Points, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
 import { keepDetail } from "../scenes/detail.ts";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import { air, FIRES } from "../world/air.ts";
 import shared from "../world/glsl/air.glsl?raw";
 import carving from "../world/glsl/carving.glsl?raw";
@@ -69,7 +68,7 @@ export class Pillar {
     uBurns: { value: [] as number[] },
     uLarge: { value: [] as number[] },
   };
-  private readonly burning = Array.from({ length: CHAPTERS + 1 }, (_, i) => new Flame(natureOf(i * 1.9 + 3, i ? 0.08 : undefined)));
+  private readonly burning = Array.from({ length: CHAPTERS + 1 }, (_, i) => aFlame(i * 1.9 + 3, i ? 0.08 : undefined));
   /** How each leans, how tall it stands, how much light it gives, and the wisp that it lets go of. */
   private readonly life = new InstancedBufferAttribute(new Float32Array(this.burning.flatMap(({ lean, height, glow, wisp }) => [lean, height, glow, wisp])), 4).setUsage(DynamicDrawUsage);
   private readonly stones: Mesh<BufferGeometry, ShaderMaterial>[];

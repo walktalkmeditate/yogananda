@@ -1,5 +1,5 @@
-import { company, Flame, natureOf, type Near, type Point } from "@yogananda/core";
-import { room } from "../scenes/room.ts";
+import { company, type Flame, type Near, type Point } from "@yogananda/core";
+import { aFlame, room } from "../scenes/room.ts";
 import type { Burning } from "./fire.ts";
 
 /** Where a lamp's flame stands: the foot of it in the place, how large it is, and how far it has been lit. A large one lights what is around it, and warms the air. */
@@ -27,7 +27,7 @@ export class Flames {
   }
 
   flame(i: number): Flame {
-    return (this.all[i] ??= new Flame(natureOf(this.seedOf(i))));
+    return (this.all[i] ??= aFlame(this.seedOf(i)));
   }
 
   /** `at` is where each is seen in the window, in window heights from its middle. */

@@ -1,5 +1,4 @@
-import { Flame, natureOf } from "@yogananda/core";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import { draw } from "./drawing.ts";
 
 const CATCHES_S = 0.7;
@@ -18,7 +17,7 @@ export class SmallLamp {
   low = 0;
   /** Air of its own, such as it feels when it is carried, in window heights a second. */
   draft: [number, number] = [0, 0];
-  private readonly flame = new Flame(natureOf(burning.size * 5 + 2));
+  private readonly flame = aFlame(burning.size * 5 + 2);
   private light: number;
   private seen = false;
 

@@ -1,6 +1,6 @@
-import { company, Flame, natureOf, type Near } from "@yogananda/core";
+import { company, type Flame, type Near } from "@yogananda/core";
 import { linkQuietly } from "../scenes/gl.ts";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import prelude from "../scenes/shader/prelude.glsl?raw";
 import view from "./held.glsl?raw";
 
@@ -122,7 +122,7 @@ export class HeldFlame {
   y: number;
   size: number;
   hands: Lit[] = [];
-  private readonly body = new Flame(natureOf(77));
+  private readonly body = aFlame(77);
   private readonly drawing = readyTheFlame();
   private readonly still: boolean;
   private trail: Passed[] = [];

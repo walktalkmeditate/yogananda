@@ -1,6 +1,6 @@
-import { dayKey, dayName, Flame, natureOf, type Saved } from "@yogananda/core";
+import { dayKey, dayName, type Saved } from "@yogananda/core";
 import { onSaves, saves } from "../line/deeds.ts";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import { draw, type Lamp } from "../lamps/drawing.ts";
 
 /** The lamps are lit one after another, from January down to today. */
@@ -17,7 +17,7 @@ const today = dayKey(new Date());
 const begun = performance.now();
 const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-lamp]")];
 const lit = links.filter((link) => link.dataset["lamp"]! <= today).length;
-const flames = new Map(links.map((link, i) => [link, new Flame(natureOf(i * 1.7 + 1, SELDOM))]));
+const flames = new Map(links.map((link, i) => [link, aFlame(i * 1.7 + 1, SELDOM)]));
 
 /** The lamps standing on one step, and the canvas they are drawn on. */
 class Step {

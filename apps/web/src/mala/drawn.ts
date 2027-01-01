@@ -1,6 +1,6 @@
-import { beadAt, Flame, GURU, natureOf } from "@yogananda/core";
+import { beadAt, GURU } from "@yogananda/core";
 import { link } from "../scenes/gl.ts";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import eye from "../scenes/shader/eye.glsl?raw";
 import prelude from "../scenes/shader/prelude.glsl?raw";
 import shrine from "../scenes/shader/shrine.glsl?raw";
@@ -44,7 +44,7 @@ export function drawMala(canvas: HTMLCanvasElement, drawing: (bead: number) => s
   gl.uniform1f(places.lamps, 1);
   gl.uniform1f(places.lit, 1);
   const sheet = new Sheet(gl, drawing, changed);
-  const flame = new Flame(natureOf(31));
+  const flame = aFlame(31);
 
   return {
     draw({ pulls, glow, round, calm, pace }, seconds, passed) {

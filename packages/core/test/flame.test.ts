@@ -43,6 +43,16 @@ describe("a flame's own life", () => {
   it("is the same for the same flame at the same moment", () => {
     expect(living(natureOf(5), 12.5, 0.3)).toEqual(living(natureOf(5), 12.5, 0.3));
   });
+  it("has already burned a while, so that it isn't the same on every visit", () => {
+    const [early, late] = [0, 1000].map((burned) => {
+      const flame = new Flame(natureOf(5), burned);
+      return over(20).map(() => {
+        flame.step([0, 0], STEP);
+        return flame.lean;
+      });
+    });
+    expect(early).not.toEqual(late);
+  });
   it("drifts, and never jumps, unless it lets go of a wisp", () => {
     for (const seed of SEEDS) {
       const all = lives(seed, 0);

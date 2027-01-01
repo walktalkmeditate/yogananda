@@ -46,7 +46,7 @@ export class Flame {
   private readonly tall = new Spring(1, 9, 0.42);
   /** How much of a flare is left, from 1 down to 0. */
   private flaring = 0;
-  private time = 0;
+  private time: number;
   private drawn = 0;
   private tremble = 0;
   private popped = 0;
@@ -57,8 +57,10 @@ export class Flame {
 
   private readonly nature: Nature | undefined;
 
-  constructor(nature?: Nature) {
+  /** `burned` is for how many seconds it has burned already. */
+  constructor(nature?: Nature, burned = 0) {
     this.nature = nature;
+    this.time = burned;
     if (nature) this.tall.value = nature.tall;
   }
 

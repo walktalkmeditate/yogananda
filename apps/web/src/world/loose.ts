@@ -259,7 +259,8 @@ export class Loose {
       [
         ...this.petals.all.map((petal): Speck => ({ x: petal.x, y: petal.y, size: 0.0072, turn: petal.turn, flat: 0.25 + 0.6 * Math.abs(Math.cos(petal.turn * 1.7)), kind: 1, shown: Petals.fade(petal) })),
         ...(this.flakes?.all ?? []).map(({ x, y, near }): Speck => ({ x, y, size: 0.0011 + 0.0034 * near, kind: 0, shown: 0.35 + 0.5 * near, near: -0.6 + 0.7 * near })),
-        ...[...(this.embers?.all ?? []), ...this.sparks.all].map(({ x, y, age, lasts }): Speck => ({ x, y, size: 0.0055, kind: 2, shown: Math.min(1, (1 - age / lasts) * 1.6) * 0.7 })),
+        ...(this.embers?.all ?? []).map(({ x, y, age, lasts }): Speck => ({ x, y, size: 0.0055, kind: 2, shown: Math.min(1, (1 - age / lasts) * 1.6) * 0.7 })),
+        ...this.sparks.all.map(({ x, y, age, lasts }): Speck => ({ x, y, size: 0.0085, kind: 2, shown: Math.min(1, (1 - age / lasts) * 2) * 1.5 })),
         ...glimmers.map(({ x, y, size, shown }): Speck => ({ x, y, size, kind: 2, shown })),
       ],
       wideWindow,

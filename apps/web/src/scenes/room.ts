@@ -1,6 +1,10 @@
-import { Air, type Blowing, type Near, type Point } from "@yogananda/core";
+import { Air, type Blowing, Flame, natureOf, type Near, type Point } from "@yogananda/core";
 
 const LONGEST_PAUSE_S = 0.1;
+const AN_HOUR_S = 3600;
+/** A flame that has burned for some while, so that nothing happens to it at the same moment of every visit. */
+export const aFlame = (seed: number, wisps?: number): Flame => new Flame(natureOf(seed, wisps), Math.random() * AN_HOUR_S);
+
 /** How much of the page's own movement the air feels when it is scrolled. */
 const SCROLL_DRAFT = 0.16;
 
