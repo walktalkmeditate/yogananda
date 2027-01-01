@@ -88,7 +88,7 @@
 
 # Puri, the next morning.
 - { from: b89.u1, place: sea, hour: 6.1, over: 1 }
-- { from: b90.u1, hour: 7, over: 40 }
+- { from: b90.u1, hour: 7, over: 30 }
 - { from: b91.u3, seen: puri }
 - { from: b92.u1, place: dark, seen: nobody }
 - { from: b92.u3, seen: sri-yukteswar }
@@ -97,7 +97,7 @@
 # The grave by the sea. The sun goes down for as long as the newspaper is read.
 - { from: b94.u1, place: sea, hour: 16.4, over: 1 }
 - { from: b95.u1, hour: 18.2, over: 90 }
-- { from: b98.u1, hour: 19.2, over: 14 }
+- { from: b98.u1, hour: 19.2, over: 7 }
 - { from: b98.u2, place: dark }
 
 # What he cried on the morning of the parting.

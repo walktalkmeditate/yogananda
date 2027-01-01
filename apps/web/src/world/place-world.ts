@@ -1,5 +1,5 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene } from "three";
-import { noise, type Point } from "@yogananda/core";
+import type { Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { air, cloudOver, setHour, smooth } from "./air.ts";
 import { type Burning, Fires } from "./fire.ts";
@@ -64,6 +64,7 @@ export class PlaceWorld {
   ) {
     this.loose = new Loose({ petal: stand.petal, snow: (land.snow ?? false) && !stand.bare, blaze: land.blaze !== undefined });
     stand.shed = (at, pace) => this.loose.shed(at, pace);
+    stand.spit = (at) => this.loose.spit(at);
     this.scene.add(makeSky(), land.group, stand.group, this.loose.group, this.fires.mesh);
     shareShaders(this.scene);
   }
@@ -110,13 +111,13 @@ export class PlaceWorld {
     if (fire && passed) room.warm(fire[0] * room.high, (fire[1] - 0.03) * room.high, 0.5, passed);
     const inLand = this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [];
     this.burning = [...burning, ...(this.hidden ? inLand.map((one) => ({ ...one, lit: one.lit * (1 - this.hidden) })) : inLand)];
-    if (telling.held) this.burning.push(this.held(telling.held, time));
+    if (telling.held) this.burning.push(this.held(telling.held));
   }
 
   /** The flame in a hand is drawn over the page, but its light falls on the altar. */
-  private held({ x, y, size }: { x: number; y: number; size: number }, time: number): Burning {
+  private held({ x, y, size, glow }: NonNullable<Telling["held"]>): Burning {
     const high = room.high;
-    return { x: x / high - this.wide / 2, y: 0.5 - y / high, z: 0.2, size: (size / high) * 0.01, lean: 0, height: 1, lit: 1 + 0.1 * (noise(time * 5, 3) - 0.5), seed: 77, reach: 0.8, power: 1.6 };
+    return { x: x / high - this.wide / 2, y: 0.5 - y / high, z: 0.2, size: (size / high) * 0.01, lean: 0, height: 1, lit: 1, glow, seed: 77, reach: 0.8, power: 1.6 };
   }
 
   private fromCorner({ x, y }: { x: number; y: number }): Point {

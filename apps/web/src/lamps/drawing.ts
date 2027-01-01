@@ -7,6 +7,9 @@ export interface Lamp {
   light: number;
   lean: number;
   height: number;
+  /** How much light it gives, about 1, and a wisp on its way up from its tip, 0 to 1. */
+  glow: number;
+  wisp: number;
   /** Whether the visitor saved this day's line. A saved day has a marigold beside its lamp. */
   saved: boolean;
 }
@@ -85,23 +88,30 @@ export function draw(canvas: HTMLCanvasElement, wide: number, lamps: Lamp[]): vo
   brush.clearRect(0, 0, canvas.width, canvas.height);
 
   brush.globalCompositeOperation = "lighter";
-  for (const { x, y, size, light, height } of lamps) {
+  for (const { x, y, size, light, glow: bright } of lamps) {
     if (!light) continue;
     const reach = 30 * size;
-    brush.globalAlpha = light * (0.55 + 0.45 * height);
+    brush.globalAlpha = Math.min(1, light * bright);
     brush.drawImage(glow, x - reach, y - 12 * size - reach, reach * 2, reach * 2);
     brush.drawImage(glow, x - reach * 1.25, y + 8 * size - reach * 0.34, reach * 2.5, reach * 0.68);
   }
   brush.globalCompositeOperation = "source-over";
   brush.globalAlpha = 1;
 
-  for (const { x, y, size, light, lean, height, saved } of lamps) {
+  for (const { x, y, size, light, lean, height, wisp, saved } of lamps) {
     brush.drawImage(light > 0.5 ? warm : cold, x - 12 * size, y - 3 * size, 24 * size, 11 * size);
     if (saved) brush.drawImage(marigold, x + 7 * size, y - 7 * size, 13, 13);
     if (!light) continue;
     const [across, up] = [FLAME.wide * size, FLAME.high * size * height * light];
     brush.setTransform(sharp, 0, -lean * 0.55 * sharp, sharp, x * sharp, (y - size) * sharp);
     brush.drawImage(flame, -across / 2, -up, across, up);
+    if (wisp) {
+      const left = 1 - wisp;
+      const [wide, high] = [across * 0.3 * (0.4 + 0.6 * left), up * 0.24 * (0.4 + 0.6 * left)];
+      brush.globalAlpha = left * left * light;
+      brush.drawImage(flame, -wide / 2, -up * (1.02 + 0.5 * wisp) - high / 2, wide, high);
+      brush.globalAlpha = 1;
+    }
     brush.setTransform(sharp, 0, 0, sharp, 0, 0);
   }
 }

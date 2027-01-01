@@ -356,7 +356,7 @@ button.wick {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   filter: drop-shadow(0 0 4px rgb(242 162 74 / 0.75));
-  animation: flickers 2.6s infinite ease-in-out;
+  animation: flickers 7.3s infinite ease-in-out;
 }
 @media (max-height: 26rem) {
   .choices {
@@ -394,14 +394,30 @@ button.wick {
   100% {
     transform: scale(1, 1);
   }
-  31% {
-    transform: scale(0.94, 1.1) skewX(-2deg);
+  11% {
+    transform: scale(0.97, 1.06) skewX(-2deg);
   }
-  58% {
-    transform: scale(1.05, 0.93) skewX(2.5deg);
+  19% {
+    transform: scale(1.02, 0.97) skewX(1deg);
   }
-  80% {
-    transform: scale(0.97, 1.05);
+  34% {
+    transform: scale(0.98, 1.04) skewX(3deg);
+  }
+  47% {
+    transform: scale(1.01, 0.98) skewX(-1.5deg);
+  }
+  /* It draws itself up, and lets go. */
+  61% {
+    transform: scale(0.92, 1.2);
+  }
+  64% {
+    transform: scale(1.06, 0.88) skewX(-1deg);
+  }
+  78% {
+    transform: scale(0.99, 1.03) skewX(-3deg);
+  }
+  90% {
+    transform: scale(1.01, 0.99) skewX(1.5deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

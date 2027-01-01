@@ -1,4 +1,5 @@
 import { noise, type Point } from "./air.ts";
+import { ALONE, type Company, living, type Nature, spitsBetween } from "./flame.ts";
 
 /** Anything that can say which way it blows at a point. */
 export interface Blowing {
@@ -30,15 +31,46 @@ class Spring {
   }
 }
 
-/** An oil lamp's flame. It leans, swings back, and can be blown low, but it never goes out. */
+/** What is around a flame besides the air: how still it has become, 0 to 1, and the flames beside it. */
+export interface Around {
+  calm?: number;
+  beside?: Company;
+}
+
+/** How long a flame is brighter after its ghee has spat, as a share each second. */
+const POP_FADES = 9;
+
+/** An oil lamp's flame. It leans, swings back, and can be blown low, but it never goes out. With a nature of its own it lives even in still air. */
 export class Flame {
   private readonly tilt = new Spring(0, 11, 0.24);
   private readonly tall = new Spring(1, 9, 0.42);
   /** How much of a flare is left, from 1 down to 0. */
   private flaring = 0;
+  private time: number;
+  private tremble = 0;
+  private popped = 0;
+  /** How far it would lean just now if there were no wind and no other flame. */
+  sway = 0;
+  /** A wisp that has come loose from its tip, on its way from 0 to 1. At 0 there is none. */
+  wisp = 0;
+  /** Whether its ghee has just spat a spark. */
+  spits = false;
+
+  private readonly nature: Nature | undefined;
+
+  /** `burned` is for how many seconds it has burned already. */
+  constructor(nature?: Nature, burned = 0) {
+    this.nature = nature;
+    this.time = burned;
+    if (nature) this.tall.value = nature.tall;
+  }
 
   get lean(): number {
     return this.tilt.value;
+  }
+  /** How much light it gives, about 1. */
+  get glow(): number {
+    return (0.45 + 0.55 * this.height) * (1 + this.tremble) * (1 + 0.3 * this.popped);
   }
   get height(): number {
     return clamp(this.tall.value, 0.2, 1.8);
@@ -47,11 +79,21 @@ export class Flame {
   flare(): void {
     this.flaring = 1;
   }
-  step([across, down]: Point, seconds: number): void {
-    this.tilt.step(clamp(across * 2.4, -1.5, 1.5), seconds);
+  step([across, down]: Point, seconds: number, { calm = 0, beside = ALONE }: Around = {}): void {
+    const { nature } = this;
+    const before = this.time;
+    this.time += seconds;
+    const own = nature ? living(nature, this.time, calm) : undefined;
+    this.spits = nature !== undefined && calm < 0.9 && spitsBetween(nature, before, this.time);
+    this.popped = this.spits ? 1 : this.popped * Math.exp(-seconds * POP_FADES);
+    [this.sway, this.wisp, this.tremble] = [own?.sway ?? 0, own?.wisp ?? 0, own?.tremble ?? 0];
+
+    const sway = this.sway * (1 - beside.together) + beside.sway * beside.together;
+    this.tilt.step(clamp(across * 2.4 + sway + beside.drawn, -1.5, 1.5), seconds);
     const gust = Math.abs(across) + Math.max(0, down);
     this.flaring *= Math.exp(-seconds * 0.9);
-    this.tall.step(Math.max(0.24, 1 / (1 + 0.85 * gust * gust)) * (1 + 0.62 * this.flaring), seconds);
+    const stands = (nature?.tall ?? 1) * (1 + (own?.stretch ?? 0) + 0.12 * this.popped);
+    this.tall.step(Math.max(0.24, 1 / (1 + 0.85 * gust * gust)) * stands * (1 + 0.62 * this.flaring), seconds);
   }
 }
 
@@ -199,6 +241,12 @@ export class Embers {
 
   constructor(seed: number) {
     this.roll = dice(seed);
+  }
+
+  /** A lamp's ghee spits: one spark, or two. */
+  spit([x, y]: Point): void {
+    const { roll } = this;
+    for (let i = roll() < 0.35 ? 2 : 1; i > 0; i -= 1) this.all.push({ x, y, vx: (roll() - 0.5) * 0.34, vy: -0.2 - 0.16 * roll(), age: 0, lasts: 0.5 + 0.7 * roll() });
   }
 
   /** Without a fire, those that are in the air burn out. */

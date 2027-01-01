@@ -39,4 +39,6 @@ export interface Stand {
   discard(): void;
   /** A petal comes loose from a garland. */
   shed?: (at: Point, pace: Point) => void;
+  /** The ghee in a lamp spits a spark, at this point of the window. */
+  spit?: (at: Point) => void;
 }

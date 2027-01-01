@@ -1,4 +1,4 @@
-import { altarDay, clausesOf, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, Shy, SITTING_S, starInStillness, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, clausesOf, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, QUIET, Shy, SITTING_S, starInStillness, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -89,6 +89,8 @@ const star = () => {
   starSeenAt = now;
   return smooth(starOpen);
 };
+/** The last of it comes only while the star is open, so that one can watch the flames gather, and then a breath of air sets them free. */
+const calm = (): number => Math.max(QUIET * hush(), star());
 
 /** The room dims around a flame lifted before the five. A still page has no frames for the light to come back in, so it doesn't. */
 let arati = 0;
@@ -665,7 +667,7 @@ const frame = (now: number) => {
   requestAnimationFrame(frame);
   if (less.matches || document.hidden) return;
   const seconds = Math.min(0.05, Math.max(0, now - drawnAt) / 1000);
-  room.calm = hush();
+  room.calm = calm();
   dimTheRoom(seconds);
   if (journey.here === "altar" && !reading.isOpen) inviting.step(still(), seconds);
   nears.forEach((near) => (near.now += (near.to - near.now) * (1 - Math.exp(-seconds / (near.to ? WARMS_S : COOLS_S)))));

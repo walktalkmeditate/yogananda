@@ -285,11 +285,14 @@ void oilLamp(vec2 px, vec2 foot, float size, float beat, float lit, vec2 body, i
 #endif
   /* Wide enough for a flame blown flat. */
   if (abs(p.x) > 2.7 || p.y < -1.5 || p.y > 2.0) return;
-  float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, beat)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, beat + 7.0)) - 0.5);
+  float flick = 0.86 * uLife.x;
   vessel(p, flick * lit, tone, fire);
   vec2 grown = 1.02 * mix(0.35, 1.0, lit) * vec2(mix(1.3, 1.0, body.y), body.y / sqrt(1.0 + 0.3 * body.x * body.x));
   vec2 at = vec2(p.x, p.y + 0.01) / grown;
-  vec4 f = flame(at, beat, body.x * mix(0.4, 1.0, clamp(body.y, 0.0, 1.0)));
+  float lean = body.x * mix(0.4, 1.0, clamp(body.y, 0.0, 1.0));
+  vec4 f = flame(at, beat, lean);
+  vec4 loose = wisp(at, beat, lean, uLife.y);
+  f = mix(f, loose, loose.a * (1.0 - f.a));
   f.a *= smoothstep(0.0, 0.15, lit);
   fire = mix(fire, f.rgb * 1.2, f.a);
   tone = mix(tone, 0.0, f.a);

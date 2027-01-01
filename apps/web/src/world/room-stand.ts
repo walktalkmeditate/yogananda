@@ -25,15 +25,17 @@ export class RoomStand implements Stand {
   readonly bare = true;
   readonly petal = PETALS["marigold"]!;
   private readonly lamp = VESSELS.cup().group;
-  private readonly flames = new Flames(1);
+  private readonly flames = new Flames(5);
   private readonly light = formingEye();
   private readonly rain = new Rain();
   private wick: Omit<Wick, "lit"> | undefined;
   private wide = 1;
   private eye: Eye = { x: 0, y: 0, far: 1.5 };
   shed?: (at: Point, pace: Point) => void;
+  spit?: (at: Point) => void;
 
   constructor(private readonly section: HTMLElement) {
+    this.flames.spat = (at) => this.spit?.(at);
     this.light.renderOrder = 7;
     this.group.add(this.lamp, this.light, this.rain.mesh);
   }
@@ -62,12 +64,16 @@ export class RoomStand implements Stand {
     this.rain.fall((telling.story?.rain ?? 0) * (1 - telling.inward));
     const burning: Burning[] = this.wick ? this.flames.burn([{ ...this.wick, lit: telling.lit[0] ?? 1 }], [seenFrom(this.wick, this.eye)], this.wide, passed) : [];
     /* The voice lifts the flame, as it does the small one in the margin of the page. */
-    for (const one of burning) one.height *= 0.8 + 0.5 * telling.voice!;
+    for (const one of burning) {
+      const lifts = 0.8 + 0.5 * telling.voice!;
+      one.height *= lifts;
+      one.glow! *= lifts;
+    }
     return { burning, tip: undefined, floor: 2 - air.uCalm.value };
   }
 
   flame() {
-    return this.flames.all[0]!;
+    return this.flames.flame(0);
   }
 
   flare(): void {

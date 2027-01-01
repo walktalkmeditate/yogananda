@@ -1,6 +1,7 @@
-import { altarDay, beadAt, GURU, Pull } from "@yogananda/core";
+import { altarDay, beadAt, GURU, Pull, QUIET } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { keep, recall } from "../altar/keep.ts";
+import { room } from "../scenes/room.ts";
 import { drawMala } from "./drawn.ts";
 import { hang } from "./string.ts";
 
@@ -207,8 +208,13 @@ const step = (now: number) => {
   }
   if (still.matches && !changed) return;
   changed = false;
+  const calm = still.matches ? 1 : Math.max(QUIET * smooth((quiet - CALM_AFTER_MS) / 9000), smooth(round));
+  if (!still.matches) {
+    room.calm = calm;
+    room.breathe(now);
+  }
   drawn?.draw(
-    { pulls: shown, glow: (pull) => smooth(lights.get(pull) ?? 0), round: smooth(round), calm: still.matches ? 1 : smooth((quiet - CALM_AFTER_MS) / 9000), pace: -speed * 0.02 },
+    { pulls: shown, glow: (pull) => smooth(lights.get(pull) ?? 0), round: smooth(round), calm, pace: -speed * 0.02 },
     still.matches ? 40 : now / 1000 + 40,
     still.matches ? 0 : passed,
   );

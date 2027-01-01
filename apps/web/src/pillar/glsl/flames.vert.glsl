@@ -1,4 +1,5 @@
 attribute vec2 which; /* the chapter, or 0 for the great flame, and a number of its own */
+attribute vec4 life; /* how it leans, how tall it stands, how much light it gives, and a wisp on its way up */
 uniform float uBurns[CHAPTERS];
 uniform float uLarge[CHAPTERS];
 uniform float uCrown;
@@ -6,8 +7,10 @@ uniform vec2 uWindow;
 uniform float uClimbs;
 varying vec2 vUv;
 varying vec3 vHow; /* how much it burns, its seed, and how large it is in the window */
+varying vec4 vLife;
 
 void main() {
+  vLife = life;
   bool isCrown = which.x < 0.5;
   float burns = isCrown ? uCrown : uBurns[int(which.x) - 1];
   float size = isCrown ? 0.82 : 0.2 * uLarge[int(which.x) - 1];

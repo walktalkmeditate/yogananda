@@ -1,6 +1,6 @@
-import { Flame } from "@yogananda/core";
+import { company, type Flame, type Near } from "@yogananda/core";
 import { linkQuietly } from "../scenes/gl.ts";
-import { room } from "../scenes/room.ts";
+import { aFlame, room } from "../scenes/room.ts";
 import prelude from "../scenes/shader/prelude.glsl?raw";
 import view from "./held.glsl?raw";
 
@@ -68,7 +68,7 @@ class Drawing {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const at = (name: string) => gl.getUniformLocation(program, name);
-    const places = { size: at("uSize"), time: at("uTime"), flame: at("uFlame"), high: at("uFlameSize"), body: at("uBody"), beat: at("uBeat"), trail: at("uTrail"), hands: at("uHands") };
+    const places = { size: at("uSize"), time: at("uTime"), flame: at("uFlame"), high: at("uFlameSize"), body: at("uBody"), beat: at("uBeat"), life: at("uLife"), trail: at("uTrail"), hands: at("uHands") };
     const passed = new Float32Array(TRAIL * 4);
     const lit = new Float32Array(HANDS * 4);
 
@@ -104,6 +104,7 @@ class Drawing {
       gl.uniform1f(places.high, size * ratio);
       gl.uniform2f(places.body, body.lean, body.height);
       gl.uniform1f(places.beat, 3);
+      gl.uniform2f(places.life, body.glow, body.wisp);
       gl.uniform4fv(places.trail, passed);
       gl.uniform4fv(places.hands, lit);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -121,7 +122,7 @@ export class HeldFlame {
   y: number;
   size: number;
   hands: Lit[] = [];
-  private readonly body = new Flame();
+  private readonly body = aFlame(77);
   private readonly drawing = readyTheFlame();
   private readonly still: boolean;
   private trail: Passed[] = [];
@@ -153,14 +154,22 @@ export class HeldFlame {
     if (this.still) return;
     const { from, x, y } = this;
     const [across, down] = room.from(0, 0).at(x / room.high, (y - this.size * 0.5) / room.high);
-    this.body.step([across - (SWEPT * (x - from.x)) / room.high / seconds, Math.max(0, down + (SWEPT * (from.y - y)) / room.high / seconds) * 0.4], seconds);
+    const near: Near = { x: x / room.high, y: y / room.high, size: this.size / room.high, sway: this.body.sway };
+    room.held = near;
+    this.body.step([across - (SWEPT * (x - from.x)) / room.high / seconds, Math.max(0, down + (SWEPT * (from.y - y)) / room.high / seconds) * 0.4], seconds, { calm: room.calm, beside: company(near, room.lamps) });
     this.from = { x, y, at: now };
     const middle = this.size * 0.42;
     this.trail.push({ x: x + this.body.lean * middle * 0.3, y: y - middle, at: now });
     while (this.trail[0] && now - this.trail[0].at > KEPT_S * 1000) this.trail.shift();
   }
 
+  /** How much light it gives, about 1. */
+  get glow(): number {
+    return this.body.glow;
+  }
+
   stop(): void {
+    room.held = undefined;
     cancelAnimationFrame(this.frame);
     this.drawing.hide();
   }

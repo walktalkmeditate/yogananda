@@ -1,3 +1,5 @@
+import { Wafts } from "./wafts.ts";
+
 export type Point = [x: number, y: number];
 
 const ROWS = 36;
@@ -16,6 +18,8 @@ const EDDY = 1.8;
 const DRIFT = 0.3;
 const WARMTH_REACH = 0.05;
 const PRESSURE_PASSES = 18;
+/** How much sooner the air goes along with a waft than with its own breeze. */
+const TAKEN = 3.2;
 
 const hash = (x: number, y: number): number => {
   const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -54,8 +58,10 @@ export class Air {
   private readonly squeeze: Float32Array;
   private readonly eddies: Float32Array;
   private readonly bytes: Uint8Array;
+  private readonly wafts: Wafts;
 
-  constructor(aspect: number, { breeze = 1 } = {}) {
+  /** `roll` gives numbers from 0 to 1. Air without a breeze has no wafts either, unless they are sent. */
+  constructor(aspect: number, { breeze = 1, roll = Math.random } = {}) {
     this.columns = Math.min(WIDEST, Math.max(14, Math.round(aspect * ROWS)));
     this.breeze = breeze;
     const cells = this.columns * ROWS;
@@ -67,6 +73,7 @@ export class Air {
     this.squeeze = new Float32Array(cells);
     this.eddies = new Float32Array((this.columns + 1) * (ROWS + 1));
     this.bytes = new Uint8Array(cells * 4);
+    this.wafts = new Wafts(this.columns / ROWS, roll);
   }
 
   /** A hand moves from one point to another. Only the air near its path is dragged along. */
@@ -97,9 +104,15 @@ export class Air {
     }
   }
 
+  /** Sends a breath of air across, from the left or from the right. */
+  waft(way: 1 | -1): void {
+    this.wafts.send(way);
+  }
+
   step(seconds: number): void {
     const dt = Math.min(seconds, LONGEST_STEP_S);
     this.time += dt;
+    if (this.breeze || this.wafts.isPassing) this.wafts.step(dt, this.calm);
     this.blow(dt);
     this.carry(dt);
     this.unsqueeze();
@@ -155,7 +168,8 @@ export class Air {
         }
       }
     }
-    const settle = 1 - Math.exp(-SETTLING * dt);
+    const settles = 1 - Math.exp(-SETTLING * dt);
+    const isWafting = this.wafts.isPassing;
     const breeze = this.breeze * (1 - 0.95 * this.calm);
     const turn = (breeze * BREEZE * ROWS) / EDDY;
     for (let j = 0; j < ROWS; j += 1) {
@@ -165,8 +179,15 @@ export class Air {
         const [a, b, c, d] = [this.eddies[corner]!, this.eddies[corner + 1]!, this.eddies[corner + wide]!, this.eddies[corner + wide + 1]!];
         const x = turn * ((c + d - a - b) / 2) + breeze * BREEZE * 0.25;
         const y = -turn * ((b + d - a - c) / 2);
-        this.across[cell]! += (x - this.across[cell]!) * settle;
-        this.down[cell]! += (y - this.down[cell]!) * settle;
+        if (!isWafting) {
+          this.across[cell]! += (x - this.across[cell]!) * settles;
+          this.down[cell]! += (y - this.down[cell]!) * settles;
+          continue;
+        }
+        const push = this.wafts.at((i + 0.5) / ROWS, (j + 0.5) / ROWS);
+        const settle = 1 - Math.exp(-(SETTLING + TAKEN * push.close) * dt);
+        this.across[cell]! += (x + push.across - this.across[cell]!) * settle;
+        this.down[cell]! += (y + push.down - this.down[cell]!) * settle;
       }
     }
   }

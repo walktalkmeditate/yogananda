@@ -109,7 +109,7 @@ void tassel(vec2 px, vec4 at, vec3 flameAt, float flick, inout float tone, inout
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   float size = uLampAt.z;
-  float flick = 0.9 + 0.16 * (noise(vec2(uTime * 4.2, 3.0)) - 0.5) * (1.0 - 0.8 * uCalm) + 0.14 * (noise(vec2(uTime * 1.7, 9.0)) - 0.5);
+  float flick = 0.9 * uLife.x;
   vec3 flameAt = vec3(uLampAt.x + uBody.x * size * 0.3, uLampAt.y - size * 0.5, size * 1.15);
   float from = length(px - flameAt.xy) / size;
 

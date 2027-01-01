@@ -6,7 +6,7 @@ uniform vec4 uHands[HANDS];
 void main() {
   vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
   vec2 c = vec2(px.x - uFlame.x, uFlame.y - px.y) / uFlameSize;
-  vec3 light = mix(EMBER, FLAME, 0.45) * exp(-length(c - vec2(0.0, 0.4)) * 1.2) * 0.42;
+  vec3 light = mix(EMBER, FLAME, 0.45) * exp(-length(c - vec2(0.0, 0.4)) * 1.2) * 0.42 * uLife.x;
 
   float ember = 0.0;
   float bright = 0.0;
@@ -40,7 +40,10 @@ void main() {
     light += mix(FLAME, CORE, 0.3) * exp(-sq(off / (0.16 + 0.26 * along))) * sin(3.14159 * along) * drift * 0.42 * hand.w;
   }
 
-  vec4 f = flame(c / vec2(mix(1.3, 1.0, uBody.y), uBody.y), uBeat, uBody.x);
+  vec2 at = c / vec2(mix(1.3, 1.0, uBody.y), uBody.y);
+  vec4 f = flame(at, uBeat, uBody.x);
+  vec4 loose = wisp(at, uBeat, uBody.x, uLife.y);
+  f = mix(f, loose, loose.a * (1.0 - f.a));
   light = mix(light, f.rgb * 1.2, f.a);
   gl_FragColor = vec4(light, f.a);
 }
