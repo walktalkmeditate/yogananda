@@ -1,4 +1,5 @@
 import { dayOf, HUB, hourOf, inExactWords, isSat, nearestArc, partOfDay, reachOf, type Sat, type SkyYear, turnedAt, turnedFor, withoutSat, withSat, withWords, yearsOf } from "@yogananda/core";
+import { incenseHere } from "../altar/incense.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
 import { find, less, smooth } from "../place/clock.ts";
@@ -34,11 +35,15 @@ const foot = {
   undo: find(document, "[data-undo]"),
   before: find(document, "[data-before]"),
   next: find(document, "[data-next]"),
+  picture: find<HTMLButtonElement>(document, "[data-picture]"),
   empty: find(document, "[data-empty]"),
   source: find(document, "[data-source]"),
 };
 
 const kept = (): Sat[] => recall<unknown[]>("sats", []).filter(isSat);
+/* A stick may have burned down since the altar was last open, or does while somebody is here. */
+const incense = incenseHere();
+incense.look();
 let sats = kept();
 let years: SkyYear[] = [];
 const tellYears = (): void => void (years = yearsOf(sats, Date.now(), -new Date().getTimezoneOffset()));
@@ -186,8 +191,9 @@ function size(): void {
 /* ---- What it says ---- */
 
 const dateOf = (day: number, how: Intl.DateTimeFormatOptions): string => new Date(day * DAY_MS).toLocaleDateString("en-US", { ...how, timeZone: "UTC" });
+const names = JSON.parse(find(document, "[data-names]").textContent) as Record<string, string>;
 const capital = (words: string): string => words[0]!.toUpperCase() + words.slice(1);
-const said = (sat: Sat): string => `${dateOf(dayOf(sat), { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. ${partOfDay(hourOf(sat))}. ${capital(inExactWords(sat.minutes))}.`;
+const said = (sat: Sat): string => `${dateOf(dayOf(sat), { weekday: "long", month: "long", day: "numeric", year: "numeric" })}. ${partOfDay(hourOf(sat))}. ${capital(inExactWords(sat.minutes))}${sat.by && names[sat.by] ? ` with ${names[sat.by]}` : ""}.`;
 
 function tell(words = ""): void {
   const one = chosen ?? gone;
@@ -198,6 +204,7 @@ function tell(words = ""): void {
   foot.words.hidden = isWriting || !chosen?.words;
   foot.deeds.hidden = !one;
   foot.none.hidden = one !== undefined;
+  foot.picture.hidden = !sats.length;
   for (const deed of [foot.pen, foot.away]) deed.hidden = !chosen;
   foot.undo.hidden = !gone;
   foot.empty.hidden = sats.length > 0 || one !== undefined;
@@ -231,16 +238,27 @@ function go(way: 1 | -1): void {
 function comeTo(year: number): void {
   choose(undefined);
   front = year;
-  const { from, days } = years[year]!;
-  const how = { month: "long", year: "numeric" } as const;
-  tell(`From ${dateOf(from, how)} to ${dateOf(from + days - 1, how)}.`);
+  tell(`${spanOf(years[year]!)}.`);
 }
+
+const spanOf = ({ from, days }: SkyYear): string => {
+  const [begins, ends] = [from, from + days - 1].map((day) => dateOf(day, { month: "long", year: "numeric" })) as [string, string];
+  return begins === ends ? begins : `${begins} to ${ends}`;
+};
+foot.picture.addEventListener("click", async () => {
+  const year = years[front]!;
+  const { giveAway, pictureOf } = await import("./picture.ts");
+  await giveAway(await pictureOf(year, spanOf(year)), `my-sky-${dateOf(year.from, { year: "numeric" })}.png`);
+});
 
 /* ---- What is kept ---- */
 
 /** Sittings may have come since, from the altar in another tab. */
 function lookAgain(): void {
+  const known = new Set(sats.map(({ at }) => at));
   sats = kept();
+  if (sats.some(({ at }) => !known.has(at) && at !== gone?.at)) goldFor = less.matches ? GOLD_S : 0;
+  for (const { at } of sats) if (!known.has(at) && at !== gone?.at) fresh.add(at);
   tellYears();
   front = Math.max(0, Math.min(front, years.length - 1));
   const before = chosen;
@@ -259,6 +277,12 @@ addEventListener("pageshow", ({ persisted }) => {
   if (!persisted) return;
   lookAgain();
   tell();
+});
+/* A phone may have wiped the sheets while nobody looked. */
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  sheets.clear();
+  refresh();
 });
 
 const stopWriting = (): void => void (foot.write.hidden = true);
@@ -303,6 +327,15 @@ foot.undo.addEventListener("click", () => {
 });
 foot.before.addEventListener("click", () => go(-1));
 foot.next.addEventListener("click", () => go(1));
+
+const LOOKS_EVERY_MS = 3000;
+setInterval(() => {
+  const before = recall<unknown[]>("sats", []).length;
+  incense.look();
+  if (recall<unknown[]>("sats", []).length === before) return;
+  lookAgain();
+  tell();
+}, LOOKS_EVERY_MS);
 
 /* ---- The hand ---- */
 

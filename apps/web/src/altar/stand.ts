@@ -23,6 +23,8 @@ const FROM_HOME_SCREEN = matchMedia("(display-mode: standalone)");
 const UPRIGHT = upright();
 /** Whether this altar lies on its side in a phone that stays upright: src/pages/sideways.astro. */
 const IS_IN_FRAME = window.parent !== window;
+/** Whether the altar fills the screen here without being asked to. */
+export const standsByItself = (): boolean => !document.fullscreenElement && (IS_IN_FRAME || ON_ITS_SIDE.matches);
 
 interface Page {
   /** How long the visitor has been still, in seconds. */
@@ -121,7 +123,7 @@ export function letItStand(page: Page): void {
     keep(LIES, !hasTurned);
     if (IS_IN_FRAME) return window.parent.location.replace(location.pathname);
     if (hasTurned) return leave();
-    if (!(await turnScreen(document, window.screen.orientation))) return location.assign(sidewaysOf(location.pathname));
+    if (!(await turnScreen(document, window.screen.orientation))) return location.replace(sidewaysOf(location.pathname));
     hasTurned = true;
     stand();
     showTurn();

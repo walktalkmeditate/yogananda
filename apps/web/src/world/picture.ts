@@ -89,9 +89,17 @@ export interface Leaving {
   middle: { x: number; y: number };
 }
 
+function rendererOn(canvas: HTMLCanvasElement): WebGLRenderer {
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power", stencil: false, depth: false });
+  renderer.toneMapping = NoToneMapping;
+  renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.autoClear = true;
+  return renderer;
+}
+
 /** Draws a place: first as its water holds it, then as it is, then the glow around whatever burns, and last as film would keep it. */
 export class Picture {
-  readonly renderer: WebGLRenderer;
+  private renderer: WebGLRenderer;
   private readonly camera = new PerspectiveCamera();
   private readonly flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private whole = target(4, true);
@@ -122,10 +130,7 @@ export class Picture {
   private readonly drawnOnce = new Set<string>();
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "low-power", stencil: false, depth: false });
-    this.renderer.toneMapping = NoToneMapping;
-    this.renderer.outputColorSpace = LinearSRGBColorSpace;
-    this.renderer.autoClear = true;
+    this.renderer = rendererOn(canvas);
     this.camera.matrixAutoUpdate = true;
     const triangle = new BufferGeometry().setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.pane = new Mesh(triangle, this.down);
@@ -134,6 +139,14 @@ export class Picture {
 
   private pass(fragmentShader: string, uniforms: Record<string, { value: unknown }>): ShaderMaterial {
     return new ShaderMaterial({ vertexShader: screen, fragmentShader, uniforms, depthTest: false, depthWrite: false });
+  }
+
+  /** Draws everything on another canvas from now on, with the graphics card that comes with it. */
+  renew(canvas: HTMLCanvasElement): void {
+    this.renderer.dispose();
+    this.renderer = rendererOn(canvas);
+    this.renderer.setSize(this.whole.width, this.whole.height, false);
+    this.drawnOnce.clear();
   }
 
   /** Whether the browser has taken the graphics card back. */

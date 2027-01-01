@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allSats, isSat, withoutSat, withSat, withWords } from "../src/sats.ts";
+import { allSats, ashOf, isSat, withoutSat, withSat, withWords } from "../src/sats.ts";
 
 const morning = { at: 1000, minutes: 40, ahead: 0 };
 const evening = { at: 2000, minutes: 25, ahead: 330 };
@@ -29,11 +29,18 @@ describe("the sittings somebody has sat", () => {
     expect(written).toEqual([{ ...morning, words: "Rain." }, evening]);
     expect(withWords(written, 1000, "  ")).toEqual([morning, evening]);
   });
+  it("leave their ash in the cup, which never runs over", () => {
+    const many = (count: number) => Array.from({ length: count }, () => morning);
+    const levels = [0, 1, 30, 365, 9000].map((count) => ashOf(many(count)));
+    expect(levels[0]).toBe(0);
+    expect(levels.every((level, i) => i === 0 || level > levels[i - 1]!)).toBe(true);
+    expect(levels.at(-1)).toBeLessThanOrEqual(1);
+  });
   it("can be taken out", () => {
     expect(withoutSat([morning, evening], 1000)).toEqual([evening]);
   });
   it("are told from anything else in a file", () => {
-    const others = [{ minutes: 0 }, { at: "x" }, { minutes: undefined }, { minutes: 9000 }, { ahead: undefined }, { ahead: 9000 }, { words: 4 }, { at: 1e20 }, { at: -1e20 }, { at: Number.NaN }].map((one) => ({ ...morning, ...one }));
+    const others = [{ minutes: 0 }, { at: "x" }, { minutes: undefined }, { minutes: 9000 }, { ahead: undefined }, { ahead: 9000 }, { words: 4 }, { by: 7 }, { at: 1e20 }, { at: -1e20 }, { at: Number.NaN }].map((one) => ({ ...morning, ...one }));
     expect([morning, { ...morning, words: "Rain." }].every(isSat)).toBe(true);
     expect([null, ...others].some(isSat)).toBe(false);
   });

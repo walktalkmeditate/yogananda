@@ -2,6 +2,7 @@ import { altarDay, beadAt, GURU, Pull, QUIET } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { room } from "../scenes/room.ts";
+import { regain } from "../world/regain.ts";
 import { drawMala } from "./drawn.ts";
 import { hang } from "./string.ts";
 
@@ -62,6 +63,8 @@ canvas.addEventListener("webglcontextrestored", () => {
   drawn = draw();
   changed = true;
 });
+
+regain();
 
 const lay = () => {
   const { thumb, radius } = hang(0, canvas.clientWidth, canvas.clientHeight);

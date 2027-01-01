@@ -1,4 +1,4 @@
-import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point } from "@yogananda/core";
+import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type SkyYear } from "@yogananda/core";
 import { Group } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, LAMPS_AT } from "./altar-stone.ts";
@@ -12,6 +12,7 @@ import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "
 import { Alive } from "./life.ts";
 import { looseEmber, openStar, show, wokenEye } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
+import { OwnSky } from "./own-sky.ts";
 import { Portrait } from "./portrait.ts";
 import { wayUp } from "./rising.ts";
 import type { Stand, Stepped } from "./stand.ts";
@@ -46,6 +47,8 @@ const [PICTURE_WITHIN, STONE_WITHIN] = [0.26, 0.8];
 const EMBER_RISES = { before: 0.07, size: 0.15, sparks: 0.17 };
 /** The star in the carved eye glimmers for somebody who has sat here. Under it is the way to their sky. */
 const GLIMMERS = 0.2;
+/** How far somebody's own stars reach around it, in window heights. */
+const OWN_SKY = 0.62;
 
 /** All five on one altar, and what lies before them. */
 export class StandOfFive implements Stand {
@@ -68,6 +71,8 @@ export class StandOfFive implements Stand {
   private readonly star = openStar();
   private readonly ember = looseEmber();
   private sparkIn = 0;
+  private ownSky: OwnSky | undefined;
+  private skyOf: SkyYear | undefined;
   private pictures: Pane[] = [];
   private readonly cups = Array.from({ length: OFFERED_AT_MOST }, () => VESSELS.cup().group);
   private readonly portraits: Portrait[];
@@ -207,6 +212,21 @@ export class StandOfFive implements Stand {
     });
   }
 
+  /** At night somebody's own stars go round the star over the altar. */
+  private standUnder(sky: SkyYear | undefined): void {
+    if (sky !== this.skyOf) {
+      this.ownSky?.mesh.removeFromParent();
+      this.ownSky?.discard();
+      this.ownSky = sky && new OwnSky(sky);
+      this.skyOf = sky;
+      if (this.ownSky) this.group.add(this.ownSky.mesh);
+    }
+    if (!this.ownSky) return;
+    this.ownSky.mesh.position.copy(this.star.position);
+    this.ownSky.mesh.scale.setScalar(OWN_SKY);
+    this.ownSky.step();
+  }
+
   /** The ember goes up to the star, and sheds sparks. */
   private rise(along: number | undefined, passed: number): void {
     show(this.ember, along === undefined ? 0 : Math.min(1, along * 12, (1 - along) * 9));
@@ -254,8 +274,9 @@ export class StandOfFive implements Stand {
     this.offering.be(telling.mood("offering"));
     this.incense.be(telling.mood("incense"));
     const { along, star } = emberAfter(telling.outFor ?? -1);
-    show(this.woken, Math.max(telling.awake, star * (1 - 0.42 * telling.risen), telling.hasSky ? GLIMMERS * (1 + 0.35 * Math.sin(air.uTime.value * 0.7)) : 0));
+    show(this.woken, Math.max(telling.awake, star * (1 - 0.42 * telling.risen), telling.sky ? GLIMMERS * (1 + 0.35 * Math.sin(air.uTime.value * 0.7)) : 0));
     this.rise(along, passed);
+    this.standUnder(telling.sky);
     show(this.star, telling.open);
 
     const hand = telling.held && { ...onWindow(telling.held, this.window), near: 1 };
@@ -294,5 +315,6 @@ export class StandOfFive implements Stand {
 
   discard(): void {
     for (const portrait of this.portraits) portrait.discard();
+    this.ownSky?.discard();
   }
 }

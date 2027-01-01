@@ -3,6 +3,7 @@ import { StaysAwake } from "../altar/awake.ts";
 import { turnScreen, upright } from "../altar/sideways.ts";
 import { rename } from "../icons/names.ts";
 import type { voice } from "../line/voice.ts";
+import { regain } from "../world/regain.ts";
 import type { Stage } from "../world/stage.ts";
 import type { Telling } from "../world/telling.ts";
 
@@ -51,7 +52,7 @@ export class ListeningRoom {
   private came = 0;
   private hides = 0;
   private readonly screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
-  private readonly canvas: HTMLCanvasElement;
+  private canvas: HTMLCanvasElement;
   private readonly words: HTMLElement;
   private readonly faces: HTMLElement;
   private readonly moonlight: HTMLElement;
@@ -68,14 +69,25 @@ export class ListeningRoom {
   ) {
     const find = <T extends HTMLElement>(selector: string) => section.querySelector<T>(selector)!;
     [this.canvas, this.words, this.faces, this.moonlight, this.turn] = [find<HTMLCanvasElement>("[data-world]"), find("[data-spoken]"), find("[data-faces]"), find(".moonlight"), find<HTMLButtonElement>("[data-turn]")];
-    this.canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
-    this.canvas.addEventListener("webglcontextrestored", () => this.stage?.restart());
+    this.watchTheCanvas();
+    /* Whoever listens isn't taken out of the chapter. */
+    regain({ isGone: () => this.stage?.isGone ?? false, mayBeginAgain: () => false, goOn: () => this.renew() });
     addEventListener("resize", () => this.stage?.remeasure());
     this.turn.addEventListener("click", () => void (this.turned ? this.standUp() : this.layDown()));
     this.upright.addEventListener("change", () => (this.turned === "room" ? this.standUp() : this.showTurn()));
     document.addEventListener("fullscreenchange", () => !document.fullscreenElement && this.turned === "screen" && this.standUp());
     this.showTurn();
     for (const stirs of ["pointerdown", "pointermove", "keydown", "focusin"]) addEventListener(stirs, () => this.isOpen && this.showBar());
+  }
+
+  private watchTheCanvas(): void {
+    this.canvas.addEventListener("webglcontextlost", (event) => event.preventDefault());
+    this.canvas.addEventListener("webglcontextrestored", () => this.stage?.restart());
+  }
+
+  private renew(): void {
+    this.canvas = this.stage!.renew();
+    this.watchTheCanvas();
   }
 
   get isOpen(): boolean {

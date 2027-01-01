@@ -37,6 +37,7 @@ const STREWN = 34;
 const ROW = { apart: 0.13, z: LEDGE - DEEP + 0.03, size: 0.03 };
 /** How much of a whole stick of incense stands beside a master's lamp. */
 const STICK = 0.8;
+const LEANS = 0.1;
 
 export interface OneAltar {
   vessel: keyof typeof VESSELS;
@@ -72,6 +73,8 @@ export class StandOfOne implements Stand {
   private readonly forming = formingEye();
   private wick: Omit<Wick, "lit"> | undefined;
   private tip: Tip | undefined;
+  /** Where the incense stands, and how tall a whole stick of it is. */
+  private stands: { foot: Placed; high: number } | undefined;
   private readonly portrait: Portrait | undefined;
   private readonly garland: Garland | undefined;
   shed?: (at: Point, pace: Point) => void;
@@ -180,19 +183,23 @@ export class StandOfOne implements Stand {
     this.festive?.setOut({ wreathed: [picture], lines: [this.frontEdge(top)], at: LEDGE + 0.022, clear: [picture.right + 0.05, this.wide / 2], lamps: this.alongTheBack(picture, top), wide: this.wide });
     const incense = this.pane(".stick");
     this.stick.group.visible = incense !== undefined;
-    this.tip = undefined;
-    if (incense) {
-      const foot = onTop(incense, top, eye);
-      put(this.stick, foot, eye);
-      const high = (tall(incense) / across(incense)) * STICK;
-      this.stick.stand(high, 0.1);
-      this.stick.burns = true;
-      const end = seenFrom({ x: foot.x + foot.scale * high * 0.1, y: foot.y + foot.scale * (high + 0.06), z: foot.z }, eye);
-      this.tip = { at: [end.x + this.wide / 2, 0.5 - end.y], z: foot.z };
-    }
+    this.stands = incense && { foot: onTop(incense, top, eye), high: (tall(incense) / across(incense)) * STICK };
+    if (this.stands) put(this.stick, this.stands.foot, eye);
     this.floor = 0.5 - front.top - 0.02;
     this.forming.position.set(middle(picture), picture.bottom + tall(picture) * 0.55, 0.02);
     this.forming.scale.setScalar(across(picture) * 0.33);
+  }
+
+  /** It burns for itself, and while somebody sits here it is the time they have left. */
+  private burnIncense({ left, glows } = { left: 1, glows: 1 }): void {
+    this.tip = undefined;
+    this.stick.glows = left ? glows : 0;
+    if (!this.stands || !left) return;
+    const { foot, high } = this.stands;
+    const now = high * left;
+    this.stick.stand(now, LEANS);
+    const end = seenFrom({ x: foot.x + foot.scale * now * LEANS, y: foot.y + foot.scale * (now + 0.06), z: foot.z }, this.eye);
+    this.tip = { at: [end.x + this.wide / 2, 0.5 - end.y], z: foot.z };
   }
 
   /** The table's front edge, as the window shows it. */
@@ -252,6 +259,7 @@ export class StandOfOne implements Stand {
     this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.keepsake?.be(telling.mood("keepsake"), living("keepsake", this.keepsake));
     this.stick.be(telling.mood("incense"));
+    this.burnIncense(telling.sitting);
     show(this.forming, telling.glass);
     this.garland?.step(this.eye, this.wide, passed);
     this.cloth.step(passed);

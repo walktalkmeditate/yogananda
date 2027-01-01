@@ -2,6 +2,7 @@ import { placeIn } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { chapterAt, chapterNear, CHAPTERS } from "../pillar/climb.ts";
 import { Pillar } from "../pillar/pillar.ts";
+import { regain } from "../world/regain.ts";
 import { keptChapters } from "./keeping.ts";
 import { finished, place, saints } from "./kept.ts";
 import { Things } from "./things.ts";
@@ -247,4 +248,5 @@ addEventListener("pageshow", ({ persisted }) => {
   void showKept();
   if (persisted) lookAgain();
 });
+regain();
 void open();

@@ -1,10 +1,14 @@
 ---
+import { loadContent } from "@yogananda/content";
 import { ABOUT } from "../about/words.ts";
 import { pageOf } from "../book/chapter.ts";
 import Icon from "../icons/Icon.astro";
 import Page from "../layouts/Page.astro";
 import Ways from "../layouts/Ways.astro";
+import { json } from "../line/spoken.ts";
 import "../sky/sky.css";
+
+const names = Object.fromEntries(loadContent().masters.map(({ id, name }) => [id, name]));
 ---
 
 <Page {...ABOUT["sky"]!} card="altar" isPrivate>
@@ -20,7 +24,7 @@ import "../sky/sky.css";
       </div>
       <p class="empty" data-empty hidden>It is dark here until you sit. Then the sky turns, and its stars leave their light.</p>
       <blockquote data-source hidden><a class="wick bare" href={pageOf("aoay.1946.ch26.b14.u1")}>“. . . inner constellations revolving around the sun of the omniscient spiritual eye . . .”</a></blockquote>
-      <div class="row" data-none><a class="glyph" href="/#incense" aria-label="Sit with the incense"><Icon name="incense" /></a></div>
+      <div class="row" data-none><a class="glyph" href="/#incense" aria-label="Sit with the incense"><Icon name="incense" /></a><button type="button" class="glyph" aria-label="Keep this year as a picture" data-picture hidden><Icon name="picture" /></button></div>
       <div class="row" data-deeds hidden>
         <button type="button" class="glyph" aria-label="The one before" data-before><Icon name="back" /></button>
         <button type="button" class="glyph" aria-label="Write what came to you" aria-pressed="false" data-pen><Icon name="write" /></button>
@@ -30,6 +34,7 @@ import "../sky/sky.css";
       </div>
     </div>
   </main>
+  <script type="application/json" data-names set:html={json(names)} />
 </Page>
 
 <script>

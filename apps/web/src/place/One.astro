@@ -50,7 +50,7 @@ const SECRETS: Record<string, string> = {
     </div>
     <div class="beside-picture">
       <div class="lamp" data-lamp><span class="name" aria-hidden="true">{master ? "A lamp to carry" : "Sit for one minute"}</span></div>
-      <div class="stick"></div>
+      {master ? <button type="button" class="thing stick" data-sit-here aria-label={`Sit with ${name}`}><Icon name="incense" /><span class="name">Sit here</span></button> : <div class="stick"></div>}
       <button type="button" class="thing letter-thing" data-thing="letter"><Icon name="letter" /><span class="name">{master ? `A letter from ${name}` : "A letter"}</span></button>
       {KEEPSAKES[id] && <button type="button" class="thing keepsake" data-thing="keepsake"><Icon name={KEEPS[id]!} /><span class="name">{KEEPSAKES[id].name}</span></button>}
     </div>

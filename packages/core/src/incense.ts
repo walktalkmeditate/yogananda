@@ -4,6 +4,8 @@ export interface Stick {
   at: number;
   /** How long it burns, by the length it was broken to. */
   minutes: number;
+  /** The master at whose own altar it was lit, if it wasn't on the one of all five. */
+  by?: string;
   /** Whether the sitting it was the time of has been kept. */
   isKept?: true;
 }
