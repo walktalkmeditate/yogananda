@@ -46,7 +46,7 @@ export function keepTheAltar(here, { version, needs, atOnce }) {
     return answer;
   };
 
-  /** @param {FetchEvent} event @param {string} path */
+  /** A page, or a list that a page asks for. @param {FetchEvent} event @param {string} path */
   const page = async (event, path) => {
     /* The altars were kept together with all of their files, so they open at once. Any other page would show a visitor the one from before the site changed. Once a newer version is here, and only waits for the last page of this one to close, the network has the newer page. */
     const isLatest = !here.registration.waiting;
@@ -105,6 +105,7 @@ export function keepTheAltar(here, { version, needs, atOnce }) {
     const { origin, pathname } = new URL(url);
     if (method !== "GET" || origin !== here.location.origin) return;
     if (pathname.startsWith(`${KEPT}/voice/`)) event.respondWith(recording(event, pathname));
+    else if (needs.includes(pathname) && pathname.endsWith(".json")) event.respondWith(page(event, pathname));
     else if (pathname.startsWith("/_astro/") || (mode !== "navigate" && needs.includes(pathname))) event.respondWith(file(event, pathname));
     else if (mode === "navigate" && (needs.includes(pathname) || ONCE_OPENED.test(pathname))) event.respondWith(page(event, pathname));
   });

@@ -133,6 +133,14 @@ test("a page of words that is kept with the altar is today's if there is a signa
   expect(await phone.get("/book/")).toBe("a plain list");
 });
 
+test("what a page asks for under a name that never changes is today's too", async () => {
+  site["/signs.json"] = "a bowl like a circle";
+  const phone = browser("1", ["/", "/signs.json"]);
+  await phone.start();
+  site["/signs.json"] = "a bowl with a mouth";
+  expect(await phone.get("/signs.json", "cors")).toBe("a bowl with a mouth");
+});
+
 test("the altar comes from the network once a newer version of it is waiting", async () => {
   const phone = browser("1", ["/"]);
   await phone.start();
