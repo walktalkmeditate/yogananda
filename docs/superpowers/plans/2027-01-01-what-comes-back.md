@@ -1,6 +1,6 @@
 # What comes back from sitting, and the cosmos within: plan
 
-**Status:** part 1 is built. Asked for by the author on 2027-01-01, on the way to yoga: small things on the altar for whoever has sat long or often, "very subtle so you really have to look", as an offering of devotion to the masters. They approved all of the gifts and all five ideas for the sky the same day ("i love those ideas. let's do them all"), and asked for more of "the grand cosmic scale of it all" and "the divineness within".
+**Status:** part 1 is live since 2027-01-01, not yet tried on a real phone. Part 2 waits for the author's word on its two ideas below, and on samples of the music. Asked for by the author on 2027-01-01, on the way to yoga: small things on the altar for whoever has sat long or often, "very subtle so you really have to look", as an offering of devotion to the masters. They approved all of the gifts and all five ideas for the sky the same day ("i love those ideas. let's do them all"), and asked for more of "the grand cosmic scale of it all" and "the divineness within".
 
 ## Part 1: what comes back
 
