@@ -1,5 +1,5 @@
 import { copyFile, cp, glob, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { goesAlong, withPhone } from "./goes-along.ts";
 
@@ -10,5 +10,6 @@ const [built, www] = [at("../web/dist/"), at("./www/")];
 await rm(www, { recursive: true, force: true });
 await mkdir(www);
 await cp(built, www, { recursive: true, filter: (from) => goesAlong(relative(built, from)) });
-for (const own of ["phone.js", "line.wav"]) await copyFile(at(`./${own}`), join(www, own));
+/* Android finds a sound only among its own, and an iPhone here. */
+for (const own of ["phone.js", "android/app/src/main/res/raw/line.wav"]) await copyFile(at(`./${own}`), join(www, basename(own)));
 for await (const page of glob("**/*.html", { cwd: www })) await writeFile(join(www, page), withPhone(await readFile(join(www, page), "utf8")));

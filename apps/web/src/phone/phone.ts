@@ -23,7 +23,7 @@ export interface KeptSitting {
 
 /**
  * What an app adds to the page. apps/phone/phone.js puts it there before anything else runs, and also answers for the phone
- * wherever a browser would: the screen that stays on, a tick in the hand, and a screen that is turned and filled.
+ * wherever a browser would: the screen that stays on, a tick in the hand, a screen that is turned and filled, and sharing.
  */
 export interface Phone {
   /** Where the recordings are, because an app doesn't hold them. */
@@ -37,6 +37,8 @@ export interface Phone {
   sit(sitting: KeptSitting): Promise<void>;
   /** The sitting is over before its time. */
   rise(): Promise<void>;
+  /** Asks where to keep a file, and says whether it is kept. */
+  save(file: File): Promise<boolean>;
 }
 declare global {
   interface Window {
@@ -46,3 +48,6 @@ declare global {
 
 /** Nothing in a browser. */
 export const phoneHere = (): Phone | undefined => (globalThis as { phone?: Phone }).phone;
+
+/** The address of a page for somebody else, who has only the site. */
+export const onTheSite = (path: string): string => new URL(path, phoneHere()?.from ?? location.origin).href;

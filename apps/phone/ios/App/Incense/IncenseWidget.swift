@@ -4,7 +4,7 @@ import WidgetKit
 @main
 struct AltarWidgets: WidgetBundle {
     var body: some Widget {
-        if #available(iOS 16.2, *) { IncenseWidget() }
+        IncenseWidget()
     }
 }
 
@@ -17,7 +17,6 @@ private extension Color {
     static let cord = Color(red: 0.62, green: 0.1, blue: 0.08)
 }
 
-@available(iOS 16.2, *)
 struct IncenseWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: Incense.self) { context in
@@ -48,7 +47,6 @@ private struct Flame: View {
     }
 }
 
-@available(iOS 16.2, *)
 private struct OnTheLockScreen: View {
     let incense: Incense
     let state: Incense.ContentState
@@ -81,7 +79,6 @@ private struct OnTheLockScreen: View {
 /// The phone itself lets it burn down, from the right, without this app. Each part is a bar that the phone moves: a stick that glows,
 /// over it a slightly shorter one that doesn't, and from the other side one that hides where they were. The phone draws a faint line
 /// along the whole of each, and the last two are cut out of it.
-@available(iOS 16.2, *)
 private struct Stick: View {
     let incense: Incense
     let state: Incense.ContentState

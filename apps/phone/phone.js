@@ -41,7 +41,12 @@
   answers(Navigator, "wakeLock", () => wakeLock);
   if (!navigator.vibrate) Navigator.prototype.vibrate = (pattern) => void ask("tick", { pattern: [pattern].flat() }) ?? true;
 
-  let isFilled = false;
+  let [isFilled, isTurned] = [false, false];
+  /** @param {boolean} on */
+  const turn = (on) => {
+    isTurned = on;
+    return ask("turn", { on });
+  };
   /** @param {boolean} on */
   const fill = async (on) => {
     if (isFilled === on) return;
@@ -53,11 +58,23 @@
   answers(Document, "fullscreenElement", () => (isFilled ? document.documentElement : null));
   Element.prototype.requestFullscreen = () => fill(true);
   Document.prototype.exitFullscreen = async () => {
-    await ask("turn", { on: false });
+    await turn(false);
     await fill(false);
   };
-  ScreenOrientation.prototype.lock = () => ask("turn", { on: true });
-  ScreenOrientation.prototype.unlock = () => void ask("turn", { on: false });
+  ScreenOrientation.prototype.lock = () => turn(true);
+  ScreenOrientation.prototype.unlock = () => void turn(false);
+
+  /** A file as the phone can take it. @param {File} file */
+  const packed = async (file) => {
+    const read = new FileReader();
+    await new Promise((done, failed) => Object.assign(read, { onload: done, onerror: failed }).readAsDataURL(file));
+    return { name: file.name, type: file.type, data: String(read.result).split(",")[1] ?? "" };
+  };
+  Navigator.prototype.canShare = () => true;
+  Navigator.prototype.share = async ({ title = "", text = "", url = "", files = [] }) => {
+    const { isDone } = await ask("share", { title, text, url, files: await Promise.all([...files].map(packed)) });
+    if (!isDone) throw new DOMException("Nobody was chosen", "AbortError");
+  };
 
   /* An app needs no helper to open with no signal: it has the site along. */
   delete Navigator.prototype.serviceWorker;
@@ -76,8 +93,9 @@
   };
   const plan = async (lines) => {
     /* Whoever is here doesn't need the ones that came meanwhile. */
-    await notify("removeAllDeliveredNotifications");
-    await notify("cancel", { notifications: Array.from({ length: LINES.most }, (_, i) => ({ id: LINES.from + i })) });
+    const ids = Array.from({ length: LINES.most }, (_, i) => LINES.from + i);
+    await notify("removeDeliveredNotificationsById", { ids });
+    await notify("cancel", { notifications: ids.map((id) => ({ id })) });
     if (!lines.length) return;
     if (isAndroid) await nameTheKinds();
     await notify("schedule", {
@@ -126,18 +144,34 @@
       addEventListener("phonemoved", ({ turned, pushed }) => moved(turned, pushed, performance.now()));
       return ask("move");
     }
+    /* Alpha is around x here, and beta around y. Only for the angles that a phone is held at is that another way around. */
     addEventListener("devicemotion", ({ rotationRate, acceleration, timeStamp }) => {
       const radians = (degrees) => ((degrees ?? 0) * Math.PI) / 180;
-      moved([radians(rotationRate?.beta), radians(rotationRate?.gamma)], [acceleration?.x ?? 0, acceleration?.y ?? 0], timeStamp);
+      moved([radians(rotationRate?.alpha), radians(rotationRate?.beta)], [acceleration?.x ?? 0, acceleration?.y ?? 0], timeStamp);
     });
   };
+
+  /* Whoever goes back may find the same page again, and not a new one. Another has had the phone in the meantime. */
+  addEventListener("pageshow", async ({ persisted }) => {
+    if (!persisted) return;
+    await ask("begin");
+    if (awake.size) await ask("awake", { on: true });
+    if (isFilled) await ask("fill", { on: true });
+    if (isTurned) await ask("turn", { on: true });
+    if (hears.length && !isAndroid) await ask("move");
+  });
 
   window.phone = {
     from: SITE,
     mayTell: async () => (await notify("requestPermissions")).display === "granted",
     plan,
-    sit: (sitting) => ask("sit", sitting),
+    async sit(sitting) {
+      await ask("sit", sitting);
+      /* An iPhone asks by itself whether the incense may be on its lock screen. Android has to be asked, once. */
+      if (isAndroid && (await notify("checkPermissions")).display === "prompt") await notify("requestPermissions");
+    },
     rise: () => ask("rise"),
+    save: async (file) => (await ask("save", await packed(file))).isDone,
     onMove(hear) {
       if (!hears.length) void begin();
       hears.push(hear);

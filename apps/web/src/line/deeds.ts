@@ -1,6 +1,7 @@
 import { asSpoken, isSaved, noteOn, save, toSave, unsave, type Saved } from "@yogananda/core";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
+import { onTheSite } from "../phone/phone.ts";
 import type { Spoken } from "./spoken.ts";
 import { voice } from "./voice.ts";
 
@@ -25,7 +26,7 @@ addEventListener("storage", ({ key }) => {
 
 /** Offers words and the page they are on to whatever the visitor shares with. What to tell them afterward. */
 export async function share(title: string, text: string, page: string): Promise<string> {
-  const url = new URL(page, location.origin).href;
+  const url = onTheSite(page);
   if (navigator.share) {
     try {
       await navigator.share({ title, text, url });

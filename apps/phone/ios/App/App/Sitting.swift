@@ -38,15 +38,13 @@ final class Sitting {
         kept = sitting
         ring()
         standIn(for: sitting)
-        if #available(iOS 16.2, *) {
-            Task { await isShorter ? self.show(sitting, fallen: Self.onTheWay(sitting).filter { $0.at < -sitting.lit.timeIntervalSinceNow }.count) : self.light(sitting) }
-        }
+        Task { await isShorter ? self.show(sitting, fallen: Self.onTheWay(sitting).filter { $0.at < -sitting.lit.timeIntervalSinceNow }.count) : self.light(sitting) }
         ending?.cancel()
         ending = Task {
             for (i, bell) in Self.onTheWay(sitting).enumerated() {
                 let rings = sitting.lit.addingTimeInterval(bell.at)
                 guard await self.waits(until: rings) else { return }
-                if #available(iOS 16.2, *) { await self.show(sitting, fallen: i + 1) }
+                await self.show(sitting, fallen: i + 1)
             }
             if await self.waits(until: sitting.out) { await self.isOut() }
         }
@@ -67,18 +65,18 @@ final class Sitting {
     func rise() {
         ending?.cancel()
         letGo()
-        if #available(iOS 16.2, *) { Task { await self.putOut(after: 0) } }
+        Task { await self.putOut(after: 0) }
     }
 
     /// What is left of a sitting that this app didn't live to end.
     func tidy() {
-        guard kept == nil, #available(iOS 16.2, *) else { return }
+        guard kept == nil else { return }
         Task { await self.putOut(after: 0) }
     }
 
     private func isOut() async {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.standIn.id])
-        if #available(iOS 16.2, *) { await putOut(after: Self.ashesLie) }
+        await putOut(after: Self.ashesLie)
         try? await Task.sleep(for: .seconds(Self.fades))
         if !Task.isCancelled { letGo() }
     }
@@ -153,7 +151,6 @@ final class Sitting {
 
     // MARK: The incense on the lock screen
 
-    @available(iOS 16.2, *)
     private func light(_ sitting: Kept) async {
         await putOut(after: 0)
         guard ActivityAuthorizationInfo().areActivitiesEnabled, sitting == kept else { return }
@@ -163,17 +160,14 @@ final class Sitting {
     }
 
     /// If nothing is there to say that it is out, the phone sees it by the clock.
-    @available(iOS 16.2, *)
     private func burning(_ sitting: Kept, fallen: Int) -> ActivityContent<Incense.ContentState> {
         ActivityContent(state: Incense.ContentState(out: sitting.out, isOut: false, fallen: fallen), staleDate: sitting.out)
     }
 
-    @available(iOS 16.2, *)
     private func show(_ sitting: Kept, fallen: Int) async {
         for stick in Activity<Incense>.activities { await stick.update(burning(sitting, fallen: fallen)) }
     }
 
-    @available(iOS 16.2, *)
     private func putOut(after seconds: TimeInterval) async {
         for stick in Activity<Incense>.activities {
             let ashes = ActivityContent(state: Incense.ContentState(out: .now, isOut: true), staleDate: nil)

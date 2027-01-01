@@ -4,6 +4,7 @@ import { keep, recall } from "../altar/keep.ts";
 import { finished, keepFinished, keepPlace, keepSaints, place, saints } from "../book/kept.ts";
 import { askAfter, became } from "../notes/offering.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
+import { phoneHere } from "../phone/phone.ts";
 import { firstSay, hearing, keepSaves, onSaves, openNote, saves, showNoted } from "./deeds.ts";
 import { voice } from "./voice.ts";
 
@@ -114,14 +115,21 @@ const showDue = (): void => void find("[data-keep-copy]").toggleAttribute("data-
 showDue();
 const tell = (words: string) => (find("[data-told]").textContent = words);
 
-find("[data-keep-copy]").addEventListener("click", () => {
-  const file = document.createElement("a");
-  file.href = URL.createObjectURL(new Blob([backup(here(), Date.now())], { type: "application/json" }));
-  file.download = `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`;
-  file.click();
-  setTimeout(() => URL.revokeObjectURL(file.href), 10_000);
-  copied();
-  tell("The copy is with your downloads.");
+/** Says what to tell whoever wanted it, and whether it is kept. */
+async function keepCopy(copy: File): Promise<[isKept: boolean, words: string]> {
+  const phone = phoneHere();
+  if (phone) return phone.save(copy).then((isKept) => [isKept, isKept ? "The copy is kept." : ""], () => [false, "The copy couldn’t be kept. Try again."]);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(copy);
+  link.download = copy.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  return [true, "The copy is with your downloads."];
+}
+find("[data-keep-copy]").addEventListener("click", async () => {
+  const [isKept, words] = await keepCopy(new File([backup(here(), Date.now())], `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`, { type: "application/json" }));
+  if (isKept) copied();
+  tell(words);
 });
 
 const chooser = find<HTMLInputElement>("[data-bring-back]");

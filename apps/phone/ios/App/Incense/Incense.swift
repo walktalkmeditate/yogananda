@@ -2,7 +2,6 @@ import ActivityKit
 import Foundation
 
 /// A stick of incense on the lock screen.
-@available(iOS 16.2, *)
 struct Incense: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         /// When it is out, and whether it is.

@@ -6,7 +6,7 @@ import CoreMotion
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "fill", "turn", "move", "sit", "rise"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -16,9 +16,21 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     private static let strongest = 20.0
     private let motion = CMMotionManager()
     private let touch = UIImpactFeedbackGenerator(style: .soft)
+    private var isMoveWanted = false
+    private var saving: CAPPluginCall?
+
+    /// A sitting keeps this app awake behind a dark screen, where nobody tilts it.
+    override func load() {
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.motion.stopDeviceMotionUpdates() }
+        center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            if self?.isMoveWanted == true { self?.feel() }
+        }
+    }
 
     /// A new page is there. Whatever the one before it wanted is over.
     @objc func begin(_ call: CAPPluginCall) {
+        isMoveWanted = false
         motion.stopDeviceMotionUpdates()
         DispatchQueue.main.async {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -97,6 +109,12 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Tells the page how the phone is moved, until the next page.
     @objc func move(_ call: CAPPluginCall) {
+        isMoveWanted = true
+        feel()
+        call.resolve()
+    }
+
+    private func feel() {
         motion.deviceMotionUpdateInterval = 1 / Self.movesASecond
         motion.startDeviceMotionUpdates(to: .main) { [weak self] moved, _ in
             guard let moved else { return }
@@ -107,6 +125,60 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
                 turned.x, turned.y, -pushed.x * Self.gravity, -pushed.y * Self.gravity)
             self?.bridge?.triggerWindowJSEvent(eventName: "phonemoved", data: data)
         }
-        call.resolve()
+    }
+
+    /// A file that the page made, where the phone can hand it on.
+    private func unpacked(_ file: JSObject) throws -> URL {
+        guard let name = file["name"] as? String, let data = (file["data"] as? String).flatMap({ Data(base64Encoded: $0) }) else { throw CocoaError(.fileReadCorruptFile) }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent((name as NSString).lastPathComponent)
+        try data.write(to: url)
+        return url
+    }
+
+    /// Offers words or files to whatever somebody shares with.
+    @objc func share(_ call: CAPPluginCall) {
+        do {
+            var items: [Any] = try (call.getArray("files", JSObject.self) ?? []).map(unpacked)
+            if let text = call.getString("text"), !text.isEmpty { items.append(text) }
+            if let url = call.getString("url").flatMap(URL.init) { items.append(url) }
+            DispatchQueue.main.async { [weak self] in
+                guard let page = self?.bridge?.viewController else { return call.reject("There is nothing to show it on") }
+                let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+                sheet.completionWithItemsHandler = { _, isDone, _, _ in call.resolve(["isDone": isDone]) }
+                sheet.popoverPresentationController?.sourceView = page.view
+                sheet.popoverPresentationController?.sourceRect = CGRect(x: page.view.bounds.midX, y: page.view.bounds.maxY, width: 0, height: 0)
+                page.present(sheet, animated: true)
+            }
+        } catch {
+            call.reject("The file couldn't be read", nil, error)
+        }
+    }
+
+    /// Asks where to keep a file, and keeps it there.
+    @objc func save(_ call: CAPPluginCall) {
+        do {
+            let file = try unpacked(call.options as? JSObject ?? [:])
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let page = bridge?.viewController else { return call.reject("There is nothing to show it on") }
+                let chooser = UIDocumentPickerViewController(forExporting: [file])
+                chooser.delegate = self
+                saving = call
+                page.present(chooser, animated: true)
+            }
+        } catch {
+            call.reject("The file couldn't be read", nil, error)
+        }
+    }
+}
+
+extension PhonePlugin: UIDocumentPickerDelegate {
+    func documentPicker(_ chooser: UIDocumentPickerViewController, didPickDocumentsAt places: [URL]) {
+        saving?.resolve(["isDone": true])
+        saving = nil
+    }
+
+    func documentPickerWasCancelled(_ chooser: UIDocumentPickerViewController) {
+        saving?.resolve(["isDone": false])
+        saving = nil
     }
 }

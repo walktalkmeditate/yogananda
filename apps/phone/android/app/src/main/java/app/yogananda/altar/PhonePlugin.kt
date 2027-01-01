@@ -1,14 +1,22 @@
 package app.yogananda.altar
 
+import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.util.Base64
 import android.view.WindowManager
+import androidx.activity.result.ActivityResult
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import java.io.File
+import java.io.IOException
 import org.json.JSONObject
 
 private const val MINUTE_MS = 60_000
@@ -48,6 +56,49 @@ class PhonePlugin : Plugin() {
     fun rise(call: PluginCall) {
         SittingService.rise(context)
         call.resolve()
+    }
+
+    /** Offers words or files to whatever somebody shares with. Android doesn't tell whether they did. */
+    @PluginMethod
+    fun share(call: PluginCall) {
+        val files = call.getArray("files")?.toList<JSONObject>().orEmpty().map { file ->
+            val shared = File(context.cacheDir, "shared/${File(file.getString("name")).name}").apply { parentFile?.mkdirs() }
+            shared.writeBytes(Base64.decode(file.getString("data"), Base64.DEFAULT))
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", shared) to file.getString("type")
+        }
+        val words = listOf("text", "url").mapNotNull { call.getString(it)?.ifEmpty { null } }.joinToString("\n")
+        val offer = Intent(if (files.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
+            type = files.firstOrNull()?.second ?: "text/plain"
+            call.getString("title")?.ifEmpty { null }?.let { putExtra(Intent.EXTRA_SUBJECT, it) }
+            if (words.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, words)
+            if (files.size == 1) putExtra(Intent.EXTRA_STREAM, files[0].first)
+            if (files.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files.map { it.first }))
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        activity.startActivity(Intent.createChooser(offer, null))
+        call.resolve(JSObject().put("isDone", true))
+    }
+
+    /** Asks where to keep a file, and keeps it there. */
+    @PluginMethod
+    fun save(call: PluginCall) {
+        val place = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(call.getString("type"))
+            .putExtra(Intent.EXTRA_TITLE, call.getString("name"))
+        startActivityForResult(call, place, "keep")
+    }
+
+    @ActivityCallback
+    private fun keep(call: PluginCall?, chosen: ActivityResult) {
+        if (call == null) return
+        val to = chosen.data?.data ?: return call.resolve(JSObject().put("isDone", false))
+        try {
+            context.contentResolver.openOutputStream(to)!!.use { it.write(Base64.decode(call.getString("data"), Base64.DEFAULT)) }
+            call.resolve(JSObject().put("isDone", true))
+        } catch (why: IOException) {
+            call.reject("It couldn't be written", why)
+        }
     }
 
     /** Whole or not. `getDouble` gives nothing for a whole number that is as large as a date. */
