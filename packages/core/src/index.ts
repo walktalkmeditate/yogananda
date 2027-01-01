@@ -8,6 +8,7 @@ export * from "./blessing.ts";
 export * from "./book.ts";
 export * from "./calendar.ts";
 export * from "./chants.ts";
+export * from "./coming.ts";
 export * from "./circling.ts";
 export * from "./cobra.ts";
 export * from "./coloring.ts";
