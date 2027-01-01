@@ -34,6 +34,8 @@ Jesus, Babaji, Lahiri Mahasaya, Sri Yukteswar and Yogananda stand on one altar, 
   </tr>
 </table>
 
+Touch the incense, and it times your meditation, with bells if you like. Each time you sit leaves an arc in a sky of your own, as long as the real stars turned while you sat, and a year of them is a galaxy.
+
 Then there is the listening room, where each chapter is heard in the place it happens, under the sky of its own hour. There are 65 chants, played note for note from their songbook. And there are a few things on the altars that we'd rather not tell you about.
 
 ## What it holds itself to

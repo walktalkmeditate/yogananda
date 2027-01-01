@@ -167,15 +167,20 @@ def verses(units: list[str]) -> list[str]:
     return [re.sub(r"(?<=\w)$", ",", line) for line in lines] + [re.sub(r"(?<=\w),?$", ".", last)]
 
 
+def in_breaths(paragraph: str) -> list[str]:
+    """A paragraph's lines. One that is too long to be read at once even when it was cut at its dashes is cut again, as the mini would."""
+    from clone_tts import MAX_PHRASE_CHARS, clause_split, split_sentences
+
+    return [piece for line in split_sentences(paragraph) for piece in (clause_split(line) if len(line) > MAX_PHRASE_CHARS else [line])]
+
+
 def lines_of(number: int) -> list[list[str]]:
     """The chapter's title and paragraphs, each cut into its lines."""
-    from clone_tts import split_sentences
-
     book = json.loads((ROOT / "private/book/aoay-1946.json").read_text("utf-8"))
     chapter = next(c for c in book["chapters"] if int(c["number"]) == number)
     title = f"Chapter {cardinal(number).capitalize()}. {chapter['title'].strip()}."
     blocks = [(b["type"], [u["text"] for u in b["units"]]) for b in chapter["blocks"]]
-    return [unbroken(split_sentences(title))] + [verses(units) if kind == "stanza" else unbroken(split_sentences(spoken(" ".join(units)))) for kind, units in blocks]
+    return [unbroken(in_breaths(title))] + [verses(units) if kind == "stanza" else unbroken(in_breaths(spoken(" ".join(units)))) for kind, units in blocks]
 
 
 def directed(number: int) -> tuple[list[dict], dict[str, str]]:

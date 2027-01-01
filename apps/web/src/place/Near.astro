@@ -1,0 +1,26 @@
+---
+/* The incense from near. The altar's own view has come close to it, and these are only the places to touch. */
+import { MOST_BETWEEN } from "@yogananda/core";
+import Icon from "../icons/Icon.astro";
+import { bells } from "../sound/made.ts";
+import "./near.css";
+
+const hung = bells().length ? ["first", ...Array.from({ length: MOST_BETWEEN }, () => "through"), "last"] : [];
+---
+
+<div class="near" data-near-view data-bells={hung.length ? "" : undefined} hidden>
+  <div class="grip" role="slider" tabindex="0" aria-label="How long you sit" aria-orientation="vertical" aria-valuemin="5" aria-valuemax="180" data-grip></div>
+  {[0, 1, 2].map(() => <span class="plain" aria-hidden="true" data-plain></span>)}
+  <span class="slide" aria-hidden="true" data-slide><Icon name="slide" /></span>
+  <button type="button" class="tip" aria-label="Light the incense" data-tip></button>
+  {hung.map((which) => <button type="button" class="hung" data-hung={which}><span class="name"></span></button>)}
+  <div class="foot">
+    <p class="length" role="status" data-length></p>
+    <div class="row">
+      {hung.length > 0 && <button type="button" class="glyph" aria-label="Hang a bell on the way" data-between><Icon name="bell" /></button>}
+      <button type="button" class="glyph lights" aria-label="Light the incense" data-light><Icon name="light" /></button>
+      <button type="button" class="glyph" aria-label="Put the incense out" data-put-out hidden><Icon name="end" /></button>
+      <a class="glyph" href="/sky/" aria-label="Your sky" data-to-sky hidden><Icon name="sky" /></a>
+    </div>
+  </div>
+</div>

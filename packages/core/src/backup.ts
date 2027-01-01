@@ -1,6 +1,8 @@
 import type { Place } from "./book.ts";
 import { type Note, type Offered, tidy } from "./notes.ts";
+import { allSats, isSat, type Sat } from "./sats.ts";
 import { isSaved, same, type Saved } from "./saves.ts";
+import { type Settings, settingsIn } from "./settings.ts";
 
 /** What a reader would miss if this device were lost. */
 export interface Kept {
@@ -10,6 +12,9 @@ export interface Kept {
   /** The chapters they have come to the end of. */
   finished: number[];
   place?: Place;
+  /** The sittings they have sat. */
+  sats: Sat[];
+  settings: Settings;
 }
 
 const VERSION = 1;
@@ -17,6 +22,22 @@ const VERSION = 1;
 /** The file that carries it to another browser, or to the app. */
 export function backup(kept: Kept, now: number): string {
   return `${JSON.stringify({ from: "yogananda.app", version: VERSION, on: new Date(now).toISOString(), ...kept }, null, 2)}\n`;
+}
+
+/** The last copy that was made here: when, and how many saints' lamps were in it, which don't say when they were lit. */
+export interface Copied {
+  at: number;
+  saints: number;
+}
+/** So many new things, or so many days with at least one. */
+const DUE = { things: 7, days: 30 };
+const [MINUTE_MS, DAY_MS] = [60_000, 86_400_000];
+
+/** Whether there is so much here that no copy has, that it would be a loss. */
+export function isCopyDue({ saves, saints, sats }: Pick<Kept, "saves" | "saints" | "sats">, copied: Copied | undefined, now: number): boolean {
+  const since = copied?.at ?? 0;
+  const added = saves.filter(({ on }) => on > since).length + sats.filter(({ at, minutes }) => at + minutes * MINUTE_MS > since).length + Math.max(0, saints.length - (copied?.saints ?? 0));
+  return added >= DUE.things || (added > 0 && copied !== undefined && now - copied.at > DUE.days * DAY_MS);
 }
 
 type Unknown = Record<string, unknown>;
@@ -75,17 +96,23 @@ export function readBackup(file: string): Kept | undefined {
     return undefined;
   }
   if (!isRecord(found) || found["from"] !== "yogananda.app" || found["version"] !== VERSION) return undefined;
-  const { saves, saints, finished, place } = found;
+  const { saves, saints, finished, place, sats, settings } = found;
   return {
     saves: Array.isArray(saves) ? saves.filter(isSave).map(withItsNote) : [],
     saints: chaptersIn(saints),
     /* Whoever lit a saint's lamp has read their chapter. */
     finished: [...new Set([...chaptersIn(finished), ...chaptersIn(saints)])],
     ...(isPlace(place) && { place }),
+    sats: Array.isArray(sats) ? allSats([], sats.filter(isSat)) : [],
+    settings: settingsIn(settings),
   };
 }
 
-/** Adds what a backup holds to what is already here. Nothing here is lost. */
+/** The round on the mala that was told last, as far as it has come. */
+const further = (one: Settings["mala"], other: Settings["mala"]): Settings["mala"] =>
+  one && other ? (one.day === other.day ? (one.pulls >= other.pulls ? one : other) : one.day > other.day ? one : other) : (one ?? other);
+
+/** Adds what a backup holds to what is already here. Nothing here is lost, except that things are set as they are in the backup. */
 export function merged(here: Kept, back: Kept): Kept {
   const kept = here.saves.map((one): Saved => {
     const theirs = back.saves.find((other) => same(other, one))?.note;
@@ -99,5 +126,6 @@ export function merged(here: Kept, back: Kept): Kept {
   const saves = [...kept, ...back.saves.filter((one) => !isSaved(here.saves, one))].sort((a, b) => b.on - a.on);
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];
   const both = (kind: "saints" | "finished"): number[] => [...new Set([...here[kind], ...back[kind]])];
-  return { saves, saints: both("saints"), finished: both("finished"), ...(place && { place }) };
+  const mala = further(here.settings.mala, back.settings.mala);
+  return { saves, saints: both("saints"), finished: both("finished"), ...(place && { place }), sats: allSats(here.sats, back.sats), settings: settingsIn({ ...here.settings, ...back.settings, ...(mala && { mala }) }) };
 }

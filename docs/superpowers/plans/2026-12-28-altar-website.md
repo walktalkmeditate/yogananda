@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 done: the author tried it on their phone on 2026-12-31. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 46, and more as they are recorded, saving, the saints' lamps and the backup file.
+**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 done: the author tried it on their phone on 2026-12-31. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for all but chapter 47, which is being recorded, saving, the saints' lamps and the backup file.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -22,7 +22,9 @@
 
 **And the altar you carry,** also with [its own plan](2026-12-29-the-altar-you-carry.md), once the author has said yes to it: the phone, turned sideways, is an altar.
 
-**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too, and the author approved it on 2026-12-31: `brand/icon/README.md`. Google takes days to weeks to show a new icon.
+**The incense and the sky,** with [its own plan](2027-01-01-the-incense-and-the-sky.md): since 2027-01-01 the incense times a sitting with bells, and every sitting is kept.
+
+**What others see of it** (2026-12-30, asked for by the author): every page has its own title, description and card, says what it is about in the words of schema.org, and is in `/sitemap.xml`. `/saved/`, `/sky/` and `/no-signal/` are kept out of search engines. Tests hold the words to the length Google shows, and no two pages share any. The icon is new too, and the author approved it on 2026-12-31: `brand/icon/README.md`. Google takes days to weeks to show a new icon.
 
 **After launch:** the iOS and Android apps, with their own plan. The bedside altar goes there.
 

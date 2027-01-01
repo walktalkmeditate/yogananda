@@ -109,7 +109,7 @@
   fill: var(--flame);
   stroke: var(--flame);
 }
-.glyph:is([data-speaking], [data-noted]) {
+:is(.glyph[data-speaking], .glyph[data-noted], .deed[data-due]) {
   color: var(--flame);
 }
 .glyph[data-inside] .icon-place,

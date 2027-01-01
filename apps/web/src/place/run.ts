@@ -1,4 +1,4 @@
-import { altarDay, clausesOf, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, Inviting, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, QUIET, Shy, SITTING_S, starInStillness, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
@@ -7,16 +7,19 @@ import { innerLight } from "../altar/inner.ts";
 import { readyTheFlame } from "../altar/held.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { letItStand } from "../altar/stand.ts";
-import { Incense } from "../altar/stick.ts";
+import { Sitting } from "../altar/incense.ts";
+import { NEAR } from "../altar/near.ts";
+import { takesInHand } from "../altar/stick.ts";
 import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
 import { room } from "../scenes/room.ts";
+import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
 import { Stage } from "../world/stage.ts";
-import type { Telling } from "../world/telling.ts";
+import type { StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
 import { SAINTS_AND_SAGES, TOLD_THERE } from "../about/elsewhere.ts";
@@ -25,6 +28,8 @@ import { Journey } from "./journey.ts";
 import { keepLook } from "./keep-look.ts";
 import { Reading } from "./letter.ts";
 import { layNames } from "./names.ts";
+import { Near } from "./near.ts";
+import { Quiet } from "./quiet.ts";
 import { moved, stillness } from "./stillness.ts";
 
 /** How quickly the room dims around a flame that is lifted before the five, and how slowly it comes back, in seconds. */
@@ -40,6 +45,10 @@ const HUSH = { waits: 4, comes: 14, goes: 1.5 };
 const STAR_CLOSES_S = 2.5;
 /** How quickly a thing warms to a hand, and cools. */
 const [WARMS_S, COOLS_S] = [0.18, 0.7];
+/** How tall a whole stick of incense stands, in heights of the place that the page keeps for it. */
+const WHOLE_STICK = 1.16;
+/** The bells are brought along once everything else is here. */
+const BRINGS_BELLS_MS = 5000;
 /** The other places are made ready one at a time, once the first has come up. */
 const [REST_AFTER_FIRST_MS, BETWEEN_PLACES_MS] = [1800, 350];
 
@@ -98,7 +107,7 @@ let arati = 0;
 const dimming = () => (less.matches ? 0 : smooth(arati));
 
 /* What lies on the altar. One thing stirs now and then, and each warms to a hand. */
-const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest", "tanpura"];
+const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest", "tanpura", "incense"];
 const inviting = new Inviting(THINGS, recall<string[]>("found", []));
 const found = (thing: string) => {
   inviting.find(thing);
@@ -132,6 +141,12 @@ for (const thing of document.querySelectorAll<HTMLElement>("[data-thing=keepsake
     refresh();
   });
 }
+
+/* The chest stands a little open while there is much in it that no copy has. */
+const chest = five?.section.querySelector<HTMLElement>("[data-thing=chest]");
+const isChestFull = isCopyDue({ saves: recall("saves", []), saints: recall("saints", []), sats: recall("sats", []) }, recall<Copied | undefined>("copied", undefined), Date.now());
+const AJAR = 0.24;
+if (isChestFull) chest?.setAttribute("aria-label", "What you saved. Keep a copy of it");
 
 const book = document.querySelector<HTMLElement>("[data-thing=book]");
 if (recall("place", undefined)) book?.setAttribute("data-stopped", "");
@@ -227,18 +242,98 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
   return chant;
 }
 
-/* Incense. It keeps the time of a sitting. When it is out, the light on the altar rises. */
-const incense = five && new Incense(find(five.section, "[data-incense]"), {
-  fire: () => {
-    if (five.waits) five.lightTheLamps();
-    return five.isLit && !five.lighting;
-  },
-  say: (words) => five.say(words),
+/* Incense. It keeps the time of a sitting, which happens here. From near, its length and its bells are set. When it is out, the light on the altar rises. */
+const sitting = new Sitting({ recall, keep, now: Date.now, ahead: (at) => -new Date(at).getTimezoneOffset() });
+const bells = new Bells(new Audio(), undefined, new Audio());
+const stickAt = five && find<HTMLElement>(five.section, "[data-incense]");
+const nearSign = five && find<HTMLElement>(five.section, "[data-come-near]");
+const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
+const light = () => {
+  if (!five) return;
+  if (five.waits) five.lightTheLamps();
+  sitting.light();
+  bells.begin(sitting.setting, sitting.lit!);
+  if (!less.matches) navigator.vibrate?.(8);
+};
+const near = five && new Near(five.section, sitting, bells, { stage: () => stage, light, putOut: () => endSitting(), changed: refresh });
+/** For a while, a sign beside the incense leads near. */
+const SIGN_MS = 9000;
+let signGoes = 0;
+const showTheSign = (stays = SIGN_MS) => {
+  if (!stickAt || !nearSign) return;
+  const { left, width, top } = stickAt.getBoundingClientRect();
+  nearSign.style.transform = `translate(${Math.max(26, left + width / 2)}px, ${top - 30}px)`;
+  nearSign.dataset["shown"] = "";
+  clearTimeout(signGoes);
+  signGoes = window.setTimeout(() => delete nearSign.dataset["shown"], stays);
+};
+if (five && stickAt && near) {
+  const length = (minutes = sitting.setting.minutes) => five.say(`${capital(inWords(minutes))}.`);
+  takesInHand(stickAt, {
+    whole: () => stickAt.getBoundingClientRect().height * WHOLE_STICK,
+    minutes: () => (sitting.burns ? sitting.left : sitting.setting.minutes),
+    next: (way) => sitting.next(way),
+    held: () => near.come(),
+    tapped() {
+      found("incense");
+      /* Whoever touches it for the first time is shown how to set it. */
+      if (!sitting.isSet || sitting.burns) return near.come();
+      if (sitting.isOut) sitting.clear();
+      else light();
+      length();
+      showTheSign();
+      describeIncense();
+      refresh();
+    },
+    slid(minutes) {
+      const kept = breakAt(minutes / STICK.whole);
+      if (sitting.burns) {
+        if (kept >= sitting.left || kept < STICK.least) return;
+        sitting.shorten(kept);
+        bells.begin(sitting.setting, sitting.lit!);
+      } else {
+        if (sitting.isOut) sitting.clear();
+        if (Math.max(STICK.least, kept) === sitting.setting.minutes) return;
+        sitting.set({ minutes: Math.max(STICK.least, kept) });
+      }
+      navigator.vibrate?.(4);
+      length(Math.max(STICK.least, kept));
+      describeIncense();
+      refresh();
+    },
+  });
+  nearSign!.addEventListener("click", () => near.come());
+  stickAt.addEventListener("pointerenter", ({ pointerType }) => pointerType === "mouse" && showTheSign(2600));
+  nearSign!.addEventListener("pointerenter", () => showTheSign(2600));
+  /* A phone lets a page sound only after a touch. The bells of a stick that burned on by itself go on from there. */
+  if (sitting.burns) void bells.bring(sitting.setting).then(() => addEventListener("pointerup", () => sitting.burns && bells.begin(sitting.setting, sitting.lit!), { once: true }));
+  else if (sitting.isSet) setTimeout(() => void bells.bring(sitting.setting), BRINGS_BELLS_MS);
+}
+function describeIncense(): void {
+  if (!stickAt) return;
+  stickAt.ariaValueNow = String(Math.round(sitting.burns ? sitting.left : sitting.setting.minutes));
+  stickAt.ariaValueText = sitting.inWords;
+  near?.describe();
+}
+describeIncense();
+const endSitting = () => {
+  if (!sitting.burns) return;
+  sitting.end();
+  bells.end(sitting.setting.last);
+  moved();
+  describeIncense();
+  refresh();
+};
+const endIt = find<HTMLButtonElement>(document, "[data-end]");
+endIt.addEventListener("click", endSitting);
+const quiet = new Quiet({
+  sits: () => sitting.burns && journey.here === "altar" && !near?.isHere && !reading.isOpen && chanting?.stage === undefined && !voice.saying && !carrying.flame && !("names" in root.dataset) && !document.querySelector("dialog[open]"),
+  end: endSitting,
   changed: refresh,
 });
 /** A still page has no frames for the light to rise in, so there it is up, and then down. */
 const risen = () => {
-  const light = lightAfter(incense?.outFor ?? -1);
+  const light = lightAfter(sitting.outFor ?? -1);
   return less.matches ? Math.ceil(light) : light;
 };
 let warned = false;
@@ -248,21 +343,26 @@ const untilItIsOut = new StaysAwake(document, navigator.wakeLock, (on) => {
   five?.say("This browser may let the screen go dark, and then the light can’t be seen. A phone that is charging stays on longer.");
 });
 let [burning, awake, drawnAs] = [false, false, ""];
-if (incense)
+if (five)
   setInterval(() => {
-    const { burns, height } = incense.standing();
-    if (burning && !burns) {
-      moved();
-      incense.describe();
-    }
+    const { burns, standing } = sitting;
+    if (burning && !burns) moved();
+    sitting.look();
+    if (burning !== burns || (burns && near?.isHere)) describeIncense();
     burning = burns;
+    endIt.hidden = !burns || journey.here !== "altar";
     const needed = burns || risen() > 0;
     if (needed !== awake) void (needed ? untilItIsOut.keep() : untilItIsOut.letGo());
     awake = needed;
-    const as = `${Math.ceil(height * 60)} ${burns} ${risen()}`;
+    const as = `${standing.heights.map((height) => Math.ceil(height * 60)).join()} ${burns} ${risen()}`;
     if (as !== drawnAs) refresh();
     drawnAs = as;
   }, 1000);
+/** The incense in the page's own pixels. */
+const stickNow = (): StickNow => {
+  const { left, width, bottom, height } = stickAt!.getBoundingClientRect();
+  return { x: left + width / 2, y: bottom, whole: height * WHOLE_STICK, ...sitting.standing, burns: sitting.burns, glows: 1 - 0.92 * quiet.dims, bells: near?.hasBells ? sitting.bells : [] };
+};
 
 const telling = (id: string): Telling => {
   const altar = altars.get(id)!;
@@ -272,7 +372,7 @@ const telling = (id: string): Telling => {
     speaks: ONE_ALTAR.indexOf(altar.line.master),
     waits: altar.waits,
     arati: altar.holdsAll ? dimming() : 0,
-    inward: altar.holdsAll && !less.matches ? (chanting?.inward ?? 0) : 0,
+    inward: altar.holdsAll && !less.matches ? Math.max(chanting?.inward ?? 0, quiet.inward) : 0,
     awake: altar.awake,
     open: altar.holdsAll && !less.matches ? star() : 0,
     risen: altar.holdsAll ? risen() : 0,
@@ -281,10 +381,10 @@ const telling = (id: string): Telling => {
       stir: inviting.now?.id === thing ? inviting.now.along : 0,
       near: nears.get(`${id} ${thing}`)?.now ?? 0,
       ...(thing === "keepsake" ? { after: wonderOf(id).after } : {}),
-      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : 0,
+      open: thing === "keepsake" ? wonderOf(id).full : thing === "letter" ? (outFrom === id ? 1 : readLetters.includes(readOn(altar)) ? 0.16 : 0) : thing === "conch" && conchSays && voice.saying === conchSays ? 0.5 + 0.5 * voice.level : thing === "tanpura" && chanting?.level ? 0.35 + 0.65 * chanting.level : thing === "chest" && isChestFull ? AJAR : 0,
     }),
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
-    ...(altar.holdsAll && incense && { incense: { ...incense.place, ...incense.standing() } }),
+    ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, hasSky: sitting.hasSky }),
     offered: altar.offered,
     held: carrying.altar === id ? carrying.flame : undefined,
     feast: altar.feast,
@@ -331,7 +431,7 @@ const journey: Journey = new Journey({
   },
   ready: (id) => stage?.hurry(id, ready(id)) ?? Promise.resolve(),
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
-  isBusy: () => sitting !== undefined || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
+  isBusy: () => oneMinute !== undefined || (near?.isHere ?? false) || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
     putAwayTheLastLook();
     const [first, second] = [altars.get(from)!, altars.get(to)!];
@@ -572,21 +672,21 @@ altars.forEach((altar) => {
 dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
 
 /* One minute: the flame goes up into the dark, becomes the light, and comes home. */
-let sitting: { ends: number; comeBack(finished: boolean): void } | undefined;
+let oneMinute: { ends: number; comeBack(finished: boolean): void } | undefined;
 const rise = (finished: boolean) => {
-  if (!sitting) return;
-  clearTimeout(sitting.ends);
-  sitting.comeBack(finished);
-  sitting = undefined;
+  if (!oneMinute) return;
+  clearTimeout(oneMinute.ends);
+  oneMinute.comeBack(finished);
+  oneMinute = undefined;
   delete root.dataset["sitting"];
 };
 const sit = (altar: Altar) => {
-  if (sitting) return;
+  if (oneMinute) return;
   altar.kindle();
   root.dataset["sitting"] = "";
   const light = innerLight({ ...wickIn(altar.lamp), size: altar.lamp.getBoundingClientRect().height * 0.72, beat: 1 }, less.matches);
   altar.sendFlame(true);
-  sitting = {
+  oneMinute = {
     ends: window.setTimeout(() => rise(true), SITTING_S * 1000),
     comeBack(finished) {
       light.stop(!finished);
@@ -617,7 +717,7 @@ const showToday = () => {
   altarsDay = altarDay(new Date());
   altars.forEach((altar) => altar.lookAtTheDay(isNewDay));
   placeLetter();
-  incense?.describe();
+  describeIncense();
   gift = recall("gift", gift);
   flower?.settle();
   refresh();
@@ -658,7 +758,7 @@ function rememberLook(now: number): void {
   if (!stage || isKept || !canBeKept || (now - stoodSince < LOOKS_LIKE_ITSELF_MS && !less.matches) || stoodSince === Infinity) return;
   isKept = true;
   const { id, waits, offered } = here();
-  if (id === first && !stage.crossing && !offered.length) stage.drawForAnyDay(() => keepLook(canvas, id, waits));
+  if (id === first && !stage.crossing && !near?.isHere && !offered.length) stage.drawForAnyDay(() => keepLook(canvas, id, waits));
 }
 /** The altar itself is there, or another place is wanted. */
 function putAwayTheLastLook(): void {
@@ -667,14 +767,18 @@ function putAwayTheLastLook(): void {
 }
 
 /* Drawing. */
-let drawnAt = performance.now();
+let [drawnAt, framedAt] = [performance.now(), performance.now()];
 const frame = (now: number) => {
   requestAnimationFrame(frame);
   if (less.matches || document.hidden) return;
-  const seconds = Math.min(0.05, Math.max(0, now - drawnAt) / 1000);
+  /* A frame in which nothing is drawn takes its time too. */
+  const seconds = Math.min(0.05, Math.max(0, now - framedAt) / 1000);
+  framedAt = now;
   room.calm = calm();
   dimTheRoom(seconds);
-  if (journey.here === "altar" && !reading.isOpen) inviting.step(still(), seconds);
+  quiet.step(seconds);
+  near?.step(seconds);
+  if (journey.here === "altar" && !reading.isOpen && !near?.isHere) inviting.step(still(), seconds);
   nears.forEach((near) => (near.now += (near.to - near.now) * (1 - Math.exp(-seconds / (near.to ? WARMS_S : COOLS_S)))));
   askForPhotograph(seconds);
   if (stage && !stage.step(now, drawnAt)) return;
@@ -691,6 +795,7 @@ function drawStill(): void {
   requestAnimationFrame((now) => {
     dimTheRoom(0);
     stage?.step(now, now);
+    near?.step(0);
     rememberLook(now);
     glint();
     keepNamesApart();
@@ -722,6 +827,7 @@ async function open(): Promise<void> {
     canvas.dataset["drawn"] = "";
   }
   front.kindle();
+  if (location.hash === NEAR && front.id === "altar") near?.come();
   arrived(front.id);
   show(front.id);
   requestAnimationFrame(frame);

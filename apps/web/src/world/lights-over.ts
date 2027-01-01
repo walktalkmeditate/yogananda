@@ -41,8 +41,8 @@ export const wokenEye = () =>
   float r = length(vP);
   c = spiritualEye(vP / (1.02 * breath), uTime) * uHow;
   ${LINEAR}
-  c += mix(EMBER, FIRE, 0.7) * exp(-r * 1.1) * 0.7 * uHow * smoothstep(3.4, 2.0, r);
-  hides = 0.94 * uHow * smoothstep(1.2, 0.95, r);`,
+  c += mix(EMBER, FIRE, 0.7) * exp(-r * 1.1) * 0.7 * uHow * smoothstep(3.4, 2.0, r) * smoothstep(0.86, 1.04, r);
+  hides = 0.94 * smoothstep(0.0, 0.5, uHow) * smoothstep(1.2, 0.95, r);`,
   );
 
 /** The star that opens around the altar of five for someone who sits still: a ring of gold, a field of blue, and the star. One unit is the ring when it is wide open. */
@@ -67,6 +67,16 @@ export const openStar = () =>
   ${LINEAR}
   hides = uHow * mix(0.6, 0.86, smoothstep(1.0, 0.93, r)) * smoothstep(1.45, 1.1, length(vP));
   c *= smoothstep(1.45, 1.2, length(vP));`,
+  );
+
+/** The ember of a stick that went out, on its way up. */
+export const looseEmber = () =>
+  lightOver(
+    1,
+    `
+  float r = length(vP) * 2.0;
+  float beats = 0.85 + 0.15 * sin(uTime * 7.0);
+  c = (CORE * 5.0 * exp(-sq(r / 0.07)) + FIRE * 1.3 * exp(-sq(r / 0.17)) + EMBER * 0.8 * exp(-r * 6.5)) * smoothstep(1.0, 0.7, r) * uHow * beats;`,
   );
 
 /** The light that forms in the dark glass of the last altar. Its ring is one unit out. */

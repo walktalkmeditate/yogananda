@@ -79,6 +79,8 @@ export class Journey {
   }
 
   step(way: 1 | -1): void {
+    /* From near the incense there is only the way back. */
+    if ("near" in document.documentElement.dataset) return;
     const to = placeBeside(this.here, way);
     if (to && sections.has(to)) void this.go(to);
   }

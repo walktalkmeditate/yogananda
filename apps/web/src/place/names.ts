@@ -10,15 +10,17 @@ let laid = "";
 export function layNames(place: HTMLElement, isCrossing: boolean): void {
   const isAsked = "names" in root.dataset && !isCrossing;
   const shown = place.querySelectorAll(".spot:not([hidden])").length;
-  const now = isAsked ? [place.id, innerWidth, innerHeight, shown, root.dataset["standing"]].join() : "";
+  const { near, standing } = root.dataset;
+  const now = isAsked ? [place.id, innerWidth, innerHeight, shown, standing, near].join() : "";
   if (now === laid) return;
   laid = now;
   const names = [...document.querySelectorAll<HTMLElement>(".name, .spot span, .beside span")];
   for (const name of names) name.style.transform = "";
   if (!isAsked) return;
-  const here = names.filter((name) => place.contains(name) && name.getClientRects().length);
+  const here = names.filter((name) => place.contains(name) && name.getClientRects().length && (near !== undefined) === (name.closest(".near") !== null));
   const stays = [...document.querySelectorAll(".corner > *"), ...place.querySelectorAll(".said[data-fresh]")].filter((one) => one.getClientRects().length).map((one) => one.getBoundingClientRect());
-  const faces = [...place.querySelectorAll(".picture")].map((picture) => {
+  /* From near, the pictures are somewhere else than where the page has them. */
+  const faces = [...(near === undefined ? place.querySelectorAll(".picture") : [])].map((picture) => {
     const { left, top, width, height } = picture.getBoundingClientRect();
     return { left: left + width * FACE.left, right: left + width * FACE.right, top: top + height * FACE.top, bottom: top + height * FACE.bottom };
   });

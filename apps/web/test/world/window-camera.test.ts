@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { between, type Drift, drifted, type Eye, type Frame, seenAt, seenFrom, throughWindow, wholeWindow } from "../../src/world/window-camera.ts";
+import { AT_REST, between, type Drift, drifted, type Eye, type Frame, nearTo, partWay, seenAt, seenAtRest, seenFrom, seenWhile, throughWindow, wholeWindow } from "../../src/world/window-camera.ts";
 
 const eye = { x: 0.2, y: -0.1, far: 1.5 };
 const WIDE = 1.6;
@@ -63,5 +63,35 @@ describe("the way from one altar into another", () => {
       expect(a.y).toBeCloseTo(b.y);
       expect(a.wide).toBeCloseTo(b.wide);
     }
+  });
+});
+
+describe("coming near", () => {
+  const eye = { x: 0, y: 0.13, far: 1.5 };
+  const stick = { x: -0.61, y: -0.2, z: 0.21 };
+
+  it("brings a thing that stands before the window to its middle", () => {
+    const { x, y } = seenWhile(stick, eye, 1.6, nearTo(stick, 0.2, eye));
+    expect([x, y].map((one) => Math.abs(one) < 1e-9)).toEqual([true, true]);
+  });
+  it("shows as much around it as was asked for", () => {
+    const drift = nearTo(stick, 0.2, eye);
+    const [top, bottom] = [0.1, -0.1].map((by) => seenWhile({ ...stick, y: stick.y + by }, eye, 1.6, drift).y);
+    expect(top! - bottom!).toBeCloseTo(1, 9);
+  });
+  it("sets out from the whole view, and ends near", () => {
+    const drift = nearTo(stick, 0.2, eye);
+    expect([partWay(drift, 0), partWay(drift, 1)]).toEqual([AT_REST, drift]);
+  });
+  it("goes straight there, without swinging past it", () => {
+    const drift = nearTo(stick, 0.2, eye);
+    const across = [0, 0.25, 0.5, 0.75, 1].map((along) => Math.abs(seenWhile(stick, eye, 1.6, partWay(drift, along)).x));
+    expect([...across].sort((a, b) => b - a)).toEqual(across);
+  });
+  it("knows what a hand is over, as if the view were at rest", () => {
+    const drift = nearTo(stick, 0.2, eye);
+    const under = seenAtRest(seenWhile(stick, eye, 1.6, drift), stick.z, eye, 1.6, drift);
+    const there = seenFrom(stick, eye);
+    expect([under.x, under.y]).toEqual([expect.closeTo(there.x, 9), expect.closeTo(there.y, 9)]);
   });
 });

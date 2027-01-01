@@ -57,6 +57,34 @@ export function drifted(eye: Eye, wide: number, { scale, x, y }: Drift): { eye: 
   };
 }
 
+/** The view from so near a place that only this much of the height around it is seen, in window heights, with the place itself in the middle. */
+export function nearTo(place: { x: number; y: number; z: number }, tall: number, { x, y, far }: Eye): Drift {
+  const scale = far / (place.z + far * tall);
+  const deep = place.z / far;
+  return { scale, x: -(place.x - x * deep) * scale, y: -(place.y - y * deep) * scale };
+}
+
+/** How the view lies on its way there, 0 to 1. It grows evenly, and heads for the same spot all the way. */
+export function partWay({ scale, x, y }: Drift, along: number): Drift {
+  if (along <= 0) return AT_REST;
+  if (along >= 1) return { scale, x, y };
+  const now = scale ** along;
+  const share = Math.abs(scale - 1) < 1e-6 ? along : (now - 1) / (scale - 1);
+  return { scale: now, x: x * share, y: y * share };
+}
+
+/** Where in the window a place is seen while the view has gone somewhere. */
+export function seenWhile(place: { x: number; y: number; z: number }, eye: Eye, wide: number, drift: Drift): { x: number; y: number } {
+  const at = seenFrom(place, drifted(eye, wide, drift).eye);
+  return { x: at.x * drift.scale + drift.x, y: at.y * drift.scale + drift.y };
+}
+
+/** The other way around: what is seen here while the view has gone somewhere, if it is this deep, and where that is seen when the view is at rest. */
+export function seenAtRest(at: { x: number; y: number }, depth: number, eye: Eye, wide: number, drift: Drift): { x: number; y: number } {
+  const plane = { x: (at.x - drift.x) / drift.scale, y: (at.y - drift.y) / drift.scale };
+  return seenFrom({ ...seenAt(plane, depth, drifted(eye, wide, drift).eye), z: depth }, eye);
+}
+
 interface Middle {
   x: number;
   y: number;

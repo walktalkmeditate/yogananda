@@ -1,6 +1,7 @@
 import type { Flame, Point } from "@yogananda/core";
 import type { Group, Object3D } from "three";
 import type { Burning } from "./fire.ts";
+import type { Incense } from "./incense.ts";
 import type { Window } from "./layout.ts";
 import type { Telling } from "./telling.ts";
 import type { Eye } from "./window-camera.ts";
@@ -28,6 +29,8 @@ export interface Stand {
   readonly bare?: boolean;
   /** What stands somewhere else, or not at all, on another day. */
   readonly todays?: Object3D;
+  /** The incense that times a sitting, where there is one. */
+  readonly incense?: Incense;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;

@@ -6,6 +6,7 @@ import { pictureNamed } from "../altar/picture.ts";
 import Chants from "../chants/Chants.astro";
 import type { Group } from "../chants/made.ts";
 import Icon from "../icons/Icon.astro";
+import Near from "./Near.astro";
 
 interface Props {
   masters: Content["masters"];
@@ -13,6 +14,9 @@ interface Props {
   here?: boolean;
 }
 const { masters, chants, here = false } = Astro.props;
+
+/** The star over the altar is carved above this one. */
+const CENTER = "jesus";
 
 const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   const master = masters.find((one) => one.id === id);
@@ -33,13 +37,14 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
             <span class="name">{master.name}</span>
           </a>
           <div class="lamp" data-lamp />
+          {master.id === CENTER && <a class="star-way" href="/sky/" aria-label="Your sky"><Icon name="sky" /><span class="name" aria-hidden="true">Your sky</span></a>}
         </div>
       ))
     }
   </div>
   <button type="button" class="thing letter-thing" data-thing="letter"><Icon name="letter" /><span class="name">Today’s letter</span></button>
   <div class="things">
-    <div class="thing stick" data-incense role="slider" tabindex="0" aria-label="Incense" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="60"><span class="name" aria-hidden="true">Incense</span></div>
+    <div class="thing stick" data-incense role="slider" tabindex="0" aria-label="Incense" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="180"><span class="name" aria-hidden="true">Incense</span></div>
     <a class="thing" data-thing="bowl" href="/year/"><Icon name="year" /><span class="name">The year</span></a>
     <a class="thing" data-thing="book" href="/book/"><Icon name="book" /><span class="name">The book</span></a>
     <button type="button" class="thing" data-thing="conch" aria-label="Hear today’s line"><Icon name="hear" /><span class="name">Listen</span></button>
@@ -53,6 +58,8 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
     <a class="thing" data-thing="mirror" href="/within/" aria-label="The altar within"><Icon name="sit" /><span class="name">Within</span></a>
     <button type="button" class="thing flower" data-gift><span class="name" aria-hidden="true">The flower</span></button>
   </div>
+  <button type="button" class="glyph come-near" aria-label="Come near, to set the incense and its bells" data-come-near><Icon name="incense" /></button>
   <div class="front"><p class="said" role="status" data-said></p><p class="sung" aria-hidden="true" data-sung></p></div>
+  <Near />
 </section>
 {chants.length > 0 && <Chants groups={chants} />}

@@ -27,6 +27,7 @@ if ((${layDown.toString()})({
   isUpright: matchMedia("${UPRIGHT}").matches,
   isInFrame: window.parent !== window,
   path: location.pathname,
+  hash: location.hash,
   go: (address) => location.replace(address),
 })) root.style.visibility = "hidden";
 ${here ? `(${showLastLook.toString()})(${JSON.stringify(here)}, {
@@ -53,15 +54,19 @@ setTimeout(() => (root.dataset.alone = ""), ${PATIENCE_MS});`;
 </div>
 <nav class="corner" aria-label="The altar">
   <a class="glyph below from-left" href="/" aria-label="All five" data-back hidden><Icon name="altar" /></a>
+  <button type="button" class="glyph below from-left" aria-label="Back to the altar" data-far><Icon name="altar" /></button>
   <button type="button" class="glyph below from-right" aria-label="Turn it on its side" data-turn hidden><Icon name="turn" /></button>
   <button type="button" class="glyph below from-right" aria-label="Fill the screen" data-stand><Icon name="fill" /></button>
   <button type="button" class="glyph below from-right" aria-label="Hide the browser" data-fill hidden><Icon name="fill" /></button>
   <button type="button" class="glyph below from-right" aria-label="Leave the full screen" data-leave hidden><Icon name="leave" /></button>
+  <button type="button" class="glyph below from-right" aria-label="End the sitting" data-end hidden><Icon name="end" /></button>
   <button type="button" class="glyph below from-right" aria-label="What everything is" aria-pressed="false" data-names><Icon name="names" /></button>
   <a class="wick colophon" href="/about/">About this altar</a>
   <button type="button" class="glyph below from-right" aria-label="Stop the chant" data-stop-chant data-speaking hidden><Icon name="stop" /></button>
 </nav>
 <div class="dusk" data-dusk aria-hidden="true" hidden></div>
+<div class="sits" data-sits aria-hidden="true" hidden></div>
+<div class="ring" data-ring aria-hidden="true"><svg viewBox="-44 -44 88 88"><circle r="30" /><circle r="30" transform="rotate(-90)" /></svg></div>
 <div class="standing-said">
   <p role="status" data-stand-said></p>
   <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>

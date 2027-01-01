@@ -1,0 +1,115 @@
+html {
+  overscroll-behavior: none;
+  background: #0b0a0a;
+}
+.heaven {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+}
+.heaven h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.heaven canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.heaven canvas[data-over] {
+  cursor: pointer;
+}
+.heaven canvas:focus-visible {
+  outline: 2px solid var(--flame);
+  outline-offset: -6px;
+}
+.heaven .foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 3rem max(1.25rem, env(safe-area-inset-left)) max(1.1rem, env(safe-area-inset-bottom));
+  text-align: center;
+  text-shadow: 0 0 6px #0b0a0a, 0 0 18px #0b0a0a;
+  pointer-events: none;
+}
+.heaven .foot :is(a, button, textarea) {
+  pointer-events: auto;
+}
+.heaven [data-one] {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  width: min(34rem, 100%);
+}
+.heaven :is([data-one], .told, blockquote, .empty, .row, .words, textarea)[hidden] {
+  display: none;
+}
+.heaven .told,
+.heaven .empty {
+  max-width: 30rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.heaven blockquote {
+  max-width: 27rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--stone-ink-quiet);
+  text-wrap: balance;
+}
+.heaven .words,
+.heaven textarea {
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: #ffdca6;
+}
+.heaven .words {
+  max-height: 24svh;
+  overflow-y: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.heaven textarea {
+  field-sizing: content;
+  width: 100%;
+  max-height: 24svh;
+  padding: 0.5rem 0.9rem 0.35rem;
+  text-align: center;
+  background: rgb(28 25 22 / 0.9);
+  border: 0;
+  border-radius: 0.5rem;
+  outline: 1px solid rgb(242 162 74 / 0.5);
+  resize: none;
+}
+.heaven textarea::placeholder {
+  color: var(--stone-ink-quiet);
+  opacity: 1;
+}
+.heaven .row {
+  display: flex;
+  gap: 1.1rem;
+  min-height: 2.75rem;
+}
+@media (max-height: 34rem) {
+  .heaven .foot {
+    gap: 0.1rem;
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  }
+  .heaven :is(.told, .empty, blockquote, .words, textarea) {
+    font-size: 1rem;
+  }
+}

@@ -1,4 +1,5 @@
-import { asSpoken, backup, merged, placeIn, readBackup, unsave, type Kept, type Saved } from "@yogananda/core";
+import { asSpoken, backup, type Copied, isCopyDue, type Kept, merged, placeIn, readBackup, type Sat, type Saved, type Settings, SETTINGS, settingsIn, unsave } from "@yogananda/core";
+import { keep, recall } from "../altar/keep.ts";
 import { finished, keepFinished, keepPlace, keepSaints, place, saints } from "../book/kept.ts";
 import { askAfter, became } from "../notes/offering.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
@@ -93,8 +94,20 @@ void askAfter(saves());
 
 const here = (): Kept => {
   const at = place();
-  return { saves: saves(), saints: saints(), finished: finished(), ...(at && { place: at }) };
+  return { saves: saves(), saints: saints(), finished: finished(), ...(at && { place: at }), sats: recall<Sat[]>("sats", []), settings: settings() };
 };
+/** Each is kept in the browser under its own name. */
+const settings = (): Settings => settingsIn(Object.fromEntries(SETTINGS.map((name) => [name, recall<unknown>(name, undefined)])));
+const keepSettings = (all: Settings): void => {
+  for (const name of SETTINGS) if (all[name] !== undefined) keep(name, all[name]);
+};
+/** From now on, this much is somewhere else too. */
+const copied = (): void => {
+  keep("copied", { at: Date.now(), saints: saints().length } satisfies Copied);
+  showDue();
+};
+const showDue = (): void => void find("[data-keep-copy]").toggleAttribute("data-due", isCopyDue(here(), recall<Copied | undefined>("copied", undefined), Date.now()));
+showDue();
 const tell = (words: string) => (find("[data-told]").textContent = words);
 
 find("[data-keep-copy]").addEventListener("click", () => {
@@ -103,6 +116,7 @@ find("[data-keep-copy]").addEventListener("click", () => {
   file.download = `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`;
   file.click();
   setTimeout(() => URL.revokeObjectURL(file.href), 10_000);
+  copied();
   tell("The copy is with your downloads.");
 });
 
@@ -119,12 +133,16 @@ chooser.addEventListener("change", async () => {
   keepSaints(all.saints);
   keepFinished(all.finished);
   if (all.place) keepPlace(all.place);
+  keep("sats", all.sats);
+  keepSettings(all.settings);
   void askAfter(all.saves);
   if (JSON.stringify(here()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");
-  const [lines, lamps] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length];
+  if ((["saves", "saints", "sats"] as const).every((kind) => all[kind].length === back[kind].length)) copied();
+  const [lines, lamps, sittings] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length, all.sats.length - before.sats.length];
+  const isSetAnew = JSON.stringify(all.settings) !== JSON.stringify(before.settings);
   const notesBefore = new Set(before.saves.map(({ note }) => JSON.stringify(note)));
   const notes = all.saves.filter(({ note }) => note && !notesBefore.has(JSON.stringify(note))).length;
-  const news = [lines && counted(lines, "saved line"), notes && counted(notes, "note"), lamps && counted(lamps, "lamp"), all.place?.at !== before.place?.at && "a later place in the book"].filter(Boolean) as string[];
+  const news = [lines && counted(lines, "saved line"), notes && counted(notes, "note"), lamps && counted(lamps, "lamp"), sittings && counted(sittings, "sitting"), isSetAnew && "how you had set things", all.place?.at !== before.place?.at && "a later place in the book"].filter(Boolean) as string[];
   tell(news.length ? `Added ${new Intl.ListFormat("en").format(news)}.` : "Everything in that copy was already here.");
 });
 const counted = (many: number, what: string) => `${many} ${what}${many === 1 ? "" : "s"}`;
