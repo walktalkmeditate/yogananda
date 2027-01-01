@@ -73,7 +73,7 @@ const last = book.at(-1)!.blocks.at(-1)!.units.at(-1)!;
         {
           chapters.map(({ number, title, place, minutes, saint, face }) => (
             <li id={`chapter-${number}`} data-chapter={number} data-seen={face.seen} data-holds={face.holds.join(" ")}>
-              <a href={`/book/${number}/`}>
+              <a class="opens" href={`/book/${number}/`}>
                 <span class="number">{number}</span>
                 <span class="title"><b class="wick bare">{title}</b><span class="unseen" data-is-finished hidden>, finished</span></span>
                 <span class="more">

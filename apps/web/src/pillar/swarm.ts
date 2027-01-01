@@ -3,7 +3,7 @@ const [EVENLY_X, EVENLY_Y] = [0.7548776662466927, 0.5698402909980532];
 /** How many places are tried for each point at most, in a drawing with little ink. */
 const TRIES = 80;
 
-interface Inked {
+export interface Inked {
   /** x and y of each, from -1 to 1, with up being up. */
   points: Float32Array;
   /** How much of the drawing is ink, from 0 to 1. */

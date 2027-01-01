@@ -1,7 +1,7 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DynamicDrawUsage, LinearSRGBColorSpace, Points, Scene, ShaderMaterial, Vector2, WebGLRenderer } from "three";
 import heldFrag from "./glsl/held.frag.glsl?raw";
 import heldVert from "./glsl/held.vert.glsl?raw";
-import { pointsIn, Swarm } from "./swarm.ts";
+import { type Inked, pointsIn, Swarm } from "./swarm.ts";
 
 const MANY = 5000;
 const FINEST = 2;
@@ -55,8 +55,8 @@ export class Held {
     this.isStale = true;
   }
 
-  /** Gathers the sparks into a drawing, given as svg. */
-  async gather(drawing: string): Promise<void> {
+  /** Where the ink is in a drawing, given as svg. */
+  async read(drawing: string): Promise<Inked> {
     const image = new Image(EDGE, EDGE);
     image.src = `data:image/svg+xml,${encodeURIComponent(drawing.replace("<svg ", `<svg width="${EDGE}" height="${EDGE}" `))}`;
     await image.decode();
@@ -64,7 +64,10 @@ export class Held {
     pen.clearRect(0, 0, EDGE, EDGE);
     pen.drawImage(image, 0, 0, EDGE, EDGE);
     const { data } = pen.getImageData(0, 0, EDGE, EDGE);
-    const { points, share } = pointsIn((x, y) => data[(Math.floor(y * EDGE) * EDGE + Math.floor(x * EDGE)) * 4 + 3]! > 127, MANY);
+    return pointsIn((x, y) => data[(Math.floor(y * EDGE) * EDGE + Math.floor(x * EDGE)) * 4 + 3]! > 127, MANY);
+  }
+
+  gather({ points, share }: Inked): void {
     this.share = share;
     this.swarm.gather(points);
     this.ask();

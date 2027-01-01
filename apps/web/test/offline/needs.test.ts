@@ -16,3 +16,8 @@ test("a page needs what it names, and what that names in turn", () => {
   const page = '<link href="/_astro/look.1.css"><img src="/_astro/jesus.1.jpg"><script src="/_astro/run.1.js"></script>';
   expect(whatTheyNeed([page], FILES)).toEqual(["drawings.1.js", "eczar-latin-ext.1.woff2", "jesus.1.jpg", "look.1.css", "room.1.js", "run.1.js"]);
 });
+
+test("a page doesn't need what it only brings when someone comes to it", () => {
+  const files = new Map([["face.1.webp", ""], ["mother.1.webp", ""]]);
+  expect(whatTheyNeed(['<img src="/_astro/face.1.webp"><img data-src="/_astro/mother.1.webp">'], files)).toEqual(["face.1.webp"]);
+});

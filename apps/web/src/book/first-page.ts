@@ -13,7 +13,6 @@ const less = matchMedia("(prefers-reduced-motion: reduce)");
 const rows = [...document.querySelectorAll<HTMLElement>("[data-chapter]")];
 const figures = new Map([...document.querySelectorAll<HTMLElement>("[data-face]")].map((one) => [one.dataset["face"]!, one]));
 const stands = find("[data-stands]");
-const thing = find<HTMLAnchorElement>("[data-thing]");
 const rowOf = (chapter: number): HTMLElement => rows[chapter - 1]!;
 
 /* ---- What this device remembers ---- */
@@ -78,8 +77,11 @@ let shown: string | undefined;
 function bring(figure: HTMLElement | undefined): void {
   const picture = figure?.querySelector<HTMLImageElement>("img[data-src]");
   if (!picture) return;
-  picture.src = picture.dataset["src"]!;
+  const from = picture.dataset["src"]!;
   delete picture.dataset["src"];
+  /* One that didn't come is asked for again the next time. */
+  picture.addEventListener("error", () => (picture.dataset["src"] = from), { once: true });
+  picture.src = from;
 }
 function showFace(id: string): void {
   if (shown === id) return;
@@ -88,9 +90,9 @@ function showFace(id: string): void {
   comes = setTimeout(async () => {
     const figure = figures.get(id)!;
     bring(figure);
-    await figure.querySelector("img")!.decode().catch(() => undefined);
+    const isThere = await figure.querySelector("img")!.decode().then(() => true, () => false);
     if (shown !== id) return;
-    for (const [other, one] of figures) one.toggleAttribute("data-shown", other === id);
+    for (const [other, one] of figures) one.toggleAttribute("data-shown", isThere && other === id);
   }, COMES_AFTER_MS);
 }
 
@@ -117,36 +119,38 @@ function turn(): void {
   for (const near of [next - 1, next + 1, next + 2]) bring(figures.get(rows[near - 1]?.dataset["seen"] ?? ""));
 }
 
-const point = (chapter: number | undefined): void => {
-  pointed = chapter;
-  turn();
-};
-const chapterIn = (target: EventTarget | null): number | undefined => Number((target as Element | null)?.closest<HTMLElement>("[data-chapter]")?.dataset["chapter"]) || undefined;
 /** A hand that only passes over a chapter doesn't call the light. One that leaves them has so long to come to what the lamp holds out, before the page calls it back. */
 const [RESTS_MS, LEAVES_MS] = [110, 450];
 let goes: { to: number | undefined; after: ReturnType<typeof setTimeout> } | undefined;
+function point(chapter: number | undefined): void {
+  clearTimeout(goes?.after);
+  goes = undefined;
+  pointed = chapter;
+  turn();
+}
 function pointSoon(chapter: number | undefined): void {
   if (goes && goes.to === chapter) return;
   clearTimeout(goes?.after);
-  goes = chapter === pointed ? undefined : { to: chapter, after: setTimeout(() => {
-    goes = undefined;
-    point(chapter);
-  }, chapter ? RESTS_MS : LEAVES_MS) };
+  goes = chapter === pointed ? undefined : { to: chapter, after: setTimeout(() => point(chapter), chapter ? RESTS_MS : LEAVES_MS) };
 }
+const chapterIn = (target: EventTarget | null): number | undefined => Number((target as Element | null)?.closest<HTMLElement>("[data-chapter]")?.dataset["chapter"]) || undefined;
 addEventListener("pointermove", ({ target, clientX: x, clientY: y, pointerType }) => {
   if (pointerType !== "mouse") return;
   if (pillar) pillar.hand = { x, y };
-  pointSoon(thing.contains(target as Node) ? pointed : chapterIn(target));
+  pointSoon(chapterIn(target));
 });
 root.addEventListener("pointerleave", () => {
   if (pillar) pillar.hand = undefined;
   point(undefined);
 });
+/** The keyboard is at a chapter, and it is still to be seen. */
+function isAtHand(): boolean {
+  const row = document.querySelector(":focus-visible")?.closest("[data-chapter]");
+  const { top = -1, bottom = 0 } = row?.getBoundingClientRect() ?? {};
+  return top >= 0 && bottom <= innerHeight;
+}
 /* While the page moves under a resting hand, the page calls. */
-addEventListener("scroll", () => {
-  if (pointed !== undefined && !rows.some((row) => row.contains(document.activeElement) && row.querySelector(":focus-visible"))) pointed = undefined;
-  turn();
-}, { passive: true });
+addEventListener("scroll", () => (pointed !== undefined && isAtHand() ? turn() : point(undefined)), { passive: true });
 document.addEventListener("focusin", ({ target }) => (target as Element).matches(":focus-visible") && point(chapterIn(target)));
 document.addEventListener("focusout", () => point(undefined));
 
@@ -193,6 +197,14 @@ function lightNew(): void {
   keep("pillar", done);
 }
 
+let isOpen = false;
+/** Something may have been finished, in a chapter they come back from or in another tab. */
+function lookAgain(): void {
+  showWhatIsKnown();
+  if (isOpen) lightNew();
+  turn();
+}
+
 async function open(): Promise<void> {
   showWhatIsKnown();
   measure();
@@ -203,29 +215,35 @@ async function open(): Promise<void> {
     pillar = new Pillar(find<HTMLCanvasElement>("[data-night]"), ownSaints, rows.map((_, i) => (before.has(i + 1) ? 1 : 0)), { still: () => less.matches, stands: () => stands.getBoundingClientRect() });
     turn();
     await pillar.open();
+    isOpen = true;
     lightNew();
-    things = new Things(thing, rows.map((row) => row.dataset["holds"]!.split(" ")), { still: () => less.matches, light: () => pillar!.lightAt });
-    turn();
   } catch (error) {
     console.error(error);
     pillar = undefined;
     delete root.dataset["pillar"];
+    return;
   }
-  await document.fonts.ready;
-  measure();
-  turn();
+  try {
+    things = new Things(find("[data-thing]"), rows, { still: () => less.matches, light: () => pillar!.lightAt });
+    turn();
+  } catch (error) {
+    /* A device may draw only one picture at a time. The pillar stands without what its lamps hold out. */
+    console.error(error);
+  }
 }
 addEventListener("resize", () => {
   measure();
   pillar?.fit();
   turn();
 });
-addEventListener("storage", showWhatIsKnown);
+/* Type that arrives, or a line that a chapter gains, moves every row after it. */
+new ResizeObserver(() => {
+  measure();
+  turn();
+}).observe(find(".index"));
+addEventListener("storage", lookAgain);
 addEventListener("pageshow", ({ persisted }) => {
   void showKept();
-  if (!persisted) return;
-  showWhatIsKnown();
-  lightNew();
-  turn();
+  if (persisted) lookAgain();
 });
 void open();
