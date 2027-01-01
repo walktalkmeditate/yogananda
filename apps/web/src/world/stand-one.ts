@@ -1,4 +1,4 @@
-import { dayNumber, Hanging, type Occasion, type Point } from "@yogananda/core";
+import { dayNumber, Hanging, type Occasion, PLACES, type Point } from "@yogananda/core";
 import { Group, Mesh } from "three";
 import { seeded } from "../scenes/drawing.ts";
 import { room } from "../scenes/room.ts";
@@ -68,13 +68,14 @@ export class StandOfOne implements Stand {
   private readonly festive: Festive | undefined;
   private readonly alive = new Alive();
   private readonly stick = new Stick();
-  private readonly flames = new Flames(1);
+  private readonly flames: Flames;
   private readonly forming = formingEye();
   private wick: Omit<Wick, "lit"> | undefined;
   private tip: Tip | undefined;
   private readonly portrait: Portrait | undefined;
   private readonly garland: Garland | undefined;
   shed?: (at: Point, pace: Point) => void;
+  spit?: (at: Point) => void;
   private wide = 1;
   private floor = 0;
   private window: Window = { wide: 1, high: 1 };
@@ -85,6 +86,8 @@ export class StandOfOne implements Stand {
     { vessel, flower: daily, glass }: OneAltar,
     occasion?: Occasion,
   ) {
+    this.flames = new Flames(11 + 7 * (PLACES as readonly string[]).indexOf(section.id));
+    this.flames.spat = (at) => this.spit?.(at);
     const worn = occasion && wornOn(occasion);
     const flower = garlandOn(section.id, daily, occasion);
     this.petal = PETALS[worn?.falls ?? flower] ?? PETALS["marigold"]!;
@@ -231,9 +234,8 @@ export class StandOfOne implements Stand {
     }
     const swung = this.hanging ? { ...wick, x: wick.x + Math.sin(this.hanging.swing) * wick.size * 7.5 } : wick;
     const lit = telling.lit[0] ?? 1;
-    const burning = this.flames.burn([{ ...swung, lit }], [at], this.wide, passed);
-    if (this.votiveAt) burning.push({ ...this.votiveAt, lean: burning[0]!.lean * 0.7, height: 0.9 + 0.1 * burning[0]!.height, lit: Math.min(1, lit), seed: 61, reach: 0.4, power: 0.6 });
-    return burning;
+    const votive = this.votiveAt && { ...this.votiveAt, lit: Math.min(1, lit), reach: 0.4, power: 0.6 };
+    return this.flames.burn([{ ...swung, lit }, ...(votive ? [votive] : [])], [at, ...(votive ? [seenFrom(votive, eye)] : [])], this.wide, passed);
   }
 
   /** Where its lamp's flame is just now. */
@@ -264,7 +266,7 @@ export class StandOfOne implements Stand {
   }
 
   flame() {
-    return this.flames.all[0]!;
+    return this.flames.flame(0);
   }
 
   flare(): void {

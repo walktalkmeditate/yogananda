@@ -1,3 +1,4 @@
+import { living, natureOf } from "@yogananda/core";
 import { AdditiveBlending, CustomBlending, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, ShaderMaterial } from "three";
 import { air, FIRES } from "./air.ts";
 import shared from "./glsl/air.glsl?raw";
@@ -19,6 +20,17 @@ export interface Burning {
   power?: number;
   /** Whether it stands on a wick of its own. */
   wick?: boolean;
+  /** How much light it gives, about 1, and a wisp on its way up from its tip, 0 to 1. Without these it only has what every flame does by itself, and no air blows it. */
+  glow?: number;
+  wisp?: number;
+}
+
+/** A flame that no air blows still lives. */
+function alive(one: Burning): Required<Pick<Burning, "glow" | "wisp">> & Burning {
+  if (one.glow !== undefined) return { ...one, glow: one.glow, wisp: one.wisp ?? 0 };
+  const { sway, stretch, tremble, wisp } = living(natureOf(one.seed), air.uTime.value, air.uCalm.value);
+  const height = one.height * (1 + stretch);
+  return { ...one, lean: one.lean + sway, height, glow: (0.45 + 0.55 * height) * (1 + tremble), wisp };
 }
 
 const MOST = 72;
@@ -28,6 +40,7 @@ export class Fires {
   readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
   private readonly place = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4);
   private readonly how = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4);
+  private readonly life = new InstancedBufferAttribute(new Float32Array(MOST * 2), 2);
 
   constructor() {
     const quad = new PlaneGeometry(1, 1);
@@ -36,15 +49,19 @@ export class Fires {
     shape.setAttribute("position", quad.getAttribute("position"));
     shape.setAttribute("aPlace", this.place);
     shape.setAttribute("aHow", this.how);
+    shape.setAttribute("aLife", this.life);
     const material = new ShaderMaterial({
       defines: { FIRES },
       uniforms: air,
       vertexShader: `attribute vec4 aPlace;
 attribute vec4 aHow;
+attribute vec2 aLife;
 varying vec2 vP;
 varying vec4 vHow;
+varying vec2 vLife;
 varying vec3 vAt;
 void main() {
+  vLife = aLife;
   vP = vec2(position.x * 6.4, position.y * 6.4 + 0.5);
   vHow = aHow;
   vAt = aPlace.xyz + vec3(vP * aPlace.w, 0.0);
@@ -53,6 +70,7 @@ void main() {
       fragmentShader: `${shared}\n${flame}
 varying vec2 vP;
 varying vec4 vHow;
+varying vec2 vLife;
 varying vec3 vAt;
 void main() {
   if (uMirror > 0.5 && vAt.y < uWaterline) discard;
@@ -60,10 +78,13 @@ void main() {
   float height = vHow.y;
   float lit = vHow.z;
   float seed = abs(vHow.w);
-  float flick = 0.86 + 0.2 * (noise(vec2(uTime * 5.0, seed)) - 0.5) + 0.22 * (noise(vec2(uTime * 1.9, seed + 7.0)) - 0.5);
+  float flick = 0.86 * vLife.x;
   vec2 grown = 1.02 * mix(0.35, 1.0, min(lit, 1.2)) * vec2(mix(1.3, 1.0, height), height / sqrt(1.0 + 0.3 * lean * lean));
   vec2 p = vP / grown;
-  vec4 f = abs(p.x) < 1.6 && p.y > -0.1 && p.y < 1.5 ? flame(p, seed, lean * mix(0.4, 1.0, clamp(height, 0.0, 1.0))) : vec4(0.0);
+  float bends = lean * mix(0.4, 1.0, clamp(height, 0.0, 1.0));
+  vec4 f = abs(p.x) < 1.6 && p.y > -0.1 && p.y < 1.5 ? flame(p, seed, bends) : vec4(0.0);
+  vec4 loose = abs(p.x) < 2.4 && p.y > 0.6 && p.y < 1.9 ? wisp(p, seed, bends, vLife.y) : vec4(0.0);
+  f = mix(f, loose, loose.a * (1.0 - f.a));
   f.a *= smoothstep(0.0, 0.15, lit);
   float out_ = length((vP - vec2(lean * 0.12, 0.46 * grown.y)) * vec2(1.0, 0.86));
   float edge = smoothstep(3.0, 1.0, out_);
@@ -92,24 +113,24 @@ void main() {
   }
 
   /** Sets every flame as it is now, and gives the light of the strongest to the air. */
-  burn(all: Burning[]): void {
+  burn(burning: Burning[]): void {
+    const all = burning.map(alive);
     const shown = all.slice(0, MOST);
-    shown.forEach(({ x, y, z, size, lean, height, lit, seed, wick }, i) => {
+    shown.forEach(({ x, y, z, size, lean, height, lit, seed, wick, glow, wisp }, i) => {
       this.place.setXYZW(i, x, y, z, size);
       this.how.setXYZW(i, lean, height, lit, (seed + 0.01) * (wick ? -1 : 1));
+      this.life.setXY(i, glow, wisp);
     });
-    this.place.needsUpdate = this.how.needsUpdate = true;
+    this.place.needsUpdate = this.how.needsUpdate = this.life.needsUpdate = true;
     this.mesh.geometry.instanceCount = shown.length;
 
-    const time = air.uTime.value;
     const lights = all.filter(({ reach, lit }) => reach && lit > 0.001);
     const strongest = lights.length > FIRES ? lights.toSorted((a, b) => (b.power ?? 1) * b.lit * b.reach! - (a.power ?? 1) * a.lit * a.reach!) : lights;
     air.uFires.value.forEach((fire, i) => {
       const from = strongest[i];
       if (!from) return void (fire.w = 0);
-      const { x, y, z, size, lean, height, lit, seed, reach = 1, power = 1 } = from;
-      const flicker = 0.93 + 0.07 * Math.sin(time * 9.1 + seed * 40) * (1 - air.uCalm.value) + 0.05 * Math.sin(time * 3.7 + seed * 17);
-      fire.set(x + lean * size * 0.35, y + size * 0.55 * height, z + size * 0.12, power * lit * flicker * (0.32 + 0.68 * Math.min(1.7, height)));
+      const { x, y, z, size, lean, height, lit, glow, reach = 1, power = 1 } = from;
+      fire.set(x + lean * size * 0.35, y + size * 0.55 * height, z + size * 0.12, power * lit * glow * 0.95);
       air.uReach.value[i] = reach;
     });
   }

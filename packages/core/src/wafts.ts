@@ -3,6 +3,7 @@ interface Waft {
   way: 1 | -1;
   x: number;
   y: number;
+  blows: number;
 }
 
 /** How a waft pushes at a point, and how close that is to the middle of it, 0 to 1. */
@@ -12,8 +13,8 @@ export interface Push {
   close: number;
 }
 
-/** How far it reaches, how fast it goes and how hard it blows, in window heights. */
-const [REACH, PACE, BLOWS] = [0.36, 0.36, 0.3];
+/** How far it reaches, how fast it goes, and how softly and how hard it blows, in window heights. */
+const [REACH, PACE, BLOWS] = [0.36, 0.34, [0.13, 0.26]] as const;
 const OUT_OF_SIGHT = REACH * 1.3;
 /** In seconds: how soon the first one comes and how long it is from one to the next, each at least and at most. */
 const [FIRST_S, NEXT_S] = [[14, 32], [45, 90]] as const;
@@ -44,7 +45,7 @@ export class Wafts {
   }
 
   send(way: 1 | -1): void {
-    this.now = { way, x: way > 0 ? -OUT_OF_SIGHT : this.wide + OUT_OF_SIGHT, y: 0.54 + 0.16 * this.roll() };
+    this.now = { way, x: way > 0 ? -OUT_OF_SIGHT : this.wide + OUT_OF_SIGHT, y: 0.54 + 0.16 * this.roll(), blows: this.between(BLOWS) };
     this.due = this.between(NEXT_S);
   }
 
@@ -64,6 +65,7 @@ export class Wafts {
     const [dx, dy] = [(x - now.x) / REACH, (y - now.y) / REACH];
     const close = Math.exp(-dx * dx - dy * dy);
     if (close < 0.01) return NOTHING;
-    return { across: now.way * BLOWS * close * (1 - 2 * dy * dy), down: now.way * BLOWS * close * 2 * dx * dy, close };
+    const blows = now.way * now.blows * close;
+    return { across: blows * (1 - 2 * dy * dy), down: blows * 2 * dx * dy, close };
   }
 }

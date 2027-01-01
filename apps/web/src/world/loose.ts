@@ -215,6 +215,8 @@ export class Loose {
   private readonly specks: Specks;
   private flakes: Flakes | undefined;
   private readonly embers: Embers | undefined;
+  /** What the ghee in the lamps spits. */
+  private readonly sparks = new Embers(8);
   private shape = 0;
   /** Where the incense stands, or last stood. */
   private burnsAt = 0;
@@ -230,6 +232,10 @@ export class Loose {
     this.petals.shed(at, pace);
   }
 
+  spit(at: Point): void {
+    this.sparks.spit(at);
+  }
+
   step({ tip, blaze, floor, glimmers }: From, wideWindow: number, eye: Eye, seconds: number): void {
     const blowing = room.from(0, 0);
     if (this.has.snow && Math.abs(wideWindow - this.shape) > 0.05) {
@@ -242,6 +248,7 @@ export class Loose {
       waft(seconds);
       this.flakes?.step(blowing, seconds);
       this.embers?.step(blowing, blaze?.at, seconds);
+      this.sparks.step(blowing, undefined, seconds);
       this.petals.step(blowing, floor, seconds);
     } else if (!this.threads[0]!.smoke.points.length) {
       for (let i = 0; i < SMOKE_ALREADY_S * 60; i += 1) waft(1 / 60);
@@ -252,7 +259,7 @@ export class Loose {
       [
         ...this.petals.all.map((petal): Speck => ({ x: petal.x, y: petal.y, size: 0.0072, turn: petal.turn, flat: 0.25 + 0.6 * Math.abs(Math.cos(petal.turn * 1.7)), kind: 1, shown: Petals.fade(petal) })),
         ...(this.flakes?.all ?? []).map(({ x, y, near }): Speck => ({ x, y, size: 0.0011 + 0.0034 * near, kind: 0, shown: 0.35 + 0.5 * near, near: -0.6 + 0.7 * near })),
-        ...(this.embers?.all ?? []).map(({ x, y, age, lasts }): Speck => ({ x, y, size: 0.0055, kind: 2, shown: Math.min(1, (1 - age / lasts) * 1.6) * 0.7 })),
+        ...[...(this.embers?.all ?? []), ...this.sparks.all].map(({ x, y, age, lasts }): Speck => ({ x, y, size: 0.0055, kind: 2, shown: Math.min(1, (1 - age / lasts) * 1.6) * 0.7 })),
         ...glimmers.map(({ x, y, size, shown }): Speck => ({ x, y, size, kind: 2, shown })),
       ],
       wideWindow,

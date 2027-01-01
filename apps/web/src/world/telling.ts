@@ -51,7 +51,7 @@ export interface Telling {
   story?: Story;
   /** His photograph: how far it has gone blank under a hand, and where and how far it has been asked for, in the page's pixels. */
   plate?: { blank: number; x: number; y: number; asked: number } | undefined;
-  /** The flame in the visitor's hand, in the page's pixels. */
-  held?: { x: number; y: number; size: number } | undefined;
+  /** The flame in the visitor's hand, in the page's pixels, and how much light it gives. */
+  held?: { x: number; y: number; size: number; glow: number } | undefined;
   feast: boolean;
 }

@@ -27,6 +27,8 @@ uniform float uCalm;
 uniform vec2 uBody;
 uniform vec2 uCarriedBody;
 uniform float uBeat;
+/* How much light it gives, about 1, and a wisp on its way up from its tip, 0 to 1. */
+uniform vec2 uLife;
 
 /* How far this altar's own lamp has been lit, and the flame on its way to the next one. */
 uniform float uLit;
@@ -227,6 +229,17 @@ vec4 flame(vec2 p, float seed, float lean) {
   float body = smoothstep(-0.014, 0.05, deep);
   float solid = mix(0.3, 1.0, smoothstep(0.0, 0.3, up)) * mix(0.55, 1.0, smoothstep(1.0, 0.72, up)) * (1.0 - 0.3 * hollow);
   return vec4(color, body * solid);
+}
+
+/* A wisp that has come loose from the tip of such a flame, and is `gone` so far up, 0 to 1. */
+vec4 wisp(vec2 p, float seed, float lean, float gone) {
+  if (gone <= 0.0) return vec4(0.0);
+  float rise = clamp(p.y, 0.0, 1.9);
+  p.x -= lean * rise * rise + (noise(vec2(seed * 3.0, uTime * 2.6)) - 0.5) * 0.3 * gone;
+  float left = 1.0 - gone;
+  vec2 d = (p - vec2(0.0, 1.0 + 0.62 * gone)) / vec2(0.085 * (0.45 + 0.55 * left), 0.2 * (0.35 + 0.65 * left));
+  float body = smoothstep(1.0, 0.1, length(vec2(d.x * (1.0 + 0.6 * max(0.0, d.y)), d.y)));
+  return vec4(mix(EMBER * 1.3, FLAME, body), body * left * left * 0.85);
 }
 
 /* The wick a lamp's flame stands on, bent by its own weight, with an ember at its end. The same place as its flame. */

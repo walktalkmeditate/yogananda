@@ -1,5 +1,6 @@
-import { beadAt, Flame, GURU } from "@yogananda/core";
+import { beadAt, Flame, GURU, natureOf } from "@yogananda/core";
 import { link } from "../scenes/gl.ts";
+import { room } from "../scenes/room.ts";
 import eye from "../scenes/shader/eye.glsl?raw";
 import prelude from "../scenes/shader/prelude.glsl?raw";
 import shrine from "../scenes/shader/shrine.glsl?raw";
@@ -39,11 +40,11 @@ export function drawMala(canvas: HTMLCanvasElement, drawing: (bead: number) => s
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const places = { size: at("uSize"), time: at("uTime"), calm: at("uCalm"), body: at("uBody"), lamps: at("uLamps"), lit: at("uLit"), beads: at("uBeads"), turned: at("uTurned"), loop: at("uLoop"), lamp: at("uLampAt"), round: at("uRound") };
+  const places = { size: at("uSize"), time: at("uTime"), calm: at("uCalm"), body: at("uBody"), lamps: at("uLamps"), lit: at("uLit"), beads: at("uBeads"), turned: at("uTurned"), loop: at("uLoop"), lamp: at("uLampAt"), round: at("uRound"), life: at("uLife") };
   gl.uniform1f(places.lamps, 1);
   gl.uniform1f(places.lit, 1);
   const sheet = new Sheet(gl, drawing, changed);
-  const flame = new Flame();
+  const flame = new Flame(natureOf(31));
 
   return {
     draw({ pulls, glow, round, calm, pace }, seconds, passed) {
@@ -56,7 +57,10 @@ export function drawMala(canvas: HTMLCanvasElement, drawing: (bead: number) => s
       }
       gl.viewport(0, 0, width, height);
       const { beads, loop, lamp, radius } = hang(pulls, wide, high);
-      if (passed) flame.step([pace, 0], passed);
+      if (passed) {
+        const [across, down] = room.from(0, 0).at(lamp.x / room.high, (lamp.y - lamp.size * 0.5) / room.high);
+        flame.step([across + pace, down], passed, { calm });
+      }
 
       const [middles, turned] = [new Float32Array(SEEN * 4), new Float32Array(SEEN * 4)];
       beads.slice(0, SEEN).forEach((bead, i) => {
@@ -70,6 +74,7 @@ export function drawMala(canvas: HTMLCanvasElement, drawing: (bead: number) => s
       gl.uniform1f(places.time, seconds);
       gl.uniform1f(places.calm, calm);
       gl.uniform2f(places.body, flame.lean, flame.height);
+      gl.uniform2f(places.life, flame.glow, flame.wisp);
       gl.uniform4fv(places.beads, middles);
       gl.uniform4fv(places.turned, turned);
       gl.uniform4f(places.loop, loop.x * ratio, loop.y * ratio, loop.radius * ratio, Math.max(0.8, radius * 0.03) * ratio);

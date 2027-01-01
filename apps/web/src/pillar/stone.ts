@@ -80,6 +80,8 @@ const smooth = (from: number, to: number, at: number): number => {
 };
 /** The same as in space.glsl, for the flames stand on what is built here. */
 const shaftAt = (high: number): number => 0.43 + (0.235 - 0.43) * smooth(0.9, 9.4, high);
+/** How far from the middle a lamp at this height stands, on a slim pillar. */
+export const lampsOut = (high: number): number => shaftAt(high) + LAMP_OUT;
 
 /** A deepastambha, the pillar of lamps that stands before a temple: round steps, a shaft of eight sides, a lamp for each chapter around it, and a great bowl on top. */
 export function pillarOfLamps(saints: ReadonlySet<number>, girth: number): BufferGeometry {
@@ -99,7 +101,7 @@ export function pillarOfLamps(saints: ReadonlySet<number>, girth: number): Buffe
     const [high, angle] = [heightOf(chapter), angleOf(chapter)];
     const size = saints.has(chapter) ? SAINTS : 1;
     solid.slab(BRACKET.map(([out, up]) => [out * girth, up]), shaftAt(high) * girth, angle, high, BRACKET_WIDE * size);
-    const from = (shaftAt(high) + LAMP_OUT) * girth;
+    const from = lampsOut(high) * girth;
     solid.turned(BOWL.map(([radius, up]) => [radius * size, up]), 14, { at: new Vector3(Math.sin(angle) * from, high, Math.cos(angle) * from), tone: CLAY });
   }
   return solid.built();

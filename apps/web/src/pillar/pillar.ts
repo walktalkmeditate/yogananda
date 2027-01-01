@@ -1,5 +1,7 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, LinearSRGBColorSpace, Mesh, PlaneGeometry, Points, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
+import { Flame, natureOf } from "@yogananda/core";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, LinearSRGBColorSpace, Mesh, PlaneGeometry, Points, Scene, ShaderMaterial, Vector2, Vector3, Vector4, WebGLRenderer } from "three";
 import { keepDetail } from "../scenes/detail.ts";
+import { room } from "../scenes/room.ts";
 import { air, FIRES } from "../world/air.ts";
 import shared from "../world/glsl/air.glsl?raw";
 import carving from "../world/glsl/carving.glsl?raw";
@@ -15,7 +17,7 @@ import sparksVert from "./glsl/sparks.vert.glsl?raw";
 import star from "./glsl/star.glsl?raw";
 import stoneFrag from "./glsl/stone.frag.glsl?raw";
 import stoneVert from "./glsl/stone.vert.glsl?raw";
-import { pillarOfLamps } from "./stone.ts";
+import { lampsOut, pillarOfLamps } from "./stone.ts";
 
 /** How finely it is drawn at most: points of the screen for one of the page, and in all. */
 const [FINEST, MOST_POINTS] = [2, 3_500_000];
@@ -24,6 +26,8 @@ const CATCHES_S = 1.3;
 const FACES = 0.72;
 /** The great flame on top always burns, and higher once the whole book is finished. */
 const CROWN = 0.72;
+/** How high its foot is. The same as in flames.vert.glsl. */
+const CROWN_STANDS = 9.72;
 /** In a wide window there is room for a stouter pillar. */
 const [SLIM, STOUT] = [1, 1.42];
 /** Lights in the train behind the one that climbs, and lights that rise around the pillar. */
@@ -65,6 +69,9 @@ export class Pillar {
     uBurns: { value: [] as number[] },
     uLarge: { value: [] as number[] },
   };
+  private readonly burning = Array.from({ length: CHAPTERS + 1 }, (_, i) => new Flame(natureOf(i * 1.9 + 3, i ? 0.08 : undefined)));
+  /** How each leans, how tall it stands, how much light it gives, and the wisp that it lets go of. */
+  private readonly life = new InstancedBufferAttribute(new Float32Array(this.burning.flatMap(({ lean, height, glow, wisp }) => [lean, height, glow, wisp])), 4).setUsage(DynamicDrawUsage);
   private readonly stones: Mesh<BufferGeometry, ShaderMaterial>[];
   private next = keepDetail();
   private detail = 1;
@@ -130,6 +137,7 @@ export class Pillar {
     plane.translate(0, 0.5, 0);
     shape.setAttribute("position", plane.attributes["position"]!).setIndex(plane.index);
     shape.setAttribute("which", new InstancedBufferAttribute(new Float32Array(Array.from({ length: CHAPTERS + 1 }, (_, i) => [i, (i * 7.31) % 10]).flat()), 2));
+    shape.setAttribute("life", this.life);
     shape.instanceCount = CHAPTERS + 1;
     return shape;
   }
@@ -139,6 +147,20 @@ export class Pillar {
     const rising = Array.from({ length: RISING }, (_, i) => [(i * 0.618034) % 1, (i * 0.754878) % 1, (i * 0.569841) % 1]);
     const own = new Float32Array([...train, ...rising].flat());
     return new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(own.length), 3)).setAttribute("own", new BufferAttribute(own, 3));
+  }
+
+  /** The air of the window blows each lamp where it is seen, the chapters' after the great one on top. */
+  private burn(now: number, seconds: number): void {
+    room.breathe(now);
+    const blowing = room.from(0, 0);
+    const { left, width } = this.given.stands();
+    const [middle, girth, turn] = [left + width / 2, this.all.uGirth.value, this.all.uTurn.value];
+    this.burning.forEach((flame, chapter) => {
+      const [out, high] = chapter ? [Math.sin(angleOf(chapter) + turn) * lampsOut(heightOf(chapter)) * girth, heightOf(chapter)] : [0, CROWN_STANDS];
+      flame.step(blowing.at((middle + out * this.unit) / room.high, (this.foot - high * this.unit) / room.high), seconds);
+      this.life.setXYZW(chapter, flame.lean, flame.height, flame.glow, flame.wisp);
+    });
+    this.life.needsUpdate = true;
   }
 
   /** Gets the graphics card ready, and begins to draw. */
@@ -228,6 +250,7 @@ export class Pillar {
     const { hand } = this;
     if (hand) uHand.value.set((hand.x / wide) * 2 - 1, 1 - (hand.y / high) * 2, uHand.value.z);
     uHand.value.z += ((hand && !isStill ? 1 : 0) - uHand.value.z) * (1 - Math.exp(-seconds / PULLS_S));
+    if (!isStill) this.burn(now, seconds);
     uBurns.value = uBurns.value.map((burns, i) => (isStill ? this.to[i]! : Math.min(this.to[i]!, burns + seconds / CATCHES_S)));
     const share = uBurns.value.reduce((sum, one) => sum + one, 0) / CHAPTERS;
     uCrown.value = CROWN + (1 - CROWN) * share;

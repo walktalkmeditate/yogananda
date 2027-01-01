@@ -1,11 +1,12 @@
 import { noise } from "./air.ts";
 
-/** What sets one flame apart from every other: how long its wick is, and how restless and how quick it is. */
+/** What sets one flame apart from every other: how long its wick is, how restless and how quick it is, and how often it lets go of a wisp when it might. */
 export interface Nature {
   seed: number;
   tall: number;
   restless: number;
   pace: number;
+  wisps: number;
 }
 
 /** What a flame does by itself just now, whatever the air around it does. */
@@ -20,6 +21,8 @@ export interface Living {
   wisp: number;
 }
 
+/** How calm it becomes around someone who sits still. Only now and then does everything gather, and then it is 1. */
+export const QUIET = 0.65;
 /** How much of its own life is left once everything has gathered in stillness. */
 const GATHERED = 0.06;
 /** It may stretch, and let go of a wisp, once in each of these, in seconds, and this often it does. */
@@ -38,7 +41,8 @@ const chance = (seed: number, nth: number): number => {
   return value - Math.floor(value);
 };
 
-export const natureOf = (seed: number): Nature => ({ seed, tall: 0.92 + 0.17 * chance(seed, 1), restless: 0.75 + 0.55 * chance(seed, 2), pace: 0.8 + 0.45 * chance(seed, 3) });
+/** Where many flames burn together, each should let go of `wisps` more seldom. */
+export const natureOf = (seed: number, wisps = WISPS): Nature => ({ seed, wisps, tall: 0.92 + 0.17 * chance(seed, 1), restless: 0.75 + 0.55 * chance(seed, 2), pace: 0.8 + 0.45 * chance(seed, 3) });
 
 const clockOf = ({ seed, pace }: Nature, time: number): number => time * pace + (seed % 97) * 31.7;
 
@@ -61,7 +65,7 @@ export function living(nature: Nature, time: number, calm: number): Living {
   const wave = (rate: number, row: number): number => noise(clock * rate, seed * 3.1 + row) * 2 - 1;
   const alive = restless * (1 - (1 - GATHERED) * calm);
   const nth = Math.floor(clock / WISP_EVERY_S);
-  const letsGo = chance(seed + nth * 0.731, 4) < WISPS;
+  const letsGo = chance(seed + nth * 0.731, 4) < nature.wisps;
   const begins = (nth + 0.1 + 0.6 * chance(seed + nth * 0.413, 5)) * WISP_EVERY_S;
   const event = letsGo ? lettingGo(clock - begins) : { stretch: 0, wisp: 0 };
   const allows = smooth((1 - calm) / 0.4);

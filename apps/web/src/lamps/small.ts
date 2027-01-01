@@ -1,4 +1,4 @@
-import { Flame } from "@yogananda/core";
+import { Flame, natureOf } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { draw } from "./drawing.ts";
 
@@ -18,7 +18,7 @@ export class SmallLamp {
   low = 0;
   /** Air of its own, such as it feels when it is carried, in window heights a second. */
   draft: [number, number] = [0, 0];
-  private readonly flame = new Flame();
+  private readonly flame = new Flame(natureOf(burning.size * 5 + 2));
   private light: number;
   private seen = false;
 
@@ -66,7 +66,9 @@ export class SmallLamp {
       this.flame.step([across + this.draft[0], down + this.draft[1]], seconds);
       this.light = Math.max(0, Math.min(1, this.light + ((this.lit ? 1 : -1) * seconds) / CATCHES_S));
     }
-    draw(this.canvas, wide, [{ x, y, size: this.size, light: this.light * (1 - 0.45 * this.low), lean: this.flame.lean, height: this.flame.height * (1 + 0.35 * this.voiced) * (1 - 0.5 * this.low), saved: false }]);
+    const { lean, height, glow, wisp } = this.flame;
+    const voiced = 1 + 0.35 * this.voiced;
+    draw(this.canvas, wide, [{ x, y, size: this.size, light: this.light * (1 - 0.45 * this.low), lean, height: height * voiced * (1 - 0.5 * this.low), glow: glow * voiced, wisp, saved: false }]);
   }
 }
 

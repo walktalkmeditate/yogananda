@@ -3,13 +3,14 @@ import { Group } from "three";
 import { FRAME } from "./altar-stone.ts";
 import type { Worn } from "./dress.ts";
 import type { Burning } from "./fire.ts";
+import { Flames } from "./flames.ts";
 import { across, middle, type Pane, tall } from "./layout.ts";
 import { archEdge, crowned } from "./stone.ts";
 import type { Lying } from "./strewn.ts";
 import { type Strand, Strung } from "./strung.ts";
 import { Toran } from "./toran.ts";
 import { VESSELS } from "./vessels.ts";
-import type { Eye } from "./window-camera.ts";
+import { type Eye, seenFrom } from "./window-camera.ts";
 
 /** How large a wreath's flowers are and how far before its picture they are, as shares of the picture's width. */
 const [WREATH, BEFORE] = [0.043, 0.09];
@@ -47,6 +48,7 @@ export class Festive {
   private readonly toran: Toran | undefined;
   private readonly wreaths: Strung[];
   private readonly cups: Group[] = [];
+  private readonly flames = new Flames(90);
   private lamps: Lying[] = [];
   private clear: Setting["clear"];
 
@@ -84,6 +86,6 @@ export class Festive {
       const [from, to] = this.clear;
       shed?.([from + Math.random() * (to - from) + wide / 2, -0.01], [0, 0.03]);
     }
-    return this.lamps.map((lamp, i): Burning => ({ ...lamp, lean: 0, height: 0.92 + 0.12 * ((i * 0.37) % 1), lit: Math.min(1, lit), seed: 90 + i * 3.7 }));
+    return this.flames.burn(this.lamps.map((lamp) => ({ ...lamp, lit: Math.min(1, lit) })), this.lamps.map((lamp) => seenFrom(lamp, eye)), wide, passed);
   }
 }

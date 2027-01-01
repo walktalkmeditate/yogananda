@@ -55,7 +55,8 @@ export class StandOfFive implements Stand {
   private readonly offering = new OfferingLamp();
   private readonly stick = new Stick();
   private readonly alive = new Alive();
-  private readonly flames = new Flames(ONE_ALTAR.length + 1);
+  private readonly flames = new Flames();
+  private readonly offerings = new Flames(40);
   private readonly woken = wokenEye();
   private readonly star = openStar();
   private readonly cups = Array.from({ length: OFFERED_AT_MOST }, () => VESSELS.cup().group);
@@ -63,6 +64,7 @@ export class StandOfFive implements Stand {
   private readonly garlands: Garland[];
   private readonly strewn: Strewn[];
   shed?: (at: Point, pace: Point) => void;
+  spit?: (at: Point) => void;
   private wicks: Omit<Wick, "lit">[] = [];
   private between: number[] = [];
   private window: Window = { wide: 1, high: 1 };
@@ -76,6 +78,7 @@ export class StandOfFive implements Stand {
   ) {
     const worn = occasion && wornOn(occasion);
     this.petal = PETALS[worn?.falls ?? "marigold"]!;
+    this.flames.spat = (at) => this.spit?.(at);
     this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
@@ -192,11 +195,11 @@ export class StandOfFive implements Stand {
   }
 
   /** Lamps this visitor has set stand on the step between the others. */
-  private offered(lamps: Afloat[]): Burning[] {
+  private offered(lamps: Afloat[], passed: number): Burning[] {
     this.cups.forEach((cup, i) => (cup.visible = i < lamps.length));
     const gaps = Math.max(1, this.between.length - 1);
     const inEach = Math.ceil(OFFERED_AT_MOST / gaps);
-    return lamps.map(({ slot, age }, i): Burning => {
+    const wicks = lamps.map(({ slot, age }, i): Wick => {
       const gap = (slot + Math.floor(gaps / 2)) % gaps;
       const [left = 0, right = 0] = this.between.slice(gap, gap + 2);
       const size = (this.wicks[0]?.size ?? 0.1) * 0.42;
@@ -205,8 +208,9 @@ export class StandOfFive implements Stand {
       const cup = this.cups[i]!;
       cup.position.set(at.x, at.y, at.z);
       cup.scale.setScalar(size);
-      return { ...at, size, lean: 0, height: 1, lit: Math.min(1, age / 1.6), seed: slot * 5 + 2 };
+      return { ...at, size, lit: Math.min(1, age / 1.6) };
     });
+    return this.offerings.burn(wicks, wicks.map((wick) => seenFrom(wick, this.eye)), this.wide, passed);
   }
 
   step(telling: Telling, passed: number): Stepped {
@@ -228,7 +232,7 @@ export class StandOfFive implements Stand {
     this.garlands.forEach((garland) => garland.step(eye, this.wide, passed));
     this.stone.cloth.step(passed);
 
-    const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, power: wick.power * (1 - STONE_WITHIN * telling.inward), lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
+    const wicks = this.wicks.map((wick, i): Wick => ({ ...wick, power: (wick.power ?? 1) * (1 - STONE_WITHIN * telling.inward), lit: i < ONE_ALTAR.length ? (telling.lit[i] ?? 0) : telling.offering }));
     const burning = this.flames.burn(wicks, wicks.map((wick) => seenFrom(wick, eye)), this.wide, passed);
     const { incense } = telling;
     let tip: Stepped["tip"];
@@ -245,11 +249,11 @@ export class StandOfFive implements Stand {
       this.stick.burns = incense.burns;
     }
     const small = this.festive?.step(eye, this.wide, telling.lit[CENTER] ?? 0, passed, 1 - air.uCalm.value, this.shed) ?? [];
-    return { burning: [...burning, ...small, ...this.offered(telling.offered)], tip, floor: this.floor };
+    return { burning: [...burning, ...small, ...this.offered(telling.offered, passed)], tip, floor: this.floor };
   }
 
   flame(i: number) {
-    return this.flames.all[i] ?? this.flames.all[CENTER]!;
+    return this.flames.flame(i);
   }
 
   flare(): void {

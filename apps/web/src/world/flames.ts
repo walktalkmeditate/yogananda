@@ -1,37 +1,51 @@
-import { Flame } from "@yogananda/core";
+import { company, Flame, natureOf, type Near, type Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import type { Burning } from "./fire.ts";
 
-/** Where a lamp's flame stands: the foot of it in the place, how large it is, and how far it has been lit. */
+/** Where a lamp's flame stands: the foot of it in the place, how large it is, and how far it has been lit. A large one lights what is around it, and warms the air. */
 export interface Wick {
   x: number;
   y: number;
   z: number;
   size: number;
   lit: number;
-  reach: number;
-  power: number;
+  reach?: number;
+  power?: number;
 }
 
-/** The altar's own flames. The air in the window blows each of them. */
+/** A row of flames. The air in the window blows each of them, each has a nature of its own, and those that are near each other feel it. */
 export class Flames {
-  readonly all: Flame[];
+  private readonly all: Flame[] = [];
+  /** A spark is spat at this point of the window. */
+  spat?: (at: Point) => void;
 
-  constructor(many: number) {
-    this.all = Array.from({ length: many }, () => new Flame());
+  /** `seed` is the first one's, so that no two rows are alike. */
+  constructor(private readonly seed = 1) {}
+
+  private seedOf(i: number): number {
+    return this.seed + i * 3;
+  }
+
+  flame(i: number): Flame {
+    return (this.all[i] ??= new Flame(natureOf(this.seedOf(i))));
   }
 
   /** `at` is where each is seen in the window, in window heights from its middle. */
   burn(wicks: Wick[], at: { x: number; y: number }[], wide: number, seconds: number): Burning[] {
     const blowing = room.from(0, 0);
+    const near = wicks.map(({ size, lit }, i): Near => ({ x: at[i]!.x + wide / 2, y: 0.5 - at[i]!.y, size: size * Math.min(1, lit), sway: this.flame(i).sway }));
+    const isMain = wicks.some(({ reach }) => reach);
+    if (isMain) room.lamps = near.filter(({ size }) => size > 0);
     return wicks.map((wick, i): Burning => {
-      const flame = this.all[i]!;
-      const [x, y] = [at[i]!.x + wide / 2, 0.5 - at[i]!.y - wick.size * 0.6];
+      const [flame, { x, y }] = [this.flame(i), near[i]!];
+      const up = y - wick.size * 0.6;
       if (seconds) {
-        flame.step(blowing.at(x, y), seconds);
-        room.warm(x * room.high, (y - wick.size * 0.4) * room.high, 0.3 * wick.lit, seconds);
+        const others = near.filter((_, other) => other !== i);
+        flame.step(blowing.at(x, up), seconds, { calm: room.calm, beside: company(near[i]!, room.held ? [...others, room.held] : others) });
+        if (wick.reach) room.warm(x * room.high, (up - wick.size * 0.4) * room.high, 0.3 * wick.lit, seconds);
+        if (flame.spits && wick.lit > 0.9) this.spat?.([x, y - wick.size * 0.2]);
       }
-      return { ...wick, lean: flame.lean, height: flame.height, seed: i * 3 + 1, wick: true };
+      return { ...wick, lean: flame.lean, height: flame.height, glow: flame.glow, wisp: flame.wisp, seed: this.seedOf(i), wick: isMain };
     });
   }
 

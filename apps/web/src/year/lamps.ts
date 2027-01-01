@@ -1,4 +1,4 @@
-import { dayKey, dayName, Flame, type Saved } from "@yogananda/core";
+import { dayKey, dayName, Flame, natureOf, type Saved } from "@yogananda/core";
 import { onSaves, saves } from "../line/deeds.ts";
 import { room } from "../scenes/room.ts";
 import { draw, type Lamp } from "../lamps/drawing.ts";
@@ -7,6 +7,8 @@ import { draw, type Lamp } from "../lamps/drawing.ts";
 const LIGHTING_MS = 2600;
 const CATCHES_MS = 500;
 const TODAY_SIZE = 1.75;
+/** With so many of them, each lets go of a wisp only now and then. */
+const SELDOM = 0.03;
 /** How far the wick is above the foot of its link, which leaves room for the number under the lamp. */
 const WICK_UP = 36;
 
@@ -15,7 +17,7 @@ const today = dayKey(new Date());
 const begun = performance.now();
 const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-lamp]")];
 const lit = links.filter((link) => link.dataset["lamp"]! <= today).length;
-const flames = new Map(links.map((link) => [link, new Flame()]));
+const flames = new Map(links.map((link, i) => [link, new Flame(natureOf(i * 1.7 + 1, SELDOM))]));
 
 /** The lamps standing on one step, and the canvas they are drawn on. */
 class Step {
@@ -60,7 +62,7 @@ class Step {
       const nth = links.indexOf(link);
       const turn = still.matches ? 1 : (now - begun - (nth / Math.max(1, lit)) * LIGHTING_MS) / CATCHES_MS;
       const size = link.dataset["lamp"] === today ? TODAY_SIZE : 1;
-      return { x, y, size, light: nth < lit ? Math.min(1, Math.max(0, turn)) : 0, lean: flame.lean, height: flame.height, saved: savedDays.has(link.dataset["lamp"]!) };
+      return { x, y, size, light: nth < lit ? Math.min(1, Math.max(0, turn)) : 0, lean: flame.lean, height: flame.height, glow: flame.glow, wisp: flame.wisp, saved: savedDays.has(link.dataset["lamp"]!) };
     });
     draw(this.canvas, box.width, lamps);
   }

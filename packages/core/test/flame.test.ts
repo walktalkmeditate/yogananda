@@ -61,6 +61,10 @@ describe("a flame's own life", () => {
       expect(Math.min(...all.slice(i, i + 40).map(({ stretch }) => stretch))).toBeLessThan(0);
     }
   });
+  it("does so less often among many flames", () => {
+    const many = (wisps?: number) => SEEDS.flatMap((seed) => over(300).map((time) => living(natureOf(seed, wisps), time, 0).wisp)).filter((wisp) => wisp > 0).length;
+    expect(many(0.05)).toBeLessThan(many() * 0.5);
+  });
   it("lets go of nothing once all has gathered", () => {
     expect(Math.max(...SEEDS.flatMap((seed) => lives(seed, 1, 300)).map(({ wisp }) => wisp))).toBe(0);
   });
@@ -128,7 +132,7 @@ describe("a breath of air", () => {
   };
   /** When each of three places felt it most, and how hard. */
   const passing = (way: 1 | -1) => {
-    const air = new Air(1.8, { breeze: 0 });
+    const air = new Air(1.8, { breeze: 0, roll: () => 0.6 });
     air.waft(way);
     const felt = [0.3, 0.9, 1.5].map(() => ({ at: 0, most: 0 }));
     for (const now of over(16)) {
@@ -144,7 +148,7 @@ describe("a breath of air", () => {
     const [left, middle, right] = passing(1);
     expect(middle!.at - left!.at).toBeGreaterThan(0.6);
     expect(right!.at - middle!.at).toBeGreaterThan(0.6);
-    expect(Math.min(left!.most, middle!.most, right!.most)).toBeGreaterThan(0.12);
+    expect(Math.min(left!.most, middle!.most, right!.most)).toBeGreaterThan(0.09);
   });
   it("can come from the other side", () => {
     const [left, , right] = passing(-1);

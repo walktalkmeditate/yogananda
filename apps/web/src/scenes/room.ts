@@ -1,4 +1,4 @@
-import { Air, type Blowing, type Point } from "@yogananda/core";
+import { Air, type Blowing, type Near, type Point } from "@yogananda/core";
 
 const LONGEST_PAUSE_S = 0.1;
 /** How much of the page's own movement the air feels when it is scrolled. */
@@ -27,8 +27,11 @@ class Room {
   hand: Hand | undefined;
   /** The least time between two pictures, in milliseconds. An altar that stands for hours draws less often. */
   rest = 0;
-  /** How still it has become around someone who sits still, 0 to 1. The breeze dies, and flames stand upright. */
+  /** How still it has become around someone who sits still, 0 to 1. At 1 everything has gathered, and flames stand upright and nearly motionless. */
   calm = 0;
+  /** The altar's own lamps that burn, and the flame in a visitor's hand, for each to feel the others. In window heights. */
+  lamps: Near[] = [];
+  held: Near | undefined;
   private wide = innerWidth;
   private air = new Air(innerWidth / innerHeight);
   private moves: Move[] = [];
