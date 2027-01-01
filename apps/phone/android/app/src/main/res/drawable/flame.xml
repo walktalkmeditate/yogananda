@@ -1,0 +1,18 @@
+<!-- The flame of the icon with the star in it, as the phone shows it beside a line. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:translateX="-22"
+        android:translateY="-11.7">
+        <path
+            android:fillColor="#fff"
+            android:fillType="evenOdd"
+            android:pathData="M54 14.6c.4 15.900 17.500 19.200 17.500 38.600 0 11.300-7.600 19.700-17.500 19.700s-17.500-8.400-17.500-19.700c0-19.400 17.100-22.700 17.500-38.600ZM54 43.300a11.300 11.300 0 1 0 0 22.600a11.300 11.300 0 1 0 0-22.600Z" />
+        <path
+            android:fillColor="#fff"
+            android:pathData="M54.00 47.50L55.83 52.39L61.04 52.61L56.96 55.86L58.35 60.89L54.00 58.01L49.65 60.89L51.04 55.86L46.96 52.61L52.17 52.39Z" />
+    </group>
+</vector>

@@ -1,9 +1,17 @@
-import type { Turned } from "@yogananda/core";
+import type { Coming, Turned } from "@yogananda/core";
 
 /** How a phone just moved: how it was turned, for how many seconds, and how it was pushed, across and up, in meters a second and second again. */
 export interface Moved extends Turned {
   seconds: number;
   pushed: { x: number; y: number };
+}
+
+/** A line that the phone tells by itself: whose it is, what it says and where it is from, and the page that a touch opens. */
+export interface Told extends Coming {
+  who: string;
+  says: string;
+  from: string;
+  opens: string;
 }
 
 /**
@@ -14,6 +22,10 @@ export interface Phone {
   /** Where the recordings are, because an app doesn't hold them. */
   from: string;
   onMove(hears: (moved: Moved) => void): void;
+  /** Whether the phone lets the app tell of something. It asks its owner the first time. */
+  mayTell(): Promise<boolean>;
+  /** Tells these lines when their time comes, and none that were planned before. */
+  plan(lines: Told[]): Promise<void>;
 }
 declare global {
   interface Window {

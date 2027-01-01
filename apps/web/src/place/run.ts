@@ -16,6 +16,7 @@ import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
 import { phoneHere } from "../phone/phone.ts";
+import { planAhead } from "../phone/plan-ahead.ts";
 import { room } from "../scenes/room.ts";
 import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
@@ -24,6 +25,7 @@ import { Stage } from "../world/stage.ts";
 import { StandOfFive } from "../world/stand-five.ts";
 import type { StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
+import { DailyBell } from "./daily-bell.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
 import { SAINTS_AND_SAGES, TOLD_THERE } from "../about/elsewhere.ts";
 import { FINGER, placeGlints } from "./glints.ts";
@@ -110,7 +112,8 @@ let arati = 0;
 const dimming = () => (less.matches ? 0 : smooth(arati));
 
 /* What lies on the altar. One thing stirs now and then, and each warms to a hand. */
-const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest", "tanpura", "incense"];
+const phone = phoneHere();
+const THINGS = ["letter", "book", "mala", "conch", "bowl", "mirror", "chest", "tanpura", "incense", ...(phone ? ["bell"] : [])];
 const inviting = new Inviting(THINGS, recall<string[]>("found", []));
 const found = (thing: string) => {
   inviting.find(thing);
@@ -281,6 +284,7 @@ const sitting = incenseHere();
 const bells = new Bells(new Audio(), undefined, new Audio());
 const stickAt = five && find<HTMLElement>(five.section, "[data-incense]");
 const nearSign = five && find<HTMLElement>(five.section, "[data-come-near]");
+const dailyBell = phone && new DailyBell(altars.values(), phone, { ring: () => void bells.hear("clear"), refresh });
 const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
 const light = (by?: string) => {
   if (!five) return;
@@ -404,6 +408,8 @@ if (five)
     if (burning && !burns) moved();
     sitting.look();
     if (burning !== burns || (burns && near?.isHere)) describeIncense();
+    /* No line comes while it burns, and each sitting tells more of when the next one should. */
+    if (burning !== burns) planAhead().catch((error: unknown) => console.error(error));
     burning = burns;
     endIt.hidden = !burns || journey.here !== sitting.place;
     const needed = burns || risen() > 0;
@@ -441,6 +447,7 @@ const telling = (id: string): Telling => {
     ...(id === PLATE && { plate: { blank: plate.blank, asked: plate.asked, ...plateHand } }),
     ...(!altar.holdsAll && id === sitting.place && { sitting: { left: sitting.share, glows: 1 - 0.92 * quiet.dims } }),
     ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, sky: sitting.sky }),
+    bell: dailyBell?.here(id),
     offered: altar.offered,
     held: carrying.altar === id ? carrying.flame : undefined,
     feast: altar.feast,
@@ -454,7 +461,7 @@ const looks = () => {
 };
 /* In an app the altar is a window that somebody turns in their hand, and the flames feel it. */
 const tilting = new Tilting();
-phoneHere()?.onMove(({ pushed, seconds, ...turned }) => {
+phone?.onMove(({ pushed, seconds, ...turned }) => {
   if (less.matches) return;
   tilting.turned(turned, seconds);
   room.carry(pushed, seconds);

@@ -10,6 +10,7 @@ import { Garland } from "./garland.ts";
 import { Incense, TALL } from "./incense.ts";
 import { across, middle, onWindow, type Pane, paneOf, pixelOf, tall, type Window } from "./layout.ts";
 import { Alive } from "./life.ts";
+import { LineBell } from "./line-bell.ts";
 import { looseEmber, openStar, show, wokenEye } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
 import { carvedLotus } from "./lotus.ts";
@@ -50,6 +51,8 @@ const [PICTURE_WITHIN, STONE_WITHIN] = [0.26, 0.8];
 const EMBER_RISES = { before: 0.07, size: 0.15, sparks: 0.17 };
 /** The star in the carved eye glimmers for somebody who has sat here. Under it is the way to their sky. */
 const GLIMMERS = 0.2;
+/** The bell stands on the step this far before the pictures, at the right of the place that the page keeps for it, and hangs at the left: this far from either side, and this tall, in widths of the middle picture. It hangs by its ring this high up in that place. */
+const BELL = { before: LAMPS_AT + 0.02, within: 0.2, tall: 0.27, hangs: 0.8 };
 /** How far somebody's own stars reach around it, in window heights. */
 const OWN_SKY = 0.62;
 
@@ -67,6 +70,7 @@ export class StandOfFive implements Stand {
   readonly todays = this.letter.group;
   private readonly offering = new OfferingLamp();
   readonly incense = new Incense();
+  private readonly bell = new LineBell();
   private readonly alive = new Alive();
   private readonly flames = new Flames();
   private readonly offerings = new Flames(40);
@@ -106,7 +110,7 @@ export class StandOfFive implements Stand {
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(prasad.beads), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
-    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.incense.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     this.blessed = new Blessed(prasad, this.incense.group);
     this.lotus = carvedLotus(prasad.petals);
     this.group.add(this.blessed.group, this.lotus);
@@ -188,6 +192,16 @@ export class StandOfFive implements Stand {
       const at = seenAt({ x: middle(letter), y: (lamp ?? letter).bottom }, LETTER_AT, eye);
       this.letter.group.position.set(at.x, at.y, LETTER_AT);
       this.letter.group.scale.setScalar(across(letter));
+    }
+    const bell = this.pane(this.section.querySelector("[data-thing=bell]"));
+    this.bell.group.visible = bell !== undefined;
+    if (bell) {
+      const unit = across(pictures[CENTER]!);
+      const within = Math.min(across(bell) / 2, BELL.within * unit);
+      const foot = { ...seenAt({ x: bell.right - within, y: bell.bottom }, BELL.before, eye), z: BELL.before };
+      const hook = this.stone.hookOver(bell.left + within, foot.y);
+      const { x, y: top } = seenAt({ x: bell.left + within, y: bell.bottom + tall(bell) * BELL.hangs }, hook.z, eye);
+      this.bell.setOut(foot, { ...hook, x }, top, unit * BELL.tall);
     }
     const lowest = Math.min(...lamps.map(({ bottom }) => bottom));
     this.between = lamps.filter(({ bottom }) => bottom - lowest < 0.002).map(middle).sort((a, b) => a - b);
@@ -292,6 +306,10 @@ export class StandOfFive implements Stand {
     this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.offering.be(telling.mood("offering"));
     this.incense.be(telling.mood("incense"));
+    if (telling.bell) {
+      const { x, y } = seenFrom(this.bell.middle, eye);
+      this.bell.step(telling.bell, telling.mood("bell"), this.alive.at("bell", x + this.wide / 2, 0.5 - y, passed).gust, passed);
+    }
     const { along, star } = emberAfter(telling.outFor ?? -1);
     show(this.woken, Math.max(telling.awake, star * (1 - 0.42 * telling.risen), telling.sky ? GLIMMERS * (1 + 0.35 * Math.sin(air.uTime.value * 0.7)) : 0));
     this.rise(along, passed);

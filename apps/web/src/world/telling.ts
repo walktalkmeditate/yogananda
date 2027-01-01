@@ -43,6 +43,12 @@ export interface Story {
   melts: number;
 }
 
+/** The bell that brings a line each day: whether it hangs at this altar, and how long ago it was touched, in seconds. */
+export interface BellHere {
+  hangs: boolean;
+  rung: number;
+}
+
 /** What the page tells the altar it stands on, on every frame. */
 export interface Telling {
   /** How far each lamp has been lit, 0 to 1, in the order of its pictures, and then the lamp the light is offered with. */
@@ -68,6 +74,8 @@ export interface Telling {
   outFor?: number | undefined;
   /** This year of somebody's own sky, if they have sat here before. It is another one whenever something in it changes. */
   sky?: SkyYear | undefined;
+  /** Only an app has one. */
+  bell?: BellHere | undefined;
   offered: Afloat[];
   /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
   voice?: number;

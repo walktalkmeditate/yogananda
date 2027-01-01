@@ -10,5 +10,5 @@ const [built, www] = [at("../web/dist/"), at("./www/")];
 await rm(www, { recursive: true, force: true });
 await mkdir(www);
 await cp(built, www, { recursive: true, filter: (from) => goesAlong(relative(built, from)) });
-await copyFile(at("./phone.js"), join(www, "phone.js"));
+for (const own of ["phone.js", "line.wav"]) await copyFile(at(`./${own}`), join(www, own));
 for await (const page of glob("**/*.html", { cwd: www })) await writeFile(join(www, page), withPhone(await readFile(join(www, page), "utf8")));

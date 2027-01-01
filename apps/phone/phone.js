@@ -12,26 +12,34 @@
 
   /** @param {string} what @param {object} [how] */
   const ask = (what, how = {}) => window.Capacitor.nativePromise("Phone", what, how);
-  /** @param {object} where @param {string} name @param {() => unknown} get */
-  const answers = (where, name, get) => Object.defineProperty(where, name, { configurable: true, get });
+  /**
+   * Given to the kind of thing and not to the thing: a browser may forget `screen.orientation` and make it anew, without what
+   * was added to it.
+   * @param {{ prototype: object }} kind @param {string} name @param {() => unknown} get
+   */
+  const answers = (kind, name, get) => Object.defineProperty(kind.prototype, name, { configurable: true, get });
 
   /* Whatever the last page wanted of the phone is over. */
   void ask("begin");
 
+  /** Everything that wants the screen on. It goes dark only once nothing does. */
+  const awake = new Set();
   const wakeLock = {
     async request() {
-      await ask("awake", { on: true });
       const lock = new EventTarget();
+      awake.add(lock);
+      await ask("awake", { on: true });
       return Object.assign(lock, {
         async release() {
-          await ask("awake", { on: false });
+          if (!awake.delete(lock)) return;
+          if (!awake.size) await ask("awake", { on: false });
           lock.dispatchEvent(new Event("release"));
         },
       });
     },
   };
-  answers(navigator, "wakeLock", () => wakeLock);
-  if (!navigator.vibrate) navigator.vibrate = (pattern) => void ask("tick", { pattern: [pattern].flat() }) ?? true;
+  answers(Navigator, "wakeLock", () => wakeLock);
+  if (!navigator.vibrate) Navigator.prototype.vibrate = (pattern) => void ask("tick", { pattern: [pattern].flat() }) ?? true;
 
   let isFilled = false;
   /** @param {boolean} on */
@@ -41,18 +49,60 @@
     isFilled = on;
     document.dispatchEvent(new Event("fullscreenchange"));
   };
-  answers(document, "fullscreenEnabled", () => true);
-  answers(document, "fullscreenElement", () => (isFilled ? document.documentElement : null));
+  answers(Document, "fullscreenEnabled", () => true);
+  answers(Document, "fullscreenElement", () => (isFilled ? document.documentElement : null));
   Element.prototype.requestFullscreen = () => fill(true);
-  document.exitFullscreen = async () => {
+  Document.prototype.exitFullscreen = async () => {
     await ask("turn", { on: false });
     await fill(false);
   };
-  screen.orientation.lock = () => ask("turn", { on: true });
-  screen.orientation.unlock = () => void ask("turn", { on: false });
+  ScreenOrientation.prototype.lock = () => ask("turn", { on: true });
+  ScreenOrientation.prototype.unlock = () => void ask("turn", { on: false });
 
   /* An app needs no helper to open with no signal: it has the site along. */
   delete Navigator.prototype.serviceWorker;
+
+  /* The line of the day, which the phone tells by itself. The numbers say which notifications are the lines. */
+  const LINES = { from: 1000, most: 60 };
+  const [HEARD, QUIET] = ["line", "line-quiet"];
+  /** On Android this plugin counts the months from 0, and on an iPhone from 1. So it was in 9.0.1, and it has to be looked at again with each newer one. */
+  const FIRST_MONTH = isAndroid ? 0 : 1;
+  /** @param {string} what @param {object} [how] */
+  const notify = (what, how = {}) => window.Capacitor.nativePromise("LocalNotifications", what, how);
+  /** Android lets its owner choose how each kind of them sounds. It keeps what they chose, however often a kind is named. */
+  const nameTheKinds = async () => {
+    await notify("createChannel", { id: HEARD, name: "A line each day", sound: "line.wav", importance: 3, visibility: 1 });
+    await notify("createChannel", { id: QUIET, name: "A line each day, without a sound", importance: 2, visibility: 1 });
+  };
+  const plan = async (lines) => {
+    /* Whoever is here doesn't need the ones that came meanwhile. */
+    await notify("removeAllDeliveredNotifications");
+    await notify("cancel", { notifications: Array.from({ length: LINES.most }, (_, i) => ({ id: LINES.from + i })) });
+    if (!lines.length) return;
+    if (isAndroid) await nameTheKinds();
+    await notify("schedule", {
+      notifications: lines.map(({ day, minute, isQuiet, who, says, from, opens }, i) => {
+        const [year, month, date] = day.split("-").map(Number);
+        const body = `${says}\n${from}`;
+        return {
+          id: LINES.from + i,
+          title: who,
+          body,
+          largeBody: body,
+          extra: { opens },
+          /* By the clock on the wall, wherever that is by then. */
+          schedule: { on: { year, month: month - 1 + FIRST_MONTH, day: date, hour: Math.floor(minute / 60), minute: minute % 60, second: 0 }, allowWhileIdle: true },
+          channelId: isQuiet ? QUIET : HEARD,
+          interruptionLevel: isQuiet ? "passive" : "active",
+          ...(!isQuiet && { sound: "line.wav" }),
+        };
+      }),
+    });
+  };
+  window.Capacitor.addListener("LocalNotifications", "localNotificationActionPerformed", ({ notification }) => {
+    const opens = notification?.extra?.opens;
+    if (opens && opens !== location.pathname) location.assign(opens);
+  });
 
   /** @type {((moved: object) => void)[]} */
   const hears = [];
@@ -84,6 +134,8 @@
 
   window.phone = {
     from: SITE,
+    mayTell: async () => (await notify("requestPermissions")).display === "granted",
+    plan,
     onMove(hear) {
       if (!hears.length) void begin();
       hears.push(hear);

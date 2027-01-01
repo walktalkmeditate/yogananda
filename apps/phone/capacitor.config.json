@@ -6,6 +6,7 @@
   "loggingBehavior": "debug",
   "ios": { "contentInset": "never" },
   "plugins": {
-    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" }
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "flame", "iconColor": "#F2A24A", "presentationOptions": [] }
   }
 }
