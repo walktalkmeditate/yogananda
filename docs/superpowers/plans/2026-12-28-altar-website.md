@@ -1,6 +1,6 @@
 # The altar website: plan
 
-**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 done: the author tried it on their phone on 2026-12-31. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 45, and more as they are recorded, saving, the saints' lamps and the backup file.
+**Status:** live at yogananda.app since 2026-12-31. Approved 2026-12-28. Steps 1 to 3 done; the author approved the look on 2026-12-28. Step 4 done: the author tried it on their phone on 2026-12-31. Step 5 done: the author picked the 366 and each has its date. Step 6 done 2026-12-29: every day has a page, a card and a voice, and the author has approved the voice, very slow and very soft. Step 7 is built 2026-12-29: all 48 chapters to read, a voice for chapters 1 to 46, and more as they are recorded, saving, the saints' lamps and the backup file.
 **Design:** [`../specs/2026-12-28-altar-and-book-design.md`](../specs/2026-12-28-altar-and-book-design.md)
 
 | # | Step | Done when |
@@ -50,6 +50,8 @@ Asked for by the author on 2026-12-31, after trying the site on a phone: many pe
 - Where a browser can turn the screen, it does, and the page fills it. That is Chrome, Samsung Internet and Firefox on Android.
 - Safari can't on any iPhone or iPad. There an altar is shown in a frame that lies on its side (`/sideways/`), so that every measure and every touch in it is right by itself. Its Umami visit was counted when it stood upright. The listening room turns only itself, so that its voice goes on.
 - A phone that turns by itself sees no button.
+- The altars stay on their side from one visit to the next, until the button stands them up again (asked for on 2027-01-01). On every phone that is done with the frame, because a browser only turns its screen for a touch.
+- The names of everything, behind the question mark, lay over each other on a phone's side. Now they are smaller there and stay in their thing's column, and `place/apart.ts` moves apart whatever still touches, off the window's edge and off the faces.
 
 ## Needed from the author
 
