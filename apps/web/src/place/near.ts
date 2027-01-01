@@ -114,7 +114,8 @@ export class Near {
     if (this.isWanted === isWanted) return;
     this.isWanted = isWanted;
     if (isWanted) {
-      this.cameFrom = (document.activeElement as HTMLElement | null) ?? undefined;
+      /* Only somebody who goes by the keyboard has a place on the page that is theirs. */
+      this.cameFrom = document.querySelector<HTMLElement>(":focus-visible") ?? undefined;
       void this.bells.bring({ ...this.sitting.setting, between: 1 });
       this.view.hidden = false;
       this.root.dataset["near"] = "";
@@ -163,7 +164,7 @@ export class Near {
     }
     if (to && this.along === to && this.root.dataset["near"] !== "here") {
       this.root.dataset["near"] = "here";
-      this.grip.focus({ preventScroll: true });
+      if (this.cameFrom) this.grip.focus({ preventScroll: true });
     }
     if (!this.along) {
       this.view.hidden = true;

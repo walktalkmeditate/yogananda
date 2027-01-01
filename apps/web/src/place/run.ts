@@ -6,7 +6,7 @@ import { DayFlower } from "../altar/gift.ts";
 import { innerLight } from "../altar/inner.ts";
 import { readyTheFlame } from "../altar/held.ts";
 import { keep, recall } from "../altar/keep.ts";
-import { letItStand } from "../altar/stand.ts";
+import { letItStand, standsByItself } from "../altar/stand.ts";
 import { Sitting } from "../altar/incense.ts";
 import { NEAR } from "../altar/near.ts";
 import { takesInHand } from "../altar/stick.ts";
@@ -869,8 +869,9 @@ const watchTheCanvas = () => {
 watchTheCanvas();
 regain({
   isGone: () => stage?.isGone ?? false,
-  /* Everything that was lit and set is kept, but not what somebody hears, holds or reads just now. */
-  mayBeginAgain: () => !voice.saying && !bells.isPlaying && chanting?.stage === undefined && !carrying.flame && !reading.isOpen && !document.querySelector("dialog[open]"),
+  /* Everything that was lit and set is kept, but not what somebody hears, holds, reads or sits through just now. */
+  mayBeginAgain: () =>
+    !voice.saying && !bells.isPlaying && chanting?.stage === undefined && !carrying.flame && !reading.isOpen && !oneMinute && !document.querySelector("dialog[open]") && (standsByItself() || !("standing" in root.dataset)),
   goOn() {
     try {
       canvas = stage!.renew();
