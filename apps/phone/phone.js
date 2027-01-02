@@ -171,6 +171,8 @@
       if (isAndroid && (await notify("checkPermissions")).display === "prompt") await notify("requestPermissions");
     },
     rise: () => ask("rise"),
+    touched: () => void ask("touched"),
+    feel: (what) => void ask("feel", { what }),
     save: async (file) => (await ask("save", await packed(file))).isDone,
     onMove(hear) {
       if (!hears.length) void begin();

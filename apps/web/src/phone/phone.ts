@@ -1,4 +1,4 @@
-import type { Coming, Ring, Turned } from "@yogananda/core";
+import type { Coming, Felt, Ring, Turned } from "@yogananda/core";
 
 /** How a phone just moved: how it was turned, for how many seconds, and how it was pushed, across and up, in meters a second and second again. */
 export interface Moved extends Turned {
@@ -37,6 +37,9 @@ export interface Phone {
   sit(sitting: KeptSitting): Promise<void>;
   /** The sitting is over before its time. */
   rise(): Promise<void>;
+  /** A thumb lies on a bead, and whatever it will feel has to come at once. */
+  touched(): void;
+  feel(what: Felt): void;
   /** Asks where to keep a file, and says whether it is kept. */
   save(file: File): Promise<boolean>;
 }

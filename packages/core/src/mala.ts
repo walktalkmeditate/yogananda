@@ -12,6 +12,15 @@ export function beadAt(pulls: number): number {
   return along <= BEADS ? along : along === BEADS + 1 ? GURU : both - along;
 }
 
+/** What a thumb can tell apart without looking. */
+export type Felt = "bead" | "last" | "guru";
+
+/** What is felt when a bead comes under the thumb. Behind the last one of a round, whichever way it is told, the guru bead touches the finger. */
+export function feltAt(pulls: number, by: 1 | -1): Felt {
+  if (beadAt(pulls) === GURU) return "guru";
+  return beadAt(pulls + by) === GURU ? "last" : "bead";
+}
+
 /** How far a bead has to come with the thumb before it is told, as a share of the way to the next. */
 const TOLD_AT = 0.28;
 /** How much further than its place a thumb that keeps going can stretch the string. */

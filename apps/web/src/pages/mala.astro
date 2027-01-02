@@ -129,6 +129,8 @@ const beads = [guru, ...signs.map(({ name, story, drawing, at, day }) => ({ name
   }
   /* The way out waits in the dark while the beads are told. */
   :global(.ways) {
+    touch-action: none;
+    -webkit-touch-callout: none;
     transition: opacity 1.4s;
   }
   :global(body:has([data-mala]:not([data-resting])) .ways:not(:hover, :focus-within)) {

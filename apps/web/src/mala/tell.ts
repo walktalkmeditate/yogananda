@@ -1,9 +1,10 @@
-import { altarDay, beadAt, GURU, Pull, QUIET } from "@yogananda/core";
+import { altarDay, beadAt, feltAt, GURU, Pull, QUIET } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { keep, recall } from "../altar/keep.ts";
 import { room } from "../scenes/room.ts";
 import { regain } from "../world/regain.ts";
 import { drawMala } from "./drawn.ts";
+import { feel, touched } from "./felt.ts";
 import { hang } from "./string.ts";
 
 /** How the string settles once the thumb lets go: how quickly, and how little it swings past. */
@@ -22,7 +23,6 @@ const [COMES_S, GOES_S] = [2.6, 3.5];
 /** A turn of a wheel is one bead, until it has been quiet this long. */
 const WHEEL_QUIET_MS = 140;
 const PRESSED_PX = 8;
-const [TICK, TURNS_AROUND]: [number, number[]] = [7, [14, 70, 14]];
 const HOW = "Draw your thumb down, a bead for each breath or prayer.";
 
 interface Bead {
@@ -45,7 +45,10 @@ const smooth = (value: number) => {
 const left = recall<{ day: string; pulls: number } | undefined>("mala", undefined);
 let pulls = left?.day === altarDay(new Date()) ? left.pulls : 0;
 let [shown, speed] = [pulls, 0];
-let held: { id: number; y: number; far: number; pull: Pull; ticked: boolean } | undefined;
+/** Whether the last touch was a pull. */
+let pulled = false;
+/** The pull that is going on, and the bead that it has let the thumb feel: one on, one back, or none yet. */
+let held: { id: number; y: number; far: number; pull: Pull; felt: -1 | 0 | 1 } | undefined;
 let movedAt = performance.now();
 let round = 0;
 let changed = true;
@@ -110,43 +113,52 @@ const tell = (by: -1 | 0 | 1) => {
   describe();
   void screen.keep();
 };
-/** Felt in the thumb, on a phone that lets a page do that. */
-const tick = (to: number) => navigator.vibrate?.(beadAt(to) === GURU ? TURNS_AROUND : TICK);
+/** Lets the thumb feel the bead that comes next, or the one before. */
+const feelNext = (by: 1 | -1) => feel(feltAt(pulls + by, by));
 
-/* The whole screen is the string, so that nobody has to look for it. */
-stage.addEventListener("pointerdown", (event) => {
-  if (held || event.button !== 0 || (event.target as Element).closest("a")) return;
+/* The whole screen is the string, and whatever lies over it, so that nobody has to look for it. A hand may rest there too, and the thumb comes after it. */
+addEventListener("pointerdown", (event) => {
+  if ((held && held.far > PRESSED_PX) || event.button !== 0) return;
+  pulled = false;
+  touched();
   const { radius } = hang(0, canvas.clientWidth, canvas.clientHeight);
-  held = { id: event.pointerId, y: event.clientY, far: 0, pull: new Pull(event.clientY, radius * 2.14), ticked: false };
+  held = { id: event.pointerId, y: event.clientY, far: 0, pull: new Pull(event.clientY, radius * 2.14), felt: 0 };
 });
 addEventListener("pointermove", (event) => {
   if (event.pointerId !== held?.id) return;
   held.far = Math.max(held.far, Math.abs(event.clientY - held.y));
   const along = held.pull.move(event.clientY);
   if (held.far > PRESSED_PX) stir();
-  if (!held.ticked && Math.abs(along) > 0.5) {
-    held.ticked = true;
-    tick(pulls + Math.sign(along));
+  if (!held.felt && Math.abs(along) > 0.5) {
+    held.felt = along > 0 ? 1 : -1;
+    feelNext(held.felt);
   }
 });
-let pressed = false;
 const letGo = (event: PointerEvent) => {
   if (event.pointerId !== held?.id) return;
-  const { pull, far, ticked } = held;
+  const { pull, far, felt } = held;
   held = undefined;
-  pressed = far <= PRESSED_PX;
-  if (pressed) return;
-  const by = event.type === "pointerup" ? pull.end() : 0;
-  if (by && !ticked) tick(pulls + by);
+  pulled = far > PRESSED_PX;
+  if (!pulled) return;
+  /* Whoever has closed their eyes counts by what they feel. So what was felt is told, wherever the thumb went after that. */
+  const by = felt || (event.type === "pointerup" ? pull.end() : 0);
+  if (by && !felt) feelNext(by);
   tell(by);
 };
 addEventListener("pointerup", letGo);
 addEventListener("pointercancel", letGo);
+/* A pull may begin on a link or on the bead itself, and doesn't press it. */
+const press = (event: MouseEvent) => {
+  if (event.detail === 0 || !pulled) return;
+  event.preventDefault();
+  event.stopPropagation();
+};
+addEventListener("click", press, { capture: true });
+addEventListener("dragstart", (event) => event.preventDefault());
 stage.addEventListener("contextmenu", (event) => (event.target as Element).closest("a") || event.preventDefault());
 
 /* Pressed and not pulled, a bead tells its story. */
-told.addEventListener("click", (event) => {
-  if (event.detail !== 0 && !pressed) return;
+told.addEventListener("click", () => {
   stage.dataset["resting"] = "";
   clearTimeout(resting);
   describe();
@@ -163,7 +175,7 @@ addEventListener("keydown", (event) => {
   const by = ({ ArrowDown: 1, ArrowRight: 1, PageDown: 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 } as const)[event.key] ?? (!onButton && (event.key === " " || event.key === "Enter") ? 1 : 0);
   if (!by || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
   event.preventDefault();
-  tick(pulls + by);
+  feelNext(by);
   tell(by);
 });
 

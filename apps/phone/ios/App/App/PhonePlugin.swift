@@ -6,7 +6,7 @@ import CoreMotion
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -16,6 +16,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     private static let strongest = 20.0
     private let motion = CMMotionManager()
     private let touch = UIImpactFeedbackGenerator(style: .soft)
+    @MainActor private lazy var beads = Beads()
     private var isMoveWanted = false
     private var saving: CAPPluginCall?
 
@@ -35,6 +36,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             UIApplication.shared.isIdleTimerDisabled = false
             Sitting.shared.tidy()
+            self.beads.rest()
             if Screen.shared.isFilled {
                 Screen.shared.isFilled = false
                 Screen.shared.turn(onItsSide: false)
@@ -103,6 +105,22 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
                 after += long
             }
             touch.prepare()
+            call.resolve()
+        }
+    }
+
+    /// A thumb lies on the beads of a mala.
+    @objc func touched(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            self.beads.wake()
+            call.resolve()
+        }
+    }
+
+    @objc func feel(_ call: CAPPluginCall) {
+        let what = call.getString("what", "")
+        DispatchQueue.main.async {
+            self.beads.feel(what)
             call.resolve()
         }
     }
