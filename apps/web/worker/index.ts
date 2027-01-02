@@ -1,9 +1,10 @@
 import { answerOffering, ringAgain } from "./offerings";
 import { pieced } from "./pieces";
 import { ranged } from "./ranged";
+import { answerTogether } from "./together";
 import type { Env } from "./types";
 
-/** Answers what no file can: a part of a recording, and what readers offer. Every page is a file, which Cloudflare sends without asking here. */
+/** Answers what no file can: a part of a recording, what readers offer, and who else sits now. Every page is a file, which Cloudflare sends without asking here. */
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
@@ -26,8 +27,8 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  const offering = await answerOffering(request, env, ctx);
-  if (offering) return offering;
+  const answered = (await answerTogether(request, env)) ?? (await answerOffering(request, env, ctx));
+  if (answered) return answered;
 
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/voice/")) return env.ASSETS.fetch(request);

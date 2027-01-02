@@ -1,10 +1,9 @@
 import { NOTE, tidy } from "@yogananda/core";
+import { bodyOf } from "../body";
 import type { Env, OfferingRow } from "../types";
 import { ring, ringAbout, showAnswer, type Told } from "./bell";
 import { placeOf, signCalled } from "./book";
 
-/** Larger than any offering could be. */
-const TOO_LARGE = 16_384;
 const LONGEST_NAME = 40;
 /** More than this is more than one person can read. The site takes no new ones until some have been answered. */
 const MOST_WAITING = 200;
@@ -28,22 +27,6 @@ async function digest(text: string): Promise<string> {
 }
 /** An offering is known by its key's digest, so only the device that made it can speak for it. */
 const idFrom = async (key: string): Promise<string> => (await digest(key)).slice(0, 24);
-
-async function bodyOf(request: Request): Promise<Record<string, unknown> | undefined> {
-  const parts: Uint8Array[] = [];
-  let size = 0;
-  for await (const part of request.body ?? []) {
-    size += part.byteLength;
-    if (size > TOO_LARGE) return undefined;
-    parts.push(part);
-  }
-  try {
-    const body: unknown = JSON.parse(await new Blob(parts).text());
-    return typeof body === "object" && body !== null && !Array.isArray(body) ? (body as Record<string, unknown>) : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** Nothing, if the check itself couldn't be reached. */
 async function isPerson(env: Env, token: string): Promise<boolean | undefined> {

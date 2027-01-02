@@ -1,5 +1,5 @@
 import { env as bound } from "cloudflare:workers";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "../../migrations/0002_offerings.sql?raw";
 import { answerOffering, ringAgain } from "../../worker/offerings";
 import type { Env } from "../../worker/types";
@@ -217,11 +217,14 @@ describe("the author's answer", () => {
     expect([answer.status, await shown()]).toEqual([403, []]);
   });
   it("is only for the words it was asked about", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
     await offer();
     const old = button("welcome");
+    vi.setSystemTime(Date.now() + 1000);
     await offer({ words: "Something the author hasn't read.", token: "human again" });
     const answer = (await (await press(old)).json()) as { text: string };
     expect([await shown(), answer.text]).toEqual([[], expect.stringMatching(/changed/)]);
+    vi.useRealTimers();
   });
   it("to something that was taken back says so", async () => {
     const answer = (await (await press("welcome:gone:0")).json()) as { text: string };

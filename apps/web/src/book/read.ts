@@ -5,9 +5,10 @@ import { rename } from "../icons/names.ts";
 import { Incense } from "./incense.ts";
 import { type Heard, ListeningRoom } from "../listen/listening-room.ts";
 import { DID_NOT_LOAD, firstSay, keepSaves, onSaves, openNote, saves, share, showNoted, showSaved, showSpeaking, toggleSave } from "../line/deeds.ts";
+import { LockScreen } from "../line/lock-screen.ts";
 import { voice } from "../line/voice.ts";
 import { BELL } from "../sound/bell.ts";
-import { canKeep, isKept, keepChapter, keptAddress, letGo } from "./keeping.ts";
+import { canKeep, isKept, isOnItsWay, keepChapter, keptAddress, letGo } from "./keeping.ts";
 import { noticeTheEnd } from "./finish.ts";
 import { behind, finish, keepBehind, keepPlace, keepSpeed, place, speed } from "./kept.ts";
 import { fetchPage, leafOf, type Leaf, pageOf as pageAt, turnTo } from "./leaf.ts";
@@ -176,12 +177,21 @@ async function speak(seconds: number): Promise<void> {
   if (!isSpeaking()) say("");
   const { address } = leaf.recording!;
   if (!(await voice.say(isHere ? keptAddress(address) : address, seconds))) return say(DID_NOT_LOAD);
-  if (!("mediaSession" in navigator)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({ title: leaf.title, artist: leaf.from });
-  navigator.mediaSession.setActionHandler("previoustrack", () => step(-1));
-  navigator.mediaSession.setActionHandler("nexttrack", () => step(1));
+  lockScreen.show(leaf, {
+    play: () => void (speaksHere(voice.lately) ? speak(voice.time) : speakFrom(now)),
+    pause: () => voice.hush(),
+    previoustrack: () => step(-1),
+    nexttrack: () => step(1),
+    seekto: ({ seekTime }) => seekTime !== undefined && void speak(seekTime),
+  });
+  tellLockScreen();
 }
 const speakFrom = (sentence: HTMLElement) => speak(leaf.starts[leaf.sentences.indexOf(sentence)]!);
+const lockScreen = new LockScreen();
+function tellLockScreen(): void {
+  const { seconds } = leaf.recording!;
+  lockScreen.now({ isHeard: isListening(), at: isListening() && !isSpeaking() ? seconds : voice.time, long: seconds, speed: voice.speed });
+}
 
 hearIt.addEventListener("click", () => {
   if (isListening()) return voice.hush();
@@ -196,6 +206,7 @@ const speedIs = new Choice(find("[data-choices=speed]"), (times) => {
 });
 function setSpeed(): void {
   voice.speed = Number(speedIs.value);
+  if (isListening()) tellLockScreen();
   const shown = find("[data-speed-shown]");
   shown.textContent = speedIs.words;
   rename(shown.closest("summary")!, `How fast: ${speedIs.words}`);
@@ -338,6 +349,7 @@ voice.onChange(() => {
   } else showDusk();
   showBehind();
   showWhole();
+  if (leaf.recording) tellLockScreen();
   listening.stayAwake(isListening());
   if (isRinging && !isListening()) {
     isRinging = false;
@@ -498,6 +510,7 @@ async function letThemKeep({ main, recording, number }: Leaf): Promise<void> {
     button.ariaDisabled = "false";
   });
   tell(await isKept(recording));
+  if (!kept && (await isOnItsWay(recording))) button.click();
 }
 
 /* ---- Coming to a sentence, and coming back ---- */

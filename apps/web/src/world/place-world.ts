@@ -1,5 +1,5 @@
 import { type BufferGeometry, InstancedMesh, type Material, type Mesh, Scene, Vector3 } from "three";
-import type { Point } from "@yogananda/core";
+import { type Aloft, hangs, type Point } from "@yogananda/core";
 import { room } from "../scenes/room.ts";
 import { air, cloudOver, setHour, smooth } from "./air.ts";
 import { type Burning, Fires } from "./fire.ts";
@@ -13,7 +13,7 @@ import { Taken } from "./taken.ts";
 import { shareShaders } from "./stuff.ts";
 import type { Story, Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
-import { type Drift, type Eye, type MoonSeen, seenAcross, seenFrom, type SheetSeen, towardMoon, withinSheets } from "./window-camera.ts";
+import { type Drift, type Eye, type MoonSeen, seenAcross, seenAt, seenFrom, type SheetSeen, towardMoon, withinSheets } from "./window-camera.ts";
 
 /** How far the eye is from the window, in window heights. A narrow window is looked through from nearer, so that more is seen. */
 const [FAR, FAR_UPRIGHT] = [1.5, 1.15];
@@ -37,6 +37,9 @@ const storysMoon = (hour: number): number => Math.max(smooth(18.2, 21.5, hour), 
 /** Behind the voice the moon stands to one side, clear of whoever comes out of the dark. */
 const ASIDE: MoonSeen = { wide: [0.17, 0.13], upright: [0.17, 0.075] };
 
+/** The lamps of others who sit now, over the altar: how far off the nearest and the farthest hang, how tall their flames are seen, in window heights, how far they sway, and how much of their light is left by day. */
+const ABOVE = { near: 2.2, far: 4.4, tall: [0.011, 0.021] as const, sways: 0.0016, byDay: 0.4 };
+
 /** What the page knows of the world outside, on every frame. */
 export interface Moment {
   hour: number;
@@ -59,6 +62,7 @@ export class PlaceWorld {
   private reach: [left: number, right: number] = [0, 0];
   private wide = 1;
   private burning: Burning[] = [];
+  private readonly hung = new Map<string, Aloft | undefined>();
   private moment: Moment = { hour: 12, month: 1, still: 0, looks: { x: 0, y: 0 } };
   private told: Now | undefined;
   private story: Story | undefined;
@@ -84,6 +88,7 @@ export class PlaceWorld {
     this.base.y = this.land.fit(this.wide, this.base.far, this.stand.bare ?? false);
     this.stand.setOut(window, this.base);
     const [left, right] = withinSheets(this.sheets(), this.wide, this.base.far);
+    this.hung.clear();
     this.reach = [Math.max(-TURNS.across, Math.min(0, left + SPARE)), Math.min(TURNS.across, Math.max(0, right - SPARE))];
   }
 
@@ -143,6 +148,21 @@ export class PlaceWorld {
     const inLand = this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [];
     this.burning = [...burning, ...(this.hidden ? inLand.map((one) => ({ ...one, lit: one.lit * (1 - this.hidden) })) : inLand)];
     if (telling.held) this.burning.push(this.held(telling.held));
+    this.burning.push(...this.above(telling, now));
+  }
+
+  /** Behind all that stands on the altar, so that none of them is ever before a picture. */
+  private above({ company = [], inward }: Telling, { time, day }: Now): Burning[] {
+    const shows = 1 - (1 - ABOVE.byDay) * day * (1 - inward);
+    return company.flatMap(({ id, lit }, i): Burning[] => {
+      if (!this.hung.has(id)) this.hung.set(id, hangs(id, this.wide, (x, y) => this.stand.isFree?.(x, y) ?? false));
+      const hung = this.hung.get(id);
+      if (!hung) return [];
+      const z = -(ABOVE.far + (ABOVE.near - ABOVE.far) * hung.near);
+      const size = ABOVE.tall[0] + (ABOVE.tall[1] - ABOVE.tall[0]) * hung.near;
+      const { x, y } = seenAt({ x: hung.x + ABOVE.sways * Math.sin(time * 0.43 + hung.x * 40), y: hung.y }, z, this.base);
+      return [{ x, y, z, size: (size * (this.base.far - z)) / this.base.far, lean: 0, height: 1, lit: lit * shows, seed: 100 + i * 3 + hung.near * 50 }];
+    });
   }
 
   /** In the evening the land takes the petals of the flower that was given to its master. */

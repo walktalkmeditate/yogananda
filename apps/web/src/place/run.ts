@@ -7,6 +7,7 @@ import { readyTheFlame } from "../altar/held.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { letItStand, standsByItself } from "../altar/stand.ts";
 import { incenseHere } from "../altar/incense.ts";
+import { newKey } from "../altar/new-key.ts";
 import { NEAR, PRAYER } from "../altar/near.ts";
 import { pressedDay, pressedFlower } from "../altar/pressed.ts";
 import { takesInHand } from "../altar/stick.ts";
@@ -14,12 +15,16 @@ import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
+import { LockScreen } from "../line/lock-screen.ts";
 import { voice } from "../line/voice.ts";
+import type { Passing } from "../passing/passing.ts";
 import { phoneHere } from "../phone/phone.ts";
 import { planAhead } from "../phone/plan-ahead.ts";
 import { room } from "../scenes/room.ts";
 import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
+import { askTogether } from "../together/ask.ts";
+import { Company } from "../together/company.ts";
 import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
 import { StandOfFive } from "../world/stand-five.ts";
@@ -248,6 +253,7 @@ const spaced = (all: HTMLElement[]): (Node | string)[] => all.flatMap((one, i) =
 function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
   const [words, stopIt] = [find(altar.section, "[data-sung]"), find<HTMLButtonElement>(document, "[data-stop-chant]")];
   const screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
+  const lockScreen = new LockScreen();
   let line: SungLine | undefined;
   const failed = (what: "chant" | "bell"): void =>
     altar.say(what === "bell" ? "The silence is over. The bell didn’t load." : "The chant didn’t load. Check your connection and try again.");
@@ -267,6 +273,7 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
       rename(thing, name);
       find(thing, "[data-tanpura-name]").textContent = name;
       void (stage ? screen.keep() : screen.letGo());
+      tellLockScreen();
       refresh();
     },
   });
@@ -274,13 +281,20 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
     chant.step();
     if (chant.stage) requestAnimationFrame(follow);
   };
+  /** The silence after a chant belongs to it, and the bell that ends that. */
+  function tellLockScreen(): void {
+    if (chant.stage) lockScreen.now({ isHeard: voice.saying !== undefined || chant.stage === "silence", at: voice.time, long: voice.long, speed: 1 });
+    else if (!chant.isRinging) lockScreen.end();
+  }
+  voice.onChange(tellLockScreen);
   const sheet = new ChantSheet((id, title, minutes) => {
     if (altar.waits) altar.lightTheLamps();
     altar.say("");
     void chant.begin(id, minutes).then((sounds) => {
       if (!sounds) return failed("chant");
       follow();
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "The altar" });
+      lockScreen.show({ title, from: "The altar" }, { play: () => chant.goOn(), pause: () => voice.hush() });
+      tellLockScreen();
     });
   });
   thing.addEventListener("click", () => (chant.stage ? chant.stop() : sheet.open()));
@@ -305,7 +319,11 @@ const light = (by?: string) => {
   bells.begin(sitting.setting, sitting.lit!);
   if (!less.matches) navigator.vibrate?.(8);
 };
-const near = five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), changed: refresh });
+/** Whoever else sits now, if somebody has lit the small lamp beside the incense. */
+const company = new Company({ recall, keep, now: Date.now, newKey, ask: askTogether });
+const keepCompany = (seconds: number): void => company.step(sitting.burns ? { at: sitting.lit!.at, left: sitting.left } : undefined, seconds);
+const near =
+  five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), isTogether: () => company.isLit, sitTogether: (on) => company.light(on), changed: refresh });
 /** For a while, a sign beside the incense or the flower leads near it. */
 const SIGN_MS = 9000;
 const signsGo = new Map<HTMLElement, number>();
@@ -433,6 +451,11 @@ if (five)
     const as = `${standing.heights.map((height) => Math.ceil(height * 60)).join()} ${burns} ${risen()}`;
     if (as !== drawnAs) refresh();
     drawnAs = as;
+    if (less.matches) {
+      const before = JSON.stringify(company.lamps);
+      keepCompany(1);
+      if (JSON.stringify(company.lamps) !== before) refresh();
+    }
   }, 1000);
 /** The incense in the page's own pixels. */
 const stickNow = (): StickNow => {
@@ -464,6 +487,8 @@ const telling = (id: string): Telling => {
     ...(!altar.holdsAll && id === sitting.place && { sitting: { left: sitting.share, glows: 1 - 0.92 * quiet.dims } }),
     ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, sky: sitting.sky }),
     bell: dailyBell?.here(id),
+    together: company.isLit,
+    company: company.lamps,
     offered: altar.offered,
     flower: altar.holdsAll ? flowerNow() : undefined,
     given: !altar.holdsAll && giftNow(gift, new Date())?.before === id ? bloom : undefined,
@@ -580,6 +605,7 @@ const back = find<HTMLAnchorElement>(document, "[data-back]");
 const here = () => altars.get(journey.here)!;
 function show(at: string): void {
   back.hidden = at === "altar" && altars.has("altar");
+  passIt.hidden = at !== "altar";
 }
 
 /* One flower a day, for whoever they like. It opens with what they do here, and in the evening it falls. */
@@ -849,6 +875,31 @@ names.addEventListener("click", () => {
   keepNamesApart();
 });
 
+/* A flame is given to a friend, or comes from one. What draws and sees it is fetched only then. */
+const passIt = find<HTMLButtonElement>(document, "[data-pass]");
+let passing: Passing | undefined;
+let making: Promise<Passing> | undefined;
+async function makePassing(altar: Altar): Promise<Passing> {
+  const { Passing } = await import("../passing/passing.ts");
+  const made = new Passing(find<HTMLDialogElement>(document, "[data-passing]"), { burns: () => !altar.waits, comes: () => (altar.waits ? altar.lightTheLamps() : altar.join()) });
+  await made.prepare();
+  return made;
+}
+passIt.addEventListener("click", async () => {
+  if (!five) return;
+  try {
+    passing = await (making ??= makePassing(five));
+    if (passing.isOpen || journey.here !== "altar") return;
+    chanting?.stop();
+    if (voice.saying) voice.hush();
+    passing.open();
+  } catch (error) {
+    console.error(error);
+    making = undefined;
+    five.say("That didn’t load. Check your connection and try again.");
+  }
+});
+
 /* The day goes on while the page is open. */
 let altarsDay = altarDay(new Date());
 const showToday = () => {
@@ -927,7 +978,7 @@ function putAwayTheLastLook(): void {
 let [drawnAt, framedAt] = [performance.now(), performance.now()];
 const frame = (now: number) => {
   requestAnimationFrame(frame);
-  if (less.matches || document.hidden) return;
+  if (less.matches || document.hidden || passing?.isOpen) return;
   /* A frame in which nothing is drawn takes its time too. */
   const seconds = Math.min(0.05, Math.max(0, now - framedAt) / 1000);
   framedAt = now;
@@ -935,6 +986,7 @@ const frame = (now: number) => {
   dimTheRoom(seconds);
   growTheFlower(seconds);
   quiet.step(seconds);
+  keepCompany(seconds);
   near?.step(seconds);
   prayer?.step(seconds);
   if (journey.here === "altar" && !reading.isOpen && !isNear()) inviting.step(still(), seconds);

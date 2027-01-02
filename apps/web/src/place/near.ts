@@ -16,6 +16,10 @@ const NAMED_MS = 3200;
 /** How long someone sees the stick catch fire before the view goes back to the altar. */
 const CATCHES_MS = 900;
 const TIP_PX = 46;
+/** How long what the small lamp means is there to read, and how far beside the incense it is touched where nothing can be drawn. */
+const TOLD_MS = 7000;
+const PLAIN_BESIDE = 96;
+const TOGETHER = { lit: "Your lamp burns with those of everyone who sits now. Nobody learns who, or where.", out: "You sit by yourself." };
 /** How tall a whole stick is where nothing can be drawn, in window heights. */
 const PLAIN_TALL = 0.44;
 const NAMES: Record<Ring, string> = { temple: "Temple bell", yoga: "Yoga chime", clear: "Clear ring", burma: "Burma bell", echo: "Echo chime" };
@@ -26,6 +30,9 @@ interface Page {
   /** Lights it, and the lamps too if they still wait. */
   light(): void;
   putOut(): void;
+  /** Whether the small lamp beside it burns, and lights it or puts it out. */
+  isTogether(): boolean;
+  sitTogether(on: boolean): void;
   /** Something about it has changed. */
   changed(): void;
 }
@@ -37,6 +44,10 @@ export class Near {
   private readonly grip: HTMLElement;
   private readonly tip: HTMLElement;
   private readonly slide: HTMLElement;
+  private readonly lamp: HTMLElement;
+  private readonly length: HTMLElement;
+  /** Until when something else is said there than how long the stick is. */
+  private saysUntil = 0;
   private readonly hung: HTMLElement[];
   /** The bells whose names are there now, each with what will take it away. */
   private readonly named = new Map<HTMLElement, number>();
@@ -51,6 +62,8 @@ export class Near {
     this.grip = find(this.view, "[data-grip]");
     this.tip = find(this.view, "[data-tip]");
     this.slide = find(this.view, "[data-slide]");
+    this.lamp = find(this.view, "[data-together]");
+    this.length = find(this.view, "[data-length]");
     this.hung = [...this.view.querySelectorAll<HTMLElement>("[data-hung]")];
     this.slide.hidden = sitting.isSet;
 
@@ -67,10 +80,11 @@ export class Near {
     for (const way of ["[data-tip]", "[data-light]"]) find(this.view, way).addEventListener("click", () => this.light());
     find(this.view, "[data-put-out]").addEventListener("click", () => {
       page.putOut();
-      this.changed();
+      this.set();
     });
     this.view.querySelector("[data-between]")?.addEventListener("click", () => this.hangMore());
     this.hung.forEach((button, i) => button.addEventListener("click", () => this.touch(button, i)));
+    this.lamp.addEventListener("click", () => this.touchLamp());
     this.way = new Approach({
       view: this.view,
       hash: NEAR,
@@ -133,6 +147,8 @@ export class Near {
     const [x, y] = tip;
     put(this.tip, x, y);
     put(this.slide, x - 42, y);
+    const { at, size } = incense.lamp();
+    put(this.lamp, ...this.way.seen(at.setY(at.y + size * 0.3))!);
     incense.bells().forEach((bell, i) => put(this.buttonOf(i), ...this.way.seen(bell)!));
   }
 
@@ -148,7 +164,19 @@ export class Near {
     const tip = foot - (heights[burning] ?? 0) * whole;
     put(this.tip, across(burning), tip);
     put(this.slide, across(burning) - 42, tip);
+    put(this.lamp, across(0) - PLAIN_BESIDE, foot);
     this.sitting.bells.forEach(({ stick, height, onCup }, i) => put(this.buttonOf(i), across(stick) + 24, onCup ? foot + 20 : foot - height * whole + 12));
+  }
+
+  private touchLamp(): void {
+    const on = !this.page.isTogether();
+    this.page.sitTogether(on);
+    navigator.vibrate?.(on ? 12 : 4);
+    this.saysUntil = performance.now() + TOLD_MS;
+    this.length.textContent = on ? TOGETHER.lit : TOGETHER.out;
+    this.length.toggleAttribute("data-told", true);
+    setTimeout(() => this.describe(), TOLD_MS);
+    this.changed();
   }
 
   /** The button of each bell that hangs there. The ones on the way have as many buttons as there can be. */
@@ -172,7 +200,7 @@ export class Near {
     }
     this.slide.hidden = true;
     navigator.vibrate?.(4);
-    this.changed();
+    this.set();
   }
 
   private light(): void {
@@ -182,7 +210,7 @@ export class Near {
     this.sitting.set({});
     this.slide.hidden = true;
     this.page.light();
-    this.changed();
+    this.set();
     setTimeout(() => this.way.goBack(), CATCHES_MS);
   }
 
@@ -222,14 +250,23 @@ export class Near {
     this.page.changed();
   }
 
+  /** Whoever sets the stick wants to see how long it is. */
+  private set(): void {
+    this.saysUntil = 0;
+    this.changed();
+  }
+
   /** Says in words what can't be seen, and how long it is. */
   describe(): void {
     const { sitting } = this;
     const { minutes, between, first, through, last } = sitting.setting;
     const words = sitting.burns ? `${inWords(sitting.left)} left` : inWords(minutes);
-    const length = find(this.view, "[data-length]");
     const said = words[0]!.toUpperCase() + words.slice(1);
-    if (length.textContent !== said) length.textContent = said;
+    if (performance.now() >= this.saysUntil && this.length.textContent !== said) {
+      this.length.textContent = said;
+      this.length.removeAttribute("data-told");
+    }
+    this.lamp.ariaPressed = String(this.page.isTogether());
     this.grip.ariaValueNow = String(Math.round(sitting.burns ? sitting.left : minutes));
     this.grip.ariaValueText = sitting.inWords;
     for (const way of ["[data-tip]", "[data-light]"]) find(this.view, way).hidden = sitting.burns;

@@ -88,7 +88,9 @@ void main() {
   f.a *= smoothstep(0.0, 0.15, lit);
   float out_ = length((vP - vec2(lean * 0.12, 0.46 * grown.y)) * vec2(1.0, 0.86));
   float edge = smoothstep(3.0, 1.0, out_);
-  vec3 glow = mix(EMBER, FIRE, 0.7) * (0.3 * exp(-out_ * 2.5) * flick + 0.05 * uCalm * exp(-sq((out_ - 1.12) / 0.085))) * edge * min(lit, 1.4) * mix(0.5, 1.0, uLamps);
+  /* Around a flame that is only a few pixels tall, the ring of still air would look like a bubble. */
+  float ringed = smoothstep(34.0, 90.0, 1.0 / max(fwidth(vP.y), 0.001));
+  vec3 glow = mix(EMBER, FIRE, 0.7) * (0.3 * exp(-out_ * 2.5) * flick + 0.05 * uCalm * ringed * exp(-sq((out_ - 1.12) / 0.085))) * edge * min(lit, 1.4) * mix(0.5, 1.0, uLamps);
   vec3 c = f.rgb * f.a + glow;
   float a = f.a;
   if (vHow.w < 0.0) {

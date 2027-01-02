@@ -1,6 +1,7 @@
 import { holding, isChanged, type Note, noteOn, type Offered, offeredAs, type Saved } from "@yogananda/core";
 import { keepSaves, REFUSED, saves } from "../line/deeds.ts";
-import { findOwn, give, newKey, type State, withdraw } from "./post.ts";
+import { newKey } from "../altar/new-key.ts";
+import { findOwn, give, type State, withdraw } from "./post.ts";
 
 /** As many as the site answers for in one go. */
 const ASKED_AT_ONCE = 100;

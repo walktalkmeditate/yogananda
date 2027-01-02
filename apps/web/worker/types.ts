@@ -3,6 +3,10 @@ export interface Env {
   ASSETS: Fetcher;
   /** How often one place may offer something. */
   OFFERINGS?: Pick<RateLimit, "limit">;
+  /** How often one place may say that somebody sits. */
+  TOGETHER?: Pick<RateLimit, "limit"> | undefined;
+  /** How many new lamps one place may light for others to see. */
+  NEW_LAMPS?: Pick<RateLimit, "limit"> | undefined;
   /* Set only in Cloudflare. Without them the site takes no offerings. */
   TURNSTILE_SITEKEY?: string;
   TURNSTILE_SECRET?: string;

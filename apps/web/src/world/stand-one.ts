@@ -101,6 +101,7 @@ export class StandOfOne implements Stand {
   private wide = 1;
   private floor = 0;
   private window: Window = { wide: 1, high: 1 };
+  private picture: Pane | undefined;
   private eye: Eye = { x: 0, y: 0, far: 1.5 };
 
   constructor(
@@ -140,6 +141,11 @@ export class StandOfOne implements Stand {
     }
   }
 
+  isFree(x: number, y: number): boolean {
+    const { picture } = this;
+    return picture !== undefined && !(Math.abs(x - middle(picture)) < across(picture) * 0.66 && y < picture.top + across(picture) * 0.34);
+  }
+
   async ready(): Promise<void> {
     await Promise.all([marbleReady(), this.cloth.ready(), this.portrait?.ready(), this.keepsake?.ready?.()]);
   }
@@ -155,6 +161,7 @@ export class StandOfOne implements Stand {
     this.wide = window.wide / window.high;
     const [picture, front, lamp] = [this.pane(".picture"), this.pane(".front"), this.pane(".lamp")];
     if (!picture || !front || !lamp) return;
+    this.picture = picture;
     const top = seenAt({ x: 0, y: front.top }, LEDGE, eye).y;
     this.shrine.stand(picture);
     this.portrait?.stand(picture);

@@ -1,0 +1,16 @@
+---
+/* A flame that goes from one altar to another. It is held out to a friend's camera, or looked for with one's own. */
+import Icon from "../icons/Icon.astro";
+import "./passing.css";
+---
+
+<dialog class="passing" aria-label="Pass the flame on" data-passing>
+  <video muted playsinline aria-hidden="true" data-passing-eye></video>
+  <canvas aria-hidden="true" data-passing-ring></canvas>
+  <p role="status" data-passing-said></p>
+  <div class="ways">
+    <button type="button" class="glyph" aria-label="Show your flame" data-passing-give><Icon name="pass" /></button>
+    <button type="button" class="glyph" aria-label="Look for a friend’s flame" data-passing-take><Icon name="see" /></button>
+    <button type="button" class="glyph" aria-label="Back to the altar" data-passing-leave><Icon name="altar" /></button>
+  </div>
+</dialog>

@@ -12,6 +12,10 @@ export function recall<T>(key: string, otherwise: T): T {
   }
 }
 
+/** Whoever wants to know that something was kept, and under which name. */
+const hearing = new Set<(key: string) => void>();
+export const onKeep = (hear: (key: string) => void): void => void hearing.add(hear);
+
 export const dropLook = (key: string): void => localStorage.removeItem(LOOK + key);
 
 function dropAllLooks(): void {
@@ -33,4 +37,5 @@ export function keep(key: string, value: unknown): void {
       return;
     }
   }
+  for (const hear of hearing) hear(key);
 }

@@ -86,6 +86,11 @@ export class Chanting {
     return this.bellComes || time >= silence ? "silence" : time >= within ? "within" : time >= softer ? "softer" : "together";
   }
 
+  /** Whether the bell rings that ends the silence. */
+  get isRinging(): boolean {
+    return this.voice.saying === this.bell;
+  }
+
   /** How far inward it has gone, 0 to 1. */
   get inward(): number {
     if (this.bellComes) return 1;
@@ -110,6 +115,11 @@ export class Chanting {
     this.lastStage = stage;
   }
 
+  /** Goes on where somebody let it rest, from the lock screen of their phone. */
+  goOn(): void {
+    if (this.chant && !this.bellComes) void this.voice.say(this.address, this.voice.time);
+  }
+
   stop(): void {
     if (!this.chant) return;
     this.end();
@@ -119,8 +129,9 @@ export class Chanting {
   private goSilent(): void {
     if (!this.minutes) return this.end();
     this.bellComes = setTimeout(() => {
-      this.end();
+      /* The bell is there before the chant is over, so that a phone never thinks that nothing more is heard. */
       void this.voice.say(this.bell).then((rings) => rings || this.shown.failed("bell"));
+      if (this.chant) this.end();
     }, this.minutes * 60_000);
     this.step();
   }

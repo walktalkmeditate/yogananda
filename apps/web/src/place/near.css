@@ -86,6 +86,18 @@
 .hung[data-heard] .name {
   opacity: 1;
 }
+/* It stands at the left, where its name has room only above it. */
+.near .beside-it {
+  width: 4rem;
+  height: 4rem;
+  margin: -2rem 0 0 -2rem;
+}
+.near .beside-it .name {
+  top: auto;
+  bottom: calc(100% - 0.2rem);
+  left: 0;
+  translate: 0 0;
+}
 /* A finger that hasn't found out yet is shown which way the stick goes. */
 .slide {
   display: grid;
@@ -150,6 +162,13 @@
   line-height: 1.15;
   text-align: center;
   text-shadow: var(--over-scene);
+}
+/* A sentence, and not a length. */
+.near .length[data-told] {
+  max-width: 24rem;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  text-wrap: balance;
 }
 .near .row {
   display: flex;

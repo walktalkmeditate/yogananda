@@ -31,3 +31,7 @@ it("lets the apps hear a recording, and read nothing else", async () => {
   expect((await ask("/voice/01-01.json", shelf)).headers.get("Access-Control-Allow-Origin")).toBe("*");
   expect((await ask("/saved/", shelf)).headers.get("Access-Control-Allow-Origin")).toBeNull();
 });
+
+it("knows where to ask who else sits", async () => {
+  expect((await ask("/api/together")).status).toBe(405);
+});
