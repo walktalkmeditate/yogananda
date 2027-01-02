@@ -179,11 +179,12 @@ export class Shape {
   }
 }
 
-/** What the petals of an opening flower are told: how far it is open, and how much light is in its heart. */
+/** What the petals of an opening flower are told: how far it is open, how much light is in its heart, and how much of its own it has. */
 export interface Opening {
   [name: string]: IUniform<number>;
   uOpen: IUniform<number>;
   uHeart: IUniform<number>;
+  uPale: IUniform<number>;
 }
 
 /** Where the heart of a flower is, in flower heads from its foot: in the middle of a bud, and deep in an open one. */
@@ -194,10 +195,10 @@ export const heartAt = (open: number): number => HEART.bud + (HEART.open - HEART
 export const openingPetals = (opening: Opening): ShaderMaterial =>
   petals({
     uniforms: opening,
-    also: ["uniform float uOpen;\nuniform float uHeart;"],
+    also: ["uniform float uOpen;\nuniform float uHeart;\nuniform float uPale;"],
     surface: `
     vec3 away = vOwn - vec3(0.0, 0.0, mix(${HEART.bud}, ${HEART.open}, uOpen));
-    glows += (albedo * 1.3 + 0.03) * mix(FIRE, CORE, 0.4) * uHeart * exp(-2.0 * dot(away, away)) * (0.7 + 0.6 * noise3(vOwn * 7.0));`,
+    glows += (albedo * 1.3 + 0.03) * mix(FIRE, CORE, 0.4) * uHeart * exp(-2.0 * dot(away, away)) * (0.7 + 0.6 * noise3(vOwn * 7.0)) + albedo * uPale;`,
     alsoMoves: "uniform float uOpen;\nattribute vec3 aBud;\nattribute vec3 aBudLooks;\nattribute vec4 aFrom;",
     moves: `float turned = smoothstep(aFrom.w, aFrom.w + ${TAKES}, uOpen);
   vec3 was = aBud - aFrom.xyz;
@@ -206,6 +207,16 @@ export const openingPetals = (opening: Opening): ShaderMaterial =>
   n = normalize(mix(aBudLooks, normal, turned) + vec3(0.0, 0.0, 1e-4));
   vOwn = p;`,
   });
+
+export const petalsOf = (name: DayFlowerName): number => RINGS[name].reduce((all, { many }) => all + many, 0);
+
+/** One petal by itself, lying on its back around the middle. One unit is about its length. */
+export function petalOf(name: DayFlowerName): BufferGeometry {
+  const shape = new Shape();
+  const ring = RINGS[name][0]!;
+  shape.petal({ ...ring, from: -ring.long / 2, rises: 0.2, bends: -0.1, high: 0, turns: 0, cups: 0.3 }, new Matrix4(), 1);
+  return shape.done();
+}
 
 /** How a color dries: half of it goes brown, and all of it darker. */
 const dried = ({ r, g, b }: Color): Color => {

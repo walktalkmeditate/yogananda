@@ -9,6 +9,7 @@ import { acrossWindow, besidePicture, grounded, Placed, Sheet, together } from "
 import { remembered } from "./remembered.ts";
 import { sailboat } from "./sailboat.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
+import { onWater } from "../taken.ts";
 
 const WATER = -0.69;
 const HORIZON = 404;
@@ -82,6 +83,7 @@ export async function makeEncinitas(): Promise<Land> {
   let told = false;
   let words: string | undefined;
 
+  const onTheSea = onWater({ high: () => WATER, near: 1.4, far: 6, pace: 0.0011, size: 0.12 });
   const land: Land = {
     group,
     facing: { rises: 0.46, sets: 0.045 },
@@ -130,6 +132,12 @@ export async function makeEncinitas(): Promise<Land> {
     landing(at): Point | undefined {
       const on = onLevel(at, WATER);
       return on && on.z < -0.7 ? [on.x, Math.max(-12, on.z)] : undefined;
+    },
+    /* The surf carries them in and draws them out again. */
+    takes(nth, now) {
+      const at = onTheSea(nth, now);
+      const surf = Math.sin(now.time * 0.42 + at.z * 0.9);
+      return { ...at, y: at.y + 0.02 * surf, z: at.z + 0.34 * surf };
     },
     secret() {
       askedAt = time_;

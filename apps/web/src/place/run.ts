@@ -1,4 +1,4 @@
-import { altarDay, BEGINS_AT_HOUR, breakAt, clausesOf, type Copied, dayName, fallen, flowerOf, type FlowerDay, FOUND, type Gift, giftNow, hourOfDay, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, ONE_ALTAR, opened, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, BEGINS_AT_HOUR, breakAt, clausesOf, type Copied, dayName, fallen, type FlowerDay, flowerOf, FOUND, type Gift, giftNow, hourOfDay, Inviting, inWords, isCopyDue, KEEPSAKES, lightAfter, ONE_ALTAR, opened, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, whiteFlower, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { Carrying } from "../altar/carry.ts";
 import { DayFlower } from "../altar/gift.ts";
@@ -23,7 +23,7 @@ import { makePlace } from "../world/places.ts";
 import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
 import { StandOfFive } from "../world/stand-five.ts";
-import type { FlowerNow, StickNow, Telling } from "../world/telling.ts";
+import type { Bloom, FlowerNow, StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { DailyBell } from "./daily-bell.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheDay, less, smooth, today } from "./clock.ts";
@@ -466,6 +466,8 @@ const telling = (id: string): Telling => {
     bell: dailyBell?.here(id),
     offered: altar.offered,
     flower: altar.holdsAll ? flowerNow() : undefined,
+    given: !altar.holdsAll && giftNow(gift, new Date())?.before === id ? bloom : undefined,
+    white: id === "babaji" ? whiteFlower(new Date()) : undefined,
     held: carrying.altar === id ? carrying.flame : undefined,
     feast: altar.feast,
   };
@@ -590,18 +592,20 @@ const flowersDay = (altar: Altar): FlowerDay => {
 };
 let gift = recall<Gift | undefined>("gift", undefined);
 const flower = five && bringAFlower(five, find<HTMLButtonElement>(five.section, "[data-gift]"));
+/** Which day's flower was given a few words. Only that is kept, and never the words. */
+let prayed = recall("prayed", "");
 /** How the flower looks by now. It never springs open, whatever has just happened. */
-let bloom: Pick<FlowerNow, "name" | "seed" | "open" | "gone"> | undefined;
+let bloom: Bloom | undefined;
 const growTheFlower = (seconds: number): void => {
   if (!five) return;
   const [kind, day, hour, by] = [flowerToday(), flowersDay(five), hourOfTheDay(), seconds / OPENS_S];
   const to = opened(day, hour);
   const before = bloom?.seed === kind.seed && !less.matches ? bloom.open : to;
-  bloom = { ...kind, open: Math.max(before - by, Math.min(before + by, to)), gone: fallen(day, hour) };
+  const gone = fallen(day, hour);
+  const holds = prayed === altarDay(new Date());
+  bloom = { ...kind, open: Math.max(before - by, Math.min(before + by, to)), gone, holds, light: holds ? HEART.holds * (1 - gone) : 0 };
 };
 growTheFlower(0);
-/** Which day's flower was given a few words. Only that is kept, and never the words. */
-let prayed = recall("prayed", "");
 const toHeart = five && find<HTMLElement>(five.section, "[data-to-heart]");
 const prayer =
   five &&
@@ -618,12 +622,11 @@ toHeart?.addEventListener("click", () => prayer?.come());
 const flowerNow = (): FlowerNow | undefined => {
   const carried = flower?.now();
   if (!carried || !bloom || !prayer) return undefined;
-  const holds = prayed === altarDay(new Date());
   const { near, light } = prayer.now;
   const { now, lies, isLaid, lifted } = carried;
   /* From near, one that lies before a picture is held beside the lamp, whose flame would hide it. */
   const beside = isLaid ? smooth(near) * lies.wide : 0;
-  return { ...bloom, ...carried, now: { ...now, x: now.x - beside * BESIDE.left, y: now.y - beside * BESIDE.up }, lifted: Math.max(lifted, isLaid ? near * BESIDE.lifted : 0), holds, light: (holds ? HEART.holds * (1 - bloom.gone) : 0) + HEART.near * Math.max(near, carried.rests) + light };
+  return { ...bloom, ...carried, now: { ...now, x: now.x - beside * BESIDE.left, y: now.y - beside * BESIDE.up }, lifted: Math.max(lifted, isLaid ? near * BESIDE.lifted : 0), light: bloom.light + HEART.near * Math.max(near, carried.rests) + light };
 };
 function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   const nameOf = (id: string) => find(altar.section, `[data-icon="${id}"] .name`).textContent;

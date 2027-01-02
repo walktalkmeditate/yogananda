@@ -56,8 +56,8 @@ export interface FlowerAt {
   wide: number;
 }
 
-/** The flower of the day: which one it is, how far it has opened, how much of it has fallen, where it lies, and where it is just now. */
-export interface FlowerNow {
+/** The flower of the day, as it has grown by now: which one it is, how far it has opened, and how much of it has fallen. */
+export interface Bloom {
   name: DayFlowerName;
   /** Settles how its petals lie. */
   seed: number;
@@ -66,6 +66,10 @@ export interface FlowerNow {
   /** How much light is in its heart, and whether any of it stays there, to leave with the petals. */
   light: number;
   holds: boolean;
+}
+
+/** The same on the altar of five, where it lies, and where it is just now. */
+export interface FlowerNow extends Bloom {
   /** Whether it was laid before somebody, on the step where the lamps stand. */
   isLaid: boolean;
   lies: FlowerAt;
@@ -103,6 +107,10 @@ export interface Telling {
   bell?: BellHere | undefined;
   offered: Afloat[];
   flower?: FlowerNow | undefined;
+  /** The same flower at the own altar of the master it was brought to. */
+  given?: Bloom | undefined;
+  /** How far the white flower has opened, which is in one place, in one night. */
+  white?: number | undefined;
   /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
   voice?: number;
   hidden?: number;

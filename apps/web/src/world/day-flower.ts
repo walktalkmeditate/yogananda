@@ -31,7 +31,7 @@ const SINKS = 0.11;
 export class DayFlower implements Thing {
   readonly group = new Group();
   private readonly bends = new Group();
-  private readonly opening = { uOpen: { value: 1 }, uHeart: { value: 0 } };
+  private readonly opening = { uOpen: { value: 1 }, uHeart: { value: 0 }, uPale: { value: 0 } };
   private readonly head = new Mesh(new BufferGeometry(), openingPetals(this.opening));
   /** What somebody has given it shines there. */
   readonly light = heartLight();
@@ -42,7 +42,8 @@ export class DayFlower implements Thing {
   private made = "";
   private down = 0;
 
-  constructor() {
+  /** `keeps` says whether what falls from it stays beside it. */
+  constructor(private readonly keeps = true) {
     const way = new CatmullRomCurve3([STEM.from, STEM.by, new Vector3(HEAD.x - 0.06, HEAD.y - 0.13, 0.03), new Vector3(HEAD.x, HEAD.y, -0.02)]);
     const green = new Shape();
     const leaf = { from: 0, rises: 0.5, bends: -0.62, widest: 0.45, pointed: 0.95, cups: 0.3, inner: LEAF, outer: LEAF.clone().multiplyScalar(1.5) };
@@ -66,6 +67,11 @@ export class DayFlower implements Thing {
   /** How far it has opened, 0 for a bud to 1. */
   set open(open: number) {
     this.opening.uOpen.value = open;
+  }
+
+  /** How many of its petals have come loose. */
+  get loose(): number {
+    return this.down;
   }
 
   /** How much light is in its heart. */
@@ -112,7 +118,7 @@ export class DayFlower implements Thing {
     this.fallen.geometry.dispose();
     this.head.geometry = on.done();
     this.fallen.geometry = off.done();
-    this.fallen.visible = down > 0;
+    this.fallen.visible = this.keeps && down > 0;
     if (!this.made.startsWith(`${name} `)) this.fillHeart(name);
     this.bends.rotation.z = -SINKS * gone;
     [this.made, this.down] = [as, down];

@@ -9,6 +9,7 @@ import { type Land, type Now, onLevel, type Spot3 } from "./land.ts";
 import { NightLights } from "./night-lights.ts";
 import { acrossWindow, along, besidePicture, Placed, Sheet, together } from "./photograph.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
+import { onWater } from "../taken.ts";
 
 const WATER = -0.56;
 const HORIZON = 798;
@@ -118,6 +119,7 @@ export async function makeBenares(): Promise<Land> {
       const on = onLevel(at, WATER);
       return on && on.z < -1 ? [on.x, Math.max(-8, on.z)] : undefined;
     },
+    takes: onWater({ high: () => WATER, near: 1.5, far: 6, pace: 0.0036, size: 0.12 }),
     touch(at) {
       const on = onLevel(at, WATER);
       if (on && on.z > -30) water.touch(on.x, on.z, at.kind === "move" ? 0.05 : 0.2);

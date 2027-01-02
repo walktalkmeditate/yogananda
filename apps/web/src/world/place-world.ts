@@ -9,6 +9,7 @@ import { Loose } from "./loose.ts";
 import type { Seen } from "./picture.ts";
 import { makeSky } from "./sky.ts";
 import type { Stand } from "./stand.ts";
+import { Taken } from "./taken.ts";
 import { shareShaders } from "./stuff.ts";
 import type { Story, Telling } from "./telling.ts";
 import type { Spot3, Touch } from "./land/land.ts";
@@ -51,6 +52,7 @@ export class PlaceWorld {
   readonly scene = new Scene();
   private readonly fires = new Fires();
   private readonly loose: Loose;
+  private readonly taken = new Taken();
   private readonly base: Eye = { x: 0, y: 0, far: FAR };
   private readonly lean = { x: 0, y: 0 };
   /** How far the eye can go to each side as a phone is turned, until the land ends. */
@@ -133,6 +135,7 @@ export class PlaceWorld {
     this.offered = telling.offered;
     this.land.step?.(now);
     const { burning, tip, floor } = this.stand.step(telling, passed);
+    this.takePetals(now);
     const blaze = this.land.blaze?.();
     const fire = blaze && this.fromCorner(seenFrom(blaze, this.base));
     this.loose.step({ tip, blaze: fire && { at: fire, z: blaze.z }, floor, glimmers: this.land.glimmers?.(now) ?? [] }, this.wide, this.base, passed);
@@ -140,6 +143,15 @@ export class PlaceWorld {
     const inLand = this.land.burning?.(now, this.stand.hosts ? [] : telling.offered) ?? [];
     this.burning = [...burning, ...(this.hidden ? inLand.map((one) => ({ ...one, lit: one.lit * (1 - this.hidden) })) : inLand)];
     if (telling.held) this.burning.push(this.held(telling.held));
+  }
+
+  /** In the evening the land takes the petals of the flower that was given to its master. */
+  private takePetals(now: Now): void {
+    const { land, taken } = this;
+    const { loosened } = this.stand;
+    if (!loosened || !land.takes) return taken.rest();
+    if (taken.become(loosened.name)) this.scene.add(taken.mesh!);
+    taken.step(loosened, (nth) => land.takes!(nth, now), now);
   }
 
   /** The flame in a hand is drawn over the page, but its light falls on the altar. */

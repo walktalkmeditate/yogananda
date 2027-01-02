@@ -3,6 +3,7 @@ import type { Group, Object3D } from "three";
 import type { Burning } from "./fire.ts";
 import type { Incense } from "./incense.ts";
 import type { Window } from "./layout.ts";
+import type { Loosened } from "./taken.ts";
 import type { Telling } from "./telling.ts";
 import type { Eye } from "./window-camera.ts";
 
@@ -33,6 +34,8 @@ export interface Stand {
   readonly incense?: Incense;
   /** The heart of the day's flower, and how wide the flower is, where there is one. */
   readonly heart?: { x: number; y: number; z: number; wide: number } | undefined;
+  /** What has come loose from the flower that was given here, for the land to take. */
+  readonly loosened?: Loosened | undefined;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;
