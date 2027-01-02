@@ -27,7 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import kotlin.math.roundToInt
 
-/** Keeps a sitting to its end, however dark the screen is: it rings the bells, and burns the incense on the lock screen. If the phone stops it, an alarm begins it again before the next bell. */
+/** Keeps a sitting to its end, however dark the screen is: it rings the bells, and burns the incense on the lock screen. If the phone stops it, an alarm begins it again. */
 class SittingService : Service() {
     /** Each bell rings so many milliseconds after the incense was lit. */
     private class Sitting(val lit: Long, val long: Long, val moments: LongArray, val rings: Array<String>) {
@@ -86,7 +86,7 @@ class SittingService : Service() {
         awake?.release()
     }
 
-    /** Between the bells silence plays, and so the phone lets this app live, as on an iPhone. A OnePlus had stopped it in the moment the screen went dark, after it was swiped away, while it only said that it plays. */
+    /** Between the bells silence plays, as on an iPhone, because a phone may stop a service that only says that it plays. */
     private fun playSilence(): AudioTrack {
         /* One second of it, over and over. It isn't quite nothing, but far too high and too faint for any ear. */
         val second = ShortArray(RATE) { if (it % 2 == 0) 1 else -1 }
@@ -106,11 +106,13 @@ class SittingService : Service() {
     /** Android 17 silences whatever wasn't begun by hand, except for alarms. */
     private val sound get() = AudioAttributes.Builder().setUsage(if (isByHand) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
-    /** Some phones stop even this after a while, and begin it again only hours later. An alarm outlives that. While the sitting goes on by itself, it changes nothing. */
+    /** Some phones stop even this: a OnePlus does in the moment somebody swipes the app away, and would begin it again only many minutes later. An alarm outlives that. So one is always set, for shortly before the next bell, or for sooner if that is long. While the sitting goes on by itself, it changes nothing but the next alarm. */
     private fun wakeFor(sitting: Sitting, intent: Intent) {
         val alarms = getSystemService(AlarmManager::class.java)
         val wakes = PendingIntent.getForegroundService(this, 0, Intent(intent).putExtra(WOKEN, true), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val next = sitting.moments.map { sitting.lit + it - WAKES_BEFORE_MS }.filter { it > System.currentTimeMillis() }.minOrNull() ?: return alarms.cancel(wakes)
+        val now = System.currentTimeMillis()
+        val bell = sitting.moments.map { sitting.lit + it - WAKES_BEFORE_MS }.filter { it > now }.minOrNull() ?: return alarms.cancel(wakes)
+        val next = minOf(bell, now + LOOKS_EVERY_MS)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wakes)
         else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wakes)
     }
@@ -220,6 +222,8 @@ class SittingService : Service() {
         private const val SHORTEST_MS = 5_000L
         private const val FADES_MS = 15_000L
         private const val WAKES_BEFORE_MS = 2_000L
+        /** Android lets an app have 72 such alarms in an hour while the phone sleeps. */
+        private const val LOOKS_EVERY_MS = 90_000L
         private const val RATE = 48_000
         private const val ASHES_LIE_MS = 30 * 60_000L
 
