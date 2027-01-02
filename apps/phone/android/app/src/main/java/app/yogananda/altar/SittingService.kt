@@ -10,7 +10,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
@@ -41,6 +43,7 @@ class SittingService : Service() {
 
     private val clock = Handler(Looper.getMainLooper())
     private val playing = mutableSetOf<MediaPlayer>()
+    private var silence: AudioTrack? = null
     private var awake: PowerManager.WakeLock? = null
     private var kept: Sitting? = null
     /** Whether somebody had the app before them when it began. Only then does Android 17 let it be heard as music is. */
@@ -69,6 +72,8 @@ class SittingService : Service() {
                 wakeFor(sitting, intent)
             }, sitting.lit + at - now)
         }
+        silence?.release()
+        silence = playSilence()
         burnDown(sitting)
         clock.postDelayed({ isOut() }, sitting.out - now)
         return START_REDELIVER_INTENT
@@ -77,8 +82,29 @@ class SittingService : Service() {
     override fun onDestroy() {
         clock.removeCallbacksAndMessages(null)
         playing.forEach { it.release() }
+        silence?.release()
         awake?.release()
     }
+
+    /** Between the bells silence plays, and so the phone lets this app live, as on an iPhone. A OnePlus had stopped it in the moment the screen went dark, after it was swiped away, while it only said that it plays. */
+    private fun playSilence(): AudioTrack {
+        /* One second of it, over and over. It isn't quite nothing, but far too high and too faint for any ear. */
+        val second = ShortArray(RATE) { if (it % 2 == 0) 1 else -1 }
+        return AudioTrack.Builder()
+            .setAudioAttributes(sound)
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(second.size * Short.SIZE_BYTES)
+            .build()
+            .apply {
+                write(second, 0, second.size)
+                setLoopPoints(0, second.size, -1)
+                play()
+            }
+    }
+
+    /** Android 17 silences whatever wasn't begun by hand, except for alarms. */
+    private val sound get() = AudioAttributes.Builder().setUsage(if (isByHand) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
 
     /** Some phones stop even this after a while, and begin it again only hours later. An alarm outlives that. While the sitting goes on by itself, it changes nothing. */
     private fun wakeFor(sitting: Sitting, intent: Intent) {
@@ -89,11 +115,11 @@ class SittingService : Service() {
         else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wakes)
     }
 
-    /** Android 17 silences whatever wasn't begun by hand, except for alarms. Such a bell is no louder than the others would have been. */
+    /** One that rings as an alarm is no louder than the others would have been. */
     private fun ring(name: String) {
         val bell = MediaPlayer()
         playing.add(bell)
-        bell.setAudioAttributes(AudioAttributes.Builder().setUsage(if (isByHand) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        bell.setAudioAttributes(sound)
         if (!isByHand) (loudness(AudioManager.STREAM_MUSIC) / loudness(AudioManager.STREAM_ALARM).coerceAtLeast(0.01f)).coerceAtMost(1f).let { bell.setVolume(it, it) }
         bell.setOnCompletionListener {
             playing.remove(it)
@@ -194,6 +220,7 @@ class SittingService : Service() {
         private const val SHORTEST_MS = 5_000L
         private const val FADES_MS = 15_000L
         private const val WAKES_BEFORE_MS = 2_000L
+        private const val RATE = 48_000
         private const val ASHES_LIE_MS = 30 * 60_000L
 
         fun begin(context: Context, lit: Long, long: Long, bells: List<Pair<Long, String>>) {
