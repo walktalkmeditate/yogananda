@@ -2,6 +2,7 @@ import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE
 import { Group, type Mesh, Vector3 } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, EYE, LAMPS_AT } from "./altar-stone.ts";
+import { DayFlower } from "./day-flower.ts";
 import { garlandOn, wornOn, wreathOn } from "./dress.ts";
 import { Festive } from "./festive.ts";
 import type { Burning } from "./fire.ts";
@@ -22,7 +23,7 @@ import type { Stand, Stepped } from "./stand.ts";
 import { marbleReady } from "./stone.ts";
 import { type Lying, Strewn } from "./strewn.ts";
 import { Tanpura } from "./tanpura.ts";
-import type { Telling } from "./telling.ts";
+import type { FlowerAt, FlowerNow, Telling } from "./telling.ts";
 import { onTop, put } from "./thing-places.ts";
 import { Book, Bowl, Chest, Conch, Letter, Mala, Mirror, OfferingLamp, type Thing } from "./things.ts";
 import { untilOver } from "./ties.ts";
@@ -42,6 +43,8 @@ const LAID: [x: number, z: number][] = [[-0.33, 0.1], [-0.24, 0.128], [-0.42, 0.
 const ROW = { before: 0.058, size: 0.4, many: 1.7 };
 /** The toran hangs this far before the great arch, and this far to each side of the carved eye, in widths of the middle picture. */
 const [TORAN_AT, EYE_FREE] = [0.035, 0.27];
+/** How far before the pictures the flower lies once it was laid before one, and how far a hand holds it. */
+const [LAID_AT, IN_HAND] = [LAMPS_AT + 0.05, 0.42];
 /** How much light is gone from a picture while the light is offered, and from one whose lamp isn't lit. */
 const [IN_ARATI, UNLIT] = [0.86, 0.4];
 /** At the innermost of a chant, how much light is gone from a picture, and how much of what the lamps throw on the stone. */
@@ -67,7 +70,8 @@ export class StandOfFive implements Stand {
   private readonly wreathed: number[];
   private readonly things: Record<string, Thing>;
   private readonly letter = new Letter();
-  readonly todays = this.letter.group;
+  private readonly flower = new DayFlower();
+  readonly todays = new Group().add(this.letter.group, this.flower.group);
   private readonly offering = new OfferingLamp();
   readonly incense = new Incense();
   private readonly bell = new LineBell();
@@ -110,7 +114,7 @@ export class StandOfFive implements Stand {
     const book = new Book();
     book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(prasad.beads), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
-    this.group.add(this.stone.group, this.letter.group, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    this.group.add(this.stone.group, this.todays, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     this.blessed = new Blessed(prasad, this.incense.group);
     this.lotus = carvedLotus(prasad.petals);
     this.group.add(this.blessed.group, this.lotus);
@@ -219,6 +223,18 @@ export class StandOfFive implements Stand {
     this.blessed.setOut(pictures, lamps, LAMPS_AT, eye);
   }
 
+  /** Lays the flower where it lies, or holds it before everything else while a hand carries it. */
+  private lay({ name, seed, gone, isLaid, lies, now, lifted }: FlowerNow): void {
+    const { eye, window } = this;
+    const pane = ({ x, y, wide }: FlowerAt): Pane => paneOf({ left: x - wide / 2, right: x + wide / 2, top: y - wide / 2, bottom: y }, window);
+    const [there, here] = [pane(lies), pane(now)];
+    const rests = isLaid ? LAID_AT : onTop(there, this.stone.ledgeTop, eye).z;
+    const z = rests + (IN_HAND - rests) * lifted;
+    const { x, y } = seenAt({ x: middle(here), y: here.bottom }, z, eye);
+    put(this.flower, { x, y, z, scale: (across(here) * (eye.far - z)) / eye.far }, eye);
+    if (this.flower.become(name, seed, gone)) this.shed?.([(now.x + now.wide * 0.2) / window.high, (now.y - now.wide * 0.4) / window.high], [0, 0.03]);
+  }
+
   /** Where what has come back from sitting lies, in the page's pixels. */
   prasad(): Map<PrasadName, { x: number; y: number }> {
     return new Map(this.blessed.seen(this.eye).map(([name, at]) => [name, pixelOf(at, this.window)]));
@@ -305,6 +321,11 @@ export class StandOfFive implements Stand {
     for (const [name, thing] of Object.entries(this.things)) thing.be(telling.mood(name), living(name, thing));
     this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.offering.be(telling.mood("offering"));
+    this.flower.group.visible = telling.flower !== undefined;
+    if (telling.flower) {
+      this.lay(telling.flower);
+      this.flower.be({ ...telling.mood("flower"), near: telling.flower.lifted }, living("flower", this.flower));
+    }
     this.incense.be(telling.mood("incense"));
     if (telling.bell) {
       const { x, y } = seenFrom(this.bell.middle, eye);

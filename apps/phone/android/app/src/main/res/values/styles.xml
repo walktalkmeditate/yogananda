@@ -9,6 +9,8 @@
     <color name="dark_brass">#8A5E24</color>
     <color name="cord">#A01E18</color>
     <color name="ash">#8C8A86</color>
+    <color name="words_lit">#FFF2D6</color>
+    <color name="words_dark">#E0DED6</color>
 
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/dark</item>

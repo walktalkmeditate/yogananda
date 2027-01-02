@@ -1,4 +1,4 @@
-import type { Afloat, Ring, SkyYear } from "@yogananda/core";
+import type { Afloat, DayFlowerName, Ring, SkyYear } from "@yogananda/core";
 import type { Mood } from "./things.ts";
 
 /** A bell on a stick of incense. */
@@ -49,6 +49,27 @@ export interface BellHere {
   rung: number;
 }
 
+/** A flower in the page's pixels: the middle of its foot, and how wide it is. */
+export interface FlowerAt {
+  x: number;
+  y: number;
+  wide: number;
+}
+
+/** The flower of the day: which one it is, how much of it has fallen, where it lies, and where it is just now. */
+export interface FlowerNow {
+  name: DayFlowerName;
+  /** Settles how its petals lie. */
+  seed: number;
+  gone: number;
+  /** Whether it was laid before somebody, on the step where the lamps stand. */
+  isLaid: boolean;
+  lies: FlowerAt;
+  now: FlowerAt;
+  /** How far it has been lifted, 0 to 1. */
+  lifted: number;
+}
+
 /** What the page tells the altar it stands on, on every frame. */
 export interface Telling {
   /** How far each lamp has been lit, 0 to 1, in the order of its pictures, and then the lamp the light is offered with. */
@@ -77,6 +98,7 @@ export interface Telling {
   /** Only an app has one. */
   bell?: BellHere | undefined;
   offered: Afloat[];
+  flower?: FlowerNow | undefined;
   /** While the book is heard: how loud the voice is, how far the land is hidden in the dark, and how far its story has come. */
   voice?: number;
   hidden?: number;

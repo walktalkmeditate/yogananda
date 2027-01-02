@@ -59,7 +59,7 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
     <a class="thing" data-thing="mala" href="/mala/"><Icon name="mala" /><span class="name">The mala</span></a>
     <a class="thing" data-thing="chest" href="/saved/" aria-label="What you saved"><Icon name="save" /><span class="name">Saved</span></a>
     <a class="thing" data-thing="mirror" href="/within/" aria-label="The altar within"><Icon name="sit" /><span class="name">Within</span></a>
-    <button type="button" class="thing flower" data-gift><span class="name" aria-hidden="true">The flower</span></button>
+    <button type="button" class="thing flower" data-gift><Icon name="flower" /><span class="name" aria-hidden="true">The flower</span></button>
   </div>
   {/* What has come back from sitting. Nothing tells of it but the thing itself. */}
   {PRASAD_NAMES.map((name) => <button type="button" class="prasad" data-thing={name} aria-label={PRASAD[name].name} data-prasad hidden />)}

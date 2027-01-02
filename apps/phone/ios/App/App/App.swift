@@ -14,6 +14,10 @@ struct AltarApp: App {
                 .persistentSystemOverlays(screen.isFilled ? .hidden : .automatic)
                 .preferredColorScheme(.dark)
                 .onOpenURL { url in
+                    if url.scheme == Lamp.way.scheme {
+                        screen.wanted = url.path + "#" + (url.fragment ?? "")
+                        return
+                    }
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in

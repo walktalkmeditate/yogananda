@@ -6,6 +6,7 @@ An iPhone app and an Android app from one project, with [Capacitor](https://capa
 - `ios/App/App/PhonePlugin.swift` and `android/…/PhonePlugin.kt` are the other side of it.
 - **A line each day.** When it comes is decided in `packages/core/src/coming.ts`, planned by `apps/web/src/phone/plan-ahead.ts`, and kept by Capacitor's own notifications. Android's part of that plugin counts months from 0, so look at `phone.js` again before taking a newer version.
 - **A sitting.** `Sitting.swift` and `SittingService.kt` ring its bells with the screen dark and the phone silenced. The incense on the lock screen is drawn by `ios/App/Incense`, and on Android by `IncensePicture.kt`.
+- **The lamp on the home screen** is the brass one of the altar of five. The page says until when it burns and in what light it stands (`apps/web/src/phone/lamp.ts`), the app writes that down, and `ios/App/Incense/LampWidget.swift` and `LampWidget.kt` show it without the app. `lamp/` holds its pictures, taken of the real altar by the light of nine hours, each dark and lit. Touched while it is dark, it opens the altar at `/#light`, which lights the lamps. Its words are set in `words.ttf`, which is Eczar with its lines closer together, under another name as its license asks.
 - `Pages` in each finds the page that belongs to an address, because Capacitor expects an app to have only one.
 
 To build them, with Xcode, the Android SDK and Java 21:

@@ -42,6 +42,14 @@ class PhonePlugin : Plugin() {
     @PluginMethod
     fun turn(call: PluginCall) = onScreen(call) { turnIt(call.isOn) }
 
+    /** The lamp on the home screen is as it is on the altar. */
+    @PluginMethod
+    fun lamp(call: PluginCall) {
+        val light = call.getArray("light") ?: return call.reject("In what light?")
+        if (Lamp.keep(context, call.getString("until"), light)) LampWidget.show(context)
+        call.resolve()
+    }
+
     /** A thumb lies on the beads of a mala. The motor of an Android phone needs no waking. */
     @PluginMethod
     fun touched(call: PluginCall) = call.resolve()

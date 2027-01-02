@@ -7,6 +7,8 @@ final class Screen: ObservableObject {
 
     /// Whether only the altar is seen, without the clock over it.
     @Published var isFilled = false
+    /// The page that somebody came for, if they didn't come through the icon.
+    @Published var wanted: String?
     /// Which ways it may be turned. An altar can be laid on its side in a phone that is kept upright.
     private(set) var ways = UIInterfaceOrientationMask.allButUpsideDown
 

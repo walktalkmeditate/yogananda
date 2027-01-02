@@ -1,9 +1,9 @@
-import { asSpoken, type Coming, comings, leftOf, type Line, lineOfTheDay, placeOfZone, type Sat, type Stick } from "@yogananda/core";
+import { type Coming, comings, leftOf, type Line, lineOfTheDay, placeOfZone, type Sat, type Stick } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { type Phone, phoneHere, type Told } from "./phone.ts";
 
-/** A line as the apps hold it, in /lines.json. */
-export type Carried = Pick<Line, "day" | "master" | "kind" | "text"> & { who: string; from: string };
+/** A line as the apps hold it, in /lines.json: whose it is, and what it says and where it is from, as they are shown. */
+export type Carried = Pick<Line, "day" | "master"> & Pick<Told, "who" | "says" | "from">;
 
 /** The altar where the bell hangs that brings a line each day. */
 export const bellAt = (): string | undefined => recall<string | null>("bell", null) ?? undefined;
@@ -13,7 +13,7 @@ export function told(all: Coming[], lines: Carried[], at: string): Told[] {
   const his = at === "altar" ? lines : lines.filter(({ master }) => master === at);
   return all.map((coming) => {
     const line = lineOfTheDay(his, new Date(`${coming.day}T12:00`))!;
-    return { ...coming, who: line.who, says: asSpoken(line), from: line.from, opens: at === "altar" ? "/" : `/${at}/` };
+    return { ...coming, who: line.who, says: line.says, from: line.from, opens: at === "altar" ? "/" : `/${at}/` };
   });
 }
 

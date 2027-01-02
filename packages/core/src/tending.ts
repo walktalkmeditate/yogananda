@@ -30,6 +30,10 @@ export function downTheLine(stops: Point[], seconds: number): { at: Point; reach
   };
 }
 
+/** One of these waits on the altar each day. */
+export const DAY_FLOWERS = ["rose", "lotus", "marigold", "frangipani", "hibiscus"] as const;
+export type DayFlowerName = (typeof DAY_FLOWERS)[number];
+
 /** The one flower a visitor brings in a day, and who it lies before. Kept only on their own device. */
 export interface Gift {
   day: string;

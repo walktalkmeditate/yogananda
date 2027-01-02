@@ -1,12 +1,13 @@
 import Capacitor
 import CoreMotion
+import WidgetKit
 
 /// Answers what the site asks of the phone. `phone.js` is the other side of it.
 @objc(PhonePlugin)
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "lamp", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -107,6 +108,20 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
             touch.prepare()
             call.resolve()
         }
+    }
+
+    /// The lamp on the home screen is as it is on the altar.
+    @objc func lamp(_ call: CAPPluginCall) {
+        let light = (call.getArray("light", JSObject.self) ?? []).compactMap { one -> Lamp.Light? in
+            guard let minute = (one["minute"] as? NSNumber)?.intValue, let picture = one["picture"] as? String else { return nil }
+            return Lamp.Light(minute: minute, picture: picture)
+        }
+        let lamp = Lamp(until: call.getString("until"), light: light)
+        if lamp != Lamp.kept {
+            lamp.keep()
+            WidgetCenter.shared.reloadTimelines(ofKind: Lamp.kind)
+        }
+        call.resolve()
     }
 
     /// A thumb lies on the beads of a mala.
