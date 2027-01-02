@@ -29,6 +29,14 @@ export interface Making {
 const PAINTS = new WeakMap<ShaderMaterial, Required<Pick<Making, "surface" | "also">>>();
 const painted = (also: string[], surface: string): string => `${shared}\n${body.replace("//PLACES", also.join("\n")).replace("//SURFACE", surface)}`;
 
+/** For what is as thin as a thread, with the radius it has. It is drawn almost two points wide at least, or it would break into dashes where few points are drawn. */
+export const slender = (radius: number): Pick<Making, "alsoMoves" | "sways"> => ({
+  alsoMoves: "uniform float uHalfHigh;",
+  sways: `
+  float least = 0.95 * -(viewMatrix * at).z / (uHalfHigh * projectionMatrix[1][1]);
+  at.xyz += vNormal * max(0.0, least - ${radius.toFixed(4)} * length(place[0].xyz));`,
+});
+
 /** A material that is lit by the place's own sky and fires, and seen through its air. */
 export function stuff({ surface, moves = "", sways = "", also = [], alsoMoves = "", uniforms = {}, framed, vertexColors, bothSides, side, clear }: Making): ShaderMaterial {
   const material = new ShaderMaterial({

@@ -1,12 +1,14 @@
 import { type Ring, RINGS } from "@yogananda/core";
 import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, type ShaderMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { turned } from "./brass.ts";
-import { stuff } from "./stuff.ts";
+import { slender, stuff } from "./stuff.ts";
 import type { BellNow, StickNow } from "./telling.ts";
 import { footShadow, type Mood, type Thing, Warmth } from "./things.ts";
 
 /** How tall a whole stick stands over the ash, and how high the ash lies. The cup's rim is a little higher. */
 export const [TALL, ASH, RIM] = [0.95, 0.165, 0.2];
+/** How thick a stick is at its foot, and the thread of a bell, from the middle out. */
+const [STICK, THREAD] = [0.0105, 0.0032];
 /** How high the ash is heaped, once the cup is full of it. */
 const HEAPED = 0.062;
 /** Ash heaped this far, 0 to 1. Lifting a whole heap through the ash would show it below the cup, which is narrower there, and a flattened one would be lit as if it were steep. */
@@ -97,7 +99,7 @@ class Hanging {
 
   constructor(brass: ShaderMaterial, red: ShaderMaterial, private readonly own: number) {
     const way = new CatmullRomCurve3([new Vector3(-0.014, 0.004, 0), new Vector3(0.016, 0.006, 0.012), new Vector3(HANGS.out * 0.72, -0.01, 0.008), new Vector3(HANGS.out, -HANGS.down, 0)]);
-    this.thread = new Mesh(new TubeGeometry(way, 20, 0.0032, 6), red);
+    this.thread = new Mesh(new TubeGeometry(way, 20, THREAD, 6), red);
     this.kinds = new Map(RINGS.map((ring) => {
       const kind = new Group();
       kind.add(...MADE[ring](brass));
@@ -156,7 +158,7 @@ export class Incense implements Thing {
     ash.position.y = ASH;
     this.heap = new Mesh(heapOf(1), ash.material);
     this.heap.position.y = ASH;
-    const paste = this.warmth.of("albedo = vec3(0.17, 0.088, 0.045) * (0.55 + 0.9 * noise3(vAt * 700.0)); albedo = mix(albedo, vec3(0.03, 0.02, 0.016), smoothstep(0.985, 1.0, vUv.y));");
+    const paste = this.warmth.of("albedo = vec3(0.17, 0.088, 0.045) * (0.55 + 0.9 * noise3(vAt * 700.0)); albedo = mix(albedo, vec3(0.03, 0.02, 0.016), smoothstep(0.985, 1.0, vUv.y));", slender(STICK));
     const glowing = stuff({
       uniforms: { uEmber: this.embers },
       also: ["uniform float uEmber;"],
@@ -166,13 +168,13 @@ export class Incense implements Thing {
   glows = mix(EMBER * 5.0, FIRE * 4.2, crawl * 0.8) * (0.55 + 0.5 * crawl + 0.18 * sin(uTime * 1.9)) * uEmber;`,
     });
     this.sticks = SET.map(({ x, z, leans }) => {
-      const stick = new Mesh(new CylinderGeometry(0.0095, 0.0105, 1, 14, 24).translate(0, 0.5, 0), paste);
+      const stick = new Mesh(new CylinderGeometry(STICK * 0.9, STICK, 1, 14, 24).translate(0, 0.5, 0), paste);
       stick.position.set(x, ASH, z);
       stick.rotation.z = -leans;
       const ember = new Mesh(new SphereGeometry(0.0155, 16, 12), glowing);
       return { stick, ember };
     });
-    const red = stuff({ surface: "albedo = vec3(0.5, 0.03, 0.03) * (0.7 + 0.5 * noise3(vAt * 900.0));" });
+    const red = stuff({ surface: "albedo = vec3(0.5, 0.03, 0.03) * (0.7 + 0.5 * noise3(vAt * 900.0));", ...slender(THREAD) });
     this.hanging = Array.from({ length: MOST }, (_, i) => new Hanging(brass, red, i));
     this.group.add(cup, ash, this.heap, footShadow(0.5, 0.4), ...this.sticks.flatMap(({ stick, ember }) => [stick, ember]), ...this.hanging.map(({ group }) => group));
   }
