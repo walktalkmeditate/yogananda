@@ -21,13 +21,14 @@
   --deep: #0d0c0b;
   scrollbar-color: #4a453e transparent;
   caret-color: var(--flame);
+  /* A phone would color whatever is touched, and on Android in blue. */
+  -webkit-tap-highlight-color: transparent;
 }
 ::selection {
   color: var(--lit);
   background: rgb(242 162 74 / 0.34);
 }
 :is(button, summary, .deed, .glyph, .choice label) {
-  -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
 }
