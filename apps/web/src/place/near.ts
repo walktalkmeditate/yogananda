@@ -3,15 +3,12 @@ import { takesInHand } from "../altar/stick.ts";
 import type { Sitting, Which } from "../altar/incense.ts";
 import { NEAR } from "../altar/near.ts";
 import { rename } from "../icons/names.ts";
-import { room } from "../scenes/room.ts";
 import type { Bells } from "../sound/bells.ts";
 import { type Incense, TALL } from "../world/incense.ts";
 import type { Stage } from "../world/stage.ts";
-import { type Drift, nearTo, partWay, seenAtRest, seenWhile } from "../world/window-camera.ts";
-import { find, less, smooth } from "./clock.ts";
+import { Approach } from "./approach.ts";
+import { find } from "./clock.ts";
 
-/** In seconds: how long the way there takes, and the way back. */
-const [COMES_S, GOES_S] = [1.5, 1.35];
 /** How much is seen around the incense, in the height of a whole stick, and how high its foot stands in the window, as a share of it. */
 const SEEN = { wide: { tall: 1.66, foot: 0.27 }, upright: { tall: 2.3, foot: 0.34 } };
 /** How long the name of a bell stays, and so for how long a second touch means that another one is wanted. */
@@ -35,10 +32,7 @@ interface Page {
 
 /** The incense seen from near, where its length and its bells are set. */
 export class Near {
-  private along = 0;
-  private isWanted = false;
-  private full: Drift | undefined;
-  private readonly root = document.documentElement;
+  private readonly way: Approach;
   private readonly view: HTMLElement;
   private readonly grip: HTMLElement;
   private readonly tip: HTMLElement;
@@ -46,8 +40,6 @@ export class Near {
   private readonly hung: HTMLElement[];
   /** The bells whose names are there now, each with what will take it away. */
   private readonly named = new Map<HTMLElement, number>();
-  private cameFrom: HTMLElement | undefined;
-  private pushed = false;
 
   constructor(
     section: HTMLElement,
@@ -79,10 +71,24 @@ export class Near {
     });
     this.view.querySelector("[data-between]")?.addEventListener("click", () => this.hangMore());
     this.hung.forEach((button, i) => button.addEventListener("click", () => this.touch(button, i)));
-    this.view.addEventListener("click", (event) => event.stopPropagation());
-    find(document, "[data-far]").addEventListener("click", () => this.goBack());
-    addEventListener("popstate", () => (location.hash === NEAR ? this.set(true) : this.set(false)));
-    addEventListener("keydown", (event) => event.key === "Escape" && this.isWanted && !document.querySelector("dialog[open]") && this.goBack());
+    this.way = new Approach({
+      view: this.view,
+      hash: NEAR,
+      stage: () => page.stage(),
+      first: this.grip,
+      sight: ({ stand: { incense } }) => {
+        if (!incense) return undefined;
+        const { position, scale } = incense.group;
+        const { tall, foot } = this.seen;
+        return { x: position.x, y: position.y + (0.5 - foot) * tall * scale.y, z: position.z, tall: tall * scale.y };
+      },
+      comes: () => {
+        void bells.bring({ ...sitting.setting, between: 1 });
+        this.describe();
+      },
+      moved: () => this.lay(),
+      changed: () => page.changed(),
+    });
   }
 
   /** A copy of the site without the recordings has no bells to hang. */
@@ -90,48 +96,22 @@ export class Near {
     return "bells" in this.view.dataset;
   }
 
-  /** Whether the view is there, or on its way. */
   get isHere(): boolean {
-    return this.isWanted || this.along > 0;
+    return this.way.isHere;
   }
 
   come(): void {
-    if (this.isWanted) return;
-    this.pushed = location.hash !== NEAR;
-    if (this.pushed) history.pushState(history.state, "", NEAR);
-    this.set(true);
+    this.way.come();
   }
 
-  /** By the browser's own way back, if that is how someone came. */
-  goBack(): void {
-    if (!this.isWanted) return;
-    if (this.pushed) return history.back();
-    history.replaceState(history.state, "", location.pathname);
-    this.set(false);
-  }
-
-  private set(isWanted: boolean): void {
-    if (this.isWanted === isWanted) return;
-    this.isWanted = isWanted;
-    if (isWanted) {
-      /* Only somebody who goes by the keyboard has a place on the page that is theirs. */
-      this.cameFrom = document.querySelector<HTMLElement>(":focus-visible") ?? undefined;
-      void this.bells.bring({ ...this.sitting.setting, between: 1 });
-      this.view.hidden = false;
-      this.root.dataset["near"] = "";
-      this.describe();
-    } else {
-      this.pushed = false;
-      this.root.dataset["near"] = "";
-    }
-    if (less.matches || !this.page.stage()) this.step(Infinity);
-    this.page.changed();
+  step(seconds: number): void {
+    this.way.step(seconds);
   }
 
   /** How tall a whole stick is seen, in pixels. */
   private get whole(): number {
     const incense = this.incense;
-    return incense && this.full ? (TALL / this.seen.tall) * innerHeight : innerHeight * PLAIN_TALL;
+    return incense && this.way.isDrawn ? (TALL / this.seen.tall) * innerHeight : innerHeight * PLAIN_TALL;
   }
 
   private get seen(): { tall: number; foot: number } {
@@ -142,58 +122,18 @@ export class Near {
     return this.page.stage()?.world("altar")?.stand.incense;
   }
 
-  /** Moves the view on, and lays the places to touch over what is drawn. */
-  step(seconds: number): void {
-    const to = this.isWanted ? 1 : 0;
-    if (this.along === to && !to && this.view.hidden) return;
-    const way = seconds / (to ? COMES_S : GOES_S);
-    this.along = to ? Math.min(1, this.along + way) : Math.max(0, this.along - way);
-    const stage = this.page.stage();
-    const world = stage?.world("altar");
-    const incense = this.incense;
-    if (stage && world && incense) {
-      const { position, scale } = incense.group;
-      const { tall, foot } = this.seen;
-      this.full = nearTo({ x: position.x, y: position.y + (0.5 - foot) * tall * scale.y, z: position.z }, tall * scale.y, world.eye);
-      stage.near = this.along ? partWay(this.full, smooth(this.along)) : undefined;
-      const [near, { eye }, wide] = [stage.near, world, innerWidth / innerHeight];
-      room.lens = near && ((x, y) => {
-        const at = seenAtRest({ x: x / innerHeight - wide / 2, y: 0.5 - y / innerHeight }, position.z, eye, wide, near);
-        return [at.x + wide / 2, 0.5 - at.y];
-      });
-    }
-    if (to && this.along === to && this.root.dataset["near"] !== "here") {
-      this.root.dataset["near"] = "here";
-      if (this.cameFrom) this.grip.focus({ preventScroll: true });
-    }
-    if (!this.along) {
-      this.view.hidden = true;
-      delete this.root.dataset["near"];
-      /* What is out of sight can't be given the focus, so it waited until now. */
-      this.cameFrom?.focus({ preventScroll: true });
-      return;
-    }
-    this.lay();
-  }
-
+  /** Lays the places to touch over what is drawn. */
   private lay(): void {
-    const stage = this.page.stage();
-    const world = stage?.world("altar");
     const { incense } = this;
     const put = (one: HTMLElement | undefined, x: number, y: number): void => {
       if (one) one.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     };
-    if (stage?.near && world && incense) {
-      const { near } = stage;
-      const seen = (place: { x: number; y: number; z: number }): [x: number, y: number] => {
-        const at = seenWhile(place, world.now, innerWidth / innerHeight, near);
-        return [at.x * innerHeight + innerWidth / 2, (0.5 - at.y) * innerHeight];
-      };
-      const [x, y] = seen(incense.tip());
-      put(this.tip, x, y);
-      put(this.slide, x - 42, y);
-      incense.bells().forEach((bell, i) => put(this.buttonOf(i), ...seen(bell)));
-    } else this.layPlain(put);
+    const tip = incense && this.way.seen(incense.tip());
+    if (!incense || !tip) return this.layPlain(put);
+    const [x, y] = tip;
+    put(this.tip, x, y);
+    put(this.slide, x - 42, y);
+    incense.bells().forEach((bell, i) => put(this.buttonOf(i), ...this.way.seen(bell)!));
   }
 
   /** The same without a world that is drawn: the sticks are lines, and the bells their names. */
@@ -243,7 +183,7 @@ export class Near {
     this.slide.hidden = true;
     this.page.light();
     this.changed();
-    setTimeout(() => this.goBack(), CATCHES_MS);
+    setTimeout(() => this.way.goBack(), CATCHES_MS);
   }
 
   /** None, one, two or three on the way, and then none again. */

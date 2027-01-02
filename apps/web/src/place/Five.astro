@@ -7,6 +7,7 @@ import Chants from "../chants/Chants.astro";
 import type { Group } from "../chants/made.ts";
 import Icon from "../icons/Icon.astro";
 import Near from "./Near.astro";
+import Prayer from "./Prayer.astro";
 
 interface Props {
   masters: Content["masters"];
@@ -64,7 +65,9 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   {/* What has come back from sitting. Nothing tells of it but the thing itself. */}
   {PRASAD_NAMES.map((name) => <button type="button" class="prasad" data-thing={name} aria-label={PRASAD[name].name} data-prasad hidden />)}
   <button type="button" class="glyph come-near" aria-label="Come near, to set the incense and its bells" data-come-near><Icon name="incense" /></button>
+  <button type="button" class="glyph come-near" aria-label="Give the flower a few words" data-to-heart><Icon name="write" /></button>
   <div class="front"><p class="said" role="status" data-said></p><p class="sung" aria-hidden="true" data-sung></p></div>
   <Near />
+  <Prayer />
 </section>
 {chants.length > 0 && <Chants groups={chants} />}

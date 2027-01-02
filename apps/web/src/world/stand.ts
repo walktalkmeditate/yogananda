@@ -31,6 +31,8 @@ export interface Stand {
   readonly todays?: Object3D;
   /** The incense that times a sitting, where there is one. */
   readonly incense?: Incense;
+  /** The heart of the day's flower, and how wide the flower is, where there is one. */
+  readonly heart?: { x: number; y: number; z: number; wide: number } | undefined;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;

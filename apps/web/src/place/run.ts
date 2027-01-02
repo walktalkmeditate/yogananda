@@ -7,7 +7,7 @@ import { readyTheFlame } from "../altar/held.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { letItStand, standsByItself } from "../altar/stand.ts";
 import { incenseHere } from "../altar/incense.ts";
-import { NEAR } from "../altar/near.ts";
+import { NEAR, PRAYER } from "../altar/near.ts";
 import { takesInHand } from "../altar/stick.ts";
 import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
@@ -33,6 +33,7 @@ import { keepLook } from "./keep-look.ts";
 import { Reading } from "./letter.ts";
 import { layNames } from "./names.ts";
 import { Near } from "./near.ts";
+import { Prayer } from "./prayer.ts";
 import { Quiet } from "./quiet.ts";
 import { moved, stillness } from "./stillness.ts";
 
@@ -53,6 +54,13 @@ const [WARMS_S, COOLS_S] = [0.18, 0.7];
 const WHOLE_STICK = 1.16;
 /** The bells are brought along once everything else is here. */
 const BRINGS_BELLS_MS = 5000;
+/** How much light is in the heart of the flower: while it holds what somebody gave it, and when a hand or the view is near. */
+const HEART = { holds: 0.6, near: 0.16 };
+const BESIDE = { left: 0.24, up: 0.06, lifted: 0.12 };
+/** How far the altar goes inward while somebody has the flower before them. */
+const PRAYS_IN = 0.62;
+/** And how far the lamps go down before its own light. */
+const LAMPS_BOW = 0.96;
 /** The flower of the day takes this long from a bud to full bloom, if all that opens it happens at once. */
 const OPENS_S = 16;
 /** The other places are made ready one at a time, once the first has come up. */
@@ -286,6 +294,8 @@ const bells = new Bells(new Audio(), undefined, new Audio(), phone);
 const stickAt = five && find<HTMLElement>(five.section, "[data-incense]");
 const nearSign = five && find<HTMLElement>(five.section, "[data-come-near]");
 const dailyBell = phone && new DailyBell(altars.values(), phone, { ring: () => void bells.hear("clear"), refresh });
+/** Whether the altar is seen from near. */
+const isNear = (): boolean => (near?.isHere ?? false) || (prayer?.isHere ?? false);
 const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1);
 const light = (by?: string) => {
   if (!five) return;
@@ -295,16 +305,19 @@ const light = (by?: string) => {
   if (!less.matches) navigator.vibrate?.(8);
 };
 const near = five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), changed: refresh });
-/** For a while, a sign beside the incense leads near. */
+/** For a while, a sign beside the incense or the flower leads near it. */
 const SIGN_MS = 9000;
-let signGoes = 0;
+const signsGo = new Map<HTMLElement, number>();
+const putSign = (sign: HTMLElement, x: number, y: number, stays: number) => {
+  sign.style.transform = `translate(${Math.min(innerWidth - 26, Math.max(26, x))}px, ${y}px)`;
+  sign.dataset["shown"] = "";
+  clearTimeout(signsGo.get(sign));
+  signsGo.set(sign, window.setTimeout(() => delete sign.dataset["shown"], stays));
+};
 const showTheSign = (stays = SIGN_MS) => {
   if (!stickAt || !nearSign) return;
   const { left, width, top } = stickAt.getBoundingClientRect();
-  nearSign.style.transform = `translate(${Math.max(26, left + width / 2)}px, ${top - 30}px)`;
-  nearSign.dataset["shown"] = "";
-  clearTimeout(signGoes);
-  signGoes = window.setTimeout(() => delete nearSign.dataset["shown"], stays);
+  putSign(nearSign, left + width / 2, top - 30, stays);
 };
 if (five && stickAt && near) {
   const length = (minutes = sitting.setting.minutes) => five.say(`${capital(inWords(minutes))}.`);
@@ -387,7 +400,7 @@ const endSitting = () => {
 const endIt = find<HTMLButtonElement>(document, "[data-end]");
 endIt.addEventListener("click", endSitting);
 const quiet = new Quiet({
-  sits: () => sitting.burns && journey.here === sitting.place && !near?.isHere && !reading.isOpen && chanting?.stage === undefined && !voice.saying && !carrying.flame && !("names" in root.dataset) && !document.querySelector("dialog[open]"),
+  sits: () => sitting.burns && journey.here === sitting.place && !isNear() && !reading.isOpen && chanting?.stage === undefined && !voice.saying && !carrying.flame && !("names" in root.dataset) && !document.querySelector("dialog[open]"),
   end: endSitting,
   changed: refresh,
 });
@@ -428,13 +441,14 @@ const stickNow = (): StickNow => {
 
 const telling = (id: string): Telling => {
   const altar = altars.get(id)!;
+  const bows = 1 - (altar.holdsAll ? LAMPS_BOW * smooth(prayer?.now.near ?? 0) : 0);
   return {
-    lit: altar.holdsAll && chanting ? altar.voicedLamps.map((lit) => lit * (1 + CHANT_BRIGHTENS * chanting.level)) : altar.voicedLamps,
-    offering: altar.holdsAll ? altar.lit : 0,
+    lit: altar.voicedLamps.map((lit) => lit * bows * (1 + CHANT_BRIGHTENS * ((altar.holdsAll && chanting?.level) || 0))),
+    offering: altar.holdsAll ? altar.lit * bows : 0,
     speaks: ONE_ALTAR.indexOf(altar.line.master),
     waits: altar.waits,
     arati: altar.holdsAll ? dimming() : 0,
-    inward: less.matches ? 0 : Math.max((altar.holdsAll && chanting?.inward) || 0, id === sitting.place ? quiet.inward : 0),
+    inward: less.matches ? 0 : Math.max((altar.holdsAll && Math.max(chanting?.inward ?? 0, PRAYS_IN * (prayer?.now.near ?? 0))) || 0, id === sitting.place ? quiet.inward : 0),
     awake: altar.awake,
     open: altar.holdsAll && !less.matches ? star() : 0,
     risen: id === sitting.place ? risen() : 0,
@@ -505,7 +519,7 @@ const journey: Journey = new Journey({
   },
   ready: (id) => stage?.hurry(id, ready(id)) ?? Promise.resolve(),
   unreachable: (place) => altars.get(place)!.say("That place didn’t load. Check your connection, and try again."),
-  isBusy: () => oneMinute !== undefined || (near?.isHere ?? false) || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
+  isBusy: () => oneMinute !== undefined || isNear() || reading.isOpen || chanting?.stage !== undefined || ["standing", "carrying", "blessing"].some((one) => one in root.dataset),
   leaves(from, to, seconds) {
     putAwayTheLastLook();
     const [first, second] = [altars.get(from)!, altars.get(to)!];
@@ -585,9 +599,30 @@ const growTheFlower = (seconds: number): void => {
   bloom = { ...kind, open: Math.max(before - by, Math.min(before + by, to)), gone: fallen(day, hour) };
 };
 growTheFlower(0);
+/** Which day's flower was given a few words. Only that is kept, and never the words. */
+let prayed = recall("prayed", "");
+const toHeart = five && find<HTMLElement>(five.section, "[data-to-heart]");
+const prayer =
+  five &&
+  new Prayer(five.section, {
+    stage: () => stage,
+    given() {
+      prayed = altarDay(new Date());
+      keep("prayed", prayed);
+      refresh();
+    },
+    changed: refresh,
+  });
+toHeart?.addEventListener("click", () => prayer?.come());
 const flowerNow = (): FlowerNow | undefined => {
   const carried = flower?.now();
-  return carried && bloom && { ...bloom, ...carried };
+  if (!carried || !bloom || !prayer) return undefined;
+  const holds = prayed === altarDay(new Date());
+  const { near, light } = prayer.now;
+  const { now, lies, isLaid, lifted } = carried;
+  /* From near, one that lies before a picture is held beside the lamp, whose flame would hide it. */
+  const beside = isLaid ? smooth(near) * lies.wide : 0;
+  return { ...bloom, ...carried, now: { ...now, x: now.x - beside * BESIDE.left, y: now.y - beside * BESIDE.up }, lifted: Math.max(lifted, isLaid ? near * BESIDE.lifted : 0), holds, light: (holds ? HEART.holds * (1 - bloom.gone) : 0) + HEART.near * Math.max(near, carried.rests) + light };
 };
 function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   const nameOf = (id: string) => find(altar.section, `[data-icon="${id}"] .name`).textContent;
@@ -609,6 +644,15 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
       return laid ? `Today’s flower, a ${kind}, lies before ${nameOf(laid)}. Move it to ${nameOf(next)}` : `Today’s flower, a ${kind}. Lay it before ${nameOf(next)}`;
     },
     moves: () => !less.matches,
+    rested() {
+      navigator.vibrate?.(12);
+      prayer?.come();
+    },
+    touched() {
+      const at = flower?.now()?.lies;
+      /* Nothing may lie over a face, so before a picture the sign is under the flower. */
+      if (toHeart && at) putSign(toHeart, at.x, before() ? at.y + 30 : at.y - at.wide * 0.6 - 24, SIGN_MS);
+    },
   });
 }
 
@@ -808,6 +852,7 @@ const showToday = () => {
   placeLetter();
   describeIncense();
   gift = recall("gift", gift);
+  prayed = recall("prayed", prayed);
   flower?.settle();
   refresh();
   void dressAgain().catch((error: unknown) => console.error(error));
@@ -864,7 +909,7 @@ function rememberLook(now: number): void {
   if (!stage || isKept || !canBeKept || (now - stoodSince < LOOKS_LIKE_ITSELF_MS && !less.matches) || stoodSince === Infinity) return;
   isKept = true;
   const { id, waits, offered } = here();
-  if (id === first && !stage.crossing && !near?.isHere && !offered.length) stage.drawForAnyDay(() => keepLook(canvas, id, waits));
+  if (id === first && !stage.crossing && !isNear() && !offered.length) stage.drawForAnyDay(() => keepLook(canvas, id, waits));
 }
 /** The altar itself is there, or another place is wanted. */
 function putAwayTheLastLook(): void {
@@ -885,7 +930,8 @@ const frame = (now: number) => {
   growTheFlower(seconds);
   quiet.step(seconds);
   near?.step(seconds);
-  if (journey.here === "altar" && !reading.isOpen && !near?.isHere) inviting.step(still(), seconds);
+  prayer?.step(seconds);
+  if (journey.here === "altar" && !reading.isOpen && !isNear()) inviting.step(still(), seconds);
   nears.forEach((near) => (near.now += (near.to - near.now) * (1 - Math.exp(-seconds / (near.to ? WARMS_S : COOLS_S)))));
   askForPhotograph(seconds);
   if (stage && !stage.step(now, drawnAt)) return;
@@ -904,6 +950,7 @@ function drawStill(): void {
     growTheFlower(0);
     stage?.step(now, now);
     near?.step(0);
+    prayer?.step(0);
     rememberLook(now);
     glint();
     layBlessings();
@@ -941,6 +988,7 @@ async function open(): Promise<void> {
   }
   front.kindle();
   if (location.hash === NEAR && front.id === "altar") near?.come();
+  if (location.hash === PRAYER && front.id === "altar") prayer?.come();
   arrived(front.id);
   show(front.id);
   comeToLight();

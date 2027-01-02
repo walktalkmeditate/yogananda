@@ -176,10 +176,25 @@ export class Shape {
   }
 }
 
-/** The petals of a shape that was folded, as far open as `open` says. Each turns about its own foot. */
-export const openingPetals = (open: IUniform<number>): ShaderMaterial =>
+/** What the petals of an opening flower are told: how far it is open, and how much light is in its heart. */
+export interface Opening {
+  [name: string]: IUniform<number>;
+  uOpen: IUniform<number>;
+  uHeart: IUniform<number>;
+}
+
+/** Where the heart of a flower is, in flower heads from its foot: in the middle of a bud, and deep in an open one. */
+const HEART = { bud: 0.42, open: 0.14 };
+export const heartAt = (open: number): number => HEART.bud + (HEART.open - HEART.bud) * open;
+
+/** The petals of a shape that was folded. Each turns about its own foot, and a light in the heart shines through them all. */
+export const openingPetals = (opening: Opening): ShaderMaterial =>
   petals({
-    uniforms: { uOpen: open },
+    uniforms: opening,
+    also: ["uniform float uOpen;\nuniform float uHeart;"],
+    surface: `
+    vec3 away = vOwn - vec3(0.0, 0.0, mix(${HEART.bud}, ${HEART.open}, uOpen));
+    glows += (albedo * 1.3 + 0.03) * mix(FIRE, CORE, 0.4) * uHeart * exp(-2.0 * dot(away, away)) * (0.7 + 0.6 * noise3(vOwn * 7.0));`,
     alsoMoves: "uniform float uOpen;\nattribute vec3 aBud;\nattribute vec3 aBudLooks;\nattribute vec4 aFrom;",
     moves: `float turned = smoothstep(aFrom.w, aFrom.w + ${TAKES}, uOpen);
   vec3 was = aBud - aFrom.xyz;

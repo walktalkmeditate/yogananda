@@ -63,6 +63,9 @@ export interface FlowerNow {
   seed: number;
   open: number;
   gone: number;
+  /** How much light is in its heart, and whether any of it stays there, to leave with the petals. */
+  light: number;
+  holds: boolean;
   /** Whether it was laid before somebody, on the step where the lamps stand. */
   isLaid: boolean;
   lies: FlowerAt;

@@ -1,0 +1,17 @@
+---
+/* A few words for the flower of the day. The altar's own view has come close to it. What is written here is never kept. */
+import Icon from "../icons/Icon.astro";
+import "./prayer.css";
+---
+
+<div class="near prayer" data-prayer-view hidden>
+  <span class="plain-flower" aria-hidden="true" data-plain-flower><Icon name="flower" /></span>
+  <form class="words" data-words>
+    <div class="said-to-it">
+      <p class="sinks" aria-hidden="true" data-sinks></p>
+      <textarea maxlength="280" rows="1" placeholder="A few words" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="A few words for the flower" aria-describedby="prayer-told" data-heart></textarea>
+    </div>
+    <p class="told" id="prayer-told">No one can read them again, not even you.</p>
+    <button class="glyph" aria-label="Give them to the flower" data-give><Icon name="flower" /></button>
+  </form>
+</div>

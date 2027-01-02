@@ -1,8 +1,9 @@
 import type { DayFlowerName } from "@yogananda/core";
 import { BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Matrix4, Mesh, Quaternion, type ShaderMaterial, SphereGeometry, TubeGeometry, Vector3 } from "three";
 import { seeded } from "../scenes/drawing.ts";
-import { BUDS, color, LEAF, openingPetals, RINGS, SEPALS, Shape } from "./flower-shape.ts";
+import { BUDS, color, heartAt, LEAF, openingPetals, RINGS, SEPALS, Shape } from "./flower-shape.ts";
 import type { Life } from "./life.ts";
+import { heartLight, show } from "./lights-over.ts";
 import { stuff } from "./stuff.ts";
 import { footShadow, type Mood, type Thing } from "./things.ts";
 
@@ -30,8 +31,10 @@ const SINKS = 0.11;
 export class DayFlower implements Thing {
   readonly group = new Group();
   private readonly bends = new Group();
-  private readonly opens = { value: 1 };
-  private readonly head = new Mesh(new BufferGeometry(), openingPetals(this.opens));
+  private readonly opening = { uOpen: { value: 1 }, uHeart: { value: 0 } };
+  private readonly head = new Mesh(new BufferGeometry(), openingPetals(this.opening));
+  /** What somebody has given it shines there. */
+  readonly light = heartLight();
   private readonly fallen = new Mesh(new BufferGeometry(), lying());
   private readonly stem: Mesh;
   private readonly heart = new Group();
@@ -55,14 +58,20 @@ export class DayFlower implements Thing {
     this.bends.position.copy(STEM.from);
     const fromThere = new Group();
     fromThere.position.copy(STEM.from).negate();
-    fromThere.add(this.stem, new Mesh(green.done(), lying()), this.head);
+    fromThere.add(this.stem, new Mesh(green.done(), lying()), this.head, this.light);
     this.bends.add(fromThere);
     this.group.add(this.bends, this.fallen, footShadow(1.05, 0.42));
   }
 
   /** How far it has opened, 0 for a bud to 1. */
   set open(open: number) {
-    this.opens.value = open;
+    this.opening.uOpen.value = open;
+  }
+
+  /** How much light is in its heart. */
+  set lit(lit: number) {
+    this.opening.uHeart.value = lit;
+    show(this.light, lit);
   }
 
   /** Is today's, of which so much has fallen, 0 to 1. Says whether another petal has just come down. */
@@ -132,11 +141,12 @@ export class DayFlower implements Thing {
 
   be({ near }: Mood, { time, breath, gust }: Life): void {
     this.head.rotation.z = 0.035 * Math.sin(time * 0.7) + 0.1 * gust;
-    const open = this.opens.value;
+    const open = this.opening.uOpen.value;
     const raised = open * (2 - open);
     this.heart.scale.setScalar(HEART_IN_BUD + (1 - HEART_IN_BUD) * open);
     this.head.rotation.x = HEAD.inBud + (HEAD.up - HEAD.inBud) * raised + 0.03 * breath - 0.12 * near;
     this.head.position.y = HEAD.y + 0.006 * breath + 0.02 * near;
+    this.light.position.set(0, 0, heartAt(open) * HEAD.radius).applyEuler(this.head.rotation).add(this.head.position);
   }
 }
 
