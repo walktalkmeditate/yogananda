@@ -174,6 +174,8 @@
     lamp: (lamp) => ask("lamp", lamp),
     touched: () => void ask("touched"),
     feel: (what) => void ask("feel", { what }),
+    /* An iPhone does this by itself. */
+    layKeyboardOver: (isOver) => void (isAndroid && ask("keyboard", { on: isOver })),
     save: async (file) => (await ask("save", await packed(file))).isDone,
     onMove(hear) {
       if (!hears.length) void begin();

@@ -1,121 +1,13 @@
 import type { DayFlowerName } from "@yogananda/core";
-import { BufferGeometry, CatmullRomCurve3, Color, CylinderGeometry, Float32BufferAttribute, Group, Matrix4, Mesh, Quaternion, type ShaderMaterial, SphereGeometry, TubeGeometry, Vector3 } from "three";
+import { BufferGeometry, CatmullRomCurve3, CylinderGeometry, Group, Matrix4, Mesh, Quaternion, type ShaderMaterial, SphereGeometry, TubeGeometry, Vector3 } from "three";
 import { seeded } from "../scenes/drawing.ts";
+import { BUDS, color, heartAt, LEAF, openingPetals, RINGS, SEPALS, Shape } from "./flower-shape.ts";
 import type { Life } from "./life.ts";
-import { petals } from "./petals.ts";
+import { heartLight, show } from "./lights-over.ts";
 import { stuff } from "./stuff.ts";
 import { footShadow, type Mood, type Thing } from "./things.ts";
 
-/** How finely a petal is made. Nobody holds the flowers of a garland in their hand. */
-const [ROWS, COLUMNS] = [10, 6];
-
-/** One ring of petals, in flower heads: how far out it begins, how long and wide its petals are, how steeply they rise, and how they bend from there. */
-interface Ring {
-  many: number;
-  from: number;
-  long: number;
-  wide: number;
-  rises: number;
-  bends: number;
-  high?: number;
-  /** How far along a petal is widest, and how pointed it ends, 0 for round to 1. */
-  widest: number;
-  pointed: number;
-  /** How much its sides are lifted, and how wavy its edge is. */
-  cups: number;
-  waves?: number;
-  /** Each petal lies over the next one, as they do in a frangipani. */
-  turns?: number;
-  inner: Color;
-  outer: Color;
-}
-
-const color = (r: number, g: number, b: number): Color => new Color(r, g, b);
-const [LEAF, STALK, GOLD] = [color(0.06, 0.13, 0.035), color(0.075, 0.12, 0.04), color(0.9, 0.52, 0.06)];
-
-/** What closes the middle of a flower, or the altar would be seen through it. */
-const closing = (high: number, inner: Color): Ring => ({ many: 5, from: -0.05, long: 0.24, wide: 0.3, rises: 0.45, bends: -0.2, high, widest: 0.6, pointed: 0, cups: 0.3, inner, outer: inner });
-
-const RINGS: Record<DayFlowerName, Ring[]> = {
-  rose: [
-    { many: 5, from: 0.2, long: 0.95, wide: 0.92, rises: 0.22, bends: -0.75, widest: 0.66, pointed: 0.06, cups: 0.16, waves: 0.03, inner: color(0.2, 0.004, 0.012), outer: color(0.55, 0.022, 0.045) },
-    { many: 5, from: 0.17, long: 0.8, wide: 0.84, rises: 0.62, bends: -0.8, high: 0.05, widest: 0.66, pointed: 0.04, cups: 0.2, waves: 0.03, inner: color(0.22, 0.005, 0.014), outer: color(0.6, 0.026, 0.052) },
-    { many: 5, from: 0.13, long: 0.66, wide: 0.7, rises: 1.0, bends: -0.72, high: 0.08, widest: 0.64, pointed: 0.02, cups: 0.24, inner: color(0.24, 0.006, 0.016), outer: color(0.64, 0.032, 0.06) },
-    { many: 4, from: 0.08, long: 0.54, wide: 0.54, rises: 1.3, bends: -0.5, high: 0.1, widest: 0.6, pointed: 0, cups: 0.3, turns: 0.35, inner: color(0.24, 0.007, 0.018), outer: color(0.66, 0.04, 0.066) },
-    { many: 3, from: 0.03, long: 0.46, wide: 0.36, rises: 1.5, bends: -0.2, high: 0.12, widest: 0.6, pointed: 0, cups: 0.36, turns: 0.5, inner: color(0.22, 0.007, 0.018), outer: color(0.6, 0.04, 0.066) },
-    closing(0.16, color(0.26, 0.008, 0.02)),
-  ],
-  lotus: [
-    { many: 9, from: 0.14, long: 0.98, wide: 0.4, rises: 0.22, bends: 0.3, widest: 0.52, pointed: 0.9, cups: 0.3, inner: color(0.92, 0.82, 0.74), outer: color(0.84, 0.3, 0.42) },
-    { many: 8, from: 0.13, long: 0.86, wide: 0.37, rises: 0.62, bends: 0.34, high: 0.02, widest: 0.52, pointed: 0.9, cups: 0.32, inner: color(0.94, 0.86, 0.78), outer: color(0.87, 0.38, 0.48) },
-    { many: 7, from: 0.11, long: 0.7, wide: 0.32, rises: 1.0, bends: 0.3, high: 0.03, widest: 0.54, pointed: 0.85, cups: 0.34, inner: color(0.96, 0.9, 0.82), outer: color(0.9, 0.5, 0.56) },
-  ],
-  marigold: [
-    { many: 17, from: 0.34, long: 0.66, wide: 0.34, rises: -0.02, bends: -0.34, widest: 0.72, pointed: 0.02, cups: 0.08, waves: 0.07, inner: color(0.6, 0.13, 0.004), outer: color(0.9, 0.3, 0.01) },
-    { many: 15, from: 0.3, long: 0.56, wide: 0.32, rises: 0.34, bends: -0.36, high: 0.08, widest: 0.72, pointed: 0.02, cups: 0.1, waves: 0.08, inner: color(0.64, 0.15, 0.005), outer: color(0.94, 0.36, 0.012) },
-    { many: 13, from: 0.23, long: 0.48, wide: 0.29, rises: 0.66, bends: -0.36, high: 0.16, widest: 0.72, pointed: 0.02, cups: 0.12, waves: 0.09, inner: color(0.68, 0.18, 0.006), outer: color(0.97, 0.42, 0.016) },
-    { many: 10, from: 0.14, long: 0.42, wide: 0.26, rises: 0.98, bends: -0.32, high: 0.23, widest: 0.72, pointed: 0.02, cups: 0.14, waves: 0.1, inner: color(0.72, 0.2, 0.008), outer: color(0.98, 0.48, 0.02) },
-    { many: 7, from: 0.04, long: 0.36, wide: 0.22, rises: 1.3, bends: -0.2, high: 0.28, widest: 0.7, pointed: 0.02, cups: 0.16, waves: 0.1, inner: color(0.72, 0.22, 0.01), outer: color(0.98, 0.52, 0.03) },
-    closing(0.3, color(0.66, 0.2, 0.01)),
-  ],
-  frangipani: [
-    { many: 5, from: 0.03, long: 1.0, wide: 0.66, rises: 0.66, bends: -0.72, widest: 0.6, pointed: 0.16, cups: 0.14, turns: 0.34, inner: color(0.96, 0.56, 0.04), outer: color(0.97, 0.94, 0.84) },
-    closing(0, color(0.8, 0.4, 0.03)),
-  ],
-  hibiscus: [
-    { many: 5, from: 0.05, long: 1.0, wide: 0.94, rises: 0.72, bends: -0.86, widest: 0.7, pointed: 0.02, cups: 0.1, waves: 0.07, turns: 0.2, inner: color(0.2, 0.002, 0.02), outer: color(0.8, 0.045, 0.05) },
-    closing(0, color(0.12, 0.001, 0.012)),
-  ],
-};
-
-/** Petals and leaves, put together into one shape. */
-class Shape {
-  private readonly position: number[] = [];
-  private readonly tint: number[] = [];
-  private readonly index: number[] = [];
-
-  /** One that grows from the middle along +x, and looks up along +z. */
-  petal({ from, long, wide, rises, bends, high = 0, widest, pointed, cups, waves = 0, turns = 0, inner, outer }: Omit<Ring, "many">, how: Matrix4, own = 0, shade = 1): void {
-    const first = this.position.length / 3;
-    let [out, up] = [from, high];
-    const at = new Vector3();
-    for (let i = 0; i <= ROWS; i += 1) {
-      const t = i / ROWS;
-      const angle = rises + bends * t;
-      if (i) {
-        out += (Math.cos(angle) * long) / ROWS;
-        up += (Math.sin(angle) * long) / ROWS;
-      }
-      const grows = t / widest;
-      const ends = Math.max(0, (t - widest) / (1 - widest));
-      const half = (wide / 2) * (t < widest ? 0.26 + 0.74 * Math.sin((Math.min(1, grows) * Math.PI) / 2) : (1 - ends ** (2.6 - 1.5 * pointed)) ** (0.5 + 0.45 * pointed));
-      for (let j = 0; j <= COLUMNS; j += 1) {
-        const side = (2 * j) / COLUMNS - 1;
-        const wavy = waves * Math.sin(side * 7 + own * 9) * t * t * Math.abs(side);
-        at.set(out, side * half, up + cups * half * side * side * 1.6 + side * half * turns + wavy).applyMatrix4(how);
-        this.position.push(at.x, at.y, at.z);
-        const pale = t * t * (3 - 2 * t);
-        const vein = 1 - 0.1 * Math.exp(-((side * 3) ** 2));
-        const lit = shade * vein * (0.72 + 0.36 * t);
-        this.tint.push(...(["r", "g", "b"] as const).map((one) => (inner[one] + (outer[one] - inner[one]) * pale) * lit));
-        if (i && j) {
-          const k = first + i * (COLUMNS + 1) + j;
-          this.index.push(k - COLUMNS - 2, k - 1, k, k - COLUMNS - 2, k, k - COLUMNS - 1);
-        }
-      }
-    }
-  }
-
-  done(): BufferGeometry {
-    const shape = new BufferGeometry();
-    shape.setAttribute("position", new Float32BufferAttribute(this.position, 3));
-    shape.setAttribute("color", new Float32BufferAttribute(this.tint, 3));
-    shape.setAttribute("uv", new Float32BufferAttribute(new Float32Array((this.position.length / 3) * 2), 2));
-    shape.setIndex(this.index);
-    shape.computeVertexNormals();
-    return shape;
-  }
-}
+const [STALK, GOLD] = [color(0.075, 0.12, 0.04), color(0.9, 0.52, 0.06)];
 
 /** A petal or a leaf that lies by itself, in the light that is there. */
 const lying = (): ShaderMaterial =>
@@ -127,17 +19,22 @@ const lying = (): ShaderMaterial =>
   glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.4 + uSunlight * 0.06)) + lightThrough(albedo, n, vAt) * 0.25;`,
   });
 
-/** Where the head is, how large, and how it looks at whoever stands there. */
-const HEAD = { x: 0.17, y: 0.275, radius: 0.285, up: -0.5, aside: 0.16 };
+/** Where the head is, how large, and how it looks at whoever stands there. A bud looks up, and raises its face as it opens. */
+const HEAD = { x: 0.17, y: 0.275, radius: 0.285, up: -0.5, aside: 0.16, inBud: -1.3 };
+/** The heart of a flower is this small in a bud. */
+const HEART_IN_BUD = 0.3;
 const STEM = { from: new Vector3(-0.5, 0.018, 0.05), by: new Vector3(-0.16, 0.03, 0.06), thick: 0.0115 };
 /** An emptied head sinks this far. */
 const SINKS = 0.11;
 
-/** The one flower of the day. It lies on its stem, and in the evening its petals fall beside it. */
+/** The one flower of the day. It lies on its stem, opens from a bud, and in the evening its petals fall beside it. */
 export class DayFlower implements Thing {
   readonly group = new Group();
   private readonly bends = new Group();
-  private readonly head = new Mesh(new BufferGeometry(), petals());
+  private readonly opening = { uOpen: { value: 1 }, uHeart: { value: 0 }, uPale: { value: 0 } };
+  private readonly head = new Mesh(new BufferGeometry(), openingPetals(this.opening));
+  /** What somebody has given it shines there. */
+  readonly light = heartLight();
   private readonly fallen = new Mesh(new BufferGeometry(), lying());
   private readonly stem: Mesh;
   private readonly heart = new Group();
@@ -145,7 +42,8 @@ export class DayFlower implements Thing {
   private made = "";
   private down = 0;
 
-  constructor() {
+  /** `keeps` says whether what falls from it stays beside it. */
+  constructor(private readonly keeps = true) {
     const way = new CatmullRomCurve3([STEM.from, STEM.by, new Vector3(HEAD.x - 0.06, HEAD.y - 0.13, 0.03), new Vector3(HEAD.x, HEAD.y, -0.02)]);
     const green = new Shape();
     const leaf = { from: 0, rises: 0.5, bends: -0.62, widest: 0.45, pointed: 0.95, cups: 0.3, inner: LEAF, outer: LEAF.clone().multiplyScalar(1.5) };
@@ -161,20 +59,39 @@ export class DayFlower implements Thing {
     this.bends.position.copy(STEM.from);
     const fromThere = new Group();
     fromThere.position.copy(STEM.from).negate();
-    fromThere.add(this.stem, new Mesh(green.done(), lying()), this.head);
+    fromThere.add(this.stem, new Mesh(green.done(), lying()), this.head, this.light);
     this.bends.add(fromThere);
     this.group.add(this.bends, this.fallen, footShadow(1.05, 0.42));
+  }
+
+  /** How far it has opened, 0 for a bud to 1. */
+  set open(open: number) {
+    this.opening.uOpen.value = open;
+  }
+
+  /** How many of its petals have come loose. */
+  get loose(): number {
+    return this.down;
+  }
+
+  /** How much light is in its heart. */
+  set lit(lit: number) {
+    this.opening.uHeart.value = lit;
+    show(this.light, lit);
   }
 
   /** Is today's, of which so much has fallen, 0 to 1. Says whether another petal has just come down. */
   become(name: DayFlowerName, seed: number, gone: number): boolean {
     const random = seeded(seed);
-    const rings = RINGS[name];
+    const [rings, sepals, bud] = [RINGS[name], SEPALS[name], BUDS[name]];
+    const around = Math.max(1, rings.length - 1);
     const [on, off] = [new Shape(), new Shape()];
     let down = 0;
     const put: (() => void)[] = [];
+    if (sepals) for (let i = 0; i < sepals.many; i += 1) put.push(() => on.petal(sepals, new Matrix4().makeRotationZ((i / sepals.many) * 2 * Math.PI), i, 1, { bud: { ...bud, wide: bud.wide * 1.07 }, ring: 0, tall: sepals.long * 0.92, when: 0 }));
     rings.forEach((ring, nth) => {
       const start = random() * Math.PI;
+      const order = Array.from({ length: ring.many }, () => random());
       for (let i = 0; i < ring.many; i += 1) {
         const turn = start + ((i + 0.22 * (random() - 0.5)) / ring.many) * 2 * Math.PI;
         const size = 0.93 + 0.14 * random();
@@ -184,7 +101,8 @@ export class DayFlower implements Thing {
         const falls = 0.04 + (0.94 * (nth + random())) / rings.length;
         const [x, z, lies] = [random(), random(), random()];
         if (falls >= gone) {
-          put.push(() => on.petal(grown, new Matrix4().makeRotationZ(turn), own, shade));
+          const folded = { bud, ring: nth, tall: bud.tall * (1 - 0.05 * nth), when: Math.min(1, (nth + order.filter((one) => one < order[i]!).length / ring.many) / around) };
+          put.push(() => on.petal(grown, new Matrix4().makeRotationZ(turn), own, shade, folded));
           continue;
         }
         down += 1;
@@ -200,7 +118,7 @@ export class DayFlower implements Thing {
     this.fallen.geometry.dispose();
     this.head.geometry = on.done();
     this.fallen.geometry = off.done();
-    this.fallen.visible = down > 0;
+    this.fallen.visible = this.keeps && down > 0;
     if (!this.made.startsWith(`${name} `)) this.fillHeart(name);
     this.bends.rotation.z = -SINKS * gone;
     [this.made, this.down] = [as, down];
@@ -229,8 +147,12 @@ export class DayFlower implements Thing {
 
   be({ near }: Mood, { time, breath, gust }: Life): void {
     this.head.rotation.z = 0.035 * Math.sin(time * 0.7) + 0.1 * gust;
-    this.head.rotation.x = HEAD.up + 0.03 * breath - 0.12 * near;
+    const open = this.opening.uOpen.value;
+    const raised = open * (2 - open);
+    this.heart.scale.setScalar(HEART_IN_BUD + (1 - HEART_IN_BUD) * open);
+    this.head.rotation.x = HEAD.inBud + (HEAD.up - HEAD.inBud) * raised + 0.03 * breath - 0.12 * near;
     this.head.position.y = HEAD.y + 0.006 * breath + 0.02 * near;
+    this.light.position.set(0, 0, heartAt(open) * HEAD.radius).applyEuler(this.head.rotation).add(this.head.position);
   }
 }
 

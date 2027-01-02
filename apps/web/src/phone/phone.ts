@@ -48,6 +48,8 @@ export interface Phone {
   /** A thumb lies on a bead, and whatever it will feel has to come at once. */
   touched(): void;
   feel(what: Felt): void;
+  /** Lets the keyboard lie over the page, which otherwise makes room for it. For a place to write that stands above it anyway. */
+  layKeyboardOver(isOver: boolean): void;
   /** Asks where to keep a file, and says whether it is kept. */
   save(file: File): Promise<boolean>;
 }

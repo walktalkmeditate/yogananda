@@ -206,6 +206,14 @@ export async function makeHimalaya(): Promise<Land> {
       const { column, row } = placed.touched(touch, (...at) => away(...at) * 0.985);
       return row > SKYLINE(column) ? [column, Math.min(row, 930)] : undefined;
     },
+    /* The wind has them: along the valley in gusts, up and down, over and over. */
+    takes(nth, { time, wide, eye }) {
+      const z = -0.5 - 5.5 * chance(nth * 3 + 1) ** 1.3;
+      const away = 1 - z / eye.far;
+      const share = (chance(nth * 3 + 2) + time * 0.011 * (0.7 + 0.6 * chance(nth * 3 + 3)) + 0.025 * Math.sin(time * 0.5 + nth)) % 1;
+      const high = -0.16 + 0.44 * chance(nth * 3 + 4) + 0.07 * Math.sin(share * 9 + nth) + 0.05 * Math.sin(time * 0.8 + nth * 2.4);
+      return { x: 0.56 * wide * away * (2 * share - 1), y: eye.y + high * away, z, turn: nth * 2.4, tumbles: 1, size: 0.036 * (0.8 + 0.5 * chance(nth + 11)) * away ** 0.7 };
+    },
     touch(at) {
       if (at.kind !== "tap" && at.kind !== "down") return false;
       const there = land.landing!(at);

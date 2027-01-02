@@ -5,6 +5,7 @@ import { Pillar } from "../pillar/pillar.ts";
 import { regain } from "../world/regain.ts";
 import { keptChapters } from "./keeping.ts";
 import { finished, place, saints } from "./kept.ts";
+import { pressedPicture } from "./pressed.ts";
 import { Things } from "./things.ts";
 
 const root = document.documentElement;
@@ -37,6 +38,11 @@ function showWhatIsKnown(): void {
   const goOn = find<HTMLAnchorElement>("[data-go-on]");
   goOn.href = `/book/${at.chapter}/#${at.anchor}`;
   goOn.querySelector("[data-words]")!.textContent = `Go on reading in chapter ${at.chapter}`;
+  const flower = pressedPicture();
+  if (!flower) return;
+  /* The words beside it say already where it leads. */
+  flower.alt = "";
+  goOn.querySelector(".icon")!.replaceChildren(flower);
 }
 /** Without a signal, only these can be heard. */
 async function showKept(): Promise<void> {

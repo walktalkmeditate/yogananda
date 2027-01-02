@@ -1,4 +1,4 @@
-import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
+import { type Afloat, type DayFlowerName, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
 import { Group, type Mesh, Vector3 } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, EYE, LAMPS_AT } from "./altar-stone.ts";
@@ -10,6 +10,7 @@ import { Flames, type Wick } from "./flames.ts";
 import { Garland } from "./garland.ts";
 import { Incense, TALL } from "./incense.ts";
 import { across, middle, onWindow, type Pane, paneOf, pixelOf, tall, type Window } from "./layout.ts";
+import { Leaving } from "./leaving.ts";
 import { Alive } from "./life.ts";
 import { LineBell } from "./line-bell.ts";
 import { looseEmber, openStar, show, wokenEye } from "./lights-over.ts";
@@ -72,6 +73,7 @@ export class StandOfFive implements Stand {
   private readonly letter = new Letter();
   private readonly flower = new DayFlower();
   readonly todays = new Group().add(this.letter.group, this.flower.group);
+  private readonly leaving = new Leaving();
   private readonly offering = new OfferingLamp();
   readonly incense = new Incense();
   private readonly bell = new LineBell();
@@ -112,9 +114,10 @@ export class StandOfFive implements Stand {
     this.flames.spat = (at) => this.spit?.(at);
     this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
-    book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
+    const stopped = section.querySelector<HTMLElement>("[data-thing=book][data-stopped]")?.dataset["stopped"];
+    if (stopped !== undefined) book.mark(stopped as DayFlowerName | "");
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(prasad.beads), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
-    this.group.add(this.stone.group, this.todays, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
+    this.group.add(this.stone.group, this.todays, this.leaving.group, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     this.blessed = new Blessed(prasad, this.incense.group);
     this.lotus = carvedLotus(prasad.petals);
     this.group.add(this.blessed.group, this.lotus);
@@ -224,7 +227,7 @@ export class StandOfFive implements Stand {
   }
 
   /** Lays the flower where it lies, or holds it before everything else while a hand carries it. */
-  private lay({ name, seed, gone, isLaid, lies, now, lifted }: FlowerNow): void {
+  private lay({ name, seed, open, gone, light, holds, isLaid, lies, now, lifted }: FlowerNow): void {
     const { eye, window } = this;
     const pane = ({ x, y, wide }: FlowerAt): Pane => paneOf({ left: x - wide / 2, right: x + wide / 2, top: y - wide / 2, bottom: y }, window);
     const [there, here] = [pane(lies), pane(now)];
@@ -232,7 +235,16 @@ export class StandOfFive implements Stand {
     const z = rests + (IN_HAND - rests) * lifted;
     const { x, y } = seenAt({ x: middle(here), y: here.bottom }, z, eye);
     put(this.flower, { x, y, z, scale: (across(here) * (eye.far - z)) / eye.far }, eye);
-    if (this.flower.become(name, seed, gone)) this.shed?.([(now.x + now.wide * 0.2) / window.high, (now.y - now.wide * 0.4) / window.high], [0, 0.03]);
+    this.flower.open = open;
+    this.flower.lit = light;
+    if (!this.flower.become(name, seed, gone)) return;
+    this.shed?.([(now.x + now.wide * 0.2) / window.high, (now.y - now.wide * 0.4) / window.high], [0, 0.03]);
+    if (holds) this.leaving.go(wayUp(seenFrom(this.heart, eye), seenFrom(this.woken.position, eye), this.pictures, this.wide));
+  }
+
+  get heart(): { x: number; y: number; z: number; wide: number } {
+    const { x, y, z } = this.flower.light.getWorldPosition(this.place);
+    return { x, y, z, wide: this.flower.group.scale.x };
   }
 
   /** Where what has come back from sitting lies, in the page's pixels. */
@@ -326,6 +338,7 @@ export class StandOfFive implements Stand {
       this.lay(telling.flower);
       this.flower.be({ ...telling.mood("flower"), near: telling.flower.lifted }, living("flower", this.flower));
     }
+    this.leaving.step(eye, passed);
     this.incense.be(telling.mood("incense"));
     if (telling.bell) {
       const { x, y } = seenFrom(this.bell.middle, eye);

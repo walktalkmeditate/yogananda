@@ -30,6 +30,7 @@ class PhonePlugin : Plugin() {
         stayOn(false)
         fillIt(false)
         turnIt(false)
+        layKeyboard(false)
     }
 
     /** Keeps the screen on, for as long as somebody sits before it. */
@@ -41,6 +42,10 @@ class PhonePlugin : Plugin() {
 
     @PluginMethod
     fun turn(call: PluginCall) = onScreen(call) { turnIt(call.isOn) }
+
+    /** The keyboard lies over the page, or the page makes room for it. */
+    @PluginMethod
+    fun keyboard(call: PluginCall) = onScreen(call) { layKeyboard(call.isOn) }
 
     /** The lamp on the home screen is as it is on the altar. */
     @PluginMethod
@@ -140,6 +145,9 @@ class PhonePlugin : Plugin() {
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (on) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
     }
+
+    private fun layKeyboard(over: Boolean) =
+        activity.window.setSoftInputMode(if (over) WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING else WindowManager.LayoutParams.SOFT_INPUT_ADJUST_UNSPECIFIED)
 
     private fun turnIt(onItsSide: Boolean) {
         activity.requestedOrientation = if (onItsSide) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED

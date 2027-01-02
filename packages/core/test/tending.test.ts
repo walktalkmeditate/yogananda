@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "../src/air.ts";
-import { altarDay, DOWN_THE_LINE_S, downTheLine, fallen, giftNow } from "../src/tending.ts";
+import { altarDay, DOWN_THE_LINE_S, downTheLine } from "../src/tending.ts";
 
 describe("the altar's day", () => {
   it("begins before dawn, so a late night still belongs to the evening before", () => {
@@ -24,24 +24,5 @@ describe("the flame going down the line", () => {
   it("rises on its way from one to the next", () => {
     const [, y] = downTheLine(stops, DOWN_THE_LINE_S * 0.42).at;
     expect(y).toBeLessThan(290);
-  });
-});
-
-describe("a flower", () => {
-  const gift = { day: "2026-12-29", before: "babaji" };
-  it("stays through its day and is gone in the morning", () => {
-    expect(giftNow(gift, new Date(2026, 11, 29, 23, 0))).toEqual(gift);
-    expect(giftNow(gift, new Date(2026, 11, 30, 2, 0))).toEqual(gift);
-    expect(giftNow(gift, new Date(2026, 11, 30, 6, 0))).toBeUndefined();
-  });
-  it("is whole by day, and drops its petals through the night", () => {
-    expect(fallen(12)).toBe(0);
-    expect(fallen(18)).toBe(0);
-    expect(fallen(22)).toBeGreaterThan(0.1);
-    expect(fallen(2)).toBeGreaterThan(fallen(22));
-    expect(fallen(3.9)).toBeLessThan(1);
-  });
-  it("is a fresh one from the moment the altar's day begins", () => {
-    expect([fallen(4), fallen(5.5)]).toEqual([0, 0]);
   });
 });

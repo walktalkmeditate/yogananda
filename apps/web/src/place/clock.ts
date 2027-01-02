@@ -1,4 +1,4 @@
-import { dayKey, placeOfZone, skyHour } from "@yogananda/core";
+import { BEGINS_AT_HOUR, dayKey, hourOfDay, placeOfZone, skyHour } from "@yogananda/core";
 
 const query = new URLSearchParams(location.search);
 /** A day page shows its own day. Anywhere else, ?day= shows any other for a look. */
@@ -23,7 +23,8 @@ let chosen = query.has("hour") ? Number(query.get("hour")) : undefined;
 /** The hour of the sky, in which the sun always rises at 6 and sets at 18. */
 export const hourAt = (now: Date): number => (outside ? skyHour(now, outside) : clockHour(now));
 export const hour = (): number => chosen ?? hourAt(new Date());
-export const hourOfTheClock = (): number => chosen ?? clockHour();
+/** The same by the clock, and going on past midnight, as the altar's day does. */
+export const hourOfTheDay = (): number => (chosen === undefined ? hourOfDay(new Date()) : chosen < BEGINS_AT_HOUR ? chosen + 24 : chosen);
 
 /** For the look test: another hour than it is. */
 export function chooseHour(one: number): void {

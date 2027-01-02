@@ -2,6 +2,8 @@ import { rename } from "../icons/names.ts";
 import type { FlowerAt } from "../world/telling.ts";
 
 const MOVED_PX = 6;
+/** A hand that rests on it this long has something to say to it. */
+const RESTS_MS = 560;
 /** How far outside a picture a flower may be let go and still be laid before it, as a share of its width. */
 const NEAR = 0.3;
 /** How wide it is before a picture, as a share of the picture. */
@@ -22,6 +24,10 @@ interface Given {
   first(): string;
   /** Whether it may be seen on its way. */
   moves(): boolean;
+  /** A hand has rested on it. */
+  rested(): void;
+  /** It was touched, or has come down somewhere. */
+  touched(): void;
 }
 
 /** Where the flower lies, where it is just now, and how far it has been lifted, 0 to 1. */
@@ -30,6 +36,8 @@ export interface Carried {
   lies: FlowerAt;
   now: FlowerAt;
   lifted: number;
+  /** How long a hand has rested on it, 0 to 1, until it has something to say. */
+  rests: number;
 }
 
 const towards = (from: number, to: number, along: number): number => from + (to - from) * along;
@@ -42,7 +50,7 @@ export class DayFlower {
   private dropped: { from: FlowerAt; at: number; takes: number } | undefined;
   /** How far from its slot on the ledge it lies, in pixels. */
   private at = { x: 0, y: 0 };
-  private held: { id: number; x: number; y: number; far: number; since: number; by: { x: number; y: number } } | undefined;
+  private held: { id: number; x: number; y: number; far: number; since: number; by: { x: number; y: number }; began: number; rests: number } | undefined;
 
   constructor(
     private readonly button: HTMLButtonElement,
@@ -52,14 +60,15 @@ export class DayFlower {
     this.icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     new ResizeObserver(() => this.settle()).observe(section);
     button.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || this.held) return;
       button.removeAttribute("data-dropped");
-      this.held = { id: event.pointerId, x: event.clientX, y: event.clientY, far: 0, since: 0, by: { x: 0, y: 0 } };
+      this.held = { id: event.pointerId, x: event.clientX, y: event.clientY, far: 0, since: 0, by: { x: 0, y: 0 }, began: performance.now(), rests: window.setTimeout(() => this.rested(), RESTS_MS) };
       button.setPointerCapture(event.pointerId);
     });
     button.addEventListener("pointermove", (event) => this.held?.id === event.pointerId && this.carry(event));
     button.addEventListener("pointerup", (event) => this.held?.id === event.pointerId && this.letGo(event));
     button.addEventListener("pointercancel", () => this.putBack());
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
     /* A press that moved nothing, and the same from a keyboard. */
     button.addEventListener("click", (event) => {
       if (event.detail === 0 || !button.hasAttribute("data-dropped")) this.pass();
@@ -67,11 +76,18 @@ export class DayFlower {
     });
   }
 
+  private rested(): void {
+    this.putBack();
+    this.button.dataset["dropped"] = "";
+    this.given.rested();
+  }
+
   private carry({ clientX, clientY }: PointerEvent): void {
     const { held } = this;
     if (!held) return;
     held.far = Math.max(held.far, Math.hypot(clientX - held.x, clientY - held.y));
     if (held.far < MOVED_PX) return;
+    clearTimeout(held.rests);
     held.since ||= performance.now();
     held.by = { x: clientX - held.x, y: clientY - held.y };
     this.button.dataset["held"] = "";
@@ -96,9 +112,11 @@ export class DayFlower {
     if (under) this.given.bring(under.dataset["icon"]!);
     this.settle();
     this.dropped = { from, at: performance.now(), takes: under ? COMES_DOWN_MS : GOES_BACK_MS };
+    this.given.touched();
   }
 
   private putBack(): void {
+    clearTimeout(this.held?.rests);
     this.held = undefined;
     delete this.button.dataset["held"];
     this.moveTo(0, 0);
@@ -112,6 +130,7 @@ export class DayFlower {
     this.given.bring(before ? this.icons[(at + 1) % this.icons.length]!.dataset["icon"]! : this.given.first());
     this.settle();
     if (from) this.dropped = { from, at: performance.now(), takes: COMES_DOWN_MS };
+    this.given.touched();
   }
 
   /** Puts it where it belongs just now: before someone, or waiting on the ledge. */
@@ -142,15 +161,16 @@ export class DayFlower {
     const isLaid = this.button.hasAttribute("data-laid");
     if (held?.since) {
       const lifted = Math.min(1, (performance.now() - held.since) / LIFTS_MS);
-      return { isLaid, lies, now: { x: lies.x + held.by.x, y: lies.y + held.by.y, wide: lies.wide * (1 + NEARER * lifted) }, lifted };
+      return { isLaid, lies, now: { x: lies.x + held.by.x, y: lies.y + held.by.y, wide: lies.wide * (1 + NEARER * lifted) }, lifted, rests: 0 };
     }
+    const rests = held ? Math.min(1, (performance.now() - held.began) / RESTS_MS) : 0;
     const along = dropped && this.given.moves() ? (performance.now() - dropped.at) / dropped.takes : 1;
     if (!dropped || along >= 1) {
       this.dropped = undefined;
-      return { isLaid, lies, now: lies, lifted: 0 };
+      return { isLaid, lies, now: lies, lifted: 0, rests };
     }
     const eased = 1 - (1 - along) ** 3;
     const { from } = dropped;
-    return { isLaid, lies, now: { x: towards(from.x, lies.x, eased), y: towards(from.y, lies.y, eased), wide: towards(from.wide, lies.wide, eased) }, lifted: 1 - eased };
+    return { isLaid, lies, now: { x: towards(from.x, lies.x, eased), y: towards(from.y, lies.y, eased), wide: towards(from.wide, lies.wide, eased) }, lifted: 1 - eased, rests };
   }
 }

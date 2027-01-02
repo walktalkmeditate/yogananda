@@ -1,4 +1,4 @@
-import { ashOf, bellsOf, inWords, isSat, leftOf, type Prasad, prasadOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type SkyYear, type Standing, standingOf, STICK, type Stick, USUAL, withSat, yearsOf } from "@yogananda/core";
+import { altarDay, ashOf, bellsOf, hourOfDay, inWords, isSat, leftOf, type Prasad, prasadOf, type Ring, type Sat, satFor, setOn, type Setting, settingIn, type SkyYear, type Standing, standingOf, STICK, type Stick, USUAL, withSat, yearsOf } from "@yogananda/core";
 import { SETTLES_S } from "../sound/bells.ts";
 import type { BellNow } from "../world/telling.ts";
 import { keep, recall } from "./keep.ts";
@@ -7,6 +7,8 @@ import { keep, recall } from "./keep.ts";
 const ASHES_MS = 30 * 60_000;
 /** A bell nobody has touched. */
 const NEVER = -1;
+/** A sitting that began longer ago than this was on another day. */
+const A_DAY_MS = 86_400_000;
 
 interface Device {
   recall<T>(key: string, otherwise: T): T;
@@ -45,6 +47,18 @@ export class Sitting {
     const now = this.device.now();
     this.sky = yearsOf(sats, now, this.device.ahead(now)).at(-1);
     this.ash = ashOf(sats);
+    this.lately = sats.filter(({ at }) => now - at < A_DAY_MS);
+  }
+
+  /** From when to when they sat on this day of the altar, in its hours. A stick that still burns ends later than now. */
+  get today(): [from: number, to: number][] {
+    const day = altarDay(new Date(this.device.now()));
+    const now = this.stick && !this.stick.isKept ? [this.stick] : [];
+    return [...this.lately, ...now].flatMap(({ at, minutes }) => {
+      const began = new Date(at);
+      const from = hourOfDay(began);
+      return altarDay(began) === day ? [[from, from + minutes / 60] as [number, number]] : [];
+    });
   }
 
   /** What has come back from all the times they sat, as it lies there this morning. */
@@ -65,6 +79,7 @@ export class Sitting {
   /** This year of their sittings, if there is any, and how much ash all of them have left. */
   sky: SkyYear | undefined;
   ash = 0;
+  private lately: Sat[] = [];
 
   get lit(): Stick | undefined {
     return this.stick;

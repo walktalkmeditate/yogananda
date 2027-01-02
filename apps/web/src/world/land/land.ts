@@ -30,6 +30,13 @@ export interface Spot3 {
   z: number;
 }
 
+/** A petal that a land has taken: where it is, how it is turned, how wildly it tumbles there, 0 to 1, and how large it is. */
+export interface Adrift extends Spot3 {
+  turn: number;
+  tumbles: number;
+  size: number;
+}
+
 /** The country behind an altar. */
 export interface Land {
   readonly group: Group;
@@ -60,6 +67,8 @@ export interface Land {
   touch?(at: Touch): boolean;
   /** Does what there is to find here, for someone who presses a button instead. */
   secret?(): void;
+  /** Where a petal of the flower that was given here has come to by now. In the evening the land takes them, each in its turn. */
+  takes?(nth: number, now: Now): Adrift;
   /** What the altar should say just now, once. */
   says?(): string | undefined;
   /** Gives back the photographs that only this land has. */

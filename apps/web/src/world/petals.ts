@@ -1,9 +1,10 @@
 import type { ShaderMaterial } from "three";
-import { stuff } from "./stuff.ts";
+import { type Making, stuff } from "./stuff.ts";
 
 /** What petals are like: deep in the flower they are dark, and a flame behind them shines through. */
-export const petals = (): ShaderMaterial =>
+export const petals = ({ surface = "", ...more }: Partial<Making> = {}): ShaderMaterial =>
   stuff({
+    ...more,
     bothSides: true,
     vertexColors: true,
     surface: `
@@ -13,5 +14,5 @@ export const petals = (): ShaderMaterial =>
     albedo *= mix(0.3, 1.1, deep);
     open = mix(0.2, 1.0, deep);
     sunny = deep;
-    glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.55 + uSunlight * 0.09) + albedo * vec3(0.5, 0.62, 0.9) * uMoonlight * 0.16) * deep + lightThrough(albedo, n, vAt) * 0.35;`,
+    glows = silver(albedo * (mix(uHorizon, uZenith, 0.35) * 0.55 + uSunlight * 0.09) + albedo * vec3(0.5, 0.62, 0.9) * uMoonlight * 0.16) * deep + lightThrough(albedo, n, vAt) * 0.35;${surface}`,
   });

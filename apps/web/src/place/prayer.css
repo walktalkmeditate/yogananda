@@ -1,0 +1,136 @@
+/* Words for the flower. They stand in its light, and nothing is around them. */
+.prayer {
+  --head: 34svh;
+  --clear: 15svh;
+}
+/* It grows dark around the flower, and there is nothing else. */
+.prayer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% var(--head), transparent var(--clear), rgb(8 5 3 / 0.74) calc(var(--clear) * 2.6), rgb(8 5 3 / 0.93) calc(var(--clear) * 4.2));
+}
+.prayer .words {
+  position: absolute;
+  top: calc(var(--head) + 21svh);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  width: min(34rem, 100vw - 2.5rem);
+  translate: -50% 0;
+}
+.said-to-it {
+  display: grid;
+  width: 100%;
+}
+.said-to-it > * {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 2.6em;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  font-size: clamp(1.25rem, 1rem + 1.3vmin, 1.625rem);
+  line-height: 1.35;
+  color: #f6dcb4;
+  text-align: center;
+  text-shadow:
+    0 0 14px rgb(242 150 62 / 0.55),
+    var(--over-scene);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.said-to-it textarea {
+  height: 100%;
+  background: none;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  caret-color: var(--flame);
+}
+.said-to-it textarea::placeholder {
+  color: rgb(228 225 218 / 0.62);
+  text-shadow: var(--over-scene);
+  opacity: 1;
+}
+/* The same words lie under the field, so that it grows with them, and so that each letter can leave. */
+.sinks {
+  visibility: hidden;
+}
+/* A word holds together, unless it is longer than a line. */
+.sinks span {
+  display: inline-block;
+  max-width: 100%;
+}
+.sinks i {
+  display: inline-block;
+  font-style: normal;
+  white-space: pre;
+}
+.prayer[data-sinking] .sinks {
+  visibility: visible;
+}
+.prayer[data-sinking] :is(textarea, .told, .glyph) {
+  opacity: 0;
+  visibility: hidden;
+}
+.prayer .told {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: rgb(228 225 218 / 0.78);
+  text-align: center;
+  text-shadow: var(--over-scene);
+  transition: opacity 0.6s;
+}
+.prayer .glyph {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s;
+}
+.prayer:has(textarea:not(:placeholder-shown)):not([data-sinking]) .glyph {
+  opacity: 1;
+  visibility: visible;
+}
+.prayer .glyph svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: #f6dcb4;
+  filter: drop-shadow(0 0 10px rgb(242 150 62 / 0.55));
+}
+.prayer .glyph::after {
+  display: none;
+}
+/* Where the keyboard takes the lower half of the window, all of it stands above that. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .prayer {
+    --head: 19svh;
+    --clear: 8svh;
+  }
+  .prayer .words {
+    top: calc(var(--head) + 15svh);
+  }
+}
+@media (max-height: 34rem) {
+  .prayer .words {
+    top: 46svh;
+  }
+}
+.plain-flower {
+  display: none;
+  position: absolute;
+  top: var(--head);
+  left: 50%;
+  translate: -50% -50%;
+}
+.plain-flower svg {
+  width: 9rem;
+  height: 9rem;
+  fill: none;
+  stroke: #f6dcb4;
+  stroke-width: 0.8;
+}
+[data-flat] .plain-flower {
+  display: block;
+}

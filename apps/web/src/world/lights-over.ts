@@ -79,6 +79,19 @@ export const looseEmber = () =>
   c = (CORE * 5.0 * exp(-sq(r / 0.07)) + FIRE * 1.3 * exp(-sq(r / 0.17)) + EMBER * 0.8 * exp(-r * 6.5)) * smoothstep(1.0, 0.7, r) * uHow * beats;`,
   );
 
+/** What was given to a flower, in its heart. One unit is as far as it reaches. */
+export const heartLight = () => {
+  const glow = lightOver(
+    1,
+    `
+  float r = length(vP) * 2.0;
+  c = (mix(FIRE, CORE, 0.5) * 0.5 * exp(-sq(r / 0.2)) + FIRE * 0.36 * exp(-r * 4.6)) * smoothstep(1.0, 0.55, r) * uHow * (0.92 + 0.08 * sin(uTime * 1.1));`,
+  );
+  glow.material.depthTest = false;
+  glow.renderOrder = 10;
+  return glow;
+};
+
 /** The light that forms in the dark glass of the last altar. Its ring is one unit out. */
 export const formingEye = () =>
   lightOver(

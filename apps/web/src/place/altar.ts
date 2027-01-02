@@ -56,6 +56,8 @@ export class Altar {
   line: Spoken;
   lighting = false;
   private tended = isTended();
+  /** When the lamps were lit the last time, in milliseconds. */
+  tendedAt = recall("tended-at", 0);
   private litAt: number | undefined;
   private readonly lampsLitAt = new Map<string, number>();
   private burnedOutAt: number | undefined;
@@ -102,6 +104,8 @@ export class Altar {
     if (!this.waits || this.burnedOutAt !== undefined) return;
     this.tended = true;
     keep("tended", altarDay(new Date()));
+    this.tendedAt = Date.now();
+    keep("tended-at", this.tendedAt);
     showLamp();
     navigator.vibrate?.(12);
     this.nameOffering();
@@ -150,6 +154,7 @@ export class Altar {
       this.burnOut();
     } else if (!this.tended && isTended()) {
       this.tended = true;
+      this.tendedAt = recall("tended-at", 0);
       this.kindle();
       this.nameOffering();
       this.say("");

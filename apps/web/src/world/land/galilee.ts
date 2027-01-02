@@ -8,6 +8,7 @@ import { NightLights } from "./night-lights.ts";
 import { acrossWindow, besidePicture, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 import { inView, SetLamps } from "./set-lamps.ts";
+import { onWater } from "../taken.ts";
 
 const WATER = -0.62;
 const HORIZON = 598;
@@ -139,6 +140,7 @@ export async function makeGalilee(): Promise<Land> {
       const on = onLevel(at, WATER);
       return on && on.z < -0.8 && on.z > -40 ? [on.x, on.z] : undefined;
     },
+    takes: onWater({ high: (x, z) => water.floating(x, z).y, near: 1.7, far: 7, pace: 0.0012, size: 0.12 }),
     touch(at: Touch) {
       const on = onLevel(at, WATER);
       held = at.kind !== "up" && at.kind !== "tap" && on !== undefined && on.z > -90;

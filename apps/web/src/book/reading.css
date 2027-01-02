@@ -213,6 +213,33 @@ main[data-turned] {
   background: radial-gradient(closest-side, rgb(255 190 84 / 0.45), rgb(255 190 84 / 0.15) 50%, transparent);
 }
 
+/* A flower that was given on the altar lies dried between the pages, where somebody stopped. On a narrow page the words are printed over it. */
+.pressed {
+  position: absolute;
+  z-index: -1;
+  right: -0.5rem;
+  width: auto;
+  height: min(17rem, 42svh);
+  opacity: 0.42;
+  pointer-events: none;
+  animation: turned 2.4s;
+}
+[data-page="light"] .pressed {
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+@media (min-width: 72rem) {
+  .pressed {
+    right: auto;
+    left: calc(100% + clamp(2rem, 50vw - 35rem, 5rem));
+    height: 19rem;
+    opacity: 0.88;
+  }
+  [data-page="light"] .pressed {
+    opacity: 1;
+  }
+}
+
 .note {
   font-family: "Eczar Variable", Georgia, serif;
   font-size: 1rem;

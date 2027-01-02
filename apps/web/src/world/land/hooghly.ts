@@ -9,6 +9,7 @@ import { ownStars } from "./own-stars.ts";
 import { acrossWindow, besidePicture, grounded, Placed, Sheet, together } from "./photograph.ts";
 import { remembered } from "./remembered.ts";
 import { makeCobra } from "./snake.ts";
+import { onWater } from "../taken.ts";
 
 const WATER = -0.62;
 /** The bank stands a little out of the water. */
@@ -150,6 +151,7 @@ export async function makeHooghly(): Promise<Land> {
       return at && { ...at, y: at.y - 2.4 };
     },
     landing: ({ x, y }): Point | undefined => (y > 0.22 ? [x, y] : undefined),
+    takes: onWater({ high: () => WATER, near: 3, far: 9, pace: 0.003, size: 0.17 }),
     touch(at) {
       const isSand = placed.touched(at, (column, row) => placed.onLevel(footOf(column, row), SAND)).row > SHORE;
       if (at.kind === "tap" || at.kind === "down") {
