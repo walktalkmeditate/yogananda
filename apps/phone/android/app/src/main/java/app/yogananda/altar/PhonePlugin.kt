@@ -17,6 +17,7 @@ import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.File
 import java.io.IOException
+import org.json.JSONArray
 import org.json.JSONObject
 
 private const val MINUTE_MS = 60_000
@@ -80,6 +81,20 @@ class PhonePlugin : Plugin() {
     fun rise(call: PluginCall) {
         SittingService.rise(context)
         call.resolve()
+    }
+
+    @PluginMethod
+    fun spares(call: PluginCall) = call.resolve(JSObject().put("spares", JSONArray(listOfNotNull(Spare.kept(context)))))
+
+    @PluginMethod
+    fun keepSpare(call: PluginCall) {
+        val spare = call.getString("spare") ?: return call.reject("A spare of what?")
+        try {
+            Spare.keep(context, spare)
+            call.resolve()
+        } catch (why: IOException) {
+            call.reject("It couldn't be written", why)
+        }
     }
 
     /** Offers words or files to whatever somebody shares with. Android doesn't tell whether they did. */

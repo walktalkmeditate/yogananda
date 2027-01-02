@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		17E01C0C7ACC819903AFC249 /* PhonePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60EA97E56F53D1114060AE7 /* PhonePlugin.swift */; };
 		B3AD50000000000000000001 /* Beads.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3AD50000000000000000002 /* Beads.swift */; };
+		5BA2E0000000000000000001 /* Spare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA2E0000000000000000002 /* Spare.swift */; };
 		1FF5CB969ABDE61489926A27 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEBB2EC0D6FA58215723F5C6 /* Screen.swift */; };
 		2E9948F9707334055499308A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33AA7BBDDA8E89229FD2C21C /* Foundation.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -87,6 +88,7 @@
 		A60EA97E56F53D1114060AE7 /* PhonePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhonePlugin.swift; sourceTree = "<group>"; };
 		CC00218005C2033BD536068F /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/SwiftUI.framework; sourceTree = DEVELOPER_DIR; };
 		B3AD50000000000000000002 /* Beads.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Beads.swift; sourceTree = "<group>"; };
+		5BA2E0000000000000000002 /* Spare.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Spare.swift; sourceTree = "<group>"; };
 		DEBB2EC0D6FA58215723F5C6 /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -171,6 +173,7 @@
 				09783DCF4541954FCD8D6537 /* Pages.swift */,
 				0D2B63B5570EE7AF0FDF4126 /* AltarViewController.swift */,
 				B3AD50000000000000000002 /* Beads.swift */,
+				5BA2E0000000000000000002 /* Spare.swift */,
 				DEBB2EC0D6FA58215723F5C6 /* Screen.swift */,
 				A60EA97E56F53D1114060AE7 /* PhonePlugin.swift */,
 				6A12345B77C960E8C89D37C2 /* Sitting.swift */,
@@ -301,6 +304,7 @@
 				3A12E1A3A0B9930628A06157 /* Pages.swift in Sources */,
 				607ACF792F953C51DB8578C8 /* AltarViewController.swift in Sources */,
 				B3AD50000000000000000001 /* Beads.swift in Sources */,
+				5BA2E0000000000000000001 /* Spare.swift in Sources */,
 				1FF5CB969ABDE61489926A27 /* Screen.swift in Sources */,
 				17E01C0C7ACC819903AFC249 /* PhonePlugin.swift in Sources */,
 				A213F8691B85B5A0B8A60C76 /* Incense.swift in Sources */,

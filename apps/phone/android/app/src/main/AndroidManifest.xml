@@ -4,6 +4,8 @@
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/goes_along"
+        android:fullBackupContent="@xml/goes_along_before_12"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"

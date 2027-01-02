@@ -176,6 +176,9 @@
     feel: (what) => void ask("feel", { what }),
     /* An iPhone does this by itself. */
     layKeyboardOver: (isOver) => void (isAndroid && ask("keyboard", { on: isOver })),
+    spares: async () => (await ask("spares")).spares,
+    keepSpare: (spare) => ask("keepSpare", { spare }),
+    onSpare: (hears) => addEventListener("phonespare", hears),
     save: async (file) => (await ask("save", await packed(file))).isDone,
     onMove(hear) {
       if (!hears.length) void begin();

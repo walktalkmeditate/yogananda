@@ -50,6 +50,11 @@ export interface Phone {
   feel(what: Felt): void;
   /** Lets the keyboard lie over the page, which otherwise makes room for it. For a place to write that stands above it anyway. */
   layKeyboardOver(isOver: boolean): void;
+  /** The spares that are there: the one that came along with the phone's own backup, and on an iPhone the one in its owner's iCloud. */
+  spares(): Promise<string[]>;
+  keepSpare(spare: string): Promise<void>;
+  /** One has just come from iCloud, where another phone of theirs wrote it. */
+  onSpare(hears: () => void): void;
   /** Asks where to keep a file, and says whether it is kept. */
   save(file: File): Promise<boolean>;
 }

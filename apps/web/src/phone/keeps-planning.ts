@@ -1,3 +1,4 @@
+import { keepsSpares } from "./keeps-spares.ts";
 import { showLamp } from "./lamp.ts";
 import { planAhead } from "./plan-ahead.ts";
 
@@ -8,4 +9,5 @@ const again = (): void => {
   showLamp();
 };
 setTimeout(again, AFTER_MS);
+keepsSpares().catch((error: unknown) => console.error(error));
 document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && again());

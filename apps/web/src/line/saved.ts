@@ -1,10 +1,10 @@
-import { asSpoken, backup, type Copied, isCopyDue, type Kept, merged, placeIn, readBackup, type Sat, type Saved, type Settings, SETTINGS, settingsIn, unsave } from "@yogananda/core";
-import { incenseHere } from "../altar/incense.ts";
+import { asSpoken, backup, type Copied, isCopyDue, merged, placeIn, readBackup, type Saved, unsave } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
-import { finished, keepFinished, keepPlace, keepSaints, place, saints } from "../book/kept.ts";
+import { saints } from "../book/kept.ts";
 import { askAfter, became } from "../notes/offering.ts";
 import { drawingOf, PLAIN } from "../notes/signs.ts";
 import { phoneHere } from "../phone/phone.ts";
+import { allKept, keepAll } from "./all-kept.ts";
 import { firstSay, hearing, keepSaves, onSaves, openNote, saves, showNoted } from "./deeds.ts";
 import { voice } from "./voice.ts";
 
@@ -94,24 +94,14 @@ void askAfter(saves());
 
 /* ---- A copy to keep, and one to bring back ---- */
 
-const incense = incenseHere();
-const here = (): Kept => {
-  /* A stick may have burned down since the altar was last open. */
-  incense.look();
-  const at = place();
-  return { saves: saves(), saints: saints(), finished: finished(), ...(at && { place: at }), sats: recall<Sat[]>("sats", []), settings: settings() };
-};
-/** Each is kept in the browser under its own name. */
-const settings = (): Settings => settingsIn(Object.fromEntries(SETTINGS.map((name) => [name, recall<unknown>(name, undefined)])));
-const keepSettings = (all: Settings): void => {
-  for (const name of SETTINGS) if (all[name] !== undefined) keep(name, all[name]);
-};
+if (phoneHere()) find("[data-lives]").textContent = "What you save, your sittings, the lamps you light, your place in the book and how you have set things go along with this phone’s own backup, and come back with it. A copy can also bring them here from the website, or take them there.";
+
 /** From now on, this much is somewhere else too. */
 const copied = (): void => {
   keep("copied", { at: Date.now(), saints: saints().length } satisfies Copied);
   showDue();
 };
-const showDue = (): void => void find("[data-keep-copy]").toggleAttribute("data-due", isCopyDue(here(), recall<Copied | undefined>("copied", undefined), Date.now()));
+const showDue = (): void => void find("[data-keep-copy]").toggleAttribute("data-due", isCopyDue(allKept(), recall<Copied | undefined>("copied", undefined), Date.now()));
 showDue();
 const tell = (words: string) => (find("[data-told]").textContent = words);
 
@@ -127,7 +117,7 @@ async function keepCopy(copy: File): Promise<[isKept: boolean, words: string]> {
   return [true, "The copy is with your downloads."];
 }
 find("[data-keep-copy]").addEventListener("click", async () => {
-  const [isKept, words] = await keepCopy(new File([backup(here(), Date.now())], `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`, { type: "application/json" }));
+  const [isKept, words] = await keepCopy(new File([backup(allKept(), Date.now())], `yogananda-app-${new Date().toLocaleDateString("en-CA")}.json`, { type: "application/json" }));
   if (isKept) copied();
   tell(words);
 });
@@ -139,16 +129,12 @@ chooser.addEventListener("change", async () => {
   if (!file) return;
   const back = readBackup(await file.text());
   if (!back) return void tell("That file isn’t a copy from this site. Choose the one you downloaded here.");
-  const before = here();
+  const before = allKept();
   const all = merged(before, back);
+  keepAll(all);
   keepSaves(all.saves);
-  keepSaints(all.saints);
-  keepFinished(all.finished);
-  if (all.place) keepPlace(all.place);
-  keep("sats", all.sats);
-  keepSettings(all.settings);
   void askAfter(all.saves);
-  if (JSON.stringify(here()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");
+  if (JSON.stringify(allKept()) !== JSON.stringify(all)) return void tell("This browser isn’t letting the site save anything. A private window does that.");
   if ((["saves", "saints", "sats"] as const).every((kind) => all[kind].length === back[kind].length)) copied();
   const [lines, lamps, sittings] = [all.saves.length - before.saves.length, all.saints.length - before.saints.length, all.sats.length - before.sats.length];
   const isSetAnew = JSON.stringify(all.settings) !== JSON.stringify(before.settings);

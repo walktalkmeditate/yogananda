@@ -7,7 +7,7 @@ import WidgetKit
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "lamp", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "lamp", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save", "spares", "keepSpare"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -28,6 +28,7 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
         center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             if self?.isMoveWanted == true { self?.feel() }
         }
+        Spare.onArrival { [weak self] in self?.bridge?.triggerWindowJSEvent(eventName: "phonespare") }
     }
 
     /// A new page is there. Whatever the one before it wanted is over.
@@ -157,6 +158,20 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
                 format: "{\"turned\":[%.4f,%.4f],\"pushed\":[%.3f,%.3f]}",
                 turned.x, turned.y, -pushed.x * Self.gravity, -pushed.y * Self.gravity)
             self?.bridge?.triggerWindowJSEvent(eventName: "phonemoved", data: data)
+        }
+    }
+
+    @objc func spares(_ call: CAPPluginCall) {
+        call.resolve(["spares": Spare.all])
+    }
+
+    @objc func keepSpare(_ call: CAPPluginCall) {
+        guard let spare = call.getString("spare") else { return call.reject("A spare of what?") }
+        do {
+            try Spare.keep(spare)
+            call.resolve()
+        } catch {
+            call.reject("It couldn't be written", nil, error)
         }
     }
 
