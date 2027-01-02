@@ -1,5 +1,6 @@
 package app.yogananda.altar
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.Handler
@@ -23,7 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import kotlin.math.roundToInt
 
-/** Keeps a sitting to its end, however dark the screen is: it rings the bells, and burns the incense on the lock screen. If the phone stops it, the phone begins it again. */
+/** Keeps a sitting to its end, however dark the screen is: it rings the bells, and burns the incense on the lock screen. If the phone stops it, an alarm begins it again before the next bell. */
 class SittingService : Service() {
     /** Each bell rings so many milliseconds after the incense was lit. */
     private class Sitting(val lit: Long, val long: Long, val moments: LongArray, val rings: Array<String>) {
@@ -41,6 +43,8 @@ class SittingService : Service() {
     private val playing = mutableSetOf<MediaPlayer>()
     private var awake: PowerManager.WakeLock? = null
     private var kept: Sitting? = null
+    /** Whether somebody had the app before them when it began. Only then does Android 17 let it be heard as music is. */
+    private var isByHand = false
 
     override fun onBind(intent: Intent): IBinder? = null
 
@@ -52,12 +56,19 @@ class SittingService : Service() {
             stop()
             return START_NOT_STICKY
         }
+        if (!intent.getBooleanExtra(WOKEN, false) && flags and START_FLAG_REDELIVERY == 0) isByHand = true
+        wakeFor(sitting, intent)
         if (kept?.lit == sitting.lit && kept?.long == sitting.long) return START_REDELIVER_INTENT
         kept = sitting
         clock.removeCallbacksAndMessages(null)
         awake?.release()
         awake = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "altar:sitting").apply { acquire(sitting.out + 2 * FADES_MS - now) }
-        sitting.moments.zip(sitting.rings).filter { (at) -> sitting.lit + at >= now }.forEach { (at, ring) -> clock.postDelayed({ ring(ring) }, sitting.lit + at - now) }
+        sitting.moments.zip(sitting.rings).filter { (at) -> sitting.lit + at >= now }.forEach { (at, ring) ->
+            clock.postDelayed({
+                ring(ring)
+                wakeFor(sitting, intent)
+            }, sitting.lit + at - now)
+        }
         burnDown(sitting)
         clock.postDelayed({ isOut() }, sitting.out - now)
         return START_REDELIVER_INTENT
@@ -69,10 +80,21 @@ class SittingService : Service() {
         awake?.release()
     }
 
+    /** Some phones stop even this after a while, and begin it again only hours later. An alarm outlives that. While the sitting goes on by itself, it changes nothing. */
+    private fun wakeFor(sitting: Sitting, intent: Intent) {
+        val alarms = getSystemService(AlarmManager::class.java)
+        val wakes = PendingIntent.getForegroundService(this, 0, Intent(intent).putExtra(WOKEN, true), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val next = sitting.moments.map { sitting.lit + it - WAKES_BEFORE_MS }.filter { it > System.currentTimeMillis() }.minOrNull() ?: return alarms.cancel(wakes)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wakes)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, wakes)
+    }
+
+    /** Android 17 silences whatever wasn't begun by hand, except for alarms. Such a bell is no louder than the others would have been. */
     private fun ring(name: String) {
         val bell = MediaPlayer()
         playing.add(bell)
-        bell.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        bell.setAudioAttributes(AudioAttributes.Builder().setUsage(if (isByHand) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+        if (!isByHand) (loudness(AudioManager.STREAM_MUSIC) / loudness(AudioManager.STREAM_ALARM).coerceAtLeast(0.01f)).coerceAtMost(1f).let { bell.setVolume(it, it) }
         bell.setOnCompletionListener {
             playing.remove(it)
             it.release()
@@ -81,6 +103,8 @@ class SittingService : Service() {
         bell.prepare()
         bell.start()
     }
+
+    private fun loudness(stream: Int): Float = getSystemService(AudioManager::class.java).run { getStreamVolume(stream).toFloat() / getStreamMaxVolume(stream) }
 
     /** It is drawn again as often as anyone could see that it is shorter. */
     private fun burnDown(sitting: Sitting) {
@@ -93,12 +117,17 @@ class SittingService : Service() {
         }, every)
     }
 
-    /** The ashes lie there for as long as on the altar, and the last bell has the time it needs to fade. */
+    /** The ashes lie there for as long as on the altar. Until the last bell has faded the service stays, because Android 17 silences an app without one. */
     private fun isOut() {
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
-        val ashes = about("The incense is out").setAutoCancel(true).setTimeoutAfter(ASHES_LIE_MS)
-        show((if (isLive) ashes else ashes.drawn(0f)).build())
-        clock.postDelayed({ stopSelf() }, FADES_MS)
+        val ashes = about("The incense is out").setAutoCancel(true).setTimeoutAfter(ASHES_LIE_MS).setOnlyAlertOnce(true)
+        val lying = (if (isLive) ashes else ashes.drawn(0f)).build()
+        show(lying)
+        clock.postDelayed({
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+            /* Only what is shown again without the service can be swiped away. */
+            show(lying)
+            stopSelf()
+        }, FADES_MS)
     }
 
     private fun stop() {
@@ -157,12 +186,14 @@ class SittingService : Service() {
         private const val LONG = "long"
         private const val MOMENTS = "moments"
         private const val RINGS = "rings"
+        private const val WOKEN = "woken"
         private const val KIND = "sitting"
         private const val INCENSE = 108
         private const val WHOLE = 1000
         private const val STEPS = 200
         private const val SHORTEST_MS = 5_000L
         private const val FADES_MS = 15_000L
+        private const val WAKES_BEFORE_MS = 2_000L
         private const val ASHES_LIE_MS = 30 * 60_000L
 
         fun begin(context: Context, lit: Long, long: Long, bells: List<Pair<Long, String>>) {
@@ -175,7 +206,9 @@ class SittingService : Service() {
         }
 
         fun rise(context: Context) {
-            context.stopService(Intent(context, SittingService::class.java))
+            val service = Intent(context, SittingService::class.java)
+            PendingIntent.getForegroundService(context, 0, service, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.let { context.getSystemService(AlarmManager::class.java).cancel(it) }
+            context.stopService(service)
             context.getSystemService(NotificationManager::class.java).cancel(INCENSE)
         }
     }
