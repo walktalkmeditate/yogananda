@@ -1,4 +1,5 @@
 import type { Afloat, DayFlowerName, Ring, SkyYear } from "@yogananda/core";
+import type { LampAbove } from "../together/company.ts";
 import type { Mood } from "./things.ts";
 
 /** A bell on a stick of incense. */
@@ -103,6 +104,9 @@ export interface Telling {
   outFor?: number | undefined;
   /** This year of somebody's own sky, if they have sat here before. It is another one whenever something in it changes. */
   sky?: SkyYear | undefined;
+  /** Whether the small lamp beside the incense burns, and the lamps of everyone who sits now and has lit theirs. */
+  together?: boolean;
+  company?: LampAbove[];
   /** Only an app has one. */
   bell?: BellHere | undefined;
   offered: Afloat[];

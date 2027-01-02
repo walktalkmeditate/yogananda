@@ -13,6 +13,7 @@ const hung = bells().length ? ["first", ...Array.from({ length: MOST_BETWEEN }, 
   {[0, 1, 2].map(() => <span class="plain" aria-hidden="true" data-plain></span>)}
   <span class="slide" aria-hidden="true" data-slide><Icon name="slide" /></span>
   <button type="button" class="tip" aria-label="Light the incense" data-tip></button>
+  <button type="button" class="hung beside-it" aria-pressed="false" aria-label="Sit together with others" data-together><span class="name">Sit together</span></button>
   {hung.map((which) => <button type="button" class="hung" data-hung={which}><span class="name"></span></button>)}
   <div class="foot">
     <p class="length" role="status" data-length></p>

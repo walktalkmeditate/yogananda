@@ -57,6 +57,10 @@ const EMBER_RISES = { before: 0.07, size: 0.15, sparks: 0.17 };
 const GLIMMERS = 0.2;
 /** The bell stands on the step this far before the pictures, at the right of the place that the page keeps for it, and hangs at the left: this far from either side, and this tall, in widths of the middle picture. It hangs by its ring this high up in that place. */
 const BELL = { before: LAMPS_AT + 0.02, within: 0.2, tall: 0.27, hangs: 0.8 };
+/** How near to a picture, to the star and to the great arch nothing can be seen behind them, in widths of the middle picture, and how high a picture's frame stands over it. */
+const HIDES = { beside: 0.13, over: 0.3, star: 0.2, arch: 0.07 };
+/** The small lamp beside the incense: how far its light carries, how strong it is, and how soon it catches, in seconds. */
+const BESIDE = { reach: 0.3, power: 0.3, catches: 0.9 };
 /** How far somebody's own stars reach around it, in window heights. */
 const OWN_SKY = 0.62;
 
@@ -80,6 +84,8 @@ export class StandOfFive implements Stand {
   private readonly alive = new Alive();
   private readonly flames = new Flames();
   private readonly offerings = new Flames(40);
+  private readonly beside = new Flames(60);
+  private besideBurns = 0;
   private readonly woken = wokenEye();
   private readonly star = openStar();
   private readonly ember = looseEmber();
@@ -224,6 +230,25 @@ export class StandOfFive implements Stand {
     this.lotus.position.set(0, center.top + unit * 0.42, 0.003);
     this.lotus.scale.setScalar(unit * EYE);
     this.blessed.setOut(pictures, lamps, LAMPS_AT, eye);
+  }
+
+  isFree(x: number, y: number): boolean {
+    const center = this.pictures[CENTER];
+    if (!center) return false;
+    const unit = across(center);
+    const isOnStar = Math.hypot(x, y - center.top - unit * 0.42) < unit * HIDES.star;
+    const isOnArch = this.stone.overhead.some(([ax, ay]) => Math.hypot(x - ax, y - ay) < unit * HIDES.arch);
+    return !isOnStar && !isOnArch && !this.pictures.some(({ left, right, top, bottom }) => x > left - unit * HIDES.beside && x < right + unit * HIDES.beside && y < top + unit * HIDES.over && y > bottom - unit);
+  }
+
+  /** The small lamp beside the incense. */
+  private burnBeside(isLit: boolean, passed: number): Burning[] {
+    const to = Number(isLit);
+    this.besideBurns = passed ? this.besideBurns + Math.max(-passed / BESIDE.catches, Math.min(passed / BESIDE.catches, to - this.besideBurns)) : to;
+    if (!this.besideBurns) return [];
+    const { at, size } = this.incense.lamp();
+    const wick: Wick = { x: at.x, y: at.y, z: at.z, size, lit: this.besideBurns };
+    return this.beside.burn([wick], [seenFrom(at, this.eye)], this.wide, passed).map((one) => ({ ...one, reach: BESIDE.reach, power: BESIDE.power, wick: true }));
   }
 
   /** Lays the flower where it lies, or holds it before everything else while a hand carries it. */
@@ -373,8 +398,9 @@ export class StandOfFive implements Stand {
         tip = { at: [seen.x + this.wide / 2, 0.5 - seen.y], z: burns.z };
       }
     }
+    const beside = incense ? this.burnBeside(telling.together ?? false, passed) : [];
     const small = this.festive?.step(eye, this.wide, telling.lit[CENTER] ?? 0, passed, 1 - air.uCalm.value, this.shed) ?? [];
-    return { burning: [...burning, ...small, ...this.offered(telling.offered, passed)], tip, floor: this.floor };
+    return { burning: [...burning, ...beside, ...small, ...this.offered(telling.offered, passed)], tip, floor: this.floor };
   }
 
   flame(i: number) {

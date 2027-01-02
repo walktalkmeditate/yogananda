@@ -7,6 +7,7 @@ import { readyTheFlame } from "../altar/held.ts";
 import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { letItStand, standsByItself } from "../altar/stand.ts";
 import { incenseHere } from "../altar/incense.ts";
+import { newKey } from "../altar/new-key.ts";
 import { NEAR, PRAYER } from "../altar/near.ts";
 import { pressedDay, pressedFlower } from "../altar/pressed.ts";
 import { takesInHand } from "../altar/stick.ts";
@@ -22,6 +23,8 @@ import { planAhead } from "../phone/plan-ahead.ts";
 import { room } from "../scenes/room.ts";
 import { Bells } from "../sound/bells.ts";
 import { makePlace } from "../world/places.ts";
+import { askTogether } from "../together/ask.ts";
+import { Company } from "../together/company.ts";
 import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
 import { StandOfFive } from "../world/stand-five.ts";
@@ -316,7 +319,11 @@ const light = (by?: string) => {
   bells.begin(sitting.setting, sitting.lit!);
   if (!less.matches) navigator.vibrate?.(8);
 };
-const near = five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), changed: refresh });
+/** Whoever else sits now, if somebody has lit the small lamp beside the incense. */
+const company = new Company({ recall, keep, newKey, ask: askTogether });
+const keepCompany = (seconds: number): void => company.step(sitting.burns ? { at: sitting.lit!.at, left: sitting.left } : undefined, seconds);
+const near =
+  five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), isTogether: () => company.isLit, sitTogether: (on) => company.light(on), changed: refresh });
 /** For a while, a sign beside the incense or the flower leads near it. */
 const SIGN_MS = 9000;
 const signsGo = new Map<HTMLElement, number>();
@@ -444,6 +451,11 @@ if (five)
     const as = `${standing.heights.map((height) => Math.ceil(height * 60)).join()} ${burns} ${risen()}`;
     if (as !== drawnAs) refresh();
     drawnAs = as;
+    if (less.matches) {
+      const before = JSON.stringify(company.lamps);
+      keepCompany(1);
+      if (JSON.stringify(company.lamps) !== before) refresh();
+    }
   }, 1000);
 /** The incense in the page's own pixels. */
 const stickNow = (): StickNow => {
@@ -475,6 +487,8 @@ const telling = (id: string): Telling => {
     ...(!altar.holdsAll && id === sitting.place && { sitting: { left: sitting.share, glows: 1 - 0.92 * quiet.dims } }),
     ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, sky: sitting.sky }),
     bell: dailyBell?.here(id),
+    together: company.isLit,
+    company: company.lamps,
     offered: altar.offered,
     flower: altar.holdsAll ? flowerNow() : undefined,
     given: !altar.holdsAll && giftNow(gift, new Date())?.before === id ? bloom : undefined,
@@ -967,6 +981,7 @@ const frame = (now: number) => {
   dimTheRoom(seconds);
   growTheFlower(seconds);
   quiet.step(seconds);
+  keepCompany(seconds);
   near?.step(seconds);
   prayer?.step(seconds);
   if (journey.here === "altar" && !reading.isOpen && !isNear()) inviting.step(still(), seconds);

@@ -3,7 +3,6 @@ import { phoneHere } from "../phone/phone.ts";
 
 /** On a bad signal, this long is long enough to wait. */
 const PATIENCE_MS = 20_000;
-const KEY_BYTES = 32;
 
 export type State = "waiting" | "welcome" | "declined";
 /** What the site has of an offering. */
@@ -54,11 +53,6 @@ export async function door(): Promise<{ sitekey: string } | { sorry: string }> {
   const answer = await ask("/door");
   if (!answer) return { sorry: "Offering a note needs a connection. It’s kept here until you have one." };
   return answer.isOk ? (answer.body as { sitekey: string }) : { sorry: whyNot(answer) };
-}
-
-export function newKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(KEY_BYTES));
-  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 /** Sends a note. `isLost` when nobody can say whether it arrived. */

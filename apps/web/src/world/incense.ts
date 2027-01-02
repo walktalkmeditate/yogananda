@@ -4,6 +4,7 @@ import { turned } from "./brass.ts";
 import { slender, stuff } from "./stuff.ts";
 import type { BellNow, StickNow } from "./telling.ts";
 import { footShadow, type Mood, type Thing, Warmth } from "./things.ts";
+import { clayCup } from "./vessels.ts";
 
 /** How tall a whole stick stands over the ash, and how high the ash lies. The cup's rim is a little higher. */
 export const [TALL, ASH, RIM] = [0.95, 0.165, 0.2];
@@ -24,6 +25,9 @@ const MOST = 5;
 /** A bell whose thread has burned through falls this fast, in its own units a second each second, and comes to lie on the cloth. */
 const FALLS = 5.5;
 const LIES = { out: 0.16, before: 0.17, high: 0.034 };
+
+/** A small clay lamp beside the cup, for whoever sits together with others: where its flame stands, and how tall that is. */
+const BESIDE = { at: new Vector3(-0.37, 0.062, 0.13), size: 0.185, rough: 0.00004 };
 
 /** A bell as it hangs: a unit tall, from 0 down. */
 type Made = (brass: ShaderMaterial) => Mesh[];
@@ -176,7 +180,10 @@ export class Incense implements Thing {
     });
     const red = stuff({ surface: "albedo = vec3(0.5, 0.03, 0.03) * (0.7 + 0.5 * noise3(vAt * 900.0));", ...slender(THREAD) });
     this.hanging = Array.from({ length: MOST }, (_, i) => new Hanging(brass, red, i));
-    this.group.add(cup, ash, this.heap, footShadow(0.5, 0.4), ...this.sticks.flatMap(({ stick, ember }) => [stick, ember]), ...this.hanging.map(({ group }) => group));
+    const lamp = clayCup(BESIDE.rough).group;
+    lamp.position.copy(BESIDE.at);
+    lamp.scale.setScalar(BESIDE.size);
+    this.group.add(lamp, cup, ash, this.heap, footShadow(0.5, 0.4), ...this.sticks.flatMap(({ stick, ember }) => [stick, ember]), ...this.hanging.map(({ group }) => group));
   }
 
   private at(stick: number, height: number, into = new Vector3()): Vector3 {
@@ -216,6 +223,13 @@ export class Incense implements Thing {
     this.group.updateWorldMatrix(true, true);
     const { heights, burning } = this.now ?? { heights: [0], burning: 0 };
     return this.group.localToWorld(this.at(burning, heights[burning] ?? 0));
+  }
+
+  /** Where the flame of the small lamp beside it stands in the world, and how tall it is there. */
+  lamp(): { at: Vector3; size: number } {
+    this.group.updateWorldMatrix(true, true);
+    const at = this.group.localToWorld(BESIDE.at.clone());
+    return { at, size: this.group.localToWorld(BESIDE.at.clone().setY(BESIDE.at.y + BESIDE.size)).distanceTo(at) };
   }
 
   /** Where its bells are in the world, one after another. */

@@ -36,6 +36,8 @@ export interface Stand {
   readonly heart?: { x: number; y: number; z: number; wide: number } | undefined;
   /** What has come loose from the flower that was given here, for the land to take. */
   readonly loosened?: Loosened | undefined;
+  /** Whether the sky can be seen at this point of the window, in window heights from its middle. */
+  isFree?(x: number, y: number): boolean;
   /** Measures the page again and sets everything out. */
   setOut(window: Window, eye: Eye): void;
   step(telling: Telling, passed: number): Stepped;

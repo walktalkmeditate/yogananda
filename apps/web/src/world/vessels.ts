@@ -11,13 +11,14 @@ export interface Vessel {
   swing?(turn: number): void;
 }
 
-const clay = (color = "vec3(0.42, 0.2, 0.11)"): ShaderMaterial =>
+/** `rough` is how far its grain stands out. What is seen from near at a small size needs less of it. */
+const clay = (color = "vec3(0.42, 0.2, 0.11)", rough = 0.0007): ShaderMaterial =>
   stuff({
     bothSides: true,
     surface: `
   float worn = noise3(vOwn * 8.0) * 0.55 + noise3(vOwn * 30.0) * 0.45;
   albedo = ${color} * (0.45 + 0.8 * worn);
-  n = bumped(n, noise3(vOwn * 90.0), 0.0007);`,
+  n = bumped(n, noise3(vOwn * 90.0), ${rough.toFixed(6)});`,
   });
 
 const pool = (wide: number, high: number): Mesh => {
@@ -33,8 +34,8 @@ const of = (foot: number, ...parts: (Mesh | Group)[]): Vessel => {
 };
 
 /** A small clay cup, as are lit by the thousand. */
-const cup = (): Vessel =>
-  of(-0.33, new Mesh(turned([[0, -0.33], [0.24, -0.33], [0.3, -0.26], [0.39, -0.12], [0.43, 0], [0.44, 0.012], [0.42, 0.016], [0.36, -0.1], [0.2, -0.2], [0, -0.21]]), clay()), pool(0.4, -0.03));
+export const clayCup = (rough?: number): Vessel =>
+  of(-0.33, new Mesh(turned([[0, -0.33], [0.24, -0.33], [0.3, -0.26], [0.39, -0.12], [0.43, 0], [0.44, 0.012], [0.42, 0.016], [0.36, -0.1], [0.2, -0.2], [0, -0.21]], 40), clay(undefined, rough)), pool(0.4, -0.03));
 
 /** The lamp of Galilee in the time of Jesus: a closed round body, a hole in its top for oil, and the wick at the end of a spout. */
 const spouted = (): Vessel => {
@@ -197,4 +198,4 @@ const rose = (): Vessel => {
   return of(-0.33, flower);
 };
 
-export const VESSELS = { cup, spouted, stone, standing, hanging, lotus, leafBoat, rose };
+export const VESSELS = { cup: () => clayCup(), spouted, stone, standing, hanging, lotus, leafBoat, rose };

@@ -38,6 +38,15 @@ namespace_id = "8108"
   limit = 4
   period = 60
 
+# Whoever sits together with others says so once a minute. Many may do so from one house.
+[[ratelimits]]
+name = "TOGETHER"
+namespace_id = "8109"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 # Once a day the author is told of any offering that Telegram couldn't be reached for.
 [triggers]
 crons = ["0 13 * * *"]
