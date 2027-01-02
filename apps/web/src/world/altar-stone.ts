@@ -23,6 +23,8 @@ const FARTHEST_BACK = 0.21;
 const LEDGE_BEHIND = 0.05;
 
 const PICTURE_TALL = 14 / 11;
+/** When the rays are painted: after every land and its mist, or a mountain would cut them off, and before the rain. */
+const BEFORE_THE_LAND = 5;
 
 /** Rays behind a picture, brightest for whoever speaks today. */
 const GLORY = `uniform float uShine;
@@ -52,7 +54,7 @@ export class Shrine {
     foot.position.set(0, -FRAME * 0.62, FRAME * 0.95);
     this.glory = new Mesh(new PlaneGeometry(3.6, 3.2), light(GLORY, { uShine: { value: 0 } }));
     this.glory.position.set(0, PICTURE_TALL - 0.5, -0.09);
-    this.glory.renderOrder = -2;
+    this.glory.renderOrder = BEFORE_THE_LAND;
     this.group.add(frame, foot, this.glory);
   }
 

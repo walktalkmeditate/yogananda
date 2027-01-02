@@ -42,6 +42,17 @@ class PhonePlugin : Plugin() {
     @PluginMethod
     fun turn(call: PluginCall) = onScreen(call) { turnIt(call.isOn) }
 
+    /** A thumb lies on the beads of a mala. The motor of an Android phone needs no waking. */
+    @PluginMethod
+    fun touched(call: PluginCall) = call.resolve()
+
+    /** Felt even on a silenced phone, where a page can't do that by itself. */
+    @PluginMethod
+    fun feel(call: PluginCall) {
+        call.getString("what")?.let { Beads.feel(context, it) }
+        call.resolve()
+    }
+
     /** Keeps a sitting to its end, whatever page is open. */
     @PluginMethod
     fun sit(call: PluginCall) {

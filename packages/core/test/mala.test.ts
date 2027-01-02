@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEADS, beadAt, GURU, Pull } from "../src/mala.ts";
+import { BEADS, beadAt, feltAt, GURU, Pull } from "../src/mala.ts";
 
 describe("the beads under a thumb that keeps pulling", () => {
   it("begin at the guru bead and go through all 108", () => {
@@ -45,5 +45,19 @@ describe("one pull", () => {
     const pull = new Pull(0, 60);
     drag(pull, 50, 4);
     expect(pull.end()).toBe(0);
+  });
+});
+
+describe("what a thumb feels", () => {
+  const round = (from: number, by: 1 | -1) => Array.from({ length: BEADS + 1 }, (_, i) => feltAt(from + by * (i + 1), by));
+
+  it("is a bead like any other until the last of a round, then the guru bead", () => {
+    expect(round(0, 1)).toEqual([...Array(BEADS - 1).fill("bead"), "last", "guru"]);
+  });
+  it("is the same on the way back", () => {
+    expect(round(BEADS + 1, 1)).toEqual(round(0, 1));
+  });
+  it("is the same for someone who goes back over their beads", () => {
+    expect(round(BEADS + 1, -1)).toEqual(round(0, 1));
   });
 });

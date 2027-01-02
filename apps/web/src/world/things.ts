@@ -21,7 +21,7 @@ import { BEADS, pageTurn } from "@yogananda/core";
 import { ofMetal, turned } from "./brass.ts";
 import eyeLight from "./glsl/eye.glsl?raw";
 import type { Life } from "./life.ts";
-import { type Making, stuff } from "./stuff.ts";
+import { type Making, slender, stuff } from "./stuff.ts";
 
 /** How a thing is just now: how far it has stirred, how near a hand is, and how far it has been opened, each 0 to 1. */
 export interface Mood {
@@ -526,6 +526,8 @@ export class OfferingLamp implements Thing {
   }
 }
 
+/** How thick a stick of incense is, from the middle out. */
+const STICK = 0.011;
 /** A stick of incense in its cup. `height` is how much of a whole one stands there. */
 export class Stick implements Thing {
   readonly group = new Group();
@@ -537,8 +539,8 @@ export class Stick implements Thing {
   constructor() {
     const cup = new Mesh(turned([[0, 0], [0.13, 0], [0.14, 0.02], [0.07, 0.05], [0.06, 0.08], [0.15, 0.12], [0.18, 0.2], [0.165, 0.2], [0.13, 0.14], [0, 0.13]]), this.warmth.brass());
     this.stick = new Mesh(
-      new CylinderGeometry(0.011, 0.011, 1, 8).translate(0, 0.5, 0),
-      this.warmth.of("float bare = smoothstep(0.1, 0.07, vUv.y); albedo = mix(vec3(0.1, 0.055, 0.035) * (0.6 + 0.8 * noise3(vAt * 400.0)), vec3(0.42, 0.24, 0.1), bare);"),
+      new CylinderGeometry(STICK, STICK, 1, 8).translate(0, 0.5, 0),
+      this.warmth.of("float bare = smoothstep(0.1, 0.07, vUv.y); albedo = mix(vec3(0.1, 0.055, 0.035) * (0.6 + 0.8 * noise3(vAt * 400.0)), vec3(0.42, 0.24, 0.1), bare);", slender(STICK)),
     );
     this.ember = new Mesh(new SphereGeometry(0.019, 12, 10), stuff({ uniforms: { uGlow_: this.glow }, also: ["uniform float uGlow_;"], surface: "albedo = vec3(0.1); glows = mix(EMBER * 5.0, FIRE * 4.0, 0.3 + 0.3 * sin(uTime * 1.9)) * (0.7 + 0.3 * noise(vec2(uTime * 2.0, 4.0))) * uGlow_;" }));
     this.group.add(cup, this.stick, this.ember, footShadow(0.5, 0.4));
