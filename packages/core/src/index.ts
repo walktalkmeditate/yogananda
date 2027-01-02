@@ -13,6 +13,7 @@ export * from "./circling.ts";
 export * from "./cobra.ts";
 export * from "./coloring.ts";
 export * from "./flame.ts";
+export * from "./flower.ts";
 export * from "./found.ts";
 export * from "./in-the-air.ts";
 export * from "./incense.ts";

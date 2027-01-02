@@ -29,24 +29,3 @@ export function downTheLine(stops: Point[], seconds: number): { at: Point; reach
     reached: Math.min(last, leg + (passed >= 1 ? 1 : 0)),
   };
 }
-
-/** One of these waits on the altar each day. */
-export const DAY_FLOWERS = ["rose", "lotus", "marigold", "frangipani", "hibiscus"] as const;
-export type DayFlowerName = (typeof DAY_FLOWERS)[number];
-
-/** The one flower a visitor brings in a day, and who it lies before. Kept only on their own device. */
-export interface Gift {
-  day: string;
-  before: string;
-}
-
-/** The altar is clear again in the morning. */
-export const giftNow = (gift: Gift | undefined, now: Date): Gift | undefined => (gift?.day === altarDay(now) ? gift : undefined);
-
-const [STARTS_TO_FALL, BARE_BY] = [19.5, 24 + BEGINS_AT_HOUR];
-
-/** How much of the day's flower has fallen by this hour of the clock, 0 to 1. It goes with the altar's day, whenever the sun is up. */
-export function fallen(hour: number): number {
-  const late = hour < BEGINS_AT_HOUR ? hour + 24 : hour;
-  return Math.min(1, Math.max(0, (late - STARTS_TO_FALL) / (BARE_BY - STARTS_TO_FALL)));
-}

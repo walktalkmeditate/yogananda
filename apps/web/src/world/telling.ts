@@ -56,11 +56,12 @@ export interface FlowerAt {
   wide: number;
 }
 
-/** The flower of the day: which one it is, how much of it has fallen, where it lies, and where it is just now. */
+/** The flower of the day: which one it is, how far it has opened, how much of it has fallen, where it lies, and where it is just now. */
 export interface FlowerNow {
   name: DayFlowerName;
   /** Settles how its petals lie. */
   seed: number;
+  open: number;
   gone: number;
   /** Whether it was laid before somebody, on the step where the lamps stand. */
   isLaid: boolean;

@@ -224,7 +224,7 @@ export class StandOfFive implements Stand {
   }
 
   /** Lays the flower where it lies, or holds it before everything else while a hand carries it. */
-  private lay({ name, seed, gone, isLaid, lies, now, lifted }: FlowerNow): void {
+  private lay({ name, seed, open, gone, isLaid, lies, now, lifted }: FlowerNow): void {
     const { eye, window } = this;
     const pane = ({ x, y, wide }: FlowerAt): Pane => paneOf({ left: x - wide / 2, right: x + wide / 2, top: y - wide / 2, bottom: y }, window);
     const [there, here] = [pane(lies), pane(now)];
@@ -232,6 +232,7 @@ export class StandOfFive implements Stand {
     const z = rests + (IN_HAND - rests) * lifted;
     const { x, y } = seenAt({ x: middle(here), y: here.bottom }, z, eye);
     put(this.flower, { x, y, z, scale: (across(here) * (eye.far - z)) / eye.far }, eye);
+    this.flower.open = open;
     if (this.flower.become(name, seed, gone)) this.shed?.([(now.x + now.wide * 0.2) / window.high, (now.y - now.wide * 0.4) / window.high], [0, 0.03]);
   }
 

@@ -1,9 +1,10 @@
 import type { ShaderMaterial } from "three";
-import { stuff } from "./stuff.ts";
+import { type Making, stuff } from "./stuff.ts";
 
 /** What petals are like: deep in the flower they are dark, and a flame behind them shines through. */
-export const petals = (): ShaderMaterial =>
+export const petals = (more: Omit<Making, "surface"> = {}): ShaderMaterial =>
   stuff({
+    ...more,
     bothSides: true,
     vertexColors: true,
     surface: `

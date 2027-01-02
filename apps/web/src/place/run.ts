@@ -1,4 +1,4 @@
-import { altarDay, breakAt, clausesOf, type Copied, DAY_FLOWERS, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, BEGINS_AT_HOUR, breakAt, clausesOf, type Copied, dayName, fallen, flowerOf, type FlowerDay, FOUND, type Gift, giftNow, hourOfDay, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, ONE_ALTAR, opened, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
 import { Carrying } from "../altar/carry.ts";
 import { DayFlower } from "../altar/gift.ts";
@@ -25,7 +25,7 @@ import { StandOfFive } from "../world/stand-five.ts";
 import type { FlowerNow, StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { DailyBell } from "./daily-bell.ts";
-import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
+import { askedColor, chooseHour, find, hour, hourOfTheDay, less, smooth, today } from "./clock.ts";
 import { SAINTS_AND_SAGES, TOLD_THERE } from "../about/elsewhere.ts";
 import { FINGER, placeGlints } from "./glints.ts";
 import { Journey } from "./journey.ts";
@@ -53,6 +53,8 @@ const [WARMS_S, COOLS_S] = [0.18, 0.7];
 const WHOLE_STICK = 1.16;
 /** The bells are brought along once everything else is here. */
 const BRINGS_BELLS_MS = 5000;
+/** The flower of the day takes this long from a bud to full bloom, if all that opens it happens at once. */
+const OPENS_S = 16;
 /** The other places are made ready one at a time, once the first has come up. */
 const [REST_AFTER_FIRST_MS, BETWEEN_PLACES_MS] = [1800, 350];
 
@@ -563,14 +565,29 @@ function show(at: string): void {
   back.hidden = at === "altar" && altars.has("altar");
 }
 
-/* One flower a day, for whoever they like. */
-const flowerDay = () => dayNumber(new Date(altarDay(new Date())));
-const flowerOfToday = () => DAY_FLOWERS[flowerDay() % DAY_FLOWERS.length]!;
+/* One flower a day, for whoever they like. It opens with what they do here, and in the evening it falls. */
+const flowerToday = () => flowerOf(altarDay(new Date()));
+const flowersDay = (altar: Altar): FlowerDay => {
+  const at = new Date(altar.tendedAt);
+  /* A page from before this was kept may have lit the lamps. Then it was in the morning. */
+  const lit = altarDay(at) === altarDay(new Date()) ? hourOfDay(at) : BEGINS_AT_HOUR;
+  return { lit: altar.waits ? undefined : lit, sat: sitting.today };
+};
 let gift = recall<Gift | undefined>("gift", undefined);
 const flower = five && bringAFlower(five, find<HTMLButtonElement>(five.section, "[data-gift]"));
+/** How the flower looks by now. It never springs open, whatever has just happened. */
+let bloom: Pick<FlowerNow, "name" | "seed" | "open" | "gone"> | undefined;
+const growTheFlower = (seconds: number): void => {
+  if (!five) return;
+  const [kind, day, hour, by] = [flowerToday(), flowersDay(five), hourOfTheDay(), seconds / OPENS_S];
+  const to = opened(day, hour);
+  const before = bloom?.seed === kind.seed && !less.matches ? bloom.open : to;
+  bloom = { ...kind, open: Math.max(before - by, Math.min(before + by, to)), gone: fallen(day, hour) };
+};
+growTheFlower(0);
 const flowerNow = (): FlowerNow | undefined => {
   const carried = flower?.now();
-  return carried && { name: flowerOfToday(), seed: flowerDay(), gone: fallen(hourOfTheClock()), ...carried };
+  return carried && bloom && { ...bloom, ...carried };
 };
 function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   const nameOf = (id: string) => find(altar.section, `[data-icon="${id}"] .name`).textContent;
@@ -588,7 +605,7 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
     name() {
       const laid = before();
       const next = laid ? ONE_ALTAR[(ONE_ALTAR.indexOf(laid) + 1) % ONE_ALTAR.length]! : altar.line.master;
-      const kind = flowerOfToday();
+      const kind = flowerToday().name;
       return laid ? `Today’s flower, a ${kind}, lies before ${nameOf(laid)}. Move it to ${nameOf(next)}` : `Today’s flower, a ${kind}. Lay it before ${nameOf(next)}`;
     },
     moves: () => !less.matches,
@@ -865,6 +882,7 @@ const frame = (now: number) => {
   framedAt = now;
   room.calm = calm();
   dimTheRoom(seconds);
+  growTheFlower(seconds);
   quiet.step(seconds);
   near?.step(seconds);
   if (journey.here === "altar" && !reading.isOpen && !near?.isHere) inviting.step(still(), seconds);
@@ -883,6 +901,7 @@ const frame = (now: number) => {
 function drawStill(): void {
   requestAnimationFrame((now) => {
     dimTheRoom(0);
+    growTheFlower(0);
     stage?.step(now, now);
     near?.step(0);
     rememberLook(now);

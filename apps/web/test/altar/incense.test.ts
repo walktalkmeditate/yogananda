@@ -1,3 +1,4 @@
+import { hourOfDay } from "@yogananda/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Sitting } from "../../src/altar/incense.ts";
 
@@ -50,6 +51,33 @@ describe("somebody's incense", () => {
     incense.light();
     later(10);
     expect([open().burns, open().standing.heights]).toEqual([true, [0.5]]);
+  });
+});
+
+describe("the times somebody sat today", () => {
+  const began = (at: number): number => hourOfDay(new Date(at));
+  it("has the one that is going on, as long as it is going to be", () => {
+    const incense = open();
+    incense.set({ minutes: 30 });
+    incense.light();
+    later(10);
+    expect(incense.today).toEqual([[began(BEGAN), began(BEGAN) + 0.5]]);
+  });
+  it("has one that was put out early, as long as it was", () => {
+    const incense = open();
+    incense.light();
+    later(6);
+    incense.end();
+    expect(incense.today).toEqual([[began(BEGAN), began(BEGAN) + 0.1]]);
+  });
+  it("is empty again in the morning", () => {
+    const incense = open();
+    incense.set({ minutes: 30 });
+    incense.light();
+    later(31);
+    incense.look();
+    later(24 * 60);
+    expect(incense.today).toEqual([]);
   });
 });
 
