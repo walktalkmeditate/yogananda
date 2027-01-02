@@ -610,6 +610,7 @@ const toHeart = five && find<HTMLElement>(five.section, "[data-to-heart]");
 const prayer =
   five &&
   new Prayer(five.section, {
+    phone,
     stage: () => stage,
     given() {
       prayed = altarDay(new Date());

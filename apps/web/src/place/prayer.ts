@@ -1,4 +1,5 @@
 import { PRAYER } from "../altar/near.ts";
+import type { Phone } from "../phone/phone.ts";
 import type { PlaceWorld } from "../world/place-world.ts";
 import type { Stage } from "../world/stage.ts";
 import { Approach } from "./approach.ts";
@@ -14,10 +15,13 @@ const RESTS_MS = 1900;
 /** Without anything after it, a line that somebody has just begun would be none. */
 const ENDS = "\u200b";
 const ENDS_A_LINE = ["insertLineBreak", "insertParagraph"];
+const KEYBOARD_GOES_MS = 1000;
 /** How much light its heart gives when a word is written, and how fast that fades. */
 const [ANSWERS, FADES_S] = [0.3, 0.7];
 
 interface Page {
+  /** In an app, the phone. */
+  phone: Phone | undefined;
   stage(): Stage | undefined;
   /** The flower has them. */
   given(): void;
@@ -34,6 +38,7 @@ export class Prayer {
   private answer = 0;
   /** The words that are on their way into it, and then the moment that the view rests there. */
   private giving: { rests?: number } | undefined;
+  private keyboardGoes = 0;
 
   constructor(
     section: HTMLElement,
@@ -48,7 +53,10 @@ export class Prayer {
       stage: () => page.stage(),
       first: this.field,
       sight: (altar) => this.sight(altar),
-      comes: () => this.field.focus({ preventScroll: true }),
+      comes: () => {
+        this.layKeyboardOver(true);
+        this.field.focus({ preventScroll: true });
+      },
       goes: () => this.leave(),
       moved: () => undefined,
       changed: () => page.changed(),
@@ -88,10 +96,19 @@ export class Prayer {
     this.way.step(seconds);
   }
 
+  /** The altar stays as it is behind the words, and isn't laid out anew for a keyboard that comes, or is still going. */
+  private layKeyboardOver(isOver: boolean): void {
+    clearTimeout(this.keyboardGoes);
+    if (isOver) return this.page.phone?.layKeyboardOver(true);
+    this.keyboardGoes = window.setTimeout(() => this.page.phone?.layKeyboardOver(false), KEYBOARD_GOES_MS);
+  }
+
   /** Whoever goes back without giving them takes their words along. Those that are on their way have been given. */
   private leave(): void {
     const { giving } = this;
     this.giving = undefined;
+    this.field.blur();
+    this.layKeyboardOver(false);
     if (giving && giving.rests === undefined) this.page.given();
     clearTimeout(giving?.rests);
     this.field.value = "";
