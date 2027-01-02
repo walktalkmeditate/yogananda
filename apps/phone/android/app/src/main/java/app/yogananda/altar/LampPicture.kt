@@ -30,8 +30,8 @@ private const val SMALL = 11f
 
 /** The lamp on the home screen, as an iPhone shows it: apps/phone/ios/App/Incense draws the other one. */
 class LampPicture(private val context: Context, private val picture: String, private val isLit: Boolean, private val line: Line?) {
-    /** In the phone's own points. */
-    private val dp = context.resources.displayMetrics.density
+    /** How many points are drawn for each of the page's. */
+    var dp = context.resources.displayMetrics.density
     private val whole by lazy { context.assets.open("public/lamp/$picture-${if (isLit) "lit" else "dark"}.jpg").use(BitmapFactory::decodeStream) }
     private val typeface by lazy { Typeface.createFromAsset(context.assets, "public/lamp/words.ttf") }
 
@@ -64,7 +64,7 @@ class LampPicture(private val context: Context, private val picture: String, pri
         val room = cloth - EDGE * dp * 1.5f
         val source = listOf(line.who to 255, line.from to 190).map { (words, strength) -> set(words, SMALL, across, strength, lines = 1) }
         val below = source.sumOf { it.height } + GAP * dp
-        val says = WORDS.asSequence().map { set(line.says, it, across) }.firstOrNull { it.height + below <= room } ?: set(line.says, WORDS.last(), across)
+        val says = WORDS.asSequence().map { set(line.says, it, across) }.firstOrNull { it.height + below <= room } ?: asMuchAsFits(line.says, across, room - below)
         on.translate(from, maxOf(EDGE * dp, (cloth - says.height - below) / 2))
         says.draw(on)
         on.translate(0f, says.height + GAP * dp)
@@ -72,6 +72,11 @@ class LampPicture(private val context: Context, private val picture: String, pri
             one.draw(on)
             on.translate(0f, one.height.toFloat())
         }
+    }
+
+    private fun asMuchAsFits(words: String, across: Int, room: Float): StaticLayout {
+        val all = set(words, WORDS.last(), across)
+        return set(words, WORDS.last(), across, lines = (room / (all.height / all.lineCount)).toInt().coerceAtLeast(1))
     }
 
     private fun set(words: String, size: Float, across: Int, strength: Int = 255, lines: Int = Int.MAX_VALUE): StaticLayout {

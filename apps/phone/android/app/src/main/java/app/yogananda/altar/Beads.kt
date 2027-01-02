@@ -21,12 +21,16 @@ private const val STRONGEST = 255
  * too where somebody has turned off those.
  */
 object Beads {
+    private val later = Handler(Looper.getMainLooper())
+
     fun feel(context: Context, what: String) {
+        /* Whoever tells them quickly feels the next one, and not what was still to come of the last. */
+        later.removeCallbacksAndMessages(null)
         when (what) {
             "bead" -> play(context, click())
             "last" -> {
                 play(context, click())
-                Handler(Looper.getMainLooper()).postDelayed({ play(context, VibrationEffect.createOneShot(LARGER_MS, STRONGEST)) }, BEHIND_MS)
+                later.postDelayed({ play(context, VibrationEffect.createOneShot(LARGER_MS, STRONGEST)) }, BEHIND_MS)
             }
             "guru" -> play(context, VibrationEffect.createWaveform(longArrayOf(0, 60, 40, 130, 80, 50), intArrayOf(0, STRONGEST, 110, 0, STRONGEST, 100), -1))
         }

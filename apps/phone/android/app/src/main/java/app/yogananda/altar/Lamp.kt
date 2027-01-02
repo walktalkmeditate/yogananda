@@ -2,6 +2,7 @@ package app.yogananda.altar
 
 import android.content.Context
 import java.time.LocalDateTime
+import java.util.Locale
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,7 +43,7 @@ class Lamp private constructor(private val told: JSONObject) {
         }
 
         fun lineOn(context: Context, now: LocalDateTime): Line? {
-            val day = "%02d-%02d".format(now.monthValue, now.dayOfMonth)
+            val day = "%02d-%02d".format(Locale.ROOT, now.monthValue, now.dayOfMonth)
             val lines = JSONArray(context.assets.open("public/lines.json").bufferedReader().use { it.readText() })
             return lines.orEmpty().firstOrNull { it.getString("day") == day }?.let { Line(it.getString("who"), it.getString("says"), it.getString("from")) }
         }

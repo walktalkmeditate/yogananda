@@ -13,6 +13,7 @@ import android.util.SizeF
 import android.widget.RemoteViews
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlin.math.sqrt
 
 private const val CHANGES = "app.yogananda.altar.LAMP_CHANGES"
 private const val LATER_MS = 10 * 60_000L
@@ -45,10 +46,19 @@ class LampWidget : AppWidgetProvider() {
 
         private fun inEverySize(context: Context, picture: LampPicture, options: Bundle): RemoteViews {
             @Suppress("DEPRECATION")
-            val sizes = if (Build.VERSION.SDK_INT >= 31) options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES) else null
-            if (Build.VERSION.SDK_INT >= 31 && !sizes.isNullOrEmpty()) return RemoteViews(sizes.associateWith { view(context, picture, it.width, it.height) })
-            fun option(name: String, otherwise: Int) = options.getInt(name).takeIf { it > 0 } ?: otherwise
-            return view(context, picture, option(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).toFloat(), option(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120).toFloat())
+            val sizes = if (Build.VERSION.SDK_INT >= 31) options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty() else emptyList()
+            fun option(name: String, otherwise: Int) = (options.getInt(name).takeIf { it > 0 } ?: otherwise).toFloat()
+            val only = option(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250) to option(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120)
+            picture.dp = finestFor(context, sizes.map { it.width to it.height }.ifEmpty { listOf(only) })
+            if (Build.VERSION.SDK_INT >= 31 && sizes.isNotEmpty()) return RemoteViews(sizes.associateWith { view(context, picture, it.width, it.height) })
+            return view(context, picture, only.first, only.second)
+        }
+
+        /** As finely as the screen, or less: Android takes no more than one and a half screens of points for all sizes together. */
+        private fun finestFor(context: Context, sizes: List<Pair<Float, Float>>): Float {
+            val screen = context.resources.displayMetrics
+            val most = screen.widthPixels.toFloat() * screen.heightPixels
+            return minOf(screen.density, sqrt(most / sizes.sumOf { (wide, high) -> (wide * high).toDouble() }.toFloat()))
         }
 
         private fun view(context: Context, picture: LampPicture, wide: Float, high: Float) = RemoteViews(context.packageName, R.layout.lamp).apply {

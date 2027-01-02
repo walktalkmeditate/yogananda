@@ -22,12 +22,16 @@ class MainActivity : BridgeActivity() {
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(dark, dark)
         bridge.webViewClient = Pages(bridge)
-        openWhatIsWanted(intent)
+        /* Android brings the same wish again with an app that it had closed in the meantime. */
+        val isOld = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!isOld) openWhatIsWanted(intent)
     }
 
+    /** Capacitor also calls this each time the app starts, with the intent that it once began with. `onCreate` sees to that one. */
     override fun onNewIntent(intent: Intent) {
+        val isNew = intent !== this.intent
         super.onNewIntent(intent)
-        openWhatIsWanted(intent)
+        if (isNew) openWhatIsWanted(intent)
     }
 
     /** The page that somebody came for, if they didn't come through the icon. */

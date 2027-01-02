@@ -90,6 +90,12 @@ private struct LampView: View {
     @Environment(\.widgetFamily) private var family
     let now: LampNow
 
+    private var inWords: String {
+        let lamp = now.isLit ? "The lamp burns until morning." : "The lamp waits to be lit."
+        guard family == .systemMedium, let line = now.line else { return lamp }
+        return "\(lamp) \(line.says) \(line.who)"
+    }
+
     var body: some View {
         Group {
             if family == .accessoryCircular { Small(isLit: now.isLit) } else { Seen(now: now, isWide: family == .systemMedium) }
@@ -97,7 +103,7 @@ private struct LampView: View {
         .modifier(OnNothing())
         .widgetURL(Lamp.way)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(now.isLit ? "The lamp burns until morning." : "The lamp waits to be lit.")
+        .accessibilityLabel(inWords)
     }
 }
 
