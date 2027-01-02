@@ -157,6 +157,29 @@
   border-radius: 0.5rem;
   cursor: pointer;
 }
+.thing[hidden] {
+  display: none;
+}
+/* The bell that brings a line each day: from where it stands to where it hangs. Only an app shows it. */
+.bell {
+  position: absolute;
+  width: 2.75rem;
+  height: calc(var(--c) * 1.62);
+}
+.five .bell {
+  bottom: 0;
+  height: calc(var(--c) * 2.05);
+  left: calc(50% + var(--c) * 0.57);
+  translate: -50% 0;
+}
+.one .bell {
+  --c: 38svh;
+  right: 37vw;
+  bottom: 21svh;
+}
+.bell > .name {
+  bottom: 18%;
+}
 /* Icons take the place of things that can't be drawn. */
 [data-flat] .window {
   background: radial-gradient(ellipse 90% 60% at 50% 74%, #35230f, #0b0b0b);
@@ -714,6 +737,17 @@
       "babaji jesus sri-yukteswar"
       "lahiri-mahasaya . yogananda";
     gap: calc(var(--c) * 0.62) calc(var(--c) * 0.2);
+  }
+  /* It stands beside the flame of the offering, and hangs in the middle. */
+  .five .bell {
+    left: calc(50% + var(--c) * 1.29);
+    width: calc(var(--c) * 0.74);
+    height: calc(var(--c) * 1.95);
+  }
+  .one .bell {
+    --c: 19svh;
+    right: 9vw;
+    bottom: 22svh;
   }
   /* Two rows on the ledge, the nearer one below. */
   .things {

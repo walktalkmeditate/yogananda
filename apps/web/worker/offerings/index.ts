@@ -15,6 +15,9 @@ const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 /** How long a browser may show what others offered before it asks again. A welcomed one is there within this. */
 const FRESH_S = 60;
 
+/** The apps hold the site, and ask here for what others offered. */
+const TO_ANYONE = { "Access-Control-Allow-Origin": "*" };
+
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...headers } });
 /** `why` is a word for the page, which says it in its own way. */
 const refuse = (why: string, status = 400) => json({ why }, status);
@@ -120,7 +123,7 @@ async function show(url: URL, env: Env): Promise<Response> {
   if (!chapter === !day) return refuse("place");
   const asked = chapter ? env.DB.prepare("SELECT id, at, words, name, sign FROM offerings WHERE chapter = ? AND state = 'welcome' ORDER BY offered_at").bind(Number(chapter)) : env.DB.prepare("SELECT id, at, about, words, name, sign FROM offerings WHERE day = ? AND state = 'welcome' ORDER BY offered_at").bind(day);
   const { results } = await asked.all<Pick<OfferingRow, "id" | "at" | "words" | "name" | "sign"> & { about?: string }>();
-  return json({ offerings: results.map((one) => ({ ...one, at: JSON.parse(one.at) as string[] })) }, 200, { "Cache-Control": `public, max-age=${FRESH_S}` });
+  return json({ offerings: results.map((one) => ({ ...one, at: JSON.parse(one.at) as string[] })) }, 200, { "Cache-Control": `public, max-age=${FRESH_S}`, ...TO_ANYONE });
 }
 
 /** What became of a reader's own offerings, by the keys that only their device has. */
@@ -143,7 +146,7 @@ async function report(id: string, request: Request, env: Env, ctx: ExecutionCont
   if (env.OFFERINGS && !(await env.OFFERINGS.limit({ key: `report ${request.headers.get("CF-Connecting-IP") ?? ""}` })).success) return refuse("slowly", 429);
   const row = await env.DB.prepare("UPDATE offerings SET reported_at = ? WHERE id = ? AND state = 'welcome' AND reported_at IS NULL RETURNING *").bind(Date.now(), id).first<OfferingRow>();
   if (row) ctx.waitUntil(ringForReport(env, row));
-  return new Response(null, { status: 204 });
+  return new Response(null, { status: 204, headers: TO_ANYONE });
 }
 
 interface Update {

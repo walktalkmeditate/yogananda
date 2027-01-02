@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- It is dark in there from the first moment. -->
+    <color name="dark">#141413</color>
+    <color name="flame">#F2A24A</color>
+    <color name="incense">#8A5233</color>
+    <color name="brass">#D9A44E</color>
+    <color name="dark_brass">#8A5E24</color>
+    <color name="cord">#A01E18</color>
+    <color name="ash">#8C8A86</color>
+
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/dark</item>
+        <item name="android:background">@null</item>
+    </style>
+
+    <style name="AppTheme.Opening" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/icon_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+</resources>

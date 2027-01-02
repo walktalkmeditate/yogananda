@@ -32,5 +32,9 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext): Promis
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/voice/")) return env.ASSETS.fetch(request);
   const long = await pieced(request, (path) => env.ASSETS.fetch(new URL(path, url)));
-  return long ?? ranged(request, await env.ASSETS.fetch(request));
+  const answer = long ?? (await ranged(request, await env.ASSETS.fetch(request)));
+  /* The apps hold the site, but fetch its recordings from here. */
+  const open = new Response(answer.body, answer);
+  open.headers.set("Access-Control-Allow-Origin", "*");
+  return open;
 }

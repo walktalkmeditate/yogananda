@@ -1,6 +1,7 @@
 import { asSpoken, NOTE, noteOn, reach, type Saved, tidy, write } from "@yogananda/core";
 import { keep, recall } from "../altar/keep.ts";
 import { keepSaves, onSaves, REFUSED, saves } from "../line/deeds.ts";
+import { phoneHere } from "../phone/phone.ts";
 import { askAfter, became, canBeOffered, takeBack } from "./offering.ts";
 import { closesFromOutside } from "./outside.ts";
 import { door, NO_SIGNAL } from "./post.ts";
@@ -78,7 +79,8 @@ function showOffered(): void {
   const words = note ? became(note) : "";
   if (offered.textContent !== words) offered.textContent = words;
   offerIt.textContent = note?.offered ? "Offer it again" : "Offer it to others";
-  offerIt.hidden = !note || !canBeOffered(note);
+  /* The check that somebody is a person is made for web pages, and doesn't run in an app. */
+  offerIt.hidden = !note || !canBeOffered(note) || phoneHere() !== undefined;
   takeItBack.hidden = !note?.offered;
   away.hidden = !note || note.offered !== undefined;
 }

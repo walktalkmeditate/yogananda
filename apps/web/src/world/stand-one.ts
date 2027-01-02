@@ -14,6 +14,7 @@ import { across, middle, onWindow, type Pane, paneOf, tall, type Window } from "
 import { Garland } from "./garland.ts";
 import { KEEPS } from "./keepsakes.ts";
 import { Alive } from "./life.ts";
+import { LineBell } from "./line-bell.ts";
 import { formingEye, show } from "./lights-over.ts";
 import { PETALS } from "./loose.ts";
 import { archFace, Portrait } from "./portrait.ts";
@@ -38,6 +39,8 @@ const ROW = { apart: 0.13, z: LEDGE - DEEP + 0.03, size: 0.03 };
 /** How much of a whole stick of incense stands beside a master's lamp. */
 const STICK = 0.8;
 const LEANS = 0.1;
+/** The bell hangs from somewhere over the window. It is this tall and hangs this high, in heights of the place the page keeps for it. */
+const BELL = { from: 0.62, tall: 0.15, hangs: 0.8 };
 
 export interface OneAltar {
   vessel: keyof typeof VESSELS;
@@ -67,6 +70,7 @@ export class StandOfOne implements Stand {
   private votiveAt: Lying | undefined;
   private readonly strewn: Strewn | undefined;
   private readonly festive: Festive | undefined;
+  private readonly bell = new LineBell();
   private readonly alive = new Alive();
   private readonly stick = new Stick();
   private readonly flames: Flames;
@@ -98,7 +102,7 @@ export class StandOfOne implements Stand {
     this.cloth = new Cloth(worn?.cloth ?? section.id);
     this.vessel = VESSELS[vessel]();
     this.hanging = vessel === "hanging" ? new Hanging() : undefined;
-    this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.stick.group, this.forming);
+    this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.stick.group, this.bell.group, this.forming);
     this.forming.renderOrder = 7;
     if (worn && !glass) {
       const wreath = wreathOn(section.id, daily, occasion);
@@ -178,6 +182,15 @@ export class StandOfOne implements Stand {
       this.votive.position.set(lamp.x, lamp.y, lamp.z);
       this.votive.scale.setScalar(VOTIVE);
       standing.push({ ...lamp, scale: VOTIVE });
+    }
+    const bell = this.pane("[data-thing=bell]");
+    this.bell.group.visible = bell !== undefined;
+    if (bell) {
+      const foot = onTop(bell, top, eye);
+      const size = tall(bell) * BELL.tall;
+      const at = (high: number): number => seenAt({ x: 0, y: high }, foot.z, eye).y;
+      this.bell.setOut(foot, { x: foot.x, y: at(BELL.from), z: foot.z }, at(bell.bottom + tall(bell) * BELL.hangs), size);
+      standing.push({ ...foot, scale: size });
     }
     this.strewn?.lay(this.strew(picture, top, standing));
     this.festive?.setOut({ wreathed: [picture], lines: [this.frontEdge(top)], at: LEDGE + 0.022, clear: [picture.right + 0.05, this.wide / 2], lamps: this.alongTheBack(picture, top), wide: this.wide });
@@ -259,6 +272,10 @@ export class StandOfOne implements Stand {
     this.letter.be(telling.mood("letter"), living("letter", this.letter));
     this.keepsake?.be(telling.mood("keepsake"), living("keepsake", this.keepsake));
     this.stick.be(telling.mood("incense"));
+    if (telling.bell) {
+      const { x, y } = seenFrom(this.bell.middle, this.eye);
+      this.bell.step(telling.bell, telling.mood("bell"), this.alive.at("bell", x + this.wide / 2, 0.5 - y, passed).gust, passed);
+    }
     this.burnIncense(telling.sitting);
     show(this.forming, telling.glass);
     this.garland?.step(this.eye, this.wide, passed);

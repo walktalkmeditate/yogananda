@@ -27,7 +27,7 @@ const LIES = { out: 0.16, before: 0.17, high: 0.034 };
 type Made = (brass: ShaderMaterial) => Mesh[];
 
 /** A bell of a Bengal temple, with its tongue. */
-const temple: Made = (brass) => {
+export const temple: Made = (brass) => {
   const body = new Mesh(turned([[0.05, -0.1], [0.16, -0.14], [0.24, -0.24], [0.27, -0.42], [0.3, -0.62], [0.38, -0.78], [0.47, -0.86], [0.47, -0.9], [0.42, -0.9], [0.34, -0.8], [0.25, -0.62], [0.2, -0.3], [0, -0.2]], 32), brass);
   const ring = new Mesh(new TorusGeometry(0.075, 0.026, 8, 18), brass);
   ring.position.y = -0.045;

@@ -17,6 +17,8 @@ const { masters, chants, here = false } = Astro.props;
 
 /** The star over the altar is carved above this one. */
 const CENTER = "jesus";
+/** The bell stands to the right of this one. */
+const BEFORE_THE_BELL = "lahiri-mahasaya";
 
 const five = await Promise.all(ONE_ALTAR.map(async (id) => {
   const master = masters.find((one) => one.id === id);
@@ -37,6 +39,7 @@ const five = await Promise.all(ONE_ALTAR.map(async (id) => {
             <span class="name">{master.name}</span>
           </a>
           <div class="lamp" data-lamp />
+          {master.id === BEFORE_THE_BELL && <button type="button" class="thing bell" data-thing="bell" aria-label="The bell: a line each day" hidden><span class="name" aria-hidden="true">A line each day</span></button>}
           {master.id === CENTER && <a class="star-way" href="/sky/" aria-label="Your sky"><Icon name="sky" /><span class="name" aria-hidden="true">Your sky</span></a>}
         </div>
       ))

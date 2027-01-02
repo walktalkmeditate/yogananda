@@ -1,4 +1,5 @@
 import { bellsOf, type Ring, setOn, type Setting, type Stick } from "@yogananda/core";
+import type { Phone } from "../phone/phone.ts";
 import { type Rung, trackOf } from "./track.ts";
 
 /** The first bell rings a little after the stick is lit, once the phone has been laid down. */
@@ -24,7 +25,10 @@ const given: Given = {
   address: (rings) => URL.createObjectURL(new Blob(trackOf(rings), { type: "audio/mpeg" })),
 };
 
-/** The bells of a sitting. They are one recording as long as the sitting, so that they ring with the phone locked too. */
+/** Each bell of a stick, and how many seconds after it was lit that rings. */
+const ringsOf = (setting: Setting, stick: Stick): { at: number; ring: Ring }[] => bellsOf(setOn(setting, stick)).map(({ at, ring }) => ({ at: at ? at * 60 : SETTLES_S, ring }));
+
+/** The bells of a sitting. They are one recording as long as the sitting, so that they ring with the phone locked too. In an app the phone keeps them. */
 export class Bells {
   private readonly sounds = new Map<Ring, Uint8Array<ArrayBuffer>>();
   private sitting: { setting: Setting; stick: Stick } | undefined;
@@ -37,6 +41,7 @@ export class Bells {
     private readonly page: Given = given,
     /** What plays a single bell, for somebody who chooses one. */
     private readonly second?: HTMLAudioElement,
+    private readonly phone?: Phone,
   ) {
     player.addEventListener("play", () => this.sitting && this.isOff() && this.play());
   }
@@ -48,6 +53,7 @@ export class Bells {
 
   /** Whether any of them is heard now, or may be before the recording is over. */
   get isPlaying(): boolean {
+    if (this.phone) return this.sitting !== undefined && this.page.now() < this.sitting.stick.at + this.sitting.stick.minutes * 60_000;
     return [this.player, this.second].some((player) => player && !player.paused && !player.ended);
   }
 
@@ -85,6 +91,11 @@ export class Bells {
   begin(setting: Setting, stick: Stick): void {
     const sitting = { setting, stick };
     this.sitting = sitting;
+    if (this.phone) {
+      const { at, minutes } = stick;
+      this.phone.sit({ at, minutes, bells: ringsOf(setting, stick) }).catch((error: unknown) => console.error(error));
+      return;
+    }
     if (bellsOf(setting).every(({ ring }) => this.sounds.has(ring))) return this.play();
     /* A phone only goes on playing what began at the touch, so until the bells are here there is silence. */
     this.start([]);
@@ -94,9 +105,9 @@ export class Bells {
   private play(): void {
     const { setting, stick } = this.sitting!;
     const passed = (this.page.now() - stick.at) / 1000;
-    const rings = bellsOf(setOn(setting, stick)).flatMap(({ at, ring }): Rung[] => {
+    const rings = ringsOf(setting, stick).flatMap(({ at, ring }): Rung[] => {
       const sound = this.sounds.get(ring);
-      const when = (at ? at * 60 : SETTLES_S) - passed;
+      const when = at - passed;
       return sound && when >= 0 ? [{ at: when, sound }] : [];
     });
     if (rings.length) this.start(rings);
@@ -113,6 +124,7 @@ export class Bells {
   /** Ends with the last bell, if there is one. It rings where the others did, because a phone lets nothing else play that no finger has just begun. */
   end(last: Ring | undefined): void {
     this.sitting = undefined;
+    this.phone?.rise().catch((error: unknown) => console.error(error));
     this.letGo();
     if (last) void this.ring(last, this.player);
   }

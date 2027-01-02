@@ -55,6 +55,7 @@ const SECRETS: Record<string, string> = {
       {KEEPSAKES[id] && <button type="button" class="thing keepsake" data-thing="keepsake"><Icon name={KEEPS[id]!} /><span class="name">{KEEPSAKES[id].name}</span></button>}
     </div>
   </div>
+  {master && <button type="button" class="thing bell" data-thing="bell" aria-label={`The bell: a line from ${name} each day`} hidden><span class="name" aria-hidden="true">His lines</span></button>}
   <div class="front"><p class="said" role="status" data-said></p></div>
   <div class="by-keys">
     {master && <button type="button" class="by-key" data-offer>{`Set a lamp ${master.offering}`}</button>}

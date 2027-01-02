@@ -25,7 +25,7 @@ const first = `const root = document.documentElement;
 if ((${layDown.toString()})({
   recall: (key) => localStorage.getItem(key),
   isUpright: matchMedia("${UPRIGHT}").matches,
-  isInFrame: window.parent !== window,
+  isInFrame: window.parent !== window || window.phone !== undefined,
   path: location.pathname,
   hash: location.hash,
   go: (address) => location.replace(address),

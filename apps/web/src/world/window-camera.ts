@@ -39,6 +39,46 @@ export function seenFrom(place: { x: number; y: number; z: number }, eye: Eye): 
   return { x: eye.x + (place.x - eye.x) * reach, y: eye.y + (place.y - eye.y) * reach };
 }
 
+/** Where a part of a photograph ends at one side. */
+interface End {
+  x: number;
+  z: number;
+  /** Whether it was cut there, because the photograph ended. A boat ends by itself. */
+  isCut: boolean;
+}
+export interface SheetSeen {
+  left: End;
+  right: End;
+}
+/** Two sheets that touch may miss each other by so much, in numbers. */
+const TOUCH = 0.01;
+
+/** How far to one side a place is seen by an eye in front of the middle. */
+export const seenAcross = ({ x, z }: { x: number; z: number }, far: number): number => (x * far) / (far - z);
+
+/** How far to the left and to the right of its middle the eye can go, until a photograph ends in sight that now goes past the sides of a window this wide. */
+export function withinSheets(sheets: SheetSeen[], wide: number, far: number): [left: number, right: number] {
+  const seen = (end: End): number => seenAcross(end, far);
+  const layers: SheetSeen[] = [];
+  for (const sheet of [...sheets].sort((a, b) => seen(a.left) - seen(b.left))) {
+    /* One that goes on where another ends is its neighbor. One that lies within its sides is another layer. */
+    const beside = layers.find(({ left, right }) => seen(left) < seen(sheet.left) && seen(right) >= seen(sheet.left) - TOUCH && seen(right) < seen(sheet.right));
+    if (beside) beside.right = sheet.right;
+    else layers.push({ ...sheet });
+  }
+  /* This end is seen at the side of the window by an eye that is here. */
+  const until = ({ x, z }: End, side: number): number => {
+    const reach = (far - z) / far;
+    return (side * reach - x) / (reach - 1);
+  };
+  const half = wide / 2;
+  const [lefts, rights] = [layers.map(({ left }) => left), layers.map(({ right }) => right)];
+  return [
+    Math.max(-Infinity, ...rights.filter((end) => end.isCut && seen(end) >= half).map((end) => until(end, half))),
+    Math.min(Infinity, ...lefts.filter((end) => end.isCut && seen(end) <= -half).map((end) => until(end, -half))),
+  ];
+}
+
 /** How the window's own plane is drawn while the view moves: a point `p` of it is seen at `p * scale + (x, y)`. */
 export interface Drift {
   scale: number;

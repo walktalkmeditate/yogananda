@@ -1,4 +1,5 @@
 import type { Left, Offered, Saved } from "@yogananda/core";
+import { phoneHere } from "../phone/phone.ts";
 
 /** On a bad signal, this long is long enough to wait. */
 const PATIENCE_MS = 20_000;
@@ -38,7 +39,7 @@ interface Answer {
 /** Nothing comes back if there is no signal, or if something other than the site answers, as the sign-in page of a train does. */
 async function ask(path: string, asked: RequestInit = {}): Promise<Answer | undefined> {
   try {
-    const answer = await fetch(`/api/offerings${path}`, { ...asked, signal: AbortSignal.timeout(PATIENCE_MS) });
+    const answer = await fetch(`${phoneHere()?.from ?? ""}/api/offerings${path}`, { ...asked, signal: AbortSignal.timeout(PATIENCE_MS) });
     return { isOk: answer.ok, status: answer.status, body: answer.status === 204 ? undefined : await answer.json() };
   } catch {
     return undefined;

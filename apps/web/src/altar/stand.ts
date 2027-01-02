@@ -1,5 +1,6 @@
 import { lightAt, Shy } from "@yogananda/core";
 import { rename } from "../icons/names.ts";
+import { phoneHere } from "../phone/phone.ts";
 import { room } from "../scenes/room.ts";
 import { StaysAwake } from "./awake.ts";
 import { keep, recall } from "./keep.ts";
@@ -155,4 +156,6 @@ export function letItStand(page: Page): void {
   }
   showTurn();
   if (ON_ITS_SIDE.matches || IS_IN_FRAME) stand();
+  /* An app can turn the screen itself, without a touch. In a browser a frame that lies on its side has come instead of this page. */
+  else if (phoneHere() && UPRIGHT.matches && recall(LIES, false)) void turnIt();
 }

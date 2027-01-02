@@ -14,13 +14,13 @@ export interface Line {
   at: string[];
 }
 
-export function lineForDay(lines: Line[], date: Date): Line | undefined {
+export function lineForDay<T extends Pick<Line, "day">>(lines: T[], date: Date): T | undefined {
   const today = dayKey(date);
   return lines.find((line) => line.day === today);
 }
 
 /** The line for the date, out of these. When none of them belongs to it, they take turns. */
-export function lineOfTheDay(lines: Line[], date: Date): Line | undefined {
+export function lineOfTheDay<T extends Pick<Line, "day">>(lines: T[], date: Date): T | undefined {
   return lineForDay(lines, date) ?? lines[dayNumber(date) % lines.length];
 }
 

@@ -1,3 +1,5 @@
+import { heardAt } from "../sound/from.ts";
+
 /** In seconds, how long they take to rise and to fall. */
 const [RISES_S, FALLS_S] = [1.7, 1];
 const STEP_MS = 50;
@@ -28,7 +30,7 @@ export class Behind {
   }
 
   private load(): void {
-    this.audio.src = `/voice/chant-${this.chants[this.at % this.chants.length]}-behind.mp3`;
+    this.audio.src = heardAt(`/voice/chant-${this.chants[this.at % this.chants.length]}-behind.mp3`);
   }
 
   /** The book is no worse for a chant that doesn't load, so nothing is said about it. */

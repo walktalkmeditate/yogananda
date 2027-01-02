@@ -1,4 +1,5 @@
 import { BELL } from "../sound/bell.ts";
+import { heardAt } from "../sound/from.ts";
 
 const LEVELS_A_SECOND = 20;
 const [RISES_S, FALLS_S] = [0.06, 0.3];
@@ -47,7 +48,7 @@ class Voice {
   async say(address: string, from = 0): Promise<boolean> {
     this.broken = false;
     if (this.lately !== address || this.audio.error) {
-      this.audio.src = address;
+      this.audio.src = heardAt(address);
       this.levels = [];
       this.lately = address;
       void this.follow(address);
@@ -110,7 +111,7 @@ class Voice {
   /** The flame can wait for this: the voice is heard with or without it. A bell has no such track. */
   private async follow(address: string): Promise<void> {
     if (address === BELL) return;
-    const track = await fetch(address.replace(/mp3$/, "json")).then((found) => found.json() as Promise<{ levels: number[] }>).catch(() => undefined);
+    const track = await fetch(heardAt(address.replace(/mp3$/, "json"))).then((found) => found.json() as Promise<{ levels: number[] }>).catch(() => undefined);
     if (track && this.lately === address) this.levels = track.levels;
   }
 }

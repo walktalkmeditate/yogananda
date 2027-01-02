@@ -146,6 +146,18 @@ export class AltarOfFive {
   lampFloor = -0.3;
   /** The line of the great arch, from one pillar's shoulder over the crown to the other's. */
   overhead: Point[] = [];
+  /** How high the undersides of the steps are. */
+  private feet: number[] = [];
+
+  /** Where something can be hung over a place on the steps: from under the next row of pictures, or from the great arch. */
+  hookOver(x: number, foot: number): { y: number; z: number } {
+    const under = this.feet.filter((y) => y > foot + 0.01);
+    if (under.length) return { y: Math.min(...under), z: LOWER * 0.6 };
+    const next = this.overhead.findIndex(([at]) => at > x);
+    const [from, to] = [this.overhead[next - 1], this.overhead[next]];
+    if (!from || !to) return { y: this.overhead[0]?.[1] ?? foot, z: 0 };
+    return { y: from[1] + ((to[1] - from[1]) * (x - from[0])) / (to[0] - from[0]), z: 0 };
+  }
 
   setOut({ pictures, lamps, front, highestFoot, wide }: Standing, eye: Eye): void {
     pictures.forEach((pane, i) => this.shrines[i]!.stand(pane));
@@ -196,6 +208,7 @@ export class AltarOfFive {
         { top: floor, foot, before: LOWER },
       ];
     });
+    this.feet = steps.filter((_, i) => i % 2).map(({ foot }) => foot);
     while (this.steps.length < steps.length) {
       const step = new Mesh(slab(), marble({ plants: this.steps.length % 2 === 0 }));
       this.steps.push(step);

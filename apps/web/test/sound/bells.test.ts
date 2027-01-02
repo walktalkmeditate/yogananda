@@ -1,5 +1,6 @@
 import type { Setting } from "@yogananda/core";
 import { beforeEach, describe, expect, it } from "vitest";
+import type { Phone } from "../../src/phone/phone.ts";
 import { Bells, SETTLES_S } from "../../src/sound/bells.ts";
 
 const MINUTE = 60_000;
@@ -108,5 +109,33 @@ describe("the bells of a sitting", () => {
   it("can be heard one at a time, without a sitting", async () => {
     await bells.hear("clear");
     expect([made, second.paused, player.paused]).toEqual([[[0]], false, true]);
+  });
+});
+
+describe("in an app, where the phone keeps the sitting", () => {
+  const kept: unknown[] = [];
+  const phone = { sit: async (sitting: unknown) => void kept.push(sitting), rise: async () => void kept.push("over") } as unknown as Phone;
+  beforeEach(() => {
+    kept.length = 0;
+    bells = new Bells(player as unknown as HTMLAudioElement, { bring: async () => new Uint8Array(192), now: () => now, address: () => "alone" }, second as unknown as HTMLAudioElement, phone);
+  });
+  it("the phone is told when each of them rings, and the page plays nothing", () => {
+    bells.begin(set, { at: 7, minutes: 20 });
+    expect(kept).toEqual([{ at: 7, minutes: 20, bells: [{ at: SETTLES_S, ring: "temple" }, { at: 600, ring: "burma" }, { at: 1200, ring: "yoga" }] }]);
+    expect(player.src).toBe("");
+  });
+  it("they count as heard until the incense is out", () => {
+    bells.begin(set, { at: 0, minutes: 20 });
+    now = 19 * MINUTE;
+    expect(bells.isPlaying).toBe(true);
+    now = 20 * MINUTE;
+    expect(bells.isPlaying).toBe(false);
+  });
+  it("whoever ends early has the phone let go, and the last bell from the page", async () => {
+    await bells.bring(set);
+    bells.begin(set, { at: 0, minutes: 20 });
+    bells.end("yoga");
+    await new Promise((done) => setTimeout(done));
+    expect([kept.at(-1), player.src]).toEqual(["over", "alone"]);
   });
 });

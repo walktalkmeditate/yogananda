@@ -307,3 +307,16 @@ describe("the bell", () => {
 it("leaves every other address alone", async () => {
   expect(await answerOffering(new Request("https://yogananda.app/kriya"), env, ctx)).toBeUndefined();
 });
+
+describe("in the apps", () => {
+  const open = (answer: Response) => answer.headers.get("Access-Control-Allow-Origin");
+  it("what others offered can be read, and reported", async () => {
+    const id = await idOf(await offer());
+    expect(open(await ask("GET", "/api/offerings?chapter=10"))).toBe("*");
+    expect(open(await ask("POST", `/api/offerings/${id}/report`))).toBe("*");
+  });
+  it("nothing can be offered, or asked about by its key", async () => {
+    expect(open(await offer())).toBeNull();
+    expect(open(await ask("POST", "/api/offerings/mine", { keys: [good.key] }))).toBeNull();
+  });
+});

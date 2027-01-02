@@ -1,0 +1,34 @@
+import Capacitor
+import UserNotifications
+
+class AltarViewController: CAPBridgeViewController {
+    override func router() -> Router {
+        Pages()
+    }
+
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(PhonePlugin())
+        webView?.allowsBackForwardNavigationGestures = true
+        #if DEBUG
+        tryOut()
+        #endif
+    }
+
+    #if DEBUG
+    /// Runs the script that a test started the app with, and keeps what it answers, as JSON, in `tried.json`.
+    private func tryOut() {
+        let given = ProcessInfo.processInfo.environment
+        guard let script = given["ALTAR_TRY"] else { return }
+        /* Nobody is there to allow it. Provisional notifications need no one. */
+        UNUserNotificationCenter.current().requestAuthorization(options: [.provisional, .alert, .sound]) { _, _ in }
+        let after = Double(given["ALTAR_TRY_AFTER"] ?? "") ?? 6
+        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
+            self?.webView?.callAsyncJavaScript(script, in: nil, in: .page) { result in
+                let answer = (try? result.get()) as? String ?? "\(result)"
+                let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("tried.json")
+                try? answer.write(to: file, atomically: true, encoding: .utf8)
+            }
+        }
+    }
+    #endif
+}
