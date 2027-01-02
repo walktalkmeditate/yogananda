@@ -47,12 +47,12 @@ test("nothing is there before something was heard", () => {
   screen.now({ isHeard: false, at: 0, long: 600, speed: 1 });
   expect(session.playbackState).toBe("none");
 });
-test("when it is over there is nothing left to go on with", () => {
+test("when it is over there is nothing left to go on with, and nothing in the way of what is heard next", () => {
   const screen = new LockScreen(session as unknown as MediaSession);
-  screen.show(shown(), {});
+  screen.show(shown(), { play: () => undefined });
   screen.end();
   screen.now({ isHeard: false, at: 600, long: 600, speed: 1 });
-  expect(session.playbackState).toBe("none");
+  expect([session.playbackState, session.metadata, session.deeds.get("play")]).toEqual(["none", null, null]);
 });
 test("a browser that can't show it is asked nothing", () => {
   const screen = new LockScreen(undefined);

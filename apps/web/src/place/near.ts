@@ -80,7 +80,7 @@ export class Near {
     for (const way of ["[data-tip]", "[data-light]"]) find(this.view, way).addEventListener("click", () => this.light());
     find(this.view, "[data-put-out]").addEventListener("click", () => {
       page.putOut();
-      this.changed();
+      this.set();
     });
     this.view.querySelector("[data-between]")?.addEventListener("click", () => this.hangMore());
     this.hung.forEach((button, i) => button.addEventListener("click", () => this.touch(button, i)));
@@ -200,7 +200,7 @@ export class Near {
     }
     this.slide.hidden = true;
     navigator.vibrate?.(4);
-    this.changed();
+    this.set();
   }
 
   private light(): void {
@@ -210,7 +210,7 @@ export class Near {
     this.sitting.set({});
     this.slide.hidden = true;
     this.page.light();
-    this.changed();
+    this.set();
     setTimeout(() => this.way.goBack(), CATCHES_MS);
   }
 
@@ -248,6 +248,12 @@ export class Near {
   private changed(): void {
     this.describe();
     this.page.changed();
+  }
+
+  /** Whoever sets the stick wants to see how long it is. */
+  private set(): void {
+    this.saysUntil = 0;
+    this.changed();
   }
 
   /** Says in words what can't be seen, and how long it is. */

@@ -67,6 +67,15 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("a chant at the altar", () => {
+  it("rings its last bell before it is over, or a dark phone would silence it", async () => {
+    const heard: (string | undefined)[] = [];
+    chanting = new Chanting(voice, { sung: () => undefined, changed: (stage) => stage === undefined && heard.push(voice.saying), failed: () => undefined });
+    await chanting.begin("door", 5);
+    voice.time = 200;
+    voice.comesToItsEnd();
+    vi.advanceTimersByTime(5 * 60_000);
+    expect([heard.length, heard[0] !== undefined, chanting.isRinging]).toEqual([1, true, true]);
+  });
   it("goes on from the lock screen where it was let rest", async () => {
     await chanting.begin("door", 0);
     voice.time = 40;

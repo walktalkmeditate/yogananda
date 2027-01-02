@@ -26,6 +26,25 @@ export class RingOfLamps {
     const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: true });
     if (!gl) throw new Error("There is nothing to draw it with");
     this.gl = gl;
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      this.paint = undefined;
+    });
+    canvas.addEventListener("webglcontextrestored", () => void this.prepare().catch(console.error));
+  }
+
+  /** Whether the phone has taken away what it is drawn with. */
+  get isGone(): boolean {
+    return this.gl.isContextLost();
+  }
+
+  /** The same on a new canvas, because a phone doesn't always give back what it took. */
+  async renewed(): Promise<RingOfLamps> {
+    const canvas = this.canvas.cloneNode() as HTMLCanvasElement;
+    this.canvas.replaceWith(canvas);
+    const ring = new RingOfLamps(canvas);
+    await ring.prepare();
+    return ring;
   }
 
   async prepare(): Promise<void> {
@@ -67,9 +86,5 @@ export class RingOfLamps {
   /** How far down the window its middle is. The words stand below it, where there is room for them. */
   static get middle(): number {
     return innerHeight > innerWidth ? 0.44 : 0.5;
-  }
-
-  letGo(): void {
-    this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 }

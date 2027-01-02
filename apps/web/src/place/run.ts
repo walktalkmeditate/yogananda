@@ -281,10 +281,10 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
     chant.step();
     if (chant.stage) requestAnimationFrame(follow);
   };
-  /** The silence after a chant belongs to it. */
+  /** The silence after a chant belongs to it, and the bell that ends that. */
   function tellLockScreen(): void {
     if (chant.stage) lockScreen.now({ isHeard: voice.saying !== undefined || chant.stage === "silence", at: voice.time, long: voice.long, speed: 1 });
-    else lockScreen.end();
+    else if (!chant.isRinging) lockScreen.end();
   }
   voice.onChange(tellLockScreen);
   const sheet = new ChantSheet((id, title, minutes) => {
@@ -320,7 +320,7 @@ const light = (by?: string) => {
   if (!less.matches) navigator.vibrate?.(8);
 };
 /** Whoever else sits now, if somebody has lit the small lamp beside the incense. */
-const company = new Company({ recall, keep, newKey, ask: askTogether });
+const company = new Company({ recall, keep, now: Date.now, newKey, ask: askTogether });
 const keepCompany = (seconds: number): void => company.step(sitting.burns ? { at: sitting.lit!.at, left: sitting.left } : undefined, seconds);
 const near =
   five && new Near(five.section, sitting, bells, { stage: () => stage, light: () => light(), putOut: () => endSitting(), isTogether: () => company.isLit, sitTogether: (on) => company.light(on), changed: refresh });
@@ -878,19 +878,24 @@ names.addEventListener("click", () => {
 /* A flame is given to a friend, or comes from one. What draws and sees it is fetched only then. */
 const passIt = find<HTMLButtonElement>(document, "[data-pass]");
 let passing: Passing | undefined;
+let making: Promise<Passing> | undefined;
+async function makePassing(altar: Altar): Promise<Passing> {
+  const { Passing } = await import("../passing/passing.ts");
+  const made = new Passing(find<HTMLDialogElement>(document, "[data-passing]"), { burns: () => !altar.waits, comes: () => (altar.waits ? altar.lightTheLamps() : altar.join()) });
+  await made.prepare();
+  return made;
+}
 passIt.addEventListener("click", async () => {
   if (!five) return;
   try {
-    if (!passing) {
-      const { Passing } = await import("../passing/passing.ts");
-      const made = new Passing(find<HTMLDialogElement>(document, "[data-passing]"), { burns: () => !five.waits, comes: () => (five.waits ? five.lightTheLamps() : five.join()) });
-      await made.prepare();
-      passing = made;
-    }
+    passing = await (making ??= makePassing(five));
+    if (passing.isOpen || journey.here !== "altar") return;
+    chanting?.stop();
     if (voice.saying) voice.hush();
     passing.open();
   } catch (error) {
     console.error(error);
+    making = undefined;
     five.say("That didn’t load. Check your connection and try again.");
   }
 });

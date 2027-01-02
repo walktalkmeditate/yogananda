@@ -12,6 +12,8 @@ const SAYS = {
 /** In seconds: how soon a lamp catches, and how long the flame that has come is seen before the altar is. */
 const [CATCHES_S, STAYS_S] = [0.45, 1.5];
 const DARK = RING.map(() => 0);
+/** Somebody who was elsewhere with their phone comes back. By then it has given back what it took, or never will. */
+const GIVES_BACK_MS = 600;
 
 interface Altar {
   /** Whether its lamps burn, so that there is a flame to give. */
@@ -23,7 +25,7 @@ interface Altar {
 /** A flame is held out to a friend, or a friend's is looked for. It is made when somebody first asks for it. */
 export class Passing {
   private readonly find = <T extends HTMLElement>(name: string): T => this.sheet.querySelector<T>(`[data-passing-${name}]`)!;
-  private readonly ring: RingOfLamps;
+  private ring: RingOfLamps;
   private readonly screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
   private eye: Eye | undefined;
   private way: "give" | "take" = "give";
@@ -42,14 +44,20 @@ export class Passing {
     this.find("give").addEventListener("click", () => this.go("give"));
     this.find("take").addEventListener("click", () => this.go("take"));
     sheet.addEventListener("close", () => this.leave());
+    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && setTimeout(() => void this.mend().catch(console.error), GIVES_BACK_MS));
   }
 
   prepare(): Promise<void> {
     return this.ring.prepare();
   }
 
+  private async mend(): Promise<void> {
+    if (this.ring.isGone) this.ring = await this.ring.renewed();
+  }
+
   /** Whoever has a flame shows it, and whoever has none looks for one. */
   open(): void {
+    void this.mend().catch(console.error);
     this.shown = { shines: [...DARK], tall: 0, open: 0 };
     this.sheet.style.setProperty("--middle", `${RingOfLamps.middle * 100}%`);
     this.sheet.showModal();

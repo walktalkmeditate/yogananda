@@ -35,9 +35,10 @@ export class Eye {
       return (why as Error).name === "NotAllowedError" ? "forbidden" : "none";
     }
     await this.darken();
+    if (this.isShut) return undefined;
     video.srcObject = this.stream;
     await video.play().catch(() => undefined);
-    this.look();
+    if (!this.isShut) this.look();
     return undefined;
   }
 
@@ -68,8 +69,10 @@ export class Eye {
   shut(): void {
     this.isShut = true;
     clearInterval(this.looking);
-    for (const track of this.stream?.getTracks() ?? []) track.stop();
+    const stream = this.stream ?? null;
+    for (const track of stream?.getTracks() ?? []) track.stop();
     this.stream = undefined;
-    this.video.srcObject = null;
+    /* Another eye may be looking through it already. */
+    if (this.video.srcObject === stream) this.video.srcObject = null;
   }
 }
