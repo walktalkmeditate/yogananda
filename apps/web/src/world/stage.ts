@@ -1,5 +1,6 @@
-import { Coloring } from "@yogananda/core";
-import { keepDetail } from "../scenes/detail.ts";
+import { altarDay, Coloring } from "@yogananda/core";
+import { keep, recall } from "../altar/keep.ts";
+import { keepDetail, type Known } from "../scenes/detail.ts";
 import { room } from "../scenes/room.ts";
 import { air } from "./air.ts";
 import type { Window } from "./layout.ts";
@@ -10,6 +11,15 @@ import type { Drift } from "./window-camera.ts";
 
 /** The most of the screen's own points that are drawn for each of the page's, and the most in all. */
 const [FINEST, MOST_POINTS] = [2, 3_500_000];
+/** What was found out about this device today, and when, for it not to be tried again on every visit. */
+interface Found extends Known {
+  day: string;
+  at: number;
+  isPlain: boolean;
+}
+const FOUND = "draws";
+/** How long a device is taken to hold the pace itself. Low Power Mode may be over by then. */
+const HOLDS_MS = 60 * 60_000;
 /** The hour's own time begins here, so that smoke and clouds are already under way. */
 const OPENING_TIME = 40;
 
@@ -41,6 +51,8 @@ export class Stage {
   private readonly coloring = new Coloring();
   private next = keepDetail();
   private detail = 1;
+  /** Whether it is known that this device needs its edges smoothed the quick way. Changing back and forth would hold it up each time, so that holds for the day. */
+  private isPlain = false;
   private size: Window = { wide: 0, high: 0 };
   private drawnRatio = 0;
   private measured = new Set<string>();
@@ -55,6 +67,39 @@ export class Stage {
     private readonly given: Given,
   ) {
     this.picture = new Picture(canvas);
+    this.begin();
+  }
+
+  /** Begins as finely as this device is known to keep up with today. */
+  private begin(): void {
+    const before = recall<Found | undefined>(FOUND, undefined);
+    const todays = before?.day === altarDay(new Date()) ? before : undefined;
+    this.isPlain = todays?.isPlain ?? false;
+    this.detail = todays?.detail ?? 1;
+    const holds = todays?.pace && Date.now() - todays.at < HOLDS_MS ? { pace: todays.pace } : {};
+    this.next = keepDetail({ detail: this.detail, ...holds }, (known) => this.found(known));
+    this.picture.smoothAfterward(this.isPlain);
+  }
+
+  /** Draws as finely as this device can keep up with. */
+  private keepUp(took: number): void {
+    this.detail = this.next(took, this.preparing > 0);
+    if (this.detail < 1) this.picture.smoothAfterward(true);
+  }
+
+  /** It is known now how finely this device can draw. If drawing less was no help, it goes back to the finest picture. */
+  private found(known: Known): void {
+    const wasPlain = this.isPlain;
+    this.isPlain ||= known.detail < 1;
+    this.picture.smoothAfterward(this.isPlain);
+    keep(FOUND, { ...known, day: altarDay(new Date()), at: Date.now(), isPlain: this.isPlain } satisfies Found);
+    if (!wasPlain) this.warmAgain().catch((error: unknown) => console.error(error));
+  }
+
+  /** Makes every place ready for the kind of picture that is drawn now, the one in front first. */
+  private async warmAgain(): Promise<void> {
+    const others = this.places.filter((id) => id !== this.here);
+    for (const id of [this.here, ...others]) if (this.has(id)) await this.warm(id);
   }
 
   /** Puts up a place, and gets the graphics card ready for it. The first one is shown as soon as it can be, and `warm` sees to the rest of it. */
@@ -171,7 +216,7 @@ export class Stage {
     const still = this.given.still();
     if (!still && !room.isDue(now, last)) return false;
     const passed = still ? 0 : Math.min(0.05, (now - last) / 1000);
-    if (!room.rest && !still && !this.crossing) this.detail = this.next(now - last, this.preparing > 0);
+    if (!room.rest && !still && !this.crossing) this.keepUp(now - last);
     this.fitWindow();
     air.uTime.value = OPENING_TIME + (still ? 0 : (now - this.began) / 1000);
     const moment = this.given.moment();
@@ -231,7 +276,7 @@ export class Stage {
 
   /** The browser took the graphics card back and has given it again. */
   restart(): void {
-    this.next = keepDetail();
+    this.begin();
     this.measured.clear();
     this.began = performance.now();
   }

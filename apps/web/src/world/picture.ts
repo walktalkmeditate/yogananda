@@ -28,6 +28,7 @@ const [NEAR, FAR] = [0.08, 1600];
 /** How finely the picture in the water is drawn, as a share of the window. */
 const MIRROR = 0.5;
 const BLOOMS = 5;
+const SMOOTH = 4;
 
 const DOWN = `varying vec2 vUv;
 uniform sampler2D uFrom;
@@ -102,11 +103,13 @@ export class Picture {
   private renderer: WebGLRenderer;
   private readonly camera = new PerspectiveCamera();
   private readonly flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private whole = target(4, true);
+  /** How many points each one that is drawn is made from, for smooth edges. Without that, they are smoothed afterward, which a phone does in a third of the time. */
+  private samples = SMOOTH;
+  private whole = target(SMOOTH, true);
   /** The place that is being left, and its glow. */
   private left: { whole: WebGLRenderTarget; bloom: WebGLRenderTarget } | undefined;
   /** Of the same kind as the whole picture, or every shader would have to be finished twice. */
-  private readonly mirror = target(4, true);
+  private readonly mirror = target(SMOOTH, true);
   private readonly downs = Array.from({ length: BLOOMS }, () => target());
   private readonly ups = Array.from({ length: BLOOMS - 1 }, () => target());
   private readonly pane: Mesh<BufferGeometry, ShaderMaterial>;
@@ -120,6 +123,7 @@ export class Picture {
     uBlooms: { value: 0.24 },
     uDim: { value: 1 },
     uMelt: { value: 0 },
+    uRough: { value: 0 },
     uLeft: { value: null },
     uLeftBloom: { value: null },
     uLies: { value: new Vector3(0, 0, 0) },
@@ -152,6 +156,19 @@ export class Picture {
   /** Whether the browser has taken the graphics card back. */
   get isGone(): boolean {
     return this.renderer.getContext().isContextLost();
+  }
+
+  /** Smooths edges afterward from now on, or while they are drawn. Every place then has to be made ready again, for another kind of picture. */
+  smoothAfterward(isAfterward: boolean): void {
+    const samples = isAfterward ? 0 : SMOOTH;
+    if (samples === this.samples) return;
+    this.samples = samples;
+    for (const one of [this.whole, this.mirror]) {
+      one.samples = samples;
+      one.dispose();
+    }
+    this.drawnOnce.clear();
+    this.last.uniforms["uRough"]!.value = isAfterward ? 1 : 0;
   }
 
   /** The window's size in its own pixels, and how many of the screen's to draw for each. */
@@ -225,7 +242,7 @@ export class Picture {
     const things: Drawn[] = [];
     scene.traverse((one) => isDrawn(one) && things.push(one));
     await Promise.all(things.map((thing) => renderer.compileAsync(thing, camera)));
-    const small = target(4, true);
+    const small = target(this.samples, true);
     for (const thing of things) {
       const { visible, frustumCulled } = thing;
       Object.assign(thing, { visible: true, frustumCulled: false });
@@ -261,7 +278,7 @@ export class Picture {
     this.release();
     this.left = { whole: this.whole, bloom: this.ups[0]! };
     this.last.uniforms["uLeftLight"]!.value.set(this.last.uniforms["uDim"]!.value, this.last.uniforms["uBlooms"]!.value);
-    this.whole = target(4, true);
+    this.whole = target(this.samples, true);
     this.whole.setSize(this.left.whole.width, this.left.whole.height);
     this.ups[0] = target();
     this.ups[0].setSize(this.left.bloom.width, this.left.bloom.height);
