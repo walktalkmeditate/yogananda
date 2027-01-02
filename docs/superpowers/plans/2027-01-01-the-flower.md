@@ -1,6 +1,6 @@
 # The flower of the day, and its five gifts: plan
 
-**Status:** approved by the author on 2027-01-01 ("ooo i like all those 5. let's do them all"). In work.
+**Status:** approved by the author on 2027-01-01 ("ooo i like all those 5. let's do them all"). All five are built the same day.
 
 One flower a day waits on the altar: a rose, a lotus, a marigold, a frangipani or a hibiscus. Whoever likes carries it to one of the five. It is a real thing of the altar, made petal by petal and lit by its lamps. Now it gets a life of its own. Nothing here is counted, and nothing tells of it but the flower.
 
@@ -37,4 +37,9 @@ One flower a day waits on the altar: a rose, a lotus, a marigold, a frangipani o
 |---|---|
 | `packages/core/src/flower.ts` | How far it has opened, what has fallen, what is pressed, and the one night |
 | `apps/web/src/world/day-flower.ts` | The flower itself, from bud to bare |
-| `apps/web/src/altar/gift.ts` | The hand that carries it |
+| `apps/web/src/world/flower-shape.ts` | The petals: open, folded into a bud, and pressed |
+| `apps/web/src/altar/gift.ts` | The hand that carries it, and that rests on it |
+| `apps/web/src/place/prayer.ts`, `approach.ts` | The few words, and the way near, which the incense uses too |
+| `apps/web/src/altar/pressed.ts`, `src/book/pressed.ts`, `src/pressed/` | What lies in the book. The five pictures were drawn once from the petals in `flower-shape.ts`, flat, browned and veined |
+| `apps/web/src/world/taken.ts`, and `takes` in each land | The petals that the lands have taken |
+| `apps/web/src/world/white-flower.ts` | The one of the one night |
