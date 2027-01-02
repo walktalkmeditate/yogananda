@@ -95,7 +95,7 @@
   [data-looked]:not([data-flat]) .picture img {
     opacity: 0;
   }
-  :root:not([data-flat], [data-alone], [data-looked], :has([data-drawn])) :is(.corner, .flower canvas) {
+  :root:not([data-flat], [data-alone], [data-looked], :has([data-drawn])) .corner {
     opacity: 0;
     transition: none;
   }
@@ -398,25 +398,9 @@
 .offering {
   cursor: grab;
 }
-.flower canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  transition: opacity 0.35s;
-  transform-origin: 62% 90%;
-  /* It breathes with everything else on the altar. */
-  animation: breathes 11s ease-in-out infinite;
-}
-@keyframes breathes {
-  50% {
-    transform: rotate(-1.8deg) scale(1.025, 1.045);
-  }
-}
 .flower {
   z-index: 2;
-  /* The sheet it is drawn on, in blossom.ts. */
-  aspect-ratio: 3.5 / 2.3;
+  aspect-ratio: 3.5 / 2.1;
   height: auto;
   cursor: grab;
 }
@@ -857,9 +841,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flower canvas {
-    animation: none;
-  }
   .world,
   .picture img {
     transition: none !important;

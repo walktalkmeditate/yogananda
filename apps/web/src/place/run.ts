@@ -1,6 +1,5 @@
-import { altarDay, breakAt, clausesOf, type Copied, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, lightAt, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
+import { altarDay, breakAt, clausesOf, type Copied, DAY_FLOWERS, dayName, dayNumber, fallen, FOUND, type Gift, giftNow, inWords, Inviting, isCopyDue, KEEPSAKES, lightAfter, ONE_ALTAR, PLACES, Plate, PRASAD, type PrasadName, QUIET, Shy, SITTING_S, starInStillness, STICK, STILL_TURNS_S, type SungLine, Tilting, wonder, wonderLasts } from "@yogananda/core";
 import { StaysAwake } from "../altar/awake.ts";
-import { KINDS } from "../altar/blossom.ts";
 import { Carrying } from "../altar/carry.ts";
 import { DayFlower } from "../altar/gift.ts";
 import { innerLight } from "../altar/inner.ts";
@@ -23,7 +22,7 @@ import { makePlace } from "../world/places.ts";
 import { regain } from "../world/regain.ts";
 import { Stage } from "../world/stage.ts";
 import { StandOfFive } from "../world/stand-five.ts";
-import type { StickNow, Telling } from "../world/telling.ts";
+import type { FlowerNow, StickNow, Telling } from "../world/telling.ts";
 import { Altar } from "./altar.ts";
 import { DailyBell } from "./daily-bell.ts";
 import { askedColor, chooseHour, find, hour, hourOfTheClock, less, smooth, today } from "./clock.ts";
@@ -449,6 +448,7 @@ const telling = (id: string): Telling => {
     ...(altar.holdsAll && { incense: stickNow(), outFor: less.matches ? undefined : sitting.outFor, sky: sitting.sky }),
     bell: dailyBell?.here(id),
     offered: altar.offered,
+    flower: altar.holdsAll ? flowerNow() : undefined,
     held: carrying.altar === id ? carrying.flame : undefined,
     feast: altar.feast,
   };
@@ -564,34 +564,34 @@ function show(at: string): void {
 }
 
 /* One flower a day, for whoever they like. */
+const flowerDay = () => dayNumber(new Date(altarDay(new Date())));
+const flowerOfToday = () => DAY_FLOWERS[flowerDay() % DAY_FLOWERS.length]!;
 let gift = recall<Gift | undefined>("gift", undefined);
 const flower = five && bringAFlower(five, find<HTMLButtonElement>(five.section, "[data-gift]"));
+const flowerNow = (): FlowerNow | undefined => {
+  const carried = flower?.now();
+  return carried && { name: flowerOfToday(), seed: flowerDay(), gone: fallen(hourOfTheClock()), ...carried };
+};
 function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   const nameOf = (id: string) => find(altar.section, `[data-icon="${id}"] .name`).textContent;
-  const day = () => dayNumber(new Date(altarDay(new Date())));
   const before = () => giftNow(gift, new Date())?.before;
   return new DayFlower(button, altar.section, {
-    day,
     before,
     bring(to) {
       gift = { day: altarDay(new Date()), before: to };
       keep("gift", gift);
       navigator.vibrate?.(8);
       altar.say(`Laid before ${nameOf(to)}. It stays until morning.`);
+      refresh();
     },
     first: () => altar.line.master,
     name() {
       const laid = before();
       const next = laid ? ONE_ALTAR[(ONE_ALTAR.indexOf(laid) + 1) % ONE_ALTAR.length]! : altar.line.master;
-      const kind = KINDS[day() % KINDS.length]!.name;
+      const kind = flowerOfToday();
       return laid ? `Today’s flower, a ${kind}, lies before ${nameOf(laid)}. Move it to ${nameOf(next)}` : `Today’s flower, a ${kind}. Lay it before ${nameOf(next)}`;
     },
-    fallen: () => fallen(hourOfTheClock()),
-    light() {
-      const { day: bright, lamps } = lightAt(hour());
-      return { day: bright * (1 - 0.55 * dimming()), lamp: Math.max(altar.lit * 0.85 * (0.25 + 0.75 * lamps), (stage?.color ?? 0) * bright * 0.85) };
-    },
-    shed: (x, y) => worldOf(altar)?.shed([x / room.high, y / room.high], [0, 0.03]),
+    moves: () => !less.matches,
   });
 }
 
@@ -879,7 +879,6 @@ const frame = (now: number) => {
   keepNamesApart();
   drawnAt = now;
   room.breathe(now);
-  flower?.draw();
 };
 function drawStill(): void {
   requestAnimationFrame((now) => {
