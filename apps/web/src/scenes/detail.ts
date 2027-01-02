@@ -1,6 +1,6 @@
 const FRAMES = 30;
 /** How long a frame may take on most screens, and on one that has shown it can go twice as fast. */
-const [COMFORTABLE_MS, QUICK_MS] = [24, 11.5];
+const [COMFORTABLE_MS, QUICK_MS] = [19, 11.5];
 /** Two frames this close together are only seen on a quick screen. Closer still, and one of them was late. */
 const [QUICKEST_MS, QUICK_SCREEN_MS] = [6, 10.5];
 const LOWEST = 0.5;
@@ -9,13 +9,14 @@ const TRIES_AFTER = 10;
 
 /**
  * How finely to draw, from 1 down to a half, given how long each frame took.
- * If drawing less doesn't make frames faster, the device is holding the pace itself
- * (Low Power Mode does), so detail goes back up and that pace is accepted.
+ * A screen only shows a frame on its next beat, so it can take more than one step until drawing less makes frames
+ * faster. If even the least doesn't, the device is holding the pace itself (Low Power Mode does), so detail goes
+ * back up and that pace is accepted.
  * Whatever slowed it may also have been over in a moment, so more detail is tried again later.
  * A frame that was late for another reason (`isDisturbed`) says nothing about that.
  */
-export function keepDetail(): (took: number, isDisturbed?: boolean) => number {
-  let detail = 1;
+export function keepDetail(from = 1): (took: number, isDisturbed?: boolean) => number {
+  let detail = from;
   let accepted: number | undefined;
   let isQuick = false;
   let lowered: { from: number; pace: number } | undefined;
@@ -38,12 +39,14 @@ export function keepDetail(): (took: number, isDisturbed?: boolean) => number {
       return detail;
     }
 
-    if (lowered && pace > lowered.pace * 0.92) {
-      detail = lowered.from;
+    const isLate = pace > (accepted ?? (isQuick ? QUICK_MS : COMFORTABLE_MS));
+    const hasNotHelped = isLate && lowered !== undefined && pace > lowered.pace * 0.92;
+    if (hasNotHelped && detail <= LOWEST) {
+      detail = lowered!.from;
       accepted = pace * 1.25;
       lowered = undefined;
-    } else if (pace > (accepted ?? (isQuick ? QUICK_MS : COMFORTABLE_MS)) && detail > LOWEST) {
-      lowered = { from: detail, pace };
+    } else if (isLate && detail > LOWEST) {
+      if (!hasNotHelped) lowered = { from: detail, pace };
       detail = Math.max(LOWEST, detail * 0.8);
       comfortable = 0;
     } else {

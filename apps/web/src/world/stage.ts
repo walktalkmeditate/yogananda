@@ -1,4 +1,5 @@
-import { Coloring } from "@yogananda/core";
+import { altarDay, Coloring } from "@yogananda/core";
+import { keep, recall } from "../altar/keep.ts";
 import { keepDetail } from "../scenes/detail.ts";
 import { room } from "../scenes/room.ts";
 import { air } from "./air.ts";
@@ -10,6 +11,12 @@ import type { Drift } from "./window-camera.ts";
 
 /** The most of the screen's own points that are drawn for each of the page's, and the most in all. */
 const [FINEST, MOST_POINTS] = [2, 3_500_000];
+/** What a device that couldn't keep up with the finest picture today could keep up with. */
+interface Plain {
+  day: string;
+  detail: number;
+}
+const PLAIN = "draws-plainly";
 /** The hour's own time begins here, so that smoke and clouds are already under way. */
 const OPENING_TIME = 40;
 
@@ -41,6 +48,8 @@ export class Stage {
   private readonly coloring = new Coloring();
   private next = keepDetail();
   private detail = 1;
+  /** Whether edges are smoothed the quick way. Changing back and forth would hold the device up each time, so that is settled for the day. */
+  private isPlain = false;
   private size: Window = { wide: 0, high: 0 };
   private drawnRatio = 0;
   private measured = new Set<string>();
@@ -55,6 +64,25 @@ export class Stage {
     private readonly given: Given,
   ) {
     this.picture = new Picture(canvas);
+    const before = recall<Plain | undefined>(PLAIN, undefined);
+    if (before?.day !== altarDay(new Date())) return;
+    this.detail = before.detail;
+    this.next = keepDetail(before.detail);
+    this.drawPlainly();
+  }
+
+  private drawPlainly(): void {
+    this.isPlain = true;
+    this.picture.smoothAfterward();
+  }
+
+  /** Draws as finely as this device can keep up with. */
+  private keepUp(took: number): void {
+    const detail = this.next(took, this.preparing > 0);
+    if (detail === this.detail) return;
+    this.detail = detail;
+    if (!this.isPlain) this.drawPlainly();
+    keep(PLAIN, { day: altarDay(new Date()), detail } satisfies Plain);
   }
 
   /** Puts up a place, and gets the graphics card ready for it. The first one is shown as soon as it can be, and `warm` sees to the rest of it. */
@@ -171,7 +199,7 @@ export class Stage {
     const still = this.given.still();
     if (!still && !room.isDue(now, last)) return false;
     const passed = still ? 0 : Math.min(0.05, (now - last) / 1000);
-    if (!room.rest && !still && !this.crossing) this.detail = this.next(now - last, this.preparing > 0);
+    if (!room.rest && !still && !this.crossing) this.keepUp(now - last);
     this.fitWindow();
     air.uTime.value = OPENING_TIME + (still ? 0 : (now - this.began) / 1000);
     const moment = this.given.moment();
@@ -231,7 +259,7 @@ export class Stage {
 
   /** The browser took the graphics card back and has given it again. */
   restart(): void {
-    this.next = keepDetail();
+    this.next = keepDetail(this.detail);
     this.measured.clear();
     this.began = performance.now();
   }
