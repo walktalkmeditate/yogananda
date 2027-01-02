@@ -70,26 +70,33 @@ const [STEP, FROM, TO] = [0.05, 0.16, 0.48];
 /** Less than this isn't worth a closer look. */
 const WORTH = 0.4;
 
-/** The place in a picture that is most like the lamps. */
-export function findRing(seen: Seen): Ring {
+/** What is needed to be sure: how like the lamps it is, how often that was seen, and for how long. */
+const SURE = { like: 0.66, times: 8, seconds: 1.4 };
+
+/** The place in a picture that is most like the lamps. It is looked for first where it was `before`, because looking everywhere takes long. */
+export function findRing(seen: Seen, before?: Ring): Ring {
   const size = Math.min(seen.wide, seen.high);
   let best: Ring = { x: 0, y: 0, r: 0, like: 0, turned: 0 };
   const look = (x: number, y: number, r: number): void => {
     const found = likeness(seen, x, y, r);
     if (found.like > best.like) best = { x, y, r, ...found };
   };
+  const closer = (from: number): Ring => {
+    for (let step = from; step > 0.005; step /= 2) {
+      const { x, y, r } = best;
+      for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) for (const dr of [-1, 0, 1]) look(x + dx * step * size, y + dy * step * size, r + dr * step * size);
+    }
+    return best;
+  };
+  if (before) {
+    best = { ...before, like: 0 };
+    if (closer(STEP).like >= SURE.like) return best;
+  }
   for (let r = FROM * size; r <= TO * size; r *= 1.09)
     for (let y = r; y <= seen.high - r; y += STEP * size) for (let x = r; x <= seen.wide - r; x += STEP * size) look(x, y, r);
-  if (best.like < WORTH) return best;
-  for (let step = STEP / 2; step > 0.005; step /= 2) {
-    const { x, y, r } = best;
-    for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) for (const dr of [-1, 0, 1]) look(x + dx * step * size, y + dy * step * size, r + dr * step * size);
-  }
-  return best;
+  return best.like < WORTH ? best : closer(STEP / 2);
 }
 
-/** What is needed to be sure: how like the lamps it is, how often that was seen, and for how long. */
-const SURE = { like: 0.66, times: 8, seconds: 1.4 };
 /** How much slower or faster than the ring it may turn, because both are held in hands. */
 const TURNS = { least: 0.45, most: 1.55 };
 /** How far from its way it may be, in turns. */
@@ -99,10 +106,13 @@ const FORGETS_S = 2.4;
 /** Looks through a camera until it is sure that it sees a flame that somebody shows. Only one that burns now turns. */
 export class Beholder {
   private sights: { at: number; turned: number }[] = [];
+  private before: Ring | undefined;
 
   /** How sure it is by now, 0 to 1. `at` is when this was seen, in seconds. */
   see(seen: Seen, at: number): number {
-    const { like, turned } = findRing(seen);
+    const found = findRing(seen, this.before);
+    const { like, turned } = found;
+    this.before = like >= SURE.like ? found : undefined;
     this.sights = this.sights.filter((one) => at - one.at < FORGETS_S);
     if (like >= SURE.like) {
       const before = this.sights.at(-1);

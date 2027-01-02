@@ -26,7 +26,7 @@ void main() {
   float far = length(c);
 
   /* The dark is not quite empty: smoke from the lamps stands in it. */
-  float smoke = noise(c * 1.7 + vec2(0.0, uTime * 0.05)) * 0.6 + noise(c * 4.1 + vec2(3.0, uTime * 0.09)) * 0.4;
+  float smoke = noise(c * 1.7 + vec2(0.0, uTime * 0.05));
   vec3 ground = vec3(0.022, 0.017, 0.013) + EMBER * (0.05 + 0.05 * smoke) * exp(-sq(far * 0.95)) * (0.35 + 0.65 * uTall);
   float closed = 1.0 - uOpen * smoothstep(0.84, 0.74, far);
   vec3 color = ground * closed;
@@ -37,12 +37,15 @@ void main() {
   vec2 m = vec2(c.x, -(c.y - 0.3)) / tall;
   float glow = uTall * uLife.x;
   vec3 light = mix(EMBER, FLAME, 0.5) * exp(-length(m - vec2(0.0, 0.42)) * 2.9) * 0.55 * glow;
-  vec4 cup = bowl(m / vec2(1.15) + vec2(0.0, 0.015), 0.1 + 0.9 * uTall);
-  color = mix(color, cup.rgb, cup.a);
-  solid = max(solid, cup.a);
-  vec4 thread = wick(m);
-  color = mix(color, thread.rgb * mix(vec3(0.5), vec3(1.0), uTall), thread.a);
-  if (uTall > 0.01) {
+  /* Whatever costs much is worked out only where it can be seen. */
+  if (abs(m.x) < 0.5 && m.y < 0.15 && m.y > -0.5) {
+    vec4 cup = bowl(m / vec2(1.15) + vec2(0.0, 0.015), 0.1 + 0.9 * uTall);
+    color = mix(color, cup.rgb, cup.a);
+    solid = max(solid, cup.a);
+    vec4 thread = wick(m);
+    color = mix(color, thread.rgb * mix(vec3(0.5), vec3(1.0), uTall), thread.a);
+  }
+  if (uTall > 0.01 && abs(m.x) < 0.9 && m.y > -0.02 && m.y < 1.4) {
     vec4 fire = flame(m / vec2(mix(0.7, 1.0, uTall), uTall * uBody.y), uBeat, uBody.x);
     color = mix(color, fire.rgb, fire.a * smoothstep(0.0, 0.2, uTall));
     solid = max(solid, fire.a);
@@ -61,11 +64,14 @@ void main() {
       float shines = uShines[i];
       /* The middle of its flame is what lies on the ring. */
       vec2 p = vec2(c.x - sin(angle), -(c.y + cos(angle))) / 0.2 + vec2(0.0, 0.42);
+      if (abs(p.x) > 1.7 || abs(p.y - 0.45) > 1.7) continue;
       light += mix(EMBER, FLAME, 0.62) * exp(-sq(length(p - vec2(0.0, 0.45)) / 0.62)) * 0.5 * shines;
-      vec4 small = bowl(p * 1.05, 0.13 + 0.8 * shines + 0.05 * uTall);
-      color = mix(color, small.rgb, small.a);
-      solid = max(solid, small.a * 0.95);
-      if (shines > 0.01) {
+      if (abs(p.x) < 0.45 && p.y < 0.12) {
+        vec4 small = bowl(p * 1.05, 0.13 + 0.8 * shines + 0.05 * uTall);
+        color = mix(color, small.rgb, small.a);
+        solid = max(solid, small.a * 0.95);
+      }
+      if (shines > 0.01 && abs(p.x) < 0.75 && p.y > -0.02 && p.y < 1.35) {
         vec4 fire = flame(p / vec2(1.25, 1.02 * mix(0.25, 1.0, shines)), float(i) * 1.7 + 2.0, 0.0);
         float burns = fire.a * min(1.0, shines * 3.0);
         burning = vec4(mix(burning.rgb, fire.rgb, burns / max(burns + burning.a * (1.0 - burns), 0.001)), max(burning.a, burns));

@@ -12,7 +12,8 @@ export interface Shown {
 }
 /** Half as wide as the ring, as a share of the shorter side of the window. What a camera sees of it should be large. */
 const HALF_RING = 0.41;
-const SHARPEST = 2;
+/** Small flames are soft anyway. Sharper than this only costs a phone its battery. */
+const SHARPEST = 1.5;
 
 /** Draws the flame and the lamps around it over the whole window. */
 export class RingOfLamps {
