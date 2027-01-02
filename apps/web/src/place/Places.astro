@@ -3,6 +3,7 @@
 import type { Content } from "@yogananda/content";
 import { BEGINS_AT_HOUR, BURNS_FOR_MS, type Line } from "@yogananda/core";
 import Icon from "../icons/Icon.astro";
+import Passing from "../passing/Passing.astro";
 import { json, spokenLines } from "../line/spoken.ts";
 import { layDown, UPRIGHT } from "../altar/sideways.ts";
 import { showLastLook } from "./last-look.ts";
@@ -55,6 +56,7 @@ setTimeout(() => (root.dataset.alone = ""), ${PATIENCE_MS});`;
 <nav class="corner" aria-label="The altar">
   <a class="glyph below from-left" href="/" aria-label="All five" data-back hidden><Icon name="altar" /></a>
   <button type="button" class="glyph below from-left" aria-label="Back to the altar" data-far><Icon name="altar" /></button>
+  <button type="button" class="glyph below from-right" aria-label="Pass the flame on" data-pass hidden><Icon name="pass" /></button>
   <button type="button" class="glyph below from-right" aria-label="Turn it on its side" data-turn hidden><Icon name="turn" /></button>
   <button type="button" class="glyph below from-right" aria-label="Fill the screen" data-stand><Icon name="fill" /></button>
   <button type="button" class="glyph below from-right" aria-label="Hide the browser" data-fill hidden><Icon name="fill" /></button>
@@ -71,6 +73,7 @@ setTimeout(() => (root.dataset.alone = ""), ${PATIENCE_MS});`;
   <p role="status" data-stand-said></p>
   <p data-stand-home hidden>An iPhone hides the browser only for a page on its Home Screen. In the Share menu, choose “Add to Home Screen”.</p>
 </div>
+<Passing />
 <Letter />
 <Story />
 <script type="application/json" data-lines set:html={json(spokenLines(lines, content))} />

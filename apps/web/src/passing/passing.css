@@ -1,0 +1,83 @@
+/* A flame in the dark, and the lamps around it. Nothing else is there, because a camera looks at it too. */
+.passing {
+  width: 100vw;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: #060504;
+  border: 0;
+}
+.passing:focus {
+  outline: 0;
+}
+.passing::backdrop {
+  background: #060504;
+}
+.passing canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* What the camera sees, in the middle of the ring. Its light is that of old lamps, so that it belongs here. */
+.passing video {
+  --wide: min(66vw, 66svh);
+  position: absolute;
+  top: var(--middle, 50%);
+  left: 50%;
+  width: var(--wide);
+  height: var(--wide);
+  object-fit: cover;
+  translate: -50% -50%;
+  filter: sepia(0.75) saturate(1.3) brightness(0.7);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.passing[data-sees] video {
+  opacity: 1;
+}
+.passing p {
+  position: absolute;
+  top: calc(var(--middle, 50%) + min(49vw, 49svh));
+  left: 50%;
+  width: min(23rem, 100vw - 3rem);
+  font-size: 1.125rem;
+  line-height: 1.4;
+  color: #e9cf9f;
+  text-align: center;
+  text-wrap: balance;
+  translate: -50% 0;
+}
+.passing .ways {
+  position: absolute;
+  right: 0;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.passing .glyph::after {
+  display: none;
+}
+/* On its side there is room for the words next to the ring. */
+@media (orientation: landscape) {
+  .passing p {
+    top: 50%;
+    left: calc(50% + min(49vw, 49svh));
+    width: calc(50vw - 49svh - 1.5rem);
+    text-align: left;
+    translate: 0 -50%;
+  }
+  .passing .ways {
+    right: auto;
+    left: max(1rem, env(safe-area-inset-left));
+    flex-direction: column;
+    bottom: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+}

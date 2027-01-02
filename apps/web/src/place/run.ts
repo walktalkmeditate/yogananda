@@ -16,6 +16,7 @@ import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { LockScreen } from "../line/lock-screen.ts";
 import { voice } from "../line/voice.ts";
+import type { Passing } from "../passing/passing.ts";
 import { phoneHere } from "../phone/phone.ts";
 import { planAhead } from "../phone/plan-ahead.ts";
 import { room } from "../scenes/room.ts";
@@ -590,6 +591,7 @@ const back = find<HTMLAnchorElement>(document, "[data-back]");
 const here = () => altars.get(journey.here)!;
 function show(at: string): void {
   back.hidden = at === "altar" && altars.has("altar");
+  passIt.hidden = at !== "altar";
 }
 
 /* One flower a day, for whoever they like. It opens with what they do here, and in the evening it falls. */
@@ -859,6 +861,26 @@ names.addEventListener("click", () => {
   keepNamesApart();
 });
 
+/* A flame is given to a friend, or comes from one. What draws and sees it is fetched only then. */
+const passIt = find<HTMLButtonElement>(document, "[data-pass]");
+let passing: Passing | undefined;
+passIt.addEventListener("click", async () => {
+  if (!five) return;
+  try {
+    if (!passing) {
+      const { Passing } = await import("../passing/passing.ts");
+      const made = new Passing(find<HTMLDialogElement>(document, "[data-passing]"), { burns: () => !five.waits, comes: () => (five.waits ? five.lightTheLamps() : five.join()) });
+      await made.prepare();
+      passing = made;
+    }
+    if (voice.saying) voice.hush();
+    passing.open();
+  } catch (error) {
+    console.error(error);
+    five.say("That didn’t load. Check your connection and try again.");
+  }
+});
+
 /* The day goes on while the page is open. */
 let altarsDay = altarDay(new Date());
 const showToday = () => {
@@ -937,7 +959,7 @@ function putAwayTheLastLook(): void {
 let [drawnAt, framedAt] = [performance.now(), performance.now()];
 const frame = (now: number) => {
   requestAnimationFrame(frame);
-  if (less.matches || document.hidden) return;
+  if (less.matches || document.hidden || passing?.isOpen) return;
   /* A frame in which nothing is drawn takes its time too. */
   const seconds = Math.min(0.05, Math.max(0, now - framedAt) / 1000);
   framedAt = now;

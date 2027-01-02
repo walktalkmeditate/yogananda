@@ -34,6 +34,7 @@ export * from "./notes.ts";
 export * from "./occasions.ts";
 export * from "./offered.ts";
 export * from "./offerings.ts";
+export * from "./passing.ts";
 export * from "./places.ts";
 export * from "./sats.ts";
 export * from "./saves.ts";

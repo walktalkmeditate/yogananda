@@ -288,6 +288,12 @@ export class Altar {
     };
   }
 
+  /** A friend's flame has come to lamps that burn already. */
+  join(): void {
+    this.honor(1);
+    this.say("A friend’s flame burns here with yours.");
+  }
+
   /** A circle closes before the altar: every flame leaps, and petals fall. After the third, the eye opens. */
   private honor(rounds: number): void {
     navigator.vibrate?.(8);
