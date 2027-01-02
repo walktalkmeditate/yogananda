@@ -158,13 +158,17 @@ export class Picture {
     return this.renderer.getContext().isContextLost();
   }
 
-  smoothAfterward(): void {
-    this.samples = 0;
+  /** Smooths edges afterward from now on, or while they are drawn. Every place then has to be made ready again, for another kind of picture. */
+  smoothAfterward(isAfterward: boolean): void {
+    const samples = isAfterward ? 0 : SMOOTH;
+    if (samples === this.samples) return;
+    this.samples = samples;
     for (const one of [this.whole, this.mirror]) {
-      one.samples = 0;
+      one.samples = samples;
       one.dispose();
     }
-    this.last.uniforms["uRough"]!.value = 1;
+    this.drawnOnce.clear();
+    this.last.uniforms["uRough"]!.value = isAfterward ? 1 : 0;
   }
 
   /** The window's size in its own pixels, and how many of the screen's to draw for each. */

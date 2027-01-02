@@ -43,6 +43,38 @@ vec3 filmedAs(vec3 shown) {
   return (sqrt(b * b + 0.56 * a * y) - b) / (2.0 * a);
 }
 
+float brightness(vec3 c) {
+  float l = dot(max(c, 0.0), vec3(0.299, 0.587, 0.114));
+  return l / (1.0 + l);
+}
+
+/* The picture with its edges smoothed along the way they run, after Timothy Lottes's FXAA. A master's picture is left as it is, up to where something else begins. */
+vec4 smoothed(sampler2D drawn, vec2 at) {
+  vec4 middle = texture2D(drawn, at);
+  if (uRough < 0.5) return middle;
+  vec2 one = 1.0 / uSize;
+  vec4 a = texture2D(drawn, at + one * vec2(-1.0, 1.0));
+  vec4 b = texture2D(drawn, at + one);
+  vec4 c = texture2D(drawn, at - one);
+  vec4 d = texture2D(drawn, at + one * vec2(1.0, -1.0));
+  if (middle.a + a.a + b.a + c.a + d.a < 0.5) return middle;
+  float nw = brightness(a.rgb);
+  float ne = brightness(b.rgb);
+  float sw = brightness(c.rgb);
+  float se = brightness(d.rgb);
+  float m = brightness(middle.rgb);
+  float least = min(m, min(min(nw, ne), min(sw, se)));
+  float most = max(m, max(max(nw, ne), max(sw, se)));
+  if (most - least < max(0.02, most * 0.1)) return middle;
+  vec2 way = vec2((nw + ne) - (sw + se), (nw + sw) - (ne + se));
+  float sharpest = 1.0 / (min(abs(way.x), abs(way.y)) + max((nw + ne + sw + se) * 0.03125, 0.0078125));
+  way = clamp(way * sharpest, -6.0, 6.0) * one;
+  vec4 near = 0.5 * (texture2D(drawn, at - way / 6.0) + texture2D(drawn, at + way / 6.0));
+  vec4 wide = 0.5 * near + 0.25 * (texture2D(drawn, at - way * 0.5) + texture2D(drawn, at + way * 0.5));
+  float l = brightness(wide.rgb);
+  return l < least || l > most ? near : wide;
+}
+
 /* The picture quivers, falls into grains of light like sugar in water, and becomes a shining sea. It begins around the middle. */
 vec3 melting(float melted) {
   vec2 wide = vec2(uSize.x / uSize.y, 1.0);
@@ -52,7 +84,7 @@ vec3 melting(float melted) {
   float loose = smoothstep(0.15, 0.7, t);
   vec2 warp = vec2(soft(p * 3.1 + vec2(uSeconds * 0.21, 0.0)) + 0.5 * soft(p * 7.0 - uSeconds * 0.3), soft(p * 3.1 + vec2(20.0, uSeconds * 0.17)) + 0.5 * soft(p * 7.0 + 9.0 + uSeconds * 0.27)) - 0.75;
   vec2 at = vUv + quivers * 0.006 * (vec2(soft(vUv * vec2(9.0, 60.0) + uSeconds * vec2(1.0, 6.0)), soft(vUv * vec2(50.0, 9.0) - uSeconds * vec2(5.0, 1.0))) - 0.5) + loose * loose * 0.2 * warp;
-  vec4 was = texture2D(uPicture, clamp(at, 0.002, 0.998));
+  vec4 was = smoothed(uPicture, clamp(at, 0.002, 0.998));
   vec3 c = mix(filmedAs(was.rgb), was.rgb, clamp(was.a, 0.0, 1.0));
   float sea = smoothstep(0.42, 1.0, t);
   vec2 q = p + warp * 0.55;
@@ -78,38 +110,6 @@ vec3 melting(float melted) {
   return c;
 }
 
-float brightness(vec3 c) {
-  float l = dot(max(c, 0.0), vec3(0.299, 0.587, 0.114));
-  return l / (1.0 + l);
-}
-
-/* The picture with its edges smoothed along the way they run, after Timothy Lottes's FXAA. A master's picture is left as it is, up to where something else begins. */
-vec4 smoothed(vec2 at) {
-  vec4 middle = texture2D(uPicture, at);
-  if (uRough < 0.5) return middle;
-  vec2 one = 1.0 / uSize;
-  vec4 a = texture2D(uPicture, at + one * vec2(-1.0, 1.0));
-  vec4 b = texture2D(uPicture, at + one);
-  vec4 c = texture2D(uPicture, at - one);
-  vec4 d = texture2D(uPicture, at + one * vec2(1.0, -1.0));
-  if (middle.a + a.a + b.a + c.a + d.a < 0.5) return middle;
-  float nw = brightness(a.rgb);
-  float ne = brightness(b.rgb);
-  float sw = brightness(c.rgb);
-  float se = brightness(d.rgb);
-  float m = brightness(middle.rgb);
-  float least = min(m, min(min(nw, ne), min(sw, se)));
-  float most = max(m, max(max(nw, ne), max(sw, se)));
-  if (most - least < max(0.02, most * 0.1)) return middle;
-  vec2 way = vec2(-(nw + ne) + (sw + se), (nw + sw) - (ne + se));
-  float sharpest = 1.0 / (min(abs(way.x), abs(way.y)) + max((nw + ne + sw + se) * 0.03125, 0.0078125));
-  way = clamp(way * sharpest, -6.0, 6.0) * one;
-  vec4 near = 0.5 * (texture2D(uPicture, at - way / 6.0) + texture2D(uPicture, at + way / 6.0));
-  vec4 wide = 0.5 * near + 0.25 * (texture2D(uPicture, at - way * 0.5) + texture2D(uPicture, at + way * 0.5));
-  float l = brightness(wide.rgb);
-  return l < least || l > most ? near : wide;
-}
-
 /* Light as film keeps it. A master's picture isn't filmed: it is shown as it is, and only the glow of a flame before it falls over it. */
 vec3 kept(vec4 seen, vec3 glow, float darker) {
   vec3 filmed = pow(film((max(seen.rgb, 0.0) + glow) * darker), vec3(1.0 / 2.2));
@@ -123,13 +123,13 @@ void main() {
   edge.x *= min(1.0, uSize.x / uSize.y * 0.8);
   float darker = (1.0 - 0.93 * dot(edge, edge)) * uDim;
   vec3 glow = texture2D(uBloom, vUv).rgb * uBlooms;
-  vec3 c = kept(smoothed(vUv), glow, darker);
+  vec3 c = kept(smoothed(uPicture, vUv), glow, darker);
   if (uMelt > 0.0) c = mix(c, kept(vec4(melting(uMelt), 1.0), glow, darker), smoothstep(0.0, 0.06, uMelt));
   if (uLies.x > 0.0) {
     vec2 wide = vec2(uSize.x / uSize.y, 1.0);
     vec2 at = (((vUv - 0.5) * wide - uLies.yz) / uLies.x) / wide + 0.5;
     vec2 beyond = max(vec2(0.0), abs(at - 0.5) - 0.5);
-    vec3 before = kept(texture2D(uLeft, at), texture2D(uLeftBloom, at).rgb * uLeftLight.y, (1.0 - 0.93 * dot(edge, edge)) * uLeftLight.x);
+    vec3 before = kept(smoothed(uLeft, at), texture2D(uLeftBloom, at).rgb * uLeftLight.y, (1.0 - 0.93 * dot(edge, edge)) * uLeftLight.x);
     float t;
     if (uComing.y == 0.0) {
       float away = length((vUv - uComing.zw) * wide);
