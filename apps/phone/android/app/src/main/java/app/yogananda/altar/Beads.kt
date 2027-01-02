@@ -3,12 +3,18 @@ package app.yogananda.altar
 import android.content.Context
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-private const val CLICK_MS = 12L
+private const val CLICK_MS = 20L
+/** What lies right behind the last bead is felt this much later, once the click has rung out, and for this long. */
+private const val BEHIND_MS = 190L
+private const val LARGER_MS = 45L
+private const val STRONGEST = 255
 
 /**
  * The beads of a mala, as a thumb feels them. They are what the page is for, and no answer to a key or a button. So they are felt
@@ -16,12 +22,17 @@ private const val CLICK_MS = 12L
  */
 object Beads {
     fun feel(context: Context, what: String) {
-        val effect = when (what) {
-            "bead" -> ready(VibrationEffect.EFFECT_CLICK) ?: VibrationEffect.createOneShot(CLICK_MS, VibrationEffect.DEFAULT_AMPLITUDE)
-            "last" -> ready(VibrationEffect.EFFECT_DOUBLE_CLICK) ?: VibrationEffect.createWaveform(longArrayOf(0, CLICK_MS, 80, CLICK_MS), -1)
-            "guru" -> VibrationEffect.createWaveform(longArrayOf(0, 32, 20, 150, 40, 30), intArrayOf(0, 255, 90, 0, 220, 70), -1)
-            else -> return
+        when (what) {
+            "bead" -> play(context, click())
+            "last" -> {
+                play(context, click())
+                Handler(Looper.getMainLooper()).postDelayed({ play(context, VibrationEffect.createOneShot(LARGER_MS, STRONGEST)) }, BEHIND_MS)
+            }
+            "guru" -> play(context, VibrationEffect.createWaveform(longArrayOf(0, 60, 40, 130, 80, 50), intArrayOf(0, STRONGEST, 110, 0, STRONGEST, 100), -1))
         }
+    }
+
+    private fun play(context: Context, effect: VibrationEffect) {
         val motor = motorOf(context)
         if (Build.VERSION.SDK_INT >= 33) {
             motor.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
@@ -31,8 +42,9 @@ object Beads {
         }
     }
 
-    /** One that the phone's maker has made for its own motor. */
-    private fun ready(effect: Int): VibrationEffect? = if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(effect) else null
+    /** The strongest that the phone's maker has made for its own motor. The ordinary one is hardly felt next to an iPhone's. */
+    private fun click(): VibrationEffect =
+        if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK) else VibrationEffect.createOneShot(CLICK_MS, STRONGEST)
 
     private fun motorOf(context: Context): Vibrator =
         if (Build.VERSION.SDK_INT >= 31) {
