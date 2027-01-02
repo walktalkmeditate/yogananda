@@ -10,7 +10,10 @@ import android.os.VibratorManager
 
 private const val CLICK_MS = 12L
 
-/** The beads of a mala, as a thumb feels them. */
+/**
+ * The beads of a mala, as a thumb feels them. They are what the page is for, and no answer to a key or a button. So they are felt
+ * too where somebody has turned off those.
+ */
 object Beads {
     fun feel(context: Context, what: String) {
         val effect = when (what) {
@@ -21,10 +24,10 @@ object Beads {
         }
         val motor = motorOf(context)
         if (Build.VERSION.SDK_INT >= 33) {
-            motor.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+            motor.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
         } else {
             @Suppress("DEPRECATION")
-            motor.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build())
+            motor.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build())
         }
     }
 

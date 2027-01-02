@@ -12,16 +12,19 @@ final class Beads {
         try? engine?.start()
     }
 
+    /// Somebody counts by this. So if the motor was taken away in the meantime, it is asked for anew.
     func feel(_ what: String) {
+        if (try? play(what)) != nil { return }
+        rest()
+        try? play(what)
+    }
+
+    private func play(_ what: String) throws {
         wake()
         guard let engine, let events = Self.felt[what] else { return }
-        do {
-            let player = try players[what] ?? engine.makePlayer(with: CHHapticPattern(events: events, parameters: []))
-            players[what] = player
-            try player.start(atTime: CHHapticTimeImmediate)
-        } catch {
-            rest()
-        }
+        let player = try players[what] ?? engine.makePlayer(with: CHHapticPattern(events: events, parameters: []))
+        players[what] = player
+        try player.start(atTime: CHHapticTimeImmediate)
     }
 
     func rest() {

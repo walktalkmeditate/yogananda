@@ -22,7 +22,8 @@ const CALM_AFTER_MS = 2500;
 const [COMES_S, GOES_S] = [2.6, 3.5];
 /** A turn of a wheel is one bead, until it has been quiet this long. */
 const WHEEL_QUIET_MS = 140;
-const PRESSED_PX = 8;
+/** A thumb that went this far pulls, and one that went this far doesn't press what it lay on. */
+const [PULLS_PX, SLIPS_PX] = [8, 20];
 const HOW = "Draw your thumb down, a bead for each breath or prayer.";
 
 interface Bead {
@@ -45,10 +46,18 @@ const smooth = (value: number) => {
 const left = recall<{ day: string; pulls: number } | undefined>("mala", undefined);
 let pulls = left?.day === altarDay(new Date()) ? left.pulls : 0;
 let [shown, speed] = [pulls, 0];
-/** Whether the last touch was a pull. */
+/** Whatever lies on the glass, by its pointer: how far it has gone, and the bead that it was let feel: one on, one back, or none yet. */
+interface Touch {
+  y: number;
+  far: number;
+  pull: Pull;
+  felt: -1 | 0 | 1;
+}
+const touches = new Map<number, Touch>();
+/** The one of them that pulls: the first that moves, because a hand may rest there too. */
+let held: Touch | undefined;
+/** Whether the last touch was a pull, and not a press. */
 let pulled = false;
-/** The pull that is going on, and the bead that it has let the thumb feel: one on, one back, or none yet. */
-let held: { id: number; y: number; far: number; pull: Pull; felt: -1 | 0 | 1 } | undefined;
 let movedAt = performance.now();
 let round = 0;
 let changed = true;
@@ -116,33 +125,40 @@ const tell = (by: -1 | 0 | 1) => {
 /** Lets the thumb feel the bead that comes next, or the one before. */
 const feelNext = (by: 1 | -1) => feel(feltAt(pulls + by, by));
 
-/* The whole screen is the string, and whatever lies over it, so that nobody has to look for it. A hand may rest there too, and the thumb comes after it. */
+/* The whole screen is the string, and whatever lies over it, so that nobody has to look for it. */
 addEventListener("pointerdown", (event) => {
-  if ((held && held.far > PRESSED_PX) || event.button !== 0) return;
+  if (event.button !== 0) return;
   pulled = false;
   touched();
   const { radius } = hang(0, canvas.clientWidth, canvas.clientHeight);
-  held = { id: event.pointerId, y: event.clientY, far: 0, pull: new Pull(event.clientY, radius * 2.14), felt: 0 };
+  touches.set(event.pointerId, { y: event.clientY, far: 0, pull: new Pull(event.clientY, radius * 2.14), felt: 0 });
 });
-addEventListener("pointermove", (event) => {
-  if (event.pointerId !== held?.id) return;
-  held.far = Math.max(held.far, Math.abs(event.clientY - held.y));
-  const along = held.pull.move(event.clientY);
-  if (held.far > PRESSED_PX) stir();
+const move = (event: PointerEvent) => {
+  const touch = touches.get(event.pointerId);
+  if (!touch || (held && touch !== held)) return;
+  touch.far = Math.max(touch.far, Math.abs(event.clientY - touch.y));
+  const along = touch.pull.move(event.clientY);
+  if (touch.far <= PULLS_PX) return;
+  held = touch;
+  stir();
   if (!held.felt && Math.abs(along) > 0.5) {
     held.felt = along > 0 ? 1 : -1;
     feelNext(held.felt);
   }
-});
+};
+addEventListener("pointermove", move);
 const letGo = (event: PointerEvent) => {
-  if (event.pointerId !== held?.id) return;
-  const { pull, far, felt } = held;
+  /* Of a quick pull on a busy phone, only the beginning and the end may be told. */
+  if (event.type === "pointerup") move(event);
+  const touch = touches.get(event.pointerId);
+  touches.delete(event.pointerId);
+  if (!touch || touch !== held) return;
+  const { pull, far, felt } = touch;
   held = undefined;
-  pulled = far > PRESSED_PX;
-  if (!pulled) return;
   /* Whoever has closed their eyes counts by what they feel. So what was felt is told, wherever the thumb went after that. */
   const by = felt || (event.type === "pointerup" ? pull.end() : 0);
   if (by && !felt) feelNext(by);
+  pulled = by !== 0 || far > SLIPS_PX;
   tell(by);
 };
 addEventListener("pointerup", letGo);
@@ -155,7 +171,8 @@ const press = (event: MouseEvent) => {
 };
 addEventListener("click", press, { capture: true });
 addEventListener("dragstart", (event) => event.preventDefault());
-stage.addEventListener("contextmenu", (event) => (event.target as Element).closest("a") || event.preventDefault());
+/* A thumb may rest before it pulls, and a mouse may still ask for the menu of a link. */
+addEventListener("contextmenu", (event) => (touches.size || !(event.target as Element).closest("a")) && event.preventDefault());
 
 /* Pressed and not pulled, a bead tells its story. */
 told.addEventListener("click", () => {
@@ -202,7 +219,7 @@ const step = (now: number) => {
   if (quiet > IDLE_AFTER_MS && now - drawnAt < IDLE_MS) return;
   const passed = Math.min(0.05, Math.max(0, (now - drawnAt) / 1000));
   drawnAt = now;
-  const to = pulls + (held && held.far > PRESSED_PX ? held.pull.along : 0);
+  const to = pulls + (held?.pull.along ?? 0);
   if (still.matches) shown = to;
   else {
     const quick = held ? FOLLOWS : SETTLES;
