@@ -1033,7 +1033,7 @@ regain({
   isGone: () => stage?.isGone ?? false,
   /* Everything that was lit and set is kept, but not what somebody hears, holds, reads or sits through just now. */
   mayBeginAgain: () =>
-    !voice.saying && !bells.isPlaying && chanting?.stage === undefined && !carrying.flame && !reading.isOpen && !oneMinute && !document.querySelector("dialog[open]") && (standsByItself() || !("standing" in root.dataset)),
+    !voice.saying && !bells.isPlaying && chanting?.stage === undefined && !carrying.flame && !reading.isOpen && !oneMinute && !prayer?.isHere && !document.querySelector("dialog[open]") && (standsByItself() || !("standing" in root.dataset)),
   goOn() {
     try {
       canvas = stage!.renew();

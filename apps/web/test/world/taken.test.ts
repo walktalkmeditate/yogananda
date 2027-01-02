@@ -29,6 +29,20 @@ describe("petals that a land takes", () => {
     for (let i = 0; i < 20; i += 1) taken.step(loosened(4), takes, { time: i, passed: 1 });
     expect(at(taken, 3).z).toBeCloseTo(-4);
   });
+  it("don't set out all at once when somebody comes back later", () => {
+    const taken = new Taken();
+    taken.become("marigold");
+    taken.step(loosened(3), takes, { time: 0, passed: 0.02 });
+    taken.step(loosened(20), takes, { time: 9, passed: 0.02 });
+    expect([at(taken, 3).z, at(taken, 19).z]).toEqual([-4, -4]);
+  });
+  it("are out there at once where nothing may move", () => {
+    const taken = new Taken();
+    taken.become("marigold");
+    taken.step(loosened(3), takes, { time: 0, passed: 0 });
+    taken.step(loosened(4), takes, { time: 60, passed: 0 });
+    expect(at(taken, 3).z).toBeCloseTo(-4);
+  });
   it("are enough to be seen, also from a flower that has only five", () => {
     for (const name of DAY_FLOWERS) {
       const taken = new Taken();

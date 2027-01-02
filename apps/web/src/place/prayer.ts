@@ -11,6 +11,9 @@ const [SINKS_MS, ALL_LEAVE_MS] = [1500, 2600];
 const LETTER_MS = 55;
 /** How long the flower is seen with them before the view goes back. */
 const RESTS_MS = 1900;
+/** Without anything after it, a line that somebody has just begun would be none. */
+const ENDS = "\u200b";
+const ENDS_A_LINE = ["insertLineBreak", "insertParagraph"];
 /** How much light its heart gives when a word is written, and how fast that fades. */
 const [ANSWERS, FADES_S] = [0.3, 0.7];
 
@@ -29,6 +32,8 @@ export class Prayer {
   private readonly sinks: HTMLElement;
   /** How much light is in the heart because of what happens just now. */
   private answer = 0;
+  /** The words that are on their way into it, and then the moment that the view rests there. */
+  private giving: { rests?: number } | undefined;
 
   constructor(
     section: HTMLElement,
@@ -44,6 +49,7 @@ export class Prayer {
       first: this.field,
       sight: (altar) => this.sight(altar),
       comes: () => this.field.focus({ preventScroll: true }),
+      goes: () => this.leave(),
       moved: () => undefined,
       changed: () => page.changed(),
     });
@@ -52,8 +58,9 @@ export class Prayer {
       this.answer = Math.min(1, this.answer + ANSWERS);
       page.changed();
     });
-    this.field.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    /* A phone's keyboard doesn't always say which key it was, but it always says that a line should end. */
+    this.field.addEventListener("beforeinput", (event) => {
+      if (!ENDS_A_LINE.includes(event.inputType) && event.data !== "\n") return;
       event.preventDefault();
       this.give();
     });
@@ -79,8 +86,19 @@ export class Prayer {
   step(seconds: number): void {
     this.answer *= Math.exp(-seconds / FADES_S);
     this.way.step(seconds);
-    /* Whoever goes back without giving them takes their words along. */
-    if (!this.way.isHere && this.field.value) this.empty();
+  }
+
+  /** Whoever goes back without giving them takes their words along. Those that are on their way have been given. */
+  private leave(): void {
+    const { giving } = this;
+    this.giving = undefined;
+    if (giving && giving.rests === undefined) this.page.given();
+    clearTimeout(giving?.rests);
+    this.field.value = "";
+    this.sinks.replaceChildren();
+    delete this.view.dataset["sinking"];
+    /* A still page has no time for it to fade in. */
+    if (less.matches) this.answer = 0;
   }
 
   private sight({ stand }: PlaceWorld): { x: number; y: number; z: number; tall: number } | undefined {
@@ -91,30 +109,31 @@ export class Prayer {
     return { ...heart, y: heart.y - (0.5 - head) * tall, tall };
   }
 
-  /** Lays the same words under the field, letter by letter. */
+  /** Lays the same words under the field, letter by letter. A line breaks between two words, as it does in the field. */
   private copy(): void {
-    const letters = [...new Intl.Segmenter().segment(this.field.value)].map(({ segment }) => {
-      if (/^\s$/.test(segment)) return segment;
-      const letter = document.createElement("i");
-      letter.textContent = segment;
-      return letter;
+    const words = this.field.value.split(/(\s+)/).map((word) => {
+      if (!word.trim()) return word;
+      const whole = document.createElement("span");
+      whole.append(
+        ...[...new Intl.Segmenter().segment(word)].map(({ segment }) => {
+          const letter = document.createElement("i");
+          letter.textContent = segment;
+          return letter;
+        }),
+      );
+      return whole;
     });
-    this.sinks.replaceChildren(...letters);
-  }
-
-  private empty(): void {
-    this.field.value = "";
-    this.sinks.replaceChildren();
-    delete this.view.dataset["sinking"];
+    this.sinks.replaceChildren(...words, ENDS);
   }
 
   private give(): void {
-    if ("sinking" in this.view.dataset) return;
+    if (this.giving) return;
     if (!this.field.value.trim()) return this.way.goBack();
     this.copy();
     this.field.value = "";
     this.field.blur();
     this.view.dataset["sinking"] = "";
+    const giving: { rests?: number } = (this.giving = {});
     const letters = [...this.sinks.querySelectorAll("i")];
     const last = Math.min(ALL_LEAVE_MS, letters.length * LETTER_MS);
     const into = this.heartOnPage();
@@ -128,23 +147,21 @@ export class Prayer {
         : [
             { transform: "none", opacity: 1, filter: "blur(0)" },
             { transform: `translate(${x * 0.3 + aside}px, ${y * 0.34}px) scale(0.8)`, opacity: 1, filter: "blur(0.6px)", offset: 0.45 },
-            { transform: `translate(${x}px, ${y}px) scale(0.1)`, opacity: 0.9, filter: "blur(2px)" },
+            { transform: `translate(${x}px, ${y}px) scale(0.1)`, opacity: 0.9, filter: "blur(2px)", offset: 0.97 },
+            { transform: `translate(${x}px, ${y}px) scale(0.1)`, opacity: 0, filter: "blur(2px)" },
           ];
       const sinking = letter.animate(steps, { duration: SINKS_MS, delay: less.matches ? 0 : leaves, easing: "cubic-bezier(0.5, 0, 0.7, 1)", fill: "both" });
       return sinking.finished.then(() => {
-        letter.remove();
-        this.answer = Math.min(1, this.answer + Math.max(0.12, 1.6 / letters.length));
+        if (this.giving === giving && !less.matches) this.answer = Math.min(1, this.answer + Math.max(0.12, 1.6 / letters.length));
       });
     });
     void Promise.all(sunk)
       .catch(() => undefined)
       .then(() => {
+        if (this.giving !== giving) return;
         this.page.given();
         navigator.vibrate?.(12);
-        setTimeout(() => {
-          this.empty();
-          this.way.goBack();
-        }, RESTS_MS);
+        giving.rests = window.setTimeout(() => this.way.goBack(), RESTS_MS);
       });
   }
 

@@ -25,6 +25,8 @@ interface Way {
   first: HTMLElement;
   /** The view sets out. */
   comes(): void;
+  /** And this, when it sets out on its way back. */
+  goes?(): void;
   /** The view has moved on, and whatever lies over it has to follow. */
   moved(): void;
   /** Something has changed that a still picture doesn't show by itself. */
@@ -81,7 +83,10 @@ export class Approach {
       this.cameFrom = document.querySelector<HTMLElement>(":focus-visible") ?? undefined;
       this.way.view.hidden = false;
       this.way.comes();
-    } else this.pushed = false;
+    } else {
+      this.pushed = false;
+      this.way.goes?.();
+    }
     if (less.matches || !this.way.stage()) this.step(Infinity);
     this.way.changed();
   }

@@ -60,7 +60,7 @@ export class DayFlower {
     this.icons = [...section.querySelectorAll<HTMLElement>("[data-icon]")];
     new ResizeObserver(() => this.settle()).observe(section);
     button.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || this.held) return;
       button.removeAttribute("data-dropped");
       this.held = { id: event.pointerId, x: event.clientX, y: event.clientY, far: 0, since: 0, by: { x: 0, y: 0 }, began: performance.now(), rests: window.setTimeout(() => this.rested(), RESTS_MS) };
       button.setPointerCapture(event.pointerId);

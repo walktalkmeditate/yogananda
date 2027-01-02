@@ -150,7 +150,7 @@ export class PlaceWorld {
     const { land, taken } = this;
     const { loosened } = this.stand;
     if (!loosened || !land.takes) return taken.rest();
-    if (taken.become(loosened.name)) this.scene.add(taken.mesh!);
+    if (taken.become(loosened.name)) (this.stand.todays ?? this.scene).add(taken.mesh!);
     taken.step(loosened, (nth) => land.takes!(nth, now), now);
   }
 

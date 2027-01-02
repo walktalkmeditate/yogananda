@@ -77,6 +77,9 @@ describe("a flower that is given", () => {
   it("leaves the one before it in the book until then", () => {
     expect(pressedNow(gift, "2026-12-20", new Date(2026, 11, 29, 12, 0))).toBe("2026-12-20");
   });
+  it("doesn't take the place of a later one, which a copy has brought", () => {
+    expect(pressedNow(gift, "2026-12-30", new Date(2027, 0, 1, 12, 0))).toBe("2026-12-30");
+  });
 });
 
 describe("which flower a day has", () => {

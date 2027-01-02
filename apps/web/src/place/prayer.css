@@ -58,6 +58,11 @@
 .sinks {
   visibility: hidden;
 }
+/* A word holds together, unless it is longer than a line. */
+.sinks span {
+  display: inline-block;
+  max-width: 100%;
+}
 .sinks i {
   display: inline-block;
   font-style: normal;

@@ -65,7 +65,9 @@ export class Taken {
     const { mesh, ages } = this;
     if (!mesh) return;
     const now = Math.min(MOST, many * this.times);
-    for (let nth = this.many ?? now; nth < now; nth += 1) ages.set(nth, 0);
+    const fresh = now - (this.many ?? now);
+    /* More than fall at once have fallen while nobody looked, and where nothing moves none is on its way. */
+    if (passed && fresh <= this.times) for (let nth = now - fresh; nth < now; nth += 1) ages.set(nth, 0);
     this.many = now;
     this.light.value = light;
     const [place, turned, size, matrix, euler] = [new Vector3(), new Quaternion(), new Vector3(), new Matrix4(), new Euler()];

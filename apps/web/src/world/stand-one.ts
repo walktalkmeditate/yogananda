@@ -81,6 +81,7 @@ export class StandOfOne implements Stand {
   private readonly given = new DayFlower(false);
   private loosens: Loosened | undefined;
   private readonly white: WhiteFlower | undefined;
+  readonly todays = new Group().add(this.given.group);
   /** Lays the loose flowers again, around it or where it was. */
   private strewAgain: () => void = () => undefined;
   private readonly bell = new LineBell();
@@ -116,10 +117,10 @@ export class StandOfOne implements Stand {
     this.cloth = new Cloth(worn?.cloth ?? section.id);
     this.vessel = VESSELS[vessel]();
     this.hanging = vessel === "hanging" ? new Hanging() : undefined;
-    this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.given.group, this.stick.group, this.bell.group, this.forming);
+    this.group.add(this.shrine.group, this.ledge, this.cloth.mesh, this.plinth, this.vessel.group, this.letter.group, this.todays, this.stick.group, this.bell.group, this.forming);
     this.forming.renderOrder = 7;
     this.given.group.visible = false;
-    if (section.id === WHITE.at) this.group.add((this.white = new WhiteFlower()).group);
+    if (section.id === WHITE.at) this.todays.add((this.white = new WhiteFlower()).group);
     if (worn && !glass) {
       const wreath = wreathOn(section.id, daily, occasion);
       this.festive = new Festive(worn, wreath ? [wreath] : [], dayNumber(new Date()));

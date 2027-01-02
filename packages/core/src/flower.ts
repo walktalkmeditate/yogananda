@@ -22,7 +22,7 @@ export interface Gift {
 export const giftNow = (gift: Gift | undefined, now: Date): Gift | undefined => (gift?.day === altarDay(now) ? gift : undefined);
 
 /** The day whose flower lies pressed in the book: the last one that was given on a day before this one. */
-export const pressedNow = (gift: Gift | undefined, pressed: string | undefined, now: Date): string | undefined => (gift && gift.day < altarDay(now) ? gift.day : pressed);
+export const pressedNow = (gift: Gift | undefined, pressed: string | undefined, now: Date): string | undefined => (gift && gift.day < altarDay(now) && gift.day > (pressed ?? "") ? gift.day : pressed);
 
 /** The hour of the clock in the altar's day, which goes on past midnight: at two in the night it is 26. */
 export function hourOfDay(now: Date): number {
