@@ -67,6 +67,14 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("a chant at the altar", () => {
+  it("goes on from the lock screen where it was let rest", async () => {
+    await chanting.begin("door", 0);
+    voice.time = 40;
+    voice.hush();
+    const said = vi.spyOn(voice, "say");
+    chanting.goOn();
+    expect(said.mock.calls).toEqual([[SOUND, 40]]);
+  });
   it("plays the chant that was chosen", async () => {
     await chanting.begin("door", 5);
     expect([voice.saying, chanting.stage]).toEqual([SOUND, "together"]);

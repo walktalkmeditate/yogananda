@@ -21,6 +21,14 @@ export interface KeptSitting {
   bells: { at: number; ring: Ring }[];
 }
 
+/** A recording that the phone keeps itself, or is fetching: how much of it has come, 0 to 1, and where the page hears it once that is all. */
+export interface Recorded {
+  address: string;
+  made: string;
+  share: number;
+  at: string;
+}
+
 /** The lamp on the phone's home screen: until when it burns, if it was lit, by the clock on the wall, and the light it stands in. */
 export interface KeptLamp {
   until?: string;
@@ -50,6 +58,10 @@ export interface Phone {
   feel(what: Felt): void;
   /** Lets the keyboard lie over the page, which otherwise makes room for it. For a place to write that stands above it anyway. */
   layKeyboardOver(isOver: boolean): void;
+  recordings(): Promise<Recorded[]>;
+  /** Fetches one to be kept, whatever page is open and however dark the screen is. It is there once `recordings` says so, and couldn't be fetched if that no longer knows of it. */
+  fetchRecording(address: string, made: string): Promise<void>;
+  letGoOf(address: string): Promise<void>;
   /** The spares that are there: the one that came along with the phone's own backup, and on an iPhone the one in its owner's iCloud. */
   spares(): Promise<string[]>;
   keepSpare(spare: string): Promise<void>;

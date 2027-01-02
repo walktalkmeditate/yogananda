@@ -110,6 +110,11 @@ export class Chanting {
     this.lastStage = stage;
   }
 
+  /** Goes on where somebody let it rest, from the lock screen of their phone. */
+  goOn(): void {
+    if (this.chant && !this.bellComes) void this.voice.say(this.address, this.voice.time);
+  }
+
   stop(): void {
     if (!this.chant) return;
     this.end();

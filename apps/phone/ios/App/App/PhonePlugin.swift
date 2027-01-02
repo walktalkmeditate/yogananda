@@ -7,7 +7,7 @@ import WidgetKit
 final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhonePlugin"
     let jsName = "Phone"
-    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "lamp", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save", "spares", "keepSpare"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "awake", "tick", "lamp", "touched", "feel", "fill", "turn", "move", "sit", "rise", "share", "save", "spares", "keepSpare", "recordings", "fetchRecording", "letGoOf"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
 
@@ -158,6 +158,32 @@ final class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
                 format: "{\"turned\":[%.4f,%.4f],\"pushed\":[%.3f,%.3f]}",
                 turned.x, turned.y, -pushed.x * Self.gravity, -pushed.y * Self.gravity)
             self?.bridge?.triggerWindowJSEvent(eventName: "phonemoved", data: data)
+        }
+    }
+
+    @objc func recordings(_ call: CAPPluginCall) {
+        Task {
+            let all = await Recordings.shared.all().map { ["address": $0.address, "made": $0.made, "share": $0.share, "file": $0.file.path] as JSObject }
+            call.resolve(["all": all])
+        }
+    }
+
+    /// Fetches a chapter to be kept, and answers before it has come.
+    @objc func fetchRecording(_ call: CAPPluginCall) {
+        Task {
+            do {
+                try await Recordings.shared.fetch(address: call.getString("address", ""), made: call.getString("made", ""), from: call.getString("from", ""))
+                call.resolve()
+            } catch {
+                call.reject("It couldn't be fetched", nil, error)
+            }
+        }
+    }
+
+    @objc func letGoOf(_ call: CAPPluginCall) {
+        Task {
+            await Recordings.shared.letGo(address: call.getString("address", ""))
+            call.resolve()
         }
     }
 

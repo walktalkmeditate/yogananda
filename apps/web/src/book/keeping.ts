@@ -1,20 +1,42 @@
+import { type Phone, phoneHere, type Recorded } from "../phone/phone.ts";
+import { isHeardAt } from "../sound/from.ts";
 import type { Recording } from "./leaf.ts";
 
 /** The shelf that src/offline/keeper.js answers from, and the one for pages and their files. */
 const [SHELF, READ] = ["voice", "read"];
 const MADE = "X-Made";
 const WAITS_MS = 20_000;
+const ASKS_EVERY_MS = 400;
 /** A page that turns to one chapter after another loads more than a browser remembers unasked. */
 performance.setResourceTimingBufferSize(2000);
 
-export const canKeep = (): boolean => import.meta.env.PROD && "serviceWorker" in navigator && "caches" in window;
+export const canKeep = (): boolean => import.meta.env.PROD && (phoneHere() !== undefined || ("serviceWorker" in navigator && "caches" in window));
 
 export const keptAddress = (address: string): string => `/kept${address}`;
 const levelsOf = (address: string): string => address.replace(/mp3$/, "json");
 const isAnswering = (): boolean => canKeep() && navigator.serviceWorker.controller !== null;
 
+/** In an app the phone keeps the recordings, and the pages came with it. */
+const keptBy = async (phone: Phone, { address, made }: Pick<Recording, "address" | "made">): Promise<Recorded | undefined> => {
+  const all = (await phone.recordings()).filter((one) => one.address === address);
+  const own = all.find((one) => one.made === made);
+  if (!own && all.length) await phone.letGoOf(address);
+  if (own?.share === 1) for (const part of [(one: string) => one, levelsOf]) isHeardAt(keptAddress(part(address)), part(own.at));
+  return own;
+};
+
+/** Whether somebody has asked for it, and it hasn't all come yet. */
+export async function isOnItsWay(recording: Recording): Promise<boolean> {
+  const phone = phoneHere();
+  const own = phone && (await keptBy(phone, recording));
+  return own !== undefined && own.share < 1;
+}
+
 /** Whether this recording is on this device. One that has been made anew since then is let go. */
-export async function isKept({ address, made }: Recording): Promise<boolean> {
+export async function isKept(recording: Recording): Promise<boolean> {
+  const phone = phoneHere();
+  if (phone) return (await keptBy(phone, recording))?.share === 1;
+  const { address, made } = recording;
   if (!isAnswering()) return false;
   const kept = await (await caches.open(SHELF)).match(keptAddress(address));
   if (kept && kept.headers.get(MADE) !== made) await letGo(address);
@@ -22,15 +44,20 @@ export async function isKept({ address, made }: Recording): Promise<boolean> {
 }
 
 export async function letGo(address: string): Promise<void> {
+  const phone = phoneHere();
+  if (phone) return phone.letGoOf(address);
   const shelf = await caches.open(SHELF);
   for (const one of [address, levelsOf(address)]) await shelf.delete(keptAddress(one));
 }
 
 /** The numbers of the chapters whose recording is on this device. */
 export async function keptChapters(): Promise<number[]> {
-  if (!isAnswering()) return [];
-  const kept = await (await caches.open(SHELF)).keys();
-  return kept.flatMap(({ url }) => /chapter-(\d+)\.mp3$/.exec(url)?.[1] ?? []).map(Number);
+  return (await keptAddresses()).flatMap((address) => /chapter-(\d+)\.mp3$/.exec(address)?.[1] ?? []).map(Number);
+}
+async function keptAddresses(): Promise<string[]> {
+  const phone = phoneHere();
+  if (phone) return (await phone.recordings()).filter(({ share }) => share === 1).map(({ address }) => address);
+  return isAnswering() ? (await (await caches.open(SHELF)).keys()).map(({ url }) => url) : [];
 }
 
 /** The worker that answers with no signal comes with the altar, but a reader can arrive at a chapter first. */
@@ -61,8 +88,22 @@ async function fetchWhole(address: string, came: (share: number) => void): Promi
   return new Blob(pieces);
 }
 
+async function keepOn(phone: Phone, recording: Recording, came: (share: number) => void): Promise<void> {
+  await phone.fetchRecording(recording.address, recording.made);
+  for (;;) {
+    const own = await keptBy(phone, recording);
+    if (!own) throw new Error(`${recording.address} didn't come`);
+    came(own.share);
+    if (own.share === 1) return;
+    await new Promise((then) => setTimeout(then, ASKS_EVERY_MS));
+  }
+}
+
 /** Keeps a chapter on this device: its recording, its page and whatever that needs, with the `places` of its listening room. */
-export async function keepChapter({ address, made }: Recording, page: string, places: Promise<string[]>, came: (share: number) => void): Promise<void> {
+export async function keepChapter(recording: Recording, page: string, places: Promise<string[]>, came: (share: number) => void): Promise<void> {
+  const phone = phoneHere();
+  if (phone) return keepOn(phone, recording, came);
+  const { address, made } = recording;
   await untilAnswering();
   const [sound, levels] = [await fetchWhole(address, came), await fetch(levelsOf(address))];
   if (!levels.ok) throw new Error(`${levelsOf(address)}: ${levels.status}`);

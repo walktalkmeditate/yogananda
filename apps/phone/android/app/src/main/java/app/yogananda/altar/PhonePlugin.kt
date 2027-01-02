@@ -25,6 +25,10 @@ private const val MINUTE_MS = 60_000
 /** Answers what the site asks of the phone. `phone.js` is the other side of it. What a browser on Android can do by itself isn't here. */
 @CapacitorPlugin(name = "Phone")
 class PhonePlugin : Plugin() {
+    override fun load() {
+        ListeningService.tellThePage = { deed, to -> bridge.triggerWindowJSEvent("phonehears", JSONObject().put("deed", deed).apply { if (to != null) put("to", to) }.toString()) }
+    }
+
     /** A new page is there. Whatever the one before it wanted is over. */
     @PluginMethod
     fun begin(call: PluginCall) = onScreen(call) {
@@ -32,6 +36,7 @@ class PhonePlugin : Plugin() {
         fillIt(false)
         turnIt(false)
         layKeyboard(false)
+        ListeningService.end()
     }
 
     /** Keeps the screen on, for as long as somebody sits before it. */
@@ -80,6 +85,40 @@ class PhonePlugin : Plugin() {
     @PluginMethod
     fun rise(call: PluginCall) {
         SittingService.rise(context)
+        call.resolve()
+    }
+
+    /** What the page plays now, or lets rest, to be shown wherever that is done. Without a title it is over. */
+    @PluginMethod
+    fun listen(call: PluginCall) = onScreen(call) {
+        val title = call.getString("title") ?: return@onScreen ListeningService.end()
+        val seconds = { name: String -> ((call.number(name) ?: 0.0) * 1000).toLong() }
+        ListeningService.show(
+            context,
+            Heard(title, call.getString("from").orEmpty(), call.getBoolean("isHeard", false) == true, seconds("at"), seconds("long"), (call.number("speed") ?: 1.0).toFloat()),
+        )
+    }
+
+    @PluginMethod
+    fun recordings(call: PluginCall) {
+        val all = Recordings(context).all().map { JSONObject().put("address", it.address).put("made", it.made).put("share", it.share).put("file", it.file.path) }
+        call.resolve(JSObject().put("all", JSONArray(all)))
+    }
+
+    /** Fetches a chapter to be kept, and answers before it has come. */
+    @PluginMethod
+    fun fetchRecording(call: PluginCall) {
+        try {
+            Recordings(context).fetch(call.getString("address").orEmpty(), call.getString("made").orEmpty(), call.getString("from").orEmpty())
+            call.resolve()
+        } catch (why: IllegalArgumentException) {
+            call.reject("That is no recording", why)
+        }
+    }
+
+    @PluginMethod
+    fun letGoOf(call: PluginCall) {
+        Recordings(context).letGo(call.getString("address").orEmpty())
         call.resolve()
     }
 

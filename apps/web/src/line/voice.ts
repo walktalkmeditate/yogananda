@@ -89,6 +89,11 @@ class Voice {
     return this.audio.currentTime;
   }
 
+  /** How long its recording is, in seconds, or 0 while nobody knows. */
+  get long(): number {
+    return Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
+  }
+
   get finished(): boolean {
     return this.audio.ended;
   }

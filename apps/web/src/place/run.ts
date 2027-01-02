@@ -14,6 +14,7 @@ import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
+import { LockScreen } from "../line/lock-screen.ts";
 import { voice } from "../line/voice.ts";
 import { phoneHere } from "../phone/phone.ts";
 import { planAhead } from "../phone/plan-ahead.ts";
@@ -248,6 +249,7 @@ const spaced = (all: HTMLElement[]): (Node | string)[] => all.flatMap((one, i) =
 function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
   const [words, stopIt] = [find(altar.section, "[data-sung]"), find<HTMLButtonElement>(document, "[data-stop-chant]")];
   const screen = new StaysAwake(document, navigator.wakeLock, () => undefined);
+  const lockScreen = new LockScreen();
   let line: SungLine | undefined;
   const failed = (what: "chant" | "bell"): void =>
     altar.say(what === "bell" ? "The silence is over. The bell didn’t load." : "The chant didn’t load. Check your connection and try again.");
@@ -267,6 +269,7 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
       rename(thing, name);
       find(thing, "[data-tanpura-name]").textContent = name;
       void (stage ? screen.keep() : screen.letGo());
+      tellLockScreen();
       refresh();
     },
   });
@@ -274,13 +277,20 @@ function chantsAt(altar: Altar, thing: HTMLElement): Chanting {
     chant.step();
     if (chant.stage) requestAnimationFrame(follow);
   };
+  /** The silence after a chant belongs to it. */
+  function tellLockScreen(): void {
+    if (chant.stage) lockScreen.now({ isHeard: voice.saying !== undefined || chant.stage === "silence", at: voice.time, long: voice.long, speed: 1 });
+    else lockScreen.end();
+  }
+  voice.onChange(tellLockScreen);
   const sheet = new ChantSheet((id, title, minutes) => {
     if (altar.waits) altar.lightTheLamps();
     altar.say("");
     void chant.begin(id, minutes).then((sounds) => {
       if (!sounds) return failed("chant");
       follow();
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "The altar" });
+      lockScreen.show({ title, from: "The altar" }, { play: () => chant.goOn(), pause: () => voice.hush() });
+      tellLockScreen();
     });
   });
   thing.addEventListener("click", () => (chant.stage ? chant.stop() : sheet.open()));

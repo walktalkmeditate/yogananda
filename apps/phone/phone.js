@@ -76,6 +76,55 @@
     if (!isDone) throw new DOMException("Nobody was chosen", "AbortError");
   };
 
+  /*
+   * A page in an Android app can play something, but nobody else there knows what. So the phone is told, which goes on playing
+   * behind a dark screen only then.
+   */
+  if (isAndroid && !navigator.mediaSession) {
+    window.MediaMetadata ??= class {
+      constructor(about) {
+        Object.assign(this, { title: "", artist: "", album: "", artwork: [] }, about);
+      }
+    };
+    /** @type {Map<string, ((how: object) => void) | null>} */
+    const deeds = new Map();
+    let [metadata, playbackState, along] = [null, "none", {}];
+    let isToBeTold = false;
+    const tell = () => {
+      if (isToBeTold) return;
+      isToBeTold = true;
+      queueMicrotask(() => {
+        isToBeTold = false;
+        if (playbackState === "none" || !metadata) return void ask("listen");
+        const { position = 0, duration = 0, playbackRate = 1 } = along;
+        void ask("listen", { title: metadata.title, from: metadata.artist, isHeard: playbackState === "playing", at: position, long: duration, speed: playbackRate });
+      });
+    };
+    const session = {
+      get metadata() {
+        return metadata;
+      },
+      set metadata(about) {
+        metadata = about;
+        tell();
+      },
+      get playbackState() {
+        return playbackState;
+      },
+      set playbackState(state) {
+        playbackState = state;
+        tell();
+      },
+      setPositionState(at = {}) {
+        along = at;
+        tell();
+      },
+      setActionHandler: (deed, does) => void deeds.set(deed, does),
+    };
+    answers(Navigator, "mediaSession", () => session);
+    addEventListener("phonehears", ({ deed, to }) => deeds.get(deed)?.({ action: deed, seekTime: to }));
+  }
+
   /* An app needs no helper to open with no signal: it has the site along. */
   delete Navigator.prototype.serviceWorker;
 
@@ -176,6 +225,9 @@
     feel: (what) => void ask("feel", { what }),
     /* An iPhone does this by itself. */
     layKeyboardOver: (isOver) => void (isAndroid && ask("keyboard", { on: isOver })),
+    recordings: async () => (await ask("recordings")).all.map(({ file, ...one }) => ({ ...one, at: window.Capacitor.convertFileSrc(file) })),
+    fetchRecording: (address, made) => ask("fetchRecording", { address, made, from: SITE }),
+    letGoOf: (address) => ask("letGoOf", { address }),
     spares: async () => (await ask("spares")).spares,
     keepSpare: (spare) => ask("keepSpare", { spare }),
     onSpare: (hears) => addEventListener("phonespare", hears),
