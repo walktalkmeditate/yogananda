@@ -2,10 +2,15 @@
 export const ALWAYS = ["lahiri-mahasaya", "babaji", "jesus", "sri-yukteswar", "yogananda"];
 
 const ASKS_EVERY_S = 60;
+/** In minutes: no stick burns longer. */
+const LONGEST = 180;
 /** How soon a lamp has caught, and how soon one has gone out, in seconds. */
 const [CATCHES_S, GOES_S] = [4, 5];
 /** The lamps that were there before don't all catch at once. */
 const ONE_AFTER_ANOTHER_S = 0.7;
+/** How soon the site is told again that somebody has risen, if it didn't hear it. */
+const TELLS_AGAIN_S = 20;
+const MINUTE_MS = 60_000;
 /** In minutes. A stick that is this much shorter than it should be by now was broken. */
 const BROKEN = 0.5;
 
@@ -21,7 +26,14 @@ interface Burns {
   left: number;
 }
 
+/** A lamp that is out here, and may still burn for others until then, because the site hasn't heard of it. */
+interface Leaving {
+  key: string;
+  until: number;
+}
+
 interface Given {
+  now(): number;
   recall<T>(key: string, otherwise: T): T;
   keep(key: string, value: unknown): void;
   /** Made of chance. Only who has it can put the lamp out. */
@@ -35,6 +47,8 @@ export class Company {
   /** Whether the small lamp is lit. */
   isLit: boolean;
   private mine: { key: string; at: number } | undefined;
+  private leaving: Leaving[];
+  private tellIn = 0;
   private saidLeft = Infinity;
   private askIn = 0;
   private others: string[] = [];
@@ -43,6 +57,7 @@ export class Company {
   constructor(private readonly given: Given) {
     this.isLit = given.recall("together", false);
     this.mine = given.recall<{ key: string; at: number } | null>("together-as", null) ?? undefined;
+    this.leaving = given.recall<Leaving[]>("together-gone", []);
   }
 
   light(isLit: boolean): void {
@@ -58,6 +73,7 @@ export class Company {
   step(stick: Burns | undefined, seconds: number): void {
     const sits = this.isLit ? stick : undefined;
     if (this.mine && this.mine.at !== sits?.at) this.rise();
+    this.takeAlong(seconds);
     if (sits) this.sit(sits, seconds);
     this.burn(sits ? [...ALWAYS, ...this.others] : [], seconds);
   }
@@ -79,10 +95,26 @@ export class Company {
   }
 
   private rise(): void {
-    void this.given.ask(this.mine!.key, 0);
+    this.remember([...this.leaving, { key: this.mine!.key, until: this.given.now() + Math.min(LONGEST, this.saidLeft) * MINUTE_MS }]);
+    this.tellIn = 0;
     this.mine = undefined;
     this.given.keep("together-as", null);
     this.others = [];
+  }
+
+  private remember(leaving: Leaving[]): void {
+    this.leaving = leaving;
+    this.given.keep("together-gone", leaving);
+  }
+
+  /** Whoever rises takes their lamp along, even if there was no signal at first. */
+  private takeAlong(seconds: number): void {
+    if (!this.leaving.length || (this.tellIn -= seconds) > 0) return;
+    this.tellIn = TELLS_AGAIN_S;
+    for (const one of this.leaving) {
+      if (one.until < this.given.now()) this.remember(this.leaving.filter((other) => other !== one));
+      else void this.given.ask(one.key, 0).then((heard) => heard && this.remember(this.leaving.filter((other) => other !== one)));
+    }
   }
 
   private burn(there: string[], seconds: number): void {

@@ -14,7 +14,7 @@ const sit = async (letter: string, minutes = 20): Promise<string[]> => ((await (
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  env = { ...bound, TOGETHER: undefined } as unknown as Env;
+  env = { ...bound } as unknown as Env;
   await bound.DB.exec("DROP TABLE IF EXISTS lamps");
   await bound.DB.exec(schema.replaceAll(/--.*$/gm, "").replaceAll(/\s+/g, " ").trim());
 });
@@ -51,6 +51,22 @@ test("a stick that was broken shorter goes out sooner", async () => {
 test("the night stays a night, however many sit", async () => {
   for (const letter of "abcdefghijklmnopqrstuvwxyzABCDEF") await sit(letter);
   expect(await sit("Z")).toHaveLength(24);
+});
+test("a house that lights too many new lamps waits, and the ones that burn stay", async () => {
+  await sit("a", 5);
+  env = { ...env, NEW_LAMPS: { limit: async () => ({ success: false }) } };
+  await sit("b");
+  await sit("a", 20);
+  vi.setSystemTime(Date.now() + 10 * 60_000);
+  expect(await sit("c")).toHaveLength(1);
+});
+test("a lamp that burns stays, however many others there are", async () => {
+  await sit("a", 5);
+  await bound.DB.prepare("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000) INSERT INTO lamps (id, until) SELECT 'z' || i, ? FROM n").bind(Date.now() + 99 * 60_000).run();
+  await sit("a", 20);
+  await sit("b", 20);
+  const { results } = await bound.DB.prepare("SELECT until FROM lamps WHERE id NOT LIKE 'z%'").all<{ until: number }>();
+  expect(results.map(({ until }) => Math.round((until - Date.now()) / 60_000))).toEqual([20]);
 });
 test("nothing else is taken", async () => {
   const answers = await Promise.all([post("no"), post({ key: "short", minutes: 5 }), post({ key: key("a"), minutes: 181 }), post({ key: key("a"), minutes: "5" }), post({ key: key("a"), minutes: 5, more: "x".repeat(20_000) })]);

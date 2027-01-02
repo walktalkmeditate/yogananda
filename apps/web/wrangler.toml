@@ -47,6 +47,15 @@ namespace_id = "8109"
   limit = 30
   period = 60
 
+# And lamps that weren't there before, fewer of them.
+[[ratelimits]]
+name = "NEW_LAMPS"
+namespace_id = "8110"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
 # Once a day the author is told of any offering that Telegram couldn't be reached for.
 [triggers]
 crons = ["0 13 * * *"]

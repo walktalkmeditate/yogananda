@@ -5,10 +5,12 @@ let asked: { key: string; minutes: number }[];
 let there: string[] | undefined;
 let kept: Map<string, unknown>;
 let keys: number;
+let now: number;
 const company = (): Company =>
   new Company({
     recall: <T>(key: string, otherwise: T) => (kept.has(key) ? (kept.get(key) as T) : otherwise),
     keep: (key, value) => void kept.set(key, value),
+    now: () => now,
     newKey: () => `key ${(keys += 1)}`,
     ask: async (key, minutes) => {
       asked.push({ key, minutes });
@@ -17,16 +19,16 @@ const company = (): Company =>
   });
 const STICK = { at: 1000, left: 20 };
 /** So many seconds pass, one after another. */
-async function pass(one: Company, seconds: number, stick: { at: number; left: number } | undefined = STICK): Promise<void> {
+async function pass(one: Company, seconds: number, stick: { at: number; left: number } | null = STICK): Promise<void> {
   for (let i = 0; i < seconds; i += 1) {
-    one.step(stick, 1);
+    one.step(stick ?? undefined, 1);
     await Promise.resolve();
   }
 }
 const burning = (one: Company): string[] => one.lamps.filter(({ lit }) => lit > 0.5).map(({ id }) => id);
 
 beforeEach(() => {
-  [asked, there, kept, keys] = [[], [], new Map(), 0];
+  [asked, there, kept, keys, now] = [[], [], new Map(), 0, 1_000_000];
 });
 
 test("whoever hasn't lit the small lamp says nothing and sees nobody", async () => {
@@ -77,6 +79,28 @@ test("whoever rises takes their lamp along, and the night is empty again", async
   await pass(one, 20);
   for (let i = 0; i < 10; i += 1) one.step(undefined, 1);
   expect([asked.at(-1), one.lamps]).toEqual([{ key: "key 1", minutes: 0 }, []]);
+});
+test("whoever rises with no signal takes their lamp along as soon as there is one, on any page", async () => {
+  const one = company();
+  one.light(true);
+  await pass(one, 2);
+  there = undefined;
+  await pass(one, 30, null);
+  const before = asked.length;
+  there = [];
+  await pass(company(), 60, null);
+  expect(asked.slice(before)).toEqual([{ key: "key 1", minutes: 0 }]);
+});
+test("a lamp that must have gone out by itself is forgotten", async () => {
+  const one = company();
+  one.light(true);
+  await pass(one, 2);
+  there = undefined;
+  await pass(one, 2, null);
+  const before = asked.length;
+  now += 21 * 60_000;
+  for (let i = 0; i < 60; i += 1) one.step(undefined, 1);
+  expect(asked).toHaveLength(before);
 });
 test("another page of the same sitting goes on with the same lamp", async () => {
   const first = company();
