@@ -8,6 +8,7 @@ import { keep, KEPT_UNDER, recall } from "../altar/keep.ts";
 import { letItStand, standsByItself } from "../altar/stand.ts";
 import { incenseHere } from "../altar/incense.ts";
 import { NEAR, PRAYER } from "../altar/near.ts";
+import { pressedDay, pressedFlower } from "../altar/pressed.ts";
 import { takesInHand } from "../altar/stick.ts";
 import { Chanting } from "../chants/chanting.ts";
 import { ChantSheet } from "../chants/sheet.ts";
@@ -195,7 +196,7 @@ const AJAR = 0.24;
 if (isChestFull) chest?.setAttribute("aria-label", "What you saved. Keep a copy of it");
 
 const book = document.querySelector<HTMLElement>("[data-thing=book]");
-if (recall("place", undefined)) book?.setAttribute("data-stopped", "");
+if (book && recall("place", undefined)) book.dataset["stopped"] = pressedFlower()?.name ?? "";
 
 /* The letter leans on whoever speaks today. */
 const letters = new Map(sections.map((section) => [section.id, section.querySelector<HTMLElement>("[data-thing=letter]")]));
@@ -630,6 +631,7 @@ function bringAFlower(altar: Altar, button: HTMLButtonElement): DayFlower {
   return new DayFlower(button, altar.section, {
     before,
     bring(to) {
+      pressedDay();
       gift = { day: altarDay(new Date()), before: to };
       keep("gift", gift);
       navigator.vibrate?.(8);

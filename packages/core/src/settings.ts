@@ -16,6 +16,8 @@ export interface Settings {
   mala?: { day: string; pulls: number };
   /** The name they sign an offering with. */
   name?: string;
+  /** The day whose flower lies pressed in the book. */
+  pressed?: string;
 }
 
 type Unknown = Record<string, unknown>;
@@ -33,6 +35,7 @@ const COULD_BE: Record<keyof Settings, (one: unknown) => boolean> = {
   sit: (one) => settingIn(one) !== undefined,
   mala: (one) => isOf({ day: "string", pulls: "number" })(one) && Number.isInteger((one as Unknown)["pulls"]),
   name: (one) => typeof one === "string" && one.length <= 60,
+  pressed: (one) => typeof one === "string" && /^\d{4}-\d\d-\d\d$/.test(one) && !Number.isNaN(Date.parse(one)),
 };
 export const SETTINGS = Object.keys(COULD_BE) as (keyof Settings)[];
 

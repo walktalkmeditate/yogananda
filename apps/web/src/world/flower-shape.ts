@@ -1,9 +1,9 @@
 import type { DayFlowerName } from "@yogananda/core";
-import { BufferGeometry, Color, Float32BufferAttribute, type IUniform, type Matrix4, type ShaderMaterial, Vector3 } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, type IUniform, Matrix4, type ShaderMaterial, Vector3 } from "three";
 import { petals } from "./petals.ts";
 
 /** How finely a petal is made. Nobody holds the flowers of a garland in their hand. */
-const [ROWS, COLUMNS] = [10, 6];
+const [ROWS, COLUMNS] = [14, 8];
 
 /** One ring of petals, in flower heads: how far out it begins, how long and wide its petals are, how steeply they rise, and how they bend from there. */
 export interface Ring {
@@ -111,6 +111,8 @@ export class Shape {
   private readonly index: number[] = [];
   private readonly bud: number[] = [];
   private readonly from: number[] = [];
+  /** Across a petal and along it, 0 to 1. */
+  private readonly own: number[] = [];
 
   /** One that grows from the middle along +x, and looks up along +z. */
   petal({ from, long, wide, rises, bends, high = 0, widest, pointed, cups, waves = 0, turns = 0, inner, outer }: Omit<Ring, "many">, how: Matrix4, own = 0, shade = 1, folded?: Folded): void {
@@ -133,6 +135,7 @@ export class Shape {
         const wavy = waves * Math.sin(side * 7 + own * 9) * t * t * Math.abs(side);
         at.set(out, side * half, up + cups * half * side * side * 1.6 + side * half * turns + wavy).applyMatrix4(how);
         this.position.push(at.x, at.y, at.z);
+        this.own.push((side + 1) / 2, t);
         if (folded) {
           const { bud, ring, tall, when } = folded;
           const climbed = (tall / bud.tall) * t;
@@ -166,7 +169,7 @@ export class Shape {
   done(): BufferGeometry {
     const shape = this.laid(this.position);
     shape.setAttribute("color", new Float32BufferAttribute(this.tint, 3));
-    shape.setAttribute("uv", new Float32BufferAttribute(new Float32Array((this.position.length / 3) * 2), 2));
+    shape.setAttribute("uv", new Float32BufferAttribute(this.own, 2));
     if (!this.bud.length) return shape;
     const bud = this.laid(this.bud);
     shape.setAttribute("aBud", bud.getAttribute("position"));
@@ -203,3 +206,25 @@ export const openingPetals = (opening: Opening): ShaderMaterial =>
   n = normalize(mix(aBudLooks, normal, turned) + vec3(0.0, 0.0, 1e-4));
   vOwn = p;`,
   });
+
+/** How a color dries: half of it goes brown, and all of it darker. */
+const dried = ({ r, g, b }: Color): Color => {
+  const light = 0.3 * r + 0.55 * g + 0.15 * b;
+  return color(0.4 * (r + 1.15 * light), 0.4 * (g + 0.85 * light), 0.4 * (b + 0.5 * light));
+};
+const flat = { rises: 0, bends: 0, high: 0, waves: 0, turns: 0, cups: 0 };
+/** Each ring lies on the one under it. */
+const LIES_OVER = 0.004;
+
+/** A flower as it lies pressed in a book: its head in the middle, and its stem down along -y. */
+export function pressed(name: DayFlowerName): BufferGeometry {
+  const shape = new Shape();
+  const at = (turn: number, high: number, x = 0, y = 0): Matrix4 => new Matrix4().makeRotationZ(turn).setPosition(x, y, high);
+  const green = { ...flat, from: 0, inner: dried(LEAF.clone().multiplyScalar(2.4)), outer: dried(LEAF.clone().multiplyScalar(3)) };
+  shape.petal({ ...green, long: 2.1, wide: 0.07, widest: 0.4, pointed: 0.1 }, at(-Math.PI / 2, 0));
+  for (const side of [1, -1]) shape.petal({ ...green, long: 0.72, wide: 0.32, widest: 0.42, pointed: 0.95 }, at(-Math.PI / 2 + side * 0.95, LIES_OVER, 0, -1.25 - side * 0.14));
+  RINGS[name].forEach((ring, nth) => {
+    for (let i = 0; i < ring.many; i += 1) shape.petal({ ...ring, ...flat, inner: dried(ring.inner), outer: dried(ring.outer) }, at(((i + 0.37 * nth) / ring.many) * 2 * Math.PI, LIES_OVER * (nth + 1 + 0.5 * (i % 2))), i, 0.85 + 0.15 * (i % 3));
+  });
+  return shape.done();
+}

@@ -12,6 +12,7 @@ import { noticeTheEnd } from "./finish.ts";
 import { behind, finish, keepBehind, keepPlace, keepSpeed, place, speed } from "./kept.ts";
 import { fetchPage, leafOf, type Leaf, pageOf as pageAt, turnTo } from "./leaf.ts";
 import { letThemChooseTheLook } from "./look.ts";
+import { pressAt } from "./pressed.ts";
 import { MarginLamp } from "./margin-lamp.ts";
 import { markNotes, markOthers } from "./marks.ts";
 import { saintOf } from "./saint.ts";
@@ -574,7 +575,10 @@ async function open(next: Leaf): Promise<void> {
   await letThemKeep(leaf);
 }
 
+/** Where they had stopped before this page was opened. */
+const stoppedAt = leaf.sentences.find((sentence) => idOf(sentence) === place()?.at);
 letThemChooseTheLook();
+if (stoppedAt) pressAt(leaf.text, stoppedAt);
 void open(leaf);
 if (ListeningRoom.has(leaf.main)) addEventListener("load", () => listening.prepare());
 addEventListener("hashchange", arrive);

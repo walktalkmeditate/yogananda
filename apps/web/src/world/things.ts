@@ -17,8 +17,9 @@ import {
   TorusGeometry,
   Vector3,
 } from "three";
-import { BEADS, pageTurn } from "@yogananda/core";
+import { BEADS, type DayFlowerName, pageTurn } from "@yogananda/core";
 import { ofMetal, turned } from "./brass.ts";
+import { pressed } from "./flower-shape.ts";
 import eyeLight from "./glsl/eye.glsl?raw";
 import type { Life } from "./life.ts";
 import { type Making, slender, stuff } from "./stuff.ts";
@@ -217,6 +218,7 @@ export class Book implements Thing {
   private readonly warmth = new Warmth();
   private readonly leaf: Mesh;
   private readonly ribbon: Mesh;
+  private readonly book = new Group();
 
   constructor() {
     const wood = this.warmth.of(`
@@ -236,7 +238,7 @@ export class Book implements Thing {
       { bothSides: true },
     );
     const cover = this.warmth.of("albedo = vec3(0.17, 0.045, 0.03) * (0.7 + 0.5 * noise3(vOwn * 60.0)); gloss = 0.15;");
-    const book = new Group();
+    const { book } = this;
     const back = new Mesh(new BoxGeometry(1.0, 0.022, 0.66), cover);
     this.leaf = new Mesh(pages(1, 0.46, 0.61, 0.045), paper);
     this.leaf.position.y = 0.014;
@@ -258,13 +260,20 @@ export class Book implements Thing {
     near.rotation.x = 0.62;
     near.position.set(0, 0.31, 0.02);
     far.rotation.x = -1.0;
-    far.position.set(0, 0.17, 0.02);
-    far.scale.z = 0.7;
+    far.position.set(0, 0.115, 0.02);
+    far.scale.z = 0.5;
     this.group.add(near, far, book, footShadow(1.1, 0.9));
   }
 
-  set hasRibbon(has: boolean) {
-    this.ribbon.visible = has;
+  /** Marks where somebody stopped: with a flower they once gave, dried, or with the ribbon. */
+  mark(flower: DayFlowerName | ""): void {
+    this.ribbon.visible = !flower;
+    if (!flower) return;
+    const dried = new Mesh(pressed(flower), this.warmth.of("albedo = vTint * (0.7 + 0.5 * noise3(vOwn * 40.0)); gloss = 0.05;", { bothSides: true, vertexColors: true }));
+    dried.rotation.set(-Math.PI / 2, 0, 0.16);
+    dried.position.set(-0.24, 0.066, 0.08);
+    dried.scale.setScalar(0.125);
+    this.book.add(dried);
   }
 
   be({ stir, near, open }: Mood, { time, breath, gust, awake }: Life): void {

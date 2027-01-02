@@ -127,5 +127,6 @@ export function merged(here: Kept, back: Kept): Kept {
   const place = [here.place, back.place].filter((one) => one !== undefined).sort((a, b) => b.on - a.on)[0];
   const both = (kind: "saints" | "finished"): number[] => [...new Set([...here[kind], ...back[kind]])];
   const mala = further(here.settings.mala, back.settings.mala);
-  return { saves, saints: both("saints"), finished: both("finished"), ...(place && { place }), sats: allSats(here.sats, back.sats), settings: settingsIn({ ...here.settings, ...back.settings, ...(mala && { mala }) }) };
+  const pressed = [here.settings.pressed, back.settings.pressed].filter((day) => day !== undefined).sort().at(-1);
+  return { saves, saints: both("saints"), finished: both("finished"), ...(place && { place }), sats: allSats(here.sats, back.sats), settings: settingsIn({ ...here.settings, ...back.settings, ...(mala && { mala }), ...(pressed && { pressed }) }) };
 }

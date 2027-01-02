@@ -116,6 +116,15 @@ describe("bringing a backup back", () => {
     const [before, now, more] = [round("2027-01-01", 90), round("2027-01-02", 12), round("2027-01-02", 40)];
     expect([merged(now, before), merged(before, now), merged(more, now), merged(nothing, now)].map(({ settings }) => settings.mala?.pulls)).toEqual([12, 12, 40, 12]);
   });
+  it("keeps the flower in the book that was given last", () => {
+    const given = (pressed: string) => ({ ...nothing, settings: { pressed } });
+    const [before, now] = [given("2026-12-30"), given("2027-01-01")];
+    expect([merged(now, before), merged(before, now), merged(nothing, before)].map(({ settings }) => settings.pressed)).toEqual(["2027-01-01", "2027-01-01", "2026-12-30"]);
+  });
+  it("has no flower of a day that never was", () => {
+    const read = (pressed: string) => readBackup(JSON.stringify({ ...(JSON.parse(backup(nothing, 1)) as object), settings: { pressed } }))?.settings.pressed;
+    expect([read("2027-01-01"), read("2027-13-41"), read("yesterday")]).toEqual(["2027-01-01", undefined, undefined]);
+  });
   it("takes its settings, and leaves alone what it says nothing about", () => {
     expect(merged({ ...nothing, settings: { speed: 1, sideways: true } }, { ...nothing, settings: { speed: 1.5 } }).settings).toEqual({ speed: 1.5, sideways: true });
   });

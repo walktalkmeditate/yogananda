@@ -1,4 +1,4 @@
-import { type Afloat, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
+import { type Afloat, type DayFlowerName, dayNumber, emberAfter, type Occasion, OFFERED_AT_MOST, ONE_ALTAR, type Point, type Prasad, type PrasadName, type SkyYear } from "@yogananda/core";
 import { Group, type Mesh, Vector3 } from "three";
 import { air } from "./air.ts";
 import { AltarOfFive, EYE, LAMPS_AT } from "./altar-stone.ts";
@@ -114,7 +114,8 @@ export class StandOfFive implements Stand {
     this.flames.spat = (at) => this.spit?.(at);
     this.stone = new AltarOfFive(ONE_ALTAR.length, worn?.cloth ?? "altar");
     const book = new Book();
-    book.hasRibbon = section.querySelector("[data-thing=book][data-stopped]") !== null;
+    const stopped = section.querySelector<HTMLElement>("[data-thing=book][data-stopped]")?.dataset["stopped"];
+    if (stopped !== undefined) book.mark(stopped as DayFlowerName | "");
     this.things = { bowl: new Bowl(), book, conch: new Conch(), mala: new Mala(prasad.beads), chest: new Chest(), mirror: new Mirror(), tanpura: new Tanpura() };
     this.group.add(this.stone.group, this.todays, this.leaving.group, this.offering.group, this.incense.group, this.bell.group, this.woken, this.star, this.ember, ...Object.values(this.things).map(({ group }) => group), ...this.cups);
     this.blessed = new Blessed(prasad, this.incense.group);
