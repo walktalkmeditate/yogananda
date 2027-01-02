@@ -25,6 +25,7 @@ export * from "./light.ts";
 export * from "./light-away.ts";
 export * from "./lineage.ts";
 export * from "./lines.ts";
+export * from "./lamp.ts";
 export * from "./mala.ts";
 export * from "./melting.ts";
 export * from "./moon.ts";

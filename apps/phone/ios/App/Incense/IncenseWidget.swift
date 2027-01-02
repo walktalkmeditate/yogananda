@@ -4,6 +4,7 @@ import WidgetKit
 @main
 struct AltarWidgets: WidgetBundle {
     var body: some Widget {
+        LampWidget()
         IncenseWidget()
     }
 }

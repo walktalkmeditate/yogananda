@@ -818,6 +818,20 @@ async function dressAgain(): Promise<void> {
     isDressing = false;
   }
 }
+/** Somebody touched the dark lamp on their phone's home screen, and has come to light it. Yesterday's may still be going out. */
+const TO_LIGHT = "#light";
+function comeToLight(): void {
+  if (location.hash !== TO_LIGHT || journey.here !== "altar") return;
+  history.replaceState(history.state, "", location.pathname + location.search);
+  showToday();
+  const five = here();
+  const light = (): void => {
+    if (five.waits && five.isLit) setTimeout(light, 400);
+    else if (five.waits) five.lightTheLamps();
+  };
+  light();
+}
+addEventListener("hashchange", comeToLight);
 setInterval(showToday, 60_000);
 document.addEventListener("visibilitychange", showToday);
 addEventListener("altar:hour", (event) => {
@@ -911,6 +925,7 @@ async function open(): Promise<void> {
   if (location.hash === NEAR && front.id === "altar") near?.come();
   arrived(front.id);
   show(front.id);
+  comeToLight();
   requestAnimationFrame(frame);
   refresh();
   setTimeout(putAwayTheLastLook, COVERED_MS);

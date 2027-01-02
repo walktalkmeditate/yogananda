@@ -1,7 +1,10 @@
 import Capacitor
+import Combine
 import UserNotifications
 
 class AltarViewController: CAPBridgeViewController {
+    private var wanted: AnyCancellable?
+
     override func router() -> Router {
         Pages()
     }
@@ -9,6 +12,10 @@ class AltarViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(PhonePlugin())
         webView?.allowsBackForwardNavigationGestures = true
+        wanted = Screen.shared.$wanted.compactMap { $0 }.sink { [weak self] page in
+            guard let self, let site = bridge?.config.serverURL, let url = URL(string: page, relativeTo: site) else { return }
+            webView?.load(URLRequest(url: url))
+        }
         #if DEBUG
         tryOut()
         #endif

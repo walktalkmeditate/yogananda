@@ -1,5 +1,6 @@
 package app.yogananda.altar
 
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -21,6 +22,23 @@ class MainActivity : BridgeActivity() {
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(dark, dark)
         bridge.webViewClient = Pages(bridge)
+        openWhatIsWanted(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openWhatIsWanted(intent)
+    }
+
+    /** The page that somebody came for, if they didn't come through the icon. */
+    private fun openWhatIsWanted(intent: Intent) {
+        val page = intent.getStringExtra(OPENS) ?: return
+        intent.removeExtra(OPENS)
+        bridge.webView.loadUrl(bridge.localUrl + page)
+    }
+
+    companion object {
+        const val OPENS = "opens"
     }
 }
 

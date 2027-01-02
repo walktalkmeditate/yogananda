@@ -5,6 +5,7 @@ import { keep, recall } from "../altar/keep.ts";
 import { rename } from "../icons/names.ts";
 import type { Spoken } from "../line/spoken.ts";
 import { voice } from "../line/voice.ts";
+import { showLamp } from "../phone/lamp.ts";
 import { alwaysLit, find, isAnotherDay, less, smooth, today } from "./clock.ts";
 
 const KINDLING_S = 1.7;
@@ -101,6 +102,7 @@ export class Altar {
     if (!this.waits || this.burnedOutAt !== undefined) return;
     this.tended = true;
     keep("tended", altarDay(new Date()));
+    showLamp();
     navigator.vibrate?.(12);
     this.nameOffering();
     this.say("");

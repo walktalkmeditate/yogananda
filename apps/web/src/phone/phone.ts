@@ -1,4 +1,4 @@
-import type { Coming, Felt, Ring, Turned } from "@yogananda/core";
+import type { Coming, Felt, LampLight, Ring, Turned } from "@yogananda/core";
 
 /** How a phone just moved: how it was turned, for how many seconds, and how it was pushed, across and up, in meters a second and second again. */
 export interface Moved extends Turned {
@@ -21,6 +21,12 @@ export interface KeptSitting {
   bells: { at: number; ring: Ring }[];
 }
 
+/** The lamp on the phone's home screen: until when it burns, if it was lit, by the clock on the wall, and the light it stands in. */
+export interface KeptLamp {
+  until?: string;
+  light: LampLight[];
+}
+
 /**
  * What an app adds to the page. apps/phone/phone.js puts it there before anything else runs, and also answers for the phone
  * wherever a browser would: the screen that stays on, a tick in the hand, a screen that is turned and filled, and sharing.
@@ -37,6 +43,8 @@ export interface Phone {
   sit(sitting: KeptSitting): Promise<void>;
   /** The sitting is over before its time. */
   rise(): Promise<void>;
+  /** Shows the lamp on the home screen as it is on the altar. */
+  lamp(lamp: KeptLamp): Promise<void>;
   /** A thumb lies on a bead, and whatever it will feel has to come at once. */
   touched(): void;
   feel(what: Felt): void;

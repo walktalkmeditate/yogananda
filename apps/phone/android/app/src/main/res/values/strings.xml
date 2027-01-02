@@ -4,4 +4,8 @@
     <string name="title_activity_main">Yogananda</string>
     <string name="package_name">app.yogananda.altar</string>
     <string name="custom_url_scheme">app.yogananda.altar</string>
+    <string name="the_lamp">The lamp</string>
+    <string name="about_the_lamp">Dark until you light it, and burning until morning. A wide one has the line of the day beside it.</string>
+    <string name="the_lamp_burns">The lamp burns until morning.</string>
+    <string name="the_lamp_waits">The lamp waits to be lit.</string>
 </resources>
