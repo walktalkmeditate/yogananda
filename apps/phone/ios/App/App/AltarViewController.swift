@@ -19,8 +19,8 @@ class AltarViewController: CAPBridgeViewController {
     private func tryOut() {
         let given = ProcessInfo.processInfo.environment
         guard let script = given["ALTAR_TRY"] else { return }
-        /* Nobody is there to allow it. Provisional notifications need no one. */
-        UNUserNotificationCenter.current().requestAuthorization(options: [.provisional, .alert, .sound]) { _, _ in }
+        /* On a simulated phone nobody is there to allow it. Provisional notifications need no one. */
+        if given["ALTAR_TELLS"] != nil { UNUserNotificationCenter.current().requestAuthorization(options: [.provisional, .alert, .sound]) { _, _ in } }
         let after = Double(given["ALTAR_TRY_AFTER"] ?? "") ?? 6
         DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
             self?.webView?.callAsyncJavaScript(script, in: nil, in: .page) { result in
